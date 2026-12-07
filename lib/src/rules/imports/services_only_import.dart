@@ -103,7 +103,6 @@ const Set<String> _servicesPackages = {
   'fiber_daemon',
   'fiber_database',
   'fiber_jobs',
-  'fiber_jobs_d',
   'fiber_logan',
   'fiber_logan_d',
   'fiber_preferences',
