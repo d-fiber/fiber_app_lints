@@ -1,0 +1,399 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
+// `ExpectedDiagnostic` is not exported by the public library.
+// ignore: implementation_imports
+import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart'
+    show ExpectedDiagnostic;
+import 'package:analyzer_testing/utilities/utilities.dart';
+
+/// The few classes of Flutter the rules of app_lints read, at the paths
+/// Flutter declares them.
+const String _framework = '''
+abstract class Widget {
+  const Widget();
+}
+
+abstract class StatelessWidget extends Widget {
+  const StatelessWidget();
+}
+
+abstract class StatefulWidget extends Widget {
+  const StatefulWidget();
+}
+
+abstract class State<T> {}
+
+class BuildContext {}
+''';
+
+const String _navigator = '''
+import 'framework.dart';
+
+abstract class Route<T> {}
+
+class Navigator extends Widget {
+  const Navigator();
+
+  static Future<T?> push<T>(BuildContext context, Route<T> route) async =>
+      null;
+
+  static void pop<T>(BuildContext context, [T? result]) {}
+
+  static NavigatorState of(BuildContext context) => NavigatorState();
+}
+
+class NavigatorState {
+  Future<T?> push<T>(Route<T> route) async => null;
+
+  void pop<T>([T? result]) {}
+}
+''';
+
+const String _pageRoute = '''
+import '../widgets/framework.dart';
+import '../widgets/navigator.dart';
+
+class MaterialPageRoute<T> extends Route<T> {
+  MaterialPageRoute({required Widget Function(BuildContext) builder});
+}
+''';
+
+const String _money = '''
+class Money {
+  const Money(this.minorUnits);
+  final int minorUnits;
+  double get amount => minorUnits / 100;
+}
+''';
+
+const String _provider = '''
+import 'package:flutter/widgets.dart';
+
+abstract class ProviderNotifier<S> {
+  ProviderNotifier(this.state);
+
+  final S state;
+
+  bool get disposed => false;
+
+  void notifyListeners() {}
+
+  void initState(BuildContext context) {}
+
+  void ready(BuildContext context) {}
+}
+
+class ProviderBuilder<T> {
+  const ProviderBuilder({required Object? Function(T provider) select});
+}
+''';
+
+const String _services = '''
+abstract final class Services {
+  static final TaskServices tasks = TaskServices();
+  static final NetworkService network = NetworkService();
+}
+
+class TaskServices {
+  void add(String title) {}
+}
+
+class Observed<T> {
+  Observed(this.value);
+
+  final T value;
+
+  Stream<T> get stream => const Stream.empty();
+}
+
+class NetworkService {
+  final Observed<bool> isReachable = Observed<bool>(true);
+
+  Future<void> refresh() async {}
+}
+''';
+
+const String _widgets = '''
+import 'framework.dart';
+
+class Text extends Widget {
+  const Text(String this.data, {this.semanticsLabel});
+  final String? data;
+  final String? semanticsLabel;
+}
+
+class Tooltip extends Widget {
+  const Tooltip({this.message, this.child});
+  final String? message;
+  final Widget? child;
+}
+
+class Image extends Widget {
+  const Image.asset(String name);
+}
+
+class FutureBuilder<T> extends Widget {
+  const FutureBuilder({required Future<T>? future});
+}
+
+class StreamBuilder<T> extends Widget {
+  const StreamBuilder({required Stream<T>? stream});
+}
+
+class ChangeNotifier {
+  void dispose() {}
+}
+
+class TextEditingController extends ChangeNotifier {}
+
+class FocusNode extends ChangeNotifier {}
+
+class ScrollController extends ChangeNotifier {}
+
+abstract class TickerProvider {}
+
+class AnimationController extends ChangeNotifier {
+  AnimationController({required TickerProvider vsync});
+}
+
+class StatefulBuilder extends StatefulWidget {
+  const StatefulBuilder({
+    required Widget Function(
+      BuildContext context,
+      void Function(void Function() change) setState,
+    ) builder,
+  });
+}
+''';
+
+const String _material = '''
+class InputDecoration {
+  const InputDecoration({this.hintText, this.labelText});
+  final String? hintText;
+  final String? labelText;
+}
+
+class DropdownMenuItem<T> {
+  const DropdownMenuItem({required this.value});
+  final T value;
+}
+''';
+
+/// The dialogs and the messenger of Flutter, which show something above the
+/// screen.
+const String _dialog = '''
+import '../widgets/framework.dart';
+
+Future<T?> showDialog<T>({
+  required BuildContext context,
+  required Widget Function(BuildContext context) builder,
+}) async => null;
+
+Future<T?> showModalBottomSheet<T>({
+  required BuildContext context,
+  required Widget Function(BuildContext context) builder,
+}) async => null;
+
+class SnackBar extends Widget {
+  const SnackBar({required Widget content});
+}
+
+class ScaffoldMessenger extends Widget {
+  const ScaffoldMessenger();
+
+  static ScaffoldMessengerState of(BuildContext context) =>
+      ScaffoldMessengerState();
+}
+
+class ScaffoldMessengerState {
+  void showSnackBar(SnackBar snackBar) {}
+
+  void showMaterialBanner(Widget banner) {}
+}
+''';
+
+const String _painting = '''
+class Color {
+  const Color(this.value);
+  final int value;
+}
+
+class IconData {
+  const IconData(this.codePoint);
+  final int codePoint;
+}
+
+class TextStyle {
+  const TextStyle({this.color});
+  final Color? color;
+}
+
+abstract class Decoration {
+  const Decoration();
+}
+
+class BoxDecoration extends Decoration {
+  const BoxDecoration({this.color});
+  final Color? color;
+}
+
+abstract class EdgeInsetsGeometry {
+  const EdgeInsetsGeometry();
+}
+
+class EdgeInsets extends EdgeInsetsGeometry {
+  const EdgeInsets.all(double value);
+}
+
+abstract class BorderRadiusGeometry {
+  const BorderRadiusGeometry();
+}
+
+abstract class Gradient {
+  const Gradient();
+}
+
+abstract class ImageProvider<T extends Object> {
+  const ImageProvider();
+}
+
+abstract class InlineSpan {
+  const InlineSpan();
+}
+''';
+
+/// A test of one rule of app_lints, with `package:flutter/widgets.dart` and
+/// `package:flutter/material.dart` reduced to the few classes the rules
+/// read, `package:fiber_money/money.dart` to [_money], provider (exported
+/// by `package:fiber_app/fiber_app.dart`) to [_provider], navigator (exported
+/// by it too) to its `NavigatorView` annotation, `package:fiber_logan/write.dart` to `logan`
+/// and its `info`, and the generated
+/// `package:services/gen/services.g.dart` to [_services]. The package under
+/// test depends on `fiber_app`, as an app does.
+abstract base class AppRuleTest extends AnalysisRuleTest {
+  @override
+  void setUp() {
+    newPackage('flutter')
+      ..addFile('lib/src/widgets/framework.dart', _framework)
+      ..addFile('lib/src/painting/painting.dart', _painting)
+      ..addFile('lib/src/widgets/text.dart', _widgets)
+      ..addFile('lib/src/widgets/navigator.dart', _navigator)
+      ..addFile('lib/src/material/input_decorator.dart', _material)
+      ..addFile('lib/src/material/page.dart', _pageRoute)
+      ..addFile('lib/src/material/dialog.dart', _dialog)
+      ..addFile(
+        'lib/widgets.dart',
+        "export 'src/painting/painting.dart';\n"
+            "export 'src/widgets/framework.dart';\n"
+            "export 'src/widgets/navigator.dart';\n"
+            "export 'src/widgets/text.dart';\n",
+      )
+      ..addFile(
+        'lib/material.dart',
+        "export 'widgets.dart';\n"
+            "export 'src/material/input_decorator.dart';\n"
+            "export 'src/material/page.dart';\n"
+            "export 'src/material/dialog.dart';\n",
+      );
+    newPackage('fiber_money').addFile('lib/money.dart', _money);
+    newPackage('fiber_app')
+      ..addFile('lib/src/provider/provider.dart', _provider)
+      ..addFile(
+        'lib/src/navigator/navigator_view.dart',
+        'final class NavigatorView {\n'
+            '  const NavigatorView({required String name, bool initial = false});\n'
+            '}\n',
+      )
+      ..addFile(
+        'lib/fiber_app.dart',
+        "export 'src/navigator/navigator_view.dart';\n"
+            "export 'src/provider/provider.dart';\n",
+      );
+    newPackage('fiber_logan').addFile(
+      'lib/write.dart',
+      'final class LogWriter {\n'
+          '  const LogWriter();\n'
+          '\n'
+          '  void info({required String message, Map<String, Object?>? data}) {}\n'
+          '}\n'
+          '\n'
+          'const LogWriter logan = LogWriter();\n',
+    );
+    newPackage('services').addFile('lib/gen/services.g.dart', _services);
+    super.setUp();
+    dependOnFiberApp(true);
+  }
+
+  /// Writes the `pubspec.yaml` of the package under test, with `fiber_app`
+  /// in its dependencies when [isApp] is true, as an app of a Fiber project.
+  void dependOnFiberApp(bool isApp) => newPubspecYamlFile(
+    testPackageRootPath,
+    pubspecYamlContent(
+      name: 'test',
+      dependencies: <String>[if (isApp) 'fiber_app'],
+    ),
+  );
+
+  /// [body] after the import of `package:flutter/material.dart`.
+  String source(String body) =>
+      "import 'package:flutter/material.dart';\n\n$body";
+
+  /// Asserts the diagnostics of [code], written in `lib/[file]`, on the
+  /// first occurrence of each of [at].
+  ///
+  /// A `^` in a snippet of [at] starts the diagnostic inside it: `'int ^step'`
+  /// expects it on the `step` of the first `int step`. A second `^` ends
+  /// it: `'=> ^Counter^()'` expects it on the `Counter` of `=> Counter()`.
+  Future<void> assertInFile({
+    required String file,
+    required String code,
+    List<String> at = const <String>[],
+  }) {
+    final written = newFile('$testPackageLibPath/$file', code);
+    return assertDiagnosticsInFile(written.path, <ExpectedDiagnostic>[
+      for (final snippet in at) _inside(code: code, snippet: snippet),
+    ]);
+  }
+
+  ExpectedDiagnostic _inside({required String code, required String snippet}) {
+    final start = snippet.indexOf('^');
+    final text = snippet.replaceAll('^', '');
+    final offset = code.indexOf(text);
+    final end = snippet.indexOf('^', start + 1) - 1;
+    return start < 0
+        ? lint(offset, text.length)
+        : lint(offset + start, (end < 0 ? text.length : end) - start);
+  }
+
+  /// The diagnostic on the first [literal] of [code].
+  ExpectedDiagnostic at({required String code, required String literal}) =>
+      lint(code.indexOf(literal), literal.length);
+}

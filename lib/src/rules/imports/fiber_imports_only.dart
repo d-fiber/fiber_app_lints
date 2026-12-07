@@ -1,0 +1,162 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
+
+/// A warning on an import of the app that does not go through
+/// `fiber_app.dart`: the code of an app, in `lib/`, sees Flutter and Fiber
+/// only through `package:fiber_app/fiber_app.dart`.
+///
+/// Fiber then decides what an app may use: the part of Flutter it exports,
+/// and its own runtime. A widget of Flutter that is not there is either not
+/// meant for a Fiber app, or missing from Fiber, which is where it is
+/// added.
+///
+/// An app may import:
+///
+/// - `package:fiber_app/fiber_app.dart`;
+/// - its own files, by `package:` or by a relative path;
+/// - its services, `package:services/services.dart`;
+/// - `dart:async`, `dart:collection`, `dart:convert`, `dart:core`,
+///   `dart:math` and `dart:typed_data`.
+///
+/// Bad, then good:
+///
+/// ```dart
+/// import 'package:flutter/material.dart';
+///
+/// import 'package:fiber_app/fiber_app.dart';
+/// ```
+///
+/// The generated files, `*.g.dart`, and the tests are not reported.
+final class FiberImportsOnly extends AnalysisRule {
+  /// The libraries of the SDK an app may import.
+  static const Set<String> allowedSdk = <String>{
+    'dart:async',
+    'dart:collection',
+    'dart:convert',
+    'dart:core',
+    'dart:math',
+    'dart:typed_data',
+  };
+
+  /// The libraries of other packages an app may import.
+  static const Set<String> allowedPackages = <String>{
+    'package:fiber_app/fiber_app.dart',
+    'package:services/services.dart',
+  };
+
+  /// The diagnostic: `{0}` is the import.
+  static const LintCode code = LintCode(
+    'fiber_imports_only',
+    "'{0}' is not imported by a Fiber app.",
+    correctionMessage:
+        "Import 'package:fiber_app/fiber_app.dart' instead. When it lacks "
+        'what you need, the name is added to Fiber.',
+    severity: DiagnosticSeverity.WARNING,
+  );
+
+  /// The rule, as the plugin registers it.
+  FiberImportsOnly()
+    : super(
+        name: 'fiber_imports_only',
+        description:
+            'An app imports Flutter and Fiber only through '
+            'package:fiber_app/fiber_app.dart.',
+      );
+
+  @override
+  LintCode get diagnosticCode => code;
+
+  @override
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
+    if (context.isInTestDirectory || !context.isInLibDir) return;
+    final visitor = _Visitor(rule: this, context: context);
+    registry
+      ..addImportDirective(this, visitor)
+      ..addExportDirective(this, visitor);
+  }
+
+  /// Whether an app in the package [own] may import [uri].
+  static bool isAllowed({required String uri, required String? own}) {
+    if (uri.startsWith('dart:')) return allowedSdk.contains(uri);
+    if (!uri.startsWith('package:')) {
+      return !(Uri.tryParse(uri)?.hasScheme ?? false);
+    }
+    return allowedPackages.contains(uri) ||
+        (own != null && uri.startsWith('package:$own/'));
+  }
+}
+
+/// Reports the directives that break [FiberImportsOnly].
+final class _Visitor extends SimpleAstVisitor<void> {
+  final FiberImportsOnly rule;
+  final RuleContext context;
+
+  _Visitor({required this.rule, required this.context});
+
+  @override
+  void visitImportDirective(ImportDirective node) => _check(node);
+
+  @override
+  void visitExportDirective(ExportDirective node) => _check(node);
+
+  /// Reports the URI of [node], and each URI it takes on a platform, that
+  /// an app may not import.
+  void _check(NamespaceDirective node) {
+    if ((context.currentUnit?.file.path ?? '').endsWith('.g.dart')) return;
+    for (final written in <StringLiteral>[
+      node.uri,
+      for (final configuration in node.configurations) configuration.uri,
+    ]) {
+      final uri = written.stringValue;
+      if (uri != null &&
+          !FiberImportsOnly.isAllowed(uri: uri, own: _ownPackage)) {
+        rule.reportAtNode(written, arguments: <Object>[uri]);
+      }
+    }
+  }
+
+  /// The name of the package of the analyzed library, from its
+  /// `package:` URI.
+  String? get _ownPackage {
+    final uri = context.libraryElement?.uri;
+    return uri != null && uri.isScheme('package')
+        ? uri.pathSegments.first
+        : null;
+  }
+}

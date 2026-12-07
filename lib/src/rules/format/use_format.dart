@@ -1,0 +1,165 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/format/formatted_value.dart';
+
+/// A warning on a price, a date, a duration or a decimal number written
+/// into a string by hand: `Format` writes them in the language of the user.
+///
+/// `Format` places the symbol, the separators and the order of the day and
+/// the month as the language expects, so `12,50 €` in French and `€12.50`
+/// in English come from the same line.
+///
+/// Bad, then good:
+///
+/// ```dart
+/// Text('${price.amount} €')
+/// Text('${date.day}/${date.month}')
+/// Text(ratio.toStringAsFixed(2))
+///
+/// Text(Format.currency.format(money: price))
+/// Text(Format.date.dayMonth(date))
+/// Text(Format.number.decimal(value: ratio, digits: 2))
+/// ```
+///
+/// A log is read by the developer, not the user, so what a `logan` call
+/// writes stays as it is:
+///
+/// ```dart
+/// logan.info(message: 'Synced at ${date.toIso8601String()}.');
+/// ```
+final class UseFormat extends AnalysisRule {
+  /// The diagnostic: `{0}` is the kind of value, `{1}` the formatter.
+  static const LintCode code = LintCode(
+    'use_format',
+    'This {0} is formatted by hand.',
+    correctionMessage: 'Use {1}.',
+    severity: DiagnosticSeverity.WARNING,
+  );
+
+  /// The rule, as the plugin registers it.
+  UseFormat()
+    : super(
+        name: 'use_format',
+        description:
+            'Prices, dates, durations and decimals are written with Format.',
+      );
+
+  @override
+  LintCode get diagnosticCode => code;
+
+  @override
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
+    if (context.isInTestDirectory) return;
+    final visitor = _Visitor(this);
+    registry
+      ..addStringInterpolation(this, visitor)
+      ..addMethodInvocation(this, visitor);
+  }
+}
+
+/// Reports the strings and the calls that break [UseFormat].
+final class _Visitor extends SimpleAstVisitor<void> {
+  final UseFormat rule;
+
+  _Visitor(this.rule);
+
+  @override
+  void visitStringInterpolation(StringInterpolation node) {
+    for (final element in node.elements) {
+      if (element is! InterpolationExpression) continue;
+      final value = FormattedValue.of(element.expression);
+      if (value != null) {
+        _report(node: node, value: value);
+        return;
+      }
+    }
+  }
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    if (!FormattedValue.writers.contains(node.methodName.name) ||
+        _isWrittenByAnOuterOne(node)) {
+      return;
+    }
+    final value = FormattedValue.of(node);
+    if (value != null) {
+      _report(node: node, value: value);
+    }
+  }
+
+  /// Whether [node] is a part of a string or of a call reported as a whole:
+  /// `'${ratio.toStringAsFixed(2)} %'` or `date.toString().toString()`.
+  static bool _isWrittenByAnOuterOne(MethodInvocation node) {
+    final parent = node.parent;
+    if (parent is MethodInvocation &&
+        parent.target == node &&
+        FormattedValue.writers.contains(parent.methodName.name)) {
+      return true;
+    }
+    final interpolation = node.thisOrAncestorOfType<InterpolationExpression>();
+    return interpolation != null &&
+        FormattedValue.of(interpolation.expression) != null;
+  }
+
+  void _report({required AstNode node, required FormattedValue value}) {
+    if (_isLogged(node)) return;
+    rule.reportAtNode(node, arguments: <Object>[value.kind, value.formatter]);
+  }
+
+  /// Whether [node] is a part of what a `logan` call writes, such as
+  /// `logan.info(message: '...')`: a log is for the developer.
+  static bool _isLogged(AstNode node) {
+    for (var parent = node.parent; parent != null; parent = parent.parent) {
+      if (parent is MethodInvocation &&
+          _isLogWriter(parent.methodName.element)) {
+        return true;
+      }
+      if (parent is FunctionBody || parent is Declaration) return false;
+    }
+    return false;
+  }
+
+  static bool _isLogWriter(Element? method) {
+    final owner = method?.enclosingElement;
+    return owner is ClassElement &&
+        owner.name == 'LogWriter' &&
+        owner.library.uri.toString().startsWith('package:fiber_logan/');
+  }
+}

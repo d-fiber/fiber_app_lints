@@ -1,0 +1,163 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:fiber_app_lints/src/rules/imports/fiber_imports_only.dart';
+import 'package:test/test.dart';
+import 'package:test_reflective_loader/test_reflective_loader.dart';
+
+import '../../../support/app_rule_test_base.dart';
+
+void main() {
+  defineReflectiveSuite(() {
+    defineReflectiveTests(FiberImportsOnlyTest);
+  });
+
+  group('FiberImportsOnly.isAllowed', () {
+    test('lets the door, the services and the own files through', () {
+      // Act
+      final allowed = <String>[
+        'package:fiber_app/fiber_app.dart',
+        'package:services/services.dart',
+        'package:app/tasks/tasks_provider.dart',
+        'tasks_provider.dart',
+        'dart:async',
+      ].map((uri) => FiberImportsOnly.isAllowed(uri: uri, own: 'app'));
+
+      // Assert
+      expect(allowed, everyElement(isTrue));
+    });
+
+    test('stops Flutter, the inner packages and the other libraries', () {
+      // Act
+      final allowed = <String>[
+        'package:flutter/material.dart',
+        'package:fiber_observable/observable.dart',
+        'package:fiber_app_lints/main.dart',
+        'package:fiber_app/testing.dart',
+        'package:services/gen/services.g.dart',
+        'dart:io',
+        'dart:ui',
+        'file:///flutter/packages/flutter/lib/material.dart',
+        'https://fiber.dev/lib.dart',
+      ].map((uri) => FiberImportsOnly.isAllowed(uri: uri, own: 'app'));
+
+      // Assert
+      expect(allowed, everyElement(isFalse));
+    });
+  });
+}
+
+@reflectiveTest
+final class FiberImportsOnlyTest extends AppRuleTest {
+  @override
+  void setUp() {
+    rule = FiberImportsOnly();
+    super.setUp();
+    newPackage('fiber_app').addFile(
+      'lib/fiber_app.dart',
+      "export 'src/provider/provider.dart';\n\nfinal class FiberApp {}\n",
+    );
+  }
+
+  Future<void> test_throughTheDoor() {
+    newFile(
+      '$testPackageLibPath/tasks/tasks_provider.dart',
+      'final class TasksProvider {}\n',
+    );
+    return assertInFile(
+      file: 'tasks/tasks_view.dart',
+      code: '''
+import 'dart:async';
+
+import 'package:fiber_app/fiber_app.dart';
+
+import 'tasks_provider.dart';
+
+FiberApp? app;
+Completer<void>? done;
+TasksProvider? provider;
+''',
+    );
+  }
+
+  Future<void> test_flutter() => assertInFile(
+    file: 'tasks/tasks_view.dart',
+    code: '''
+import 'package:flutter/material.dart';
+
+Widget? view;
+''',
+    at: <String>["'package:flutter/material.dart'"],
+  );
+
+  Future<void> test_exportOfFlutter() => assertInFile(
+    file: 'widgets.dart',
+    code: "export 'package:flutter/material.dart';\n",
+    at: <String>["'package:flutter/material.dart'"],
+  );
+
+  Future<void> test_aGeneratedFile() => assertInFile(
+    file: 'gen/strings.g.dart',
+    code: "import 'package:flutter/material.dart';\n\nWidget? view;\n",
+  );
+
+  Future<void> test_prefixesAndCombinators() => assertInFile(
+    file: 'tasks/tasks_view.dart',
+    code: '''
+import 'package:fiber_app/fiber_app.dart' as fiber show FiberApp;
+import 'dart:math' hide Random;
+
+export 'package:fiber_app/fiber_app.dart' show FiberApp;
+
+fiber.FiberApp? app;
+double? pi2 = pi;
+''',
+  );
+
+  Future<void> test_conditionalImport() {
+    newFile('$testPackageLibPath/tasks/stub.dart', 'final class Stub {}\n');
+    return assertInFile(
+      file: 'tasks/tasks_view.dart',
+      code: '''
+import 'stub.dart'
+    if (dart.library.io) 'dart:io'
+    if (dart.library.js_interop) 'package:flutter/material.dart';
+
+Object? stub = Stub;
+''',
+      at: <String>["'dart:io'", "'package:flutter/material.dart'"],
+    );
+  }
+
+  Future<void> test_fileUri() => assertInFile(
+    file: 'tasks/tasks_view.dart',
+    code: "import 'file:///package/flutter/lib/material.dart';\n\nWidget? view;\n",
+    at: <String>["'file:///package/flutter/lib/material.dart'"],
+  );
+}

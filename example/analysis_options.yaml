@@ -1,0 +1,10 @@
+analyzer:
+  exclude:
+    - build/**
+
+plugins:
+  fiber_app_lints:
+    path: ..
+    diagnostics:
+      unguarded_notify: true
+      unremoved_listener: true
