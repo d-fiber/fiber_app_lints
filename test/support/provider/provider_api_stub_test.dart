@@ -51,11 +51,12 @@ const _mirroredPrefix = 'package:fiber_app/src/state/';
 /// declares `ProviderDebug`: not mirrored.
 const _notMirroredPrefix = 'package:fiber_app/src/state/debug/';
 
-/// The classes the real package does not export, which the stub still
-/// declares because an exported class uses them: `ProviderMulti`, the base
-/// of `ProviderMulti2` to `ProviderMulti6`, and `LogWriter` of log, the
-/// type of the `log` getter of `ProviderNotifier`.
-const _unexportedSupertypes = {'ProviderMulti', 'LogWriter'};
+/// The classes the stub declares out of the libraries of provider, because
+/// an exported class uses them: `ProviderMulti`, the base of
+/// `ProviderMulti2` to `ProviderMulti6`, which the real package does not
+/// export, and `LogGroups` of log, the type of the `log` getter of
+/// `ProviderNotifier`.
+const _unexportedSupertypes = {'ProviderMulti', 'LogGroups'};
 
 /// Fails when the public API of the real `provider` (classes,
 /// extensions, typedefs and functions it exports, with their constructors,

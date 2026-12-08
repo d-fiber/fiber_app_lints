@@ -97,12 +97,16 @@ class Money {
 const String _provider = '''
 import 'package:flutter/widgets.dart';
 
+sealed class LogGroups {}
+
 abstract class ProviderNotifier<S> {
   ProviderNotifier(this.state);
 
   final S state;
 
   bool get disposed => false;
+
+  LogGroups get log => throw UnimplementedError();
 
   void notifyListeners() {}
 
@@ -305,11 +309,12 @@ abstract class InlineSpan {
 /// A test of one rule of app_lints, with `package:flutter/widgets.dart` and
 /// `package:flutter/material.dart` reduced to the few classes the rules
 /// read, `package:fiber_app/fiber_app.dart` to the `Money` of money
-/// ([_money]), provider ([_provider]), the `NavigatorView` annotation of
-/// navigator and the annotations of the log messages ([_logMessages]),
-/// `package:fiber_log/write.dart` to `log` and its `info`, and the generated
-/// `package:services/gen/services.g.dart` to [_services]. The package
-/// under test depends on `fiber_app`, as an app does.
+/// ([_money]), provider ([_provider], with the `LogGroups` of its `log`),
+/// the `NavigatorView` annotation of navigator and the annotations of the
+/// log messages ([_logMessages]), `package:fiber_log/write.dart` to `log`
+/// and its `info`, and the generated `package:services/gen/services.g.dart`
+/// to [_services]. The package under test depends on `fiber_app`, as an app
+/// does.
 abstract base class AppRuleTest extends AnalysisRuleTest {
   @override
   void setUp() {

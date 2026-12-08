@@ -39,7 +39,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 /// that use it:
 ///
 /// ```dart
-/// part '../../../gen/log/src/features/settings/settings_provider.g.dart';
+/// part '../../../gen/log/settings/settings_provider.g.dart';
 ///
 /// @LogMessages(tag: 'settings')
 /// abstract final class SettingsLogs { ... }

@@ -50,13 +50,15 @@ final class NoSilentCatchTest extends AppRuleTest {
       '''
 import 'package:fiber_app/fiber_app.dart';
 
-final class LogWriter {
-  const LogWriter();
+final class TaskLogs {
+  const TaskLogs();
 
-  void error(String message) {}
+  void notSaved() {}
 }
 
-const LogWriter log = LogWriter();
+extension TaskLogsExtension on LogGroups {
+  TaskLogs get tasks => const TaskLogs();
+}
 
 final class TasksState {
   String? error;
@@ -93,7 +95,12 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 
   Future<void> test_logged() => assertInFile(
     file: 'tasks/tasks_provider.dart',
-    code: _provider("catch (_) {\n      log.error('Not saved.');\n    }"),
+    code: _provider('catch (_) {\n      log.tasks.notSaved();\n    }'),
+  );
+
+  Future<void> test_loggedThroughThis() => assertInFile(
+    file: 'tasks/tasks_provider.dart',
+    code: _provider('catch (_) {\n      this.log.tasks.notSaved();\n    }'),
   );
 
   Future<void> test_inTheState() => assertInFile(
@@ -194,13 +201,15 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     code: '''
 import 'package:fiber_app/fiber_app.dart';
 
-final class LogWriter {
-  const LogWriter();
+final class TaskLogs {
+  const TaskLogs();
 
-  void error(String message) {}
+  void notSaved() {}
 }
 
-const LogWriter log = LogWriter();
+extension TaskLogsExtension on LogGroups {
+  TaskLogs get tasks => const TaskLogs();
+}
 
 final class TasksState {
   String? error;
@@ -219,7 +228,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     }
   }
 
-  void _fail(Object error) => log.error('Not saved.');
+  void _fail(Object error) => log.tasks.notSaved();
 }
 
 extension on TasksState {

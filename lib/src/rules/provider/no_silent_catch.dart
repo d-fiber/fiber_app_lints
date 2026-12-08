@@ -39,7 +39,8 @@ import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a `catch` of a provider that neither logs the error with
-/// `log`, nor writes it in the state, nor throws again.
+/// `log`, through one of its groups of messages, nor writes it in the
+/// state, nor throws again.
 ///
 /// A silent `catch` hides the failure from the user and from the logs: the
 /// screen looks fine while nothing happened. Logged, the failure is found
@@ -58,7 +59,7 @@ import 'package:path/path.dart' as p;
 /// try {
 ///   await _tasks.add(title: title, cost: cost);
 /// } on TaskException catch (error) {
-///   log.error(message: 'Task not added.', error: error);
+///   log.tasks.notAdded(error: error);
 ///   state._error = AddTaskError.notSaved;
 ///   notifyListeners();
 /// }
@@ -222,9 +223,13 @@ final class _Handled extends RecursiveAstVisitor<void> {
   @override
   void visitThrowExpression(ThrowExpression node) => isHandled = true;
 
+  /// Whether [target] is `log`, or a group of it such as `log.tasks`.
   static bool _isLog(Expression target) => switch (target) {
     SimpleIdentifier(:final name) => name == 'log',
-    PrefixedIdentifier(:final identifier) => identifier.name == 'log',
+    PrefixedIdentifier(:final prefix, :final identifier) =>
+      identifier.name == 'log' || prefix.name == 'log',
+    PropertyAccess(:final target?, :final propertyName) =>
+      propertyName.name == 'log' || _isLog(target),
     PropertyAccess(:final propertyName) => propertyName.name == 'log',
     _ => false,
   };

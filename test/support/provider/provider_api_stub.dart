@@ -37,18 +37,10 @@ import 'dart:async';
 
 import 'flutter.dart';
 
-// package:fiber_log/write.dart, the writer behind the log getter
+// package:fiber_log/write.dart, the type of the log getter: it has no member,
+// only the getters the builder writes for the groups of log messages
 
-final class LogWriter {
-  const LogWriter();
-
-  void trace({required String message, Object? tag, Map<String, Object?>? data}) {}
-  void debug({required String message, Object? tag, Map<String, Object?>? data}) {}
-  void info({required String message, Object? tag, Map<String, Object?>? data}) {}
-  void warning({required String message, Object? error, StackTrace? stackTrace, Object? tag, Map<String, Object?>? data}) {}
-  void error({required String message, Object? error, StackTrace? stackTrace, Object? tag, Map<String, Object?>? data}) {}
-  void fatal({required String message, Object? error, StackTrace? stackTrace, Object? tag, Map<String, Object?>? data}) {}
-}
+sealed class LogGroups {}
 
 // lib/src/scope/ (create.dart, provider.dart, provider_read.dart)
 
@@ -312,7 +304,7 @@ abstract class ProviderNotifier<T> with ChangeNotifier {
 
   bool get disposed => _disposed;
 
-  LogWriter get log => const LogWriter();
+  LogGroups get log => throw UnimplementedError();
 
   @override
   void notifyListeners() {}
