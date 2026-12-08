@@ -105,7 +105,8 @@ final class FormattedValue {
         _ => null,
       };
     }
-    return element.name == 'Money' && library.startsWith('package:fiber_money/')
+    return element.name == 'Money' &&
+            library.startsWith('package:fiber_app/src/money/')
         ? money
         : null;
   }

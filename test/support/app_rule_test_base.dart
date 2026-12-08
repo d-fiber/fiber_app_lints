@@ -292,12 +292,12 @@ abstract class InlineSpan {
 
 /// A test of one rule of app_lints, with `package:flutter/widgets.dart` and
 /// `package:flutter/material.dart` reduced to the few classes the rules
-/// read, `package:fiber_money/money.dart` to [_money], provider (exported
-/// by `package:fiber_app/fiber_app.dart`) to [_provider], navigator (exported
-/// by it too) to its `NavigatorView` annotation, `package:fiber_logan/write.dart` to `logan`
-/// and its `info`, and the generated
-/// `package:services/gen/services.g.dart` to [_services]. The package under
-/// test depends on `fiber_app`, as an app does.
+/// read, `package:fiber_app/fiber_app.dart` to the `Money` of money
+/// ([_money]), provider ([_provider]) and the `NavigatorView` annotation of
+/// navigator, `package:fiber_logan/write.dart` to `logan` and its `info`,
+/// and the generated `package:services/gen/services.g.dart` to
+/// [_services]. The package under test depends on `fiber_app`, as an app
+/// does.
 abstract base class AppRuleTest extends AnalysisRuleTest {
   @override
   void setUp() {
@@ -323,8 +323,8 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
             "export 'src/material/page.dart';\n"
             "export 'src/material/dialog.dart';\n",
       );
-    newPackage('fiber_money').addFile('lib/money.dart', _money);
     newPackage('fiber_app')
+      ..addFile('lib/src/money/money/money.dart', _money)
       ..addFile('lib/src/provider/provider.dart', _provider)
       ..addFile(
         'lib/src/navigator/navigator_view.dart',
@@ -334,7 +334,8 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
       )
       ..addFile(
         'lib/fiber_app.dart',
-        "export 'src/navigator/navigator_view.dart';\n"
+        "export 'src/money/money/money.dart';\n"
+            "export 'src/navigator/navigator_view.dart';\n"
             "export 'src/provider/provider.dart';\n",
       );
     newPackage('fiber_logan').addFile(

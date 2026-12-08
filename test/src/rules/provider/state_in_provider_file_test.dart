@@ -95,7 +95,6 @@ final class CountProvider extends ProviderNotifier<Duration> {
   Future<void> test_stateOfAnotherPackage() => assertInFile(
     file: 'price_provider.dart',
     code: '''
-import 'package:fiber_money/money.dart';
 import 'package:fiber_app/fiber_app.dart';
 
 final class PriceProvider extends ProviderNotifier<Money> {

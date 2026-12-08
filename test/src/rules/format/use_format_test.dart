@@ -68,7 +68,7 @@ final class UseFormatTest extends AppRuleTest {
     const text = r"'${price.amount} €'";
     const code =
         '''
-import 'package:fiber_money/money.dart';
+import 'package:fiber_app/fiber_app.dart';
 
 String label(Money price) => $text;
 ''';
@@ -88,7 +88,7 @@ String label(Money price) => $text;
     const text = r"'Total: $price'";
     const code =
         '''
-import 'package:fiber_money/money.dart';
+import 'package:fiber_app/fiber_app.dart';
 
 String label(Money price) => $text;
 ''';
@@ -200,7 +200,7 @@ String label(DateTime date) => $text;
     const amount = 'price.amount.toString()';
     const code =
         '''
-import 'package:fiber_money/money.dart';
+import 'package:fiber_app/fiber_app.dart';
 $_sdk
 String day(DateTime date) => $date;
 String amount(Money price) => $amount;

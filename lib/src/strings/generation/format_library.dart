@@ -32,19 +32,16 @@
 /// generated `Language`.
 ///
 /// It depends on what the package of the generated file depends on, so the
-/// file always compiles: `fiber_app` re-exports `format`, `fiber_format` is
-/// `format` itself, and without either, `Language` implements nothing.
+/// file always compiles: `fiber_app` holds `format`, and without it,
+/// `Language` implements nothing.
 ///
 /// ```dart
 /// FormatLibrary.ofDependencies(['flutter', 'fiber_app']); // FormatLibrary.fiberApp
 /// FormatLibrary.ofDependencies(['flutter']);              // FormatLibrary.none
 /// ```
 enum FormatLibrary {
-  /// The package depends on `fiber_app`, which re-exports `format`.
+  /// The package depends on `fiber_app`, which exports `format`.
   fiberApp(package: 'fiber_app', uri: 'package:fiber_app/fiber_app.dart'),
-
-  /// The package depends on `fiber_format` itself.
-  fiberFormat(package: 'fiber_format', uri: 'package:fiber_format/format.dart'),
 
   /// The package sees no `format`: `Language` implements nothing.
   none(package: '', uri: '');
@@ -58,8 +55,7 @@ enum FormatLibrary {
   const FormatLibrary({required this.package, required this.uri});
 
   /// The library a package reaches `format` through, given the names of
-  /// its [dependencies]: `fiber_app` first, since an app built on it
-  /// depends on nothing else.
+  /// its [dependencies].
   static FormatLibrary ofDependencies(Iterable<String> dependencies) {
     final names = dependencies.toSet();
     for (final library in values) {

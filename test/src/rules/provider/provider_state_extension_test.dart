@@ -143,7 +143,7 @@ extension CounterStateExtension on CounterState {
   Future<void> test_extensionOfAStateOfAnotherPackage() => assertInFile(
     file: 'price_view.dart',
     code: '''
-import 'package:fiber_money/money.dart';
+import 'package:fiber_app/fiber_app.dart';
 
 extension on Money {
   bool get isFree => minorUnits == 0;
