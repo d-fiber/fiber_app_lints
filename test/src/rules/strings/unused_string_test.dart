@@ -49,7 +49,7 @@ final class UnusedStringTest extends AppRuleTest {
   }
 
   void _csv(String rows) => newFile(
-    '$testPackageLibPath/src/common/strings.csv',
+    '$testPackageLibPath/src/common/strings/strings.csv',
     'group;id;en;fr\n$rows',
   );
 
@@ -105,7 +105,7 @@ final class UnusedStringTest extends AppRuleTest {
 
   Future<void> test_aCsvWithAMistake() {
     newFile(
-      '$testPackageLibPath/src/common/strings.csv',
+      '$testPackageLibPath/src/common/strings/strings.csv',
       'group;id;en\ntasks;title;Tasks\ntasks;title;Again\n',
     );
     return assertInFile(file: 'main.dart', code: _main);

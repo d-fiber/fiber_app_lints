@@ -36,8 +36,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/strings/app_strings.dart';
 
-/// A warning on a row of `lib/src/common/strings.csv` that no file of
-/// `lib/` reads.
+/// A warning on a row of `lib/src/common/strings/strings.csv` that no file
+/// of `lib/` reads.
 ///
 /// The analyzer reads Dart files only, so the warning shows on
 /// `lib/main.dart`, one for each unused row, with its line in the CSV
@@ -54,7 +54,8 @@ final class UnusedString extends AnalysisRule {
   /// The diagnostic: `{0}` is the chain, `{1}` its line in the CSV file.
   static const LintCode code = LintCode(
     'unused_string',
-    '{0} is read by no file of lib/ (line {1} of lib/src/common/strings.csv).',
+    '{0} is read by no file of lib/ '
+        '(line {1} of lib/src/common/strings/strings.csv).',
     correctionMessage:
         'Remove its row, with the quick fix or fiber strings clean, or use it.',
     severity: DiagnosticSeverity.WARNING,

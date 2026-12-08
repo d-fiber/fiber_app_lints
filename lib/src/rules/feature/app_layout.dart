@@ -35,6 +35,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
+import 'package:fiber_app_lints/src/strings/location/strings_location.dart';
 import 'package:path/path.dart' as p;
 
 /// An error on a file of an app out of its place. Every app has the same
@@ -42,20 +43,22 @@ import 'package:path/path.dart' as p;
 ///
 /// ```text
 /// lib/
-///   gen/                  what the generators write
+///   gen/                          what the generators write
 ///   src/
-///     common/strings.csv  the texts, and what the screens share
-///     common/extensions/  the extensions the screens share
-///     features/           one folder for each screen
-///   main.dart             the start, and the app on its router
+///     common/                     what the screens share
+///       extensions/               the extensions the screens share
+///       strings/strings.csv       the texts
+///     features/                   one folder for each screen
+///   main.dart                     the start, and the app on its router
 /// ```
 ///
 /// A view or a provider lives in a folder of `lib/src/features/`, any
 /// other file of `lib/` in one of those places, and the CSV file of the
-/// texts in `lib/src/common/strings.csv`, never anywhere else. Every app is
-/// then read the same way, and the commands of Fiber find what they
-/// generate from. A package without `lib/main.dart` is not an app, and is
-/// not read.
+/// texts in `lib/src/common/strings/strings.csv`, never anywhere else. Every
+/// app is then read the same way, and the commands of Fiber find what they
+/// generate from. A CSV file still at `lib/src/common/strings.csv`, where
+/// apps kept it before, is reported with the `git mv` that moves it. A
+/// package without `lib/main.dart` is not an app, and is not read.
 final class AppLayout extends AnalysisRule {
   /// The diagnostic: `{0}` is what is out of place, `{1}` where it goes.
   static const LintCode code = LintCode(
@@ -78,7 +81,15 @@ final class AppLayout extends AnalysisRule {
   static const String main = 'lib/main.dart';
 
   /// The CSV file of the texts, from the package.
-  static const String strings = 'lib/src/common/strings.csv';
+  static const String strings = StringsLocation.path;
+
+  /// Where an app kept the CSV file of the texts before, from the package.
+  static const String formerStrings = StringsLocation.formerPath;
+
+  /// Where the CSV file at [formerStrings] goes, with the command that
+  /// moves it.
+  static const String formerStringsPlace =
+      '$strings, from the app folder: ${StringsLocation.move}';
 
   /// The folders of a package where a CSV file is looked for.
   static const List<String> _searched = <String>['lib', 'assets'];
@@ -89,7 +100,8 @@ final class AppLayout extends AnalysisRule {
         name: 'app_layout',
         description:
             'An app keeps lib/main.dart, lib/gen/, lib/src/common/ and '
-            'lib/src/features/, and its texts in lib/src/common/strings.csv.',
+            'lib/src/features/, and its texts in '
+            'lib/src/common/strings/strings.csv.',
       );
 
   @override
@@ -200,11 +212,18 @@ final class _Visitor extends SimpleAstVisitor<void> {
       report(<Object>[relative, place]);
     }
     if (relative != AppLayout.main) return;
-    if (!_fileOf(package: package, relative: AppLayout.strings).exists) {
+    final misplaced = AppLayout.misplacedCsvOf(package);
+    if (!_fileOf(package: package, relative: AppLayout.strings).exists &&
+        !misplaced.contains(AppLayout.formerStrings)) {
       report(<Object>['The CSV file of the texts', AppLayout.strings]);
     }
-    for (final csv in AppLayout.misplacedCsvOf(package)) {
-      report(<Object>[csv, AppLayout.strings]);
+    for (final csv in misplaced) {
+      report(<Object>[
+        csv,
+        csv == AppLayout.formerStrings
+            ? AppLayout.formerStringsPlace
+            : AppLayout.strings,
+      ]);
     }
   }
 

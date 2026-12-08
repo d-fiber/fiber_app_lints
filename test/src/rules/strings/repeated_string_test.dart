@@ -56,7 +56,7 @@ final class RepeatedStringTest extends AppRuleTest {
   }
 
   void _csv(String rows) => newFile(
-    '$testPackageLibPath/src/common/strings.csv',
+    '$testPackageLibPath/src/common/strings/strings.csv',
     'group;id;en;fr\n$rows',
   );
 

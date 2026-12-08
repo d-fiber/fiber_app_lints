@@ -30,13 +30,14 @@
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/strings/generation/strings_file.dart';
+import 'package:fiber_app_lints/src/strings/location/strings_location.dart';
 import 'package:fiber_app_lints/src/strings/sharing/repeated_string.dart';
 import 'package:fiber_app_lints/src/strings/table/keys/string_key.dart';
 import 'package:fiber_app_lints/src/strings/table/string_table.dart';
 import 'package:fiber_app_lints/src/strings/usage/string_usages.dart';
 
-/// The texts of an app: its CSV file at `lib/src/common/strings.csv`, and
-/// the Dart files that read them.
+/// The texts of an app: its CSV file at `lib/src/common/strings/strings.csv`,
+/// and the Dart files that read them.
 ///
 /// The rules of the texts and their quick fixes share it, so they agree on
 /// what is unused or repeated, and write the CSV file and
@@ -48,7 +49,7 @@ import 'package:fiber_app_lints/src/strings/usage/string_usages.dart';
 /// ```
 final class AppStrings {
   /// The CSV file of the texts, from the package.
-  static const String csvPath = 'lib/src/common/strings.csv';
+  static const String csvPath = StringsLocation.path;
 
   /// The generated getters, from the package.
   static const String generatedPath = 'lib/gen/strings.g.dart';

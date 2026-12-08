@@ -53,7 +53,7 @@ const String _stub =
 
 @reflectiveTest
 final class MoveToCommonTest extends AppRuleTest {
-  String get _csvPath => '$testPackageLibPath/src/common/strings.csv';
+  String get _csvPath => '$testPackageLibPath/src/common/strings/strings.csv';
 
   @override
   void setUp() {
@@ -141,7 +141,7 @@ final class MoveToCommonTest extends AppRuleTest {
 
 @reflectiveTest
 final class RemoveUnusedStringTest extends AppRuleTest {
-  String get _csvPath => '$testPackageLibPath/src/common/strings.csv';
+  String get _csvPath => '$testPackageLibPath/src/common/strings/strings.csv';
 
   @override
   void setUp() {

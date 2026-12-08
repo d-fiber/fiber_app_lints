@@ -37,8 +37,8 @@ import 'package:fiber_app_lints/src/analysis/text/displayed_text.dart';
 import 'package:fiber_app_lints/src/analysis/text/written_text.dart';
 
 /// A warning on a text shown to the user and written in the code: every
-/// text comes from `lib/src/common/strings.csv`, through the generated class `S`,
-/// even when the app has one language.
+/// text comes from `lib/src/common/strings/strings.csv`, through the
+/// generated class `S`, even when the app has one language.
 ///
 /// The texts then live in one file, ready for a second language, and the
 /// same words are written once.
@@ -62,8 +62,8 @@ final class NoHardcodedText extends AnalysisRule {
     'no_hardcoded_text',
     "'{0}' is shown to the user but written in the code.",
     correctionMessage:
-        'Add a row group;id;text to lib/src/common/strings.csv, run fiber strings, '
-        'then use S.<group>.<id>.',
+        'Add a row group;id;text to lib/src/common/strings/strings.csv, run '
+        'fiber strings, then use S.<group>.<id>.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -72,8 +72,8 @@ final class NoHardcodedText extends AnalysisRule {
     : super(
         name: 'no_hardcoded_text',
         description:
-            'A text shown to the user comes from lib/src/common/strings.csv, through '
-            'the class S.',
+            'A text shown to the user comes from '
+            'lib/src/common/strings/strings.csv, through the class S.',
       );
 
   @override
