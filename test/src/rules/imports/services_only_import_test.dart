@@ -47,8 +47,6 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
       ..addFile('lib/write.dart', 'const int logan = 0;\n');
     newPackage('fiber_database')
         .addFile('lib/database.dart', 'final class Database {}\n');
-    newPackage('fiber_preferences')
-        .addFile('lib/preferences.dart', 'final class Preferences {}\n');
     newPackage('fiber_analytika_d')
         .addFile('lib/analytika_d.dart', 'final class AnalytikaDaos {}\n');
     newPackage('fiber_analytika')
@@ -61,7 +59,11 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
     newPackage('fiber_services')
         .addFile('lib/fiber_services.dart', 'final class FiberServices {}\n');
     newPackage('fiber_service_core')
-        .addFile('lib/service_core.dart', 'final class Daemon {}\n');
+      ..addFile('lib/service_core.dart', 'final class Daemon {}\n')
+      ..addFile(
+        'lib/src/preferences/preferences.dart',
+        'final class Preferences {}\n',
+      );
     super.setUp();
   }
 
@@ -132,13 +134,13 @@ Database? read;
   Future<void> test_preferencesAreOfTheServices() async {
     // Arrange
     const code = '''
-import 'package:fiber_preferences/preferences.dart';
+import 'package:fiber_service_core/src/preferences/preferences.dart';
 
 Preferences? read;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 44)]);
+    await assertDiagnostics(code, [lint(7, 61)]);
   }
 
   Future<void> test_dataOfAnalytikaIsOfTheServices() async {
