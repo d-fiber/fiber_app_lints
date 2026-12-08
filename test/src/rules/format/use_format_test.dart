@@ -119,7 +119,7 @@ void synced(DateTime date, Duration duration) {
 ''';
     const text = r"'${date.day}/${date.month}'";
     const code =
-        "import 'package:fiber_logan/write.dart';\n"
+        "import 'package:fiber_log/write.dart';\n"
         '$_sdk${logs}String label(DateTime date) => $text;\n';
 
     // Assert

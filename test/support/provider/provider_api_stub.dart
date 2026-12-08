@@ -37,7 +37,7 @@ import 'dart:async';
 
 import 'flutter.dart';
 
-// package:fiber_logan/write.dart, the writer behind the logan getter
+// package:fiber_log/write.dart, the writer behind the logan getter
 
 final class LogWriter {
   const LogWriter();

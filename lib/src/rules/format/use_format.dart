@@ -160,6 +160,6 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final owner = method?.enclosingElement;
     return owner is ClassElement &&
         owner.name == 'LogWriter' &&
-        owner.library.uri.toString().startsWith('package:fiber_logan/');
+        owner.library.uri.toString().startsWith('package:fiber_log/');
   }
 }
