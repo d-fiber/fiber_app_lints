@@ -105,7 +105,6 @@ const Set<String> _servicesPackages = {
   'fiber_jobs',
   'fiber_logan',
   'fiber_preferences',
-  'fiber_preferences_d',
   'fiber_service_core',
 };
 

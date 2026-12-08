@@ -9,6 +9,7 @@
 - `services_only_import` also reports the libraries of `fiber_analytika`, which keeps, reads and deletes the analytics: an app gets the part it may use from `fiber_app`. `fiber_analytika_capture`, the capture of the app, is not reported.
 - `services_only_import` also reports the libraries of `fiber_logan_d`, the tables of the logs, which only logan reads.
 - The registrations that `unremoved_listener` matches use `Parity` of `fiber_parity`; what the rule reports is unchanged.
+- `services_only_import` no longer lists `fiber_preferences_d`, merged back into `fiber_preferences`, which it still reports.
 
 ## 1.0.0
 
