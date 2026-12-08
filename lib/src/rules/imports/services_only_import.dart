@@ -37,8 +37,10 @@ import 'package:analyzer/error/error.dart';
 /// A warning on an app that imports a library meant for its services
 /// package, such as `package:fiber_logan/logan.dart`.
 ///
-/// An app only writes logs; starting, reading, sending and clearing them
-/// belongs to the services package. The same goes for the analytics:
+/// An app only writes logs, from its providers, with the `logan` getter of
+/// `ProviderNotifier`: every library of logan is reported, the writing one
+/// included, so that a view or a helper cannot log on its own. Starting,
+/// reading, sending and clearing the logs belongs to the services package. The same goes for the analytics:
 /// `fiber_analytika_services` reads, sends and deletes them, holds the
 /// consent and records the custom events, and
 /// `fiber_analytika_foundation` holds their tables, so every library of
@@ -70,7 +72,7 @@ final class ServicesOnlyImport extends AnalysisRule {
   static const LintCode code = LintCode(
     'services_only_import',
     "'{0}' belongs to the services side: the app reads it through its "
-        'services package, and writes logs with package:fiber_app/fiber_app.dart.',
+        'services package, and writes logs from a provider, with its logan getter.',
     correctionMessage:
         'Import package:fiber_app/fiber_app.dart, or move this code to the '
         'services package.',
@@ -111,13 +113,10 @@ const Set<String> _servicesPackages = {
   'fiber_network_media_services',
 };
 
-/// The libraries of [_servicesPackages] that an app may import.
-const Set<String> _appLibraries = {'package:fiber_logan/write.dart'};
-
 /// Whether [uri] is a library of the services side that an app must not
 /// import.
 bool _isServicesOnly(String uri) {
-  if (_appLibraries.contains(uri) || !uri.startsWith('package:')) return false;
+  if (!uri.startsWith('package:')) return false;
   final package = uri.substring('package:'.length).split('/').first;
   return _servicesPackages.contains(package);
 }

@@ -112,7 +112,7 @@ const int written = logan;
 ''';
 
     // Assert
-    await assertNoDiagnostics(code);
+    await assertDiagnostics(code, [lint(7, 32)]);
   }
 
   Future<void> test_otherLibraries() async {
