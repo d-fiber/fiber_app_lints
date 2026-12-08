@@ -44,9 +44,12 @@ import 'package:analyzer/error/error.dart';
 /// app gets only the capture of the analytics, which `fiber_app` holds,
 /// from `package:fiber_app/fiber_app.dart`. A provider that wants an event
 /// recorded calls a service, which writes it with its `analytika` getter.
-/// The device, read by the native code of `fiber_services`, is read by
-/// the services alone, through the `daemon` getter of `ServiceImpl`: a
-/// screen gets what it shows of it from a service. Those libraries are
+/// What the app keeps of the media of the network is listed, counted and
+/// cleared by `fiber_network_media_services`, so a screen that shows the
+/// size of the cache gets it from a service. The device, read by the
+/// native code of `fiber_services`, is read by the services alone,
+/// through the `daemon` getter of `ServiceImpl`: a screen gets what it
+/// shows of it from a service. Those libraries are
 /// still reachable from the app, so without this rule nothing stops a
 /// screen from reading the logs of the user, or the device, directly.
 ///
@@ -103,6 +106,7 @@ const Set<String> _servicesPackages = {
   'fiber_analytika_d',
   'fiber_database',
   'fiber_logan',
+  'fiber_network_media_services',
 };
 
 /// The libraries of [_servicesPackages] that an app may import.

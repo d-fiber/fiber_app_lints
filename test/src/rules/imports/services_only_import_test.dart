@@ -49,6 +49,10 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
         .addFile('lib/database.dart', 'final class Database {}\n');
     newPackage('fiber_analytika_d')
         .addFile('lib/analytika_d.dart', 'final class AnalytikaDaos {}\n');
+    newPackage('fiber_network_media_services').addFile(
+      'lib/network_media_services.dart',
+      'final class NetworkMediaStore {}\n',
+    );
     newPackage('fiber_analytika')
       ..addFile('lib/recording.dart', 'final class AnalytikaRecording {}\n')
       ..addFile('lib/analytika.dart', 'final class Analytika {}\n')
@@ -152,6 +156,18 @@ AnalytikaDaos? daos;
 
     // Assert
     await assertDiagnostics(code, [lint(7, 44)]);
+  }
+
+  Future<void> test_storedMediaAreOfTheServices() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_network_media_services/network_media_services.dart';
+
+NetworkMediaStore? store;
+''';
+
+    // Assert
+    await assertDiagnostics(code, [lint(7, 66)]);
   }
 
   Future<void> test_analytikaIsOfTheServices() async {
