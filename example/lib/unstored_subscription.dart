@@ -30,15 +30,10 @@
 import 'package:app_lints_example/counter_state.dart';
 import 'package:fiber_app/fiber_app.dart';
 
-/// `unstored_subscription`: a subscription never cancelled keeps the view
-/// model listening after its screen is closed. The quick fix adds
-/// `.store(this)`, which cancels it on dispose.
 final class UnstoredSubscriptionDemo extends ProviderNotifier<CounterState> {
   final Stream<void> _ticks = Stream<void>.periodic(const Duration(seconds: 1));
 
-  /// A view model fed by two tickers.
   UnstoredSubscriptionDemo() : super(CounterState()) {
-    // expect: unstored_subscription
     _ticks.listen((_) => _onTick());
     _ticks.listen((_) => _onTick()).store(this);
   }

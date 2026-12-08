@@ -27,11 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The state shared by the demos: mutable, like every provider state.
 final class CounterState {
-  /// The current count.
   int count = 0;
 
-  /// The name shown next to the count.
   String name = 'Taps';
 }

@@ -30,22 +30,16 @@
 import 'package:app_lints_example/counter_state.dart';
 import 'package:fiber_app/fiber_app.dart';
 
-/// `unguarded_notify` (opt-in): a setter that notifies even when the value
-/// did not change. The quick fix returns first when the value is the same.
 final class UnguardedNotifyDemo extends ProviderNotifier<CounterState> {
-  /// A view model at zero.
   UnguardedNotifyDemo() : super(CounterState());
 
-  /// The current count.
   int get count => state.count;
 
   set count(int value) {
     state.count = value;
-    // expect: unguarded_notify
     notifyListeners();
   }
 
-  /// The name shown next to the count.
   String get name => state.name;
 
   set name(String value) {

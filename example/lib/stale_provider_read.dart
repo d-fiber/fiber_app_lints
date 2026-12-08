@@ -30,10 +30,7 @@
 import 'package:app_lints_example/provider_counter.dart';
 import 'package:fiber_app/fiber_app.dart';
 
-/// `stale_provider_read`: the builder of [Provider] runs once, so a state read
-/// there never updates. Read it inside a [ProviderBuilder].
 final class StaleProviderReadDemo extends StatelessWidget {
-  /// The demo.
   const StaleProviderReadDemo({super.key});
 
   @override
@@ -42,7 +39,6 @@ final class StaleProviderReadDemo extends StatelessWidget {
       create: (_) => ProviderCounter(),
       builder: (context, provider, child) => Column(
         children: [
-          // expect: stale_provider_read
           Text('${provider.state.count}'),
           ProviderBuilder<ProviderCounter>(
             select: (counter) => counter.state.count,

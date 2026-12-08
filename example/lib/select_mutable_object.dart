@@ -30,11 +30,7 @@
 import 'package:app_lints_example/provider_counter.dart';
 import 'package:fiber_app/fiber_app.dart';
 
-/// `select_mutable_object`: the `select` returns the mutable state, the
-/// same instance before and after a change, so the builder never rebuilds.
-/// Select the fields the builder shows.
 final class SelectMutableObjectDemo extends StatelessWidget {
-  /// The demo.
   const SelectMutableObjectDemo({super.key});
 
   @override
@@ -42,7 +38,6 @@ final class SelectMutableObjectDemo extends StatelessWidget {
     return Column(
       children: [
         ProviderBuilder<ProviderCounter>(
-          // expect: select_mutable_object
           select: (counter) => counter.state,
           builder: (counter) => Text('${counter.state.count}'),
         ),

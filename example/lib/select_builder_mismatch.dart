@@ -30,11 +30,7 @@
 import 'package:app_lints_example/provider_counter.dart';
 import 'package:fiber_app/fiber_app.dart';
 
-/// `select_builder_mismatch`: the builder reads a value its `select` does
-/// not return, so it does not rebuild when that value changes alone. The
-/// quick fix adds it to the `select`.
 final class SelectBuilderMismatchDemo extends StatelessWidget {
-  /// The demo.
   const SelectBuilderMismatchDemo({super.key});
 
   @override
@@ -43,7 +39,6 @@ final class SelectBuilderMismatchDemo extends StatelessWidget {
       children: [
         ProviderBuilder<ProviderCounter>(
           select: (counter) => counter.state.count,
-          // expect: select_builder_mismatch
           builder: (counter) =>
               Text('${counter.state.name}: ${counter.state.count}'),
         ),

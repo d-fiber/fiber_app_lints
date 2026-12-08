@@ -31,20 +31,13 @@ import 'package:app_lints_example/counter_state.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:flutter/foundation.dart';
 
-/// `unremoved_listener` (opt-in): a listener added to another notifier and
-/// never removed keeps this view model alive after its dispose. Remove it
-/// in `dispose`.
 final class UnremovedListenerDemo extends ProviderNotifier<CounterState> {
-  /// The name to follow.
   final ValueListenable<String> name;
 
-  /// The count to follow.
   final ValueListenable<int> count;
 
-  /// A view model that follows [name] and [count].
   UnremovedListenerDemo({required this.name, required this.count})
     : super(CounterState()) {
-    // expect: unremoved_listener
     name.addListener(_onChange);
     count.addListener(_onChange);
   }

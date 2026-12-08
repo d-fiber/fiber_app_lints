@@ -20,4 +20,4 @@ dart pub get
 dart test
 ```
 
-The [example](example/README.md) loads the plugin for real. `dart analyze` there reports one diagnostic per rule about provider.
+The [example](example) loads the plugin for real. `flutter pub get`, then `dart analyze` there reports one diagnostic per rule about provider.

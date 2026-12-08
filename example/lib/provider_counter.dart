@@ -30,12 +30,9 @@
 import 'package:app_lints_example/counter_state.dart';
 import 'package:fiber_app/fiber_app.dart';
 
-/// The view model shared by the widget demos.
 final class ProviderCounter extends ProviderNotifier<CounterState> {
-  /// A view model at zero.
   ProviderCounter() : super(CounterState());
 
-  /// Adds one to the count.
   void increment() {
     state.count++;
     notifyListeners();

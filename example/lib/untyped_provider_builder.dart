@@ -30,17 +30,13 @@
 import 'package:app_lints_example/provider_counter.dart';
 import 'package:fiber_app/fiber_app.dart';
 
-/// `untyped_provider_builder`: without a type argument, the builder looks for
-/// a plain `ChangeNotifier` and fails at runtime. Give the view model type.
 final class UntypedProviderBuilderDemo extends StatelessWidget {
-  /// The demo.
   const UntypedProviderBuilderDemo({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // expect: untyped_provider_builder
         ProviderBuilder(builder: (counter) => const Text('Counter')),
         ProviderBuilder<ProviderCounter>(
           builder: (counter) => const Text('Counter'),

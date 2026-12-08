@@ -30,18 +30,13 @@
 import 'package:app_lints_example/provider_counter.dart';
 import 'package:fiber_app/fiber_app.dart';
 
-/// `prefer_provider_select`: a builder without `select` rebuilds on every
-/// notify, even when what it shows did not change. The quick fix adds the
-/// `select`.
 final class PreferProviderSelectDemo extends StatelessWidget {
-  /// The demo.
   const PreferProviderSelectDemo({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // expect: prefer_provider_select
         ProviderBuilder<ProviderCounter>(
           builder: (counter) => Text(counter.state.name),
         ),
