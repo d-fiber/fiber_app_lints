@@ -126,6 +126,65 @@ void synced(DateTime date, Duration duration) {
     await assertDiagnostics(code, [lint(code.lastIndexOf(text), text.length)]);
   }
 
+  Future<void> test_inALogGroupMessage() async {
+    // Arrange
+    const logs = r'''
+@LogMessages(tag: 'sync')
+abstract final class SyncLogs {
+  @InfoLog('Synced on {day}.')
+  void done({required String day});
+}
+
+final class _SyncLogs implements SyncLogs {
+  const _SyncLogs();
+
+  @override
+  void done({required String day}) {}
+}
+
+extension SyncLogsExtension on LogGroups {
+  SyncLogs get sync => const _SyncLogs();
+}
+
+final class SyncProvider extends ProviderNotifier<int> {
+  SyncProvider() : super(0);
+
+  void synced(DateTime date) {
+    log.sync.done(day: '${date.day}/${date.month}');
+  }
+}
+''';
+    const text = r"'${date.day}/${date.month}'";
+    const code =
+        "import 'package:fiber_app/fiber_app.dart';\n"
+        '$_sdk${logs}String label(DateTime date) => $text;\n';
+
+    // Assert
+    await assertDiagnostics(code, [lint(code.lastIndexOf(text), text.length)]);
+  }
+
+  Future<void> test_inAMethodOfAnotherAnnotatedClass() async {
+    // Arrange
+    const others = r'''
+final class Messages {
+  const Messages({required String tag});
+}
+
+@Messages(tag: 'sync')
+abstract final class SyncTexts {
+  String done({required String day});
+}
+
+String synced(SyncTexts texts, DateTime date) =>
+    texts.done(day: '${date.day}');
+''';
+    const text = r"'${date.day}'";
+    const code = '$_sdk$others';
+
+    // Assert
+    await assertDiagnostics(code, [lint(code.lastIndexOf(text), text.length)]);
+  }
+
   Future<void> test_duration() async {
     // Arrange
     const text = r"'${duration.inMinutes} min'";

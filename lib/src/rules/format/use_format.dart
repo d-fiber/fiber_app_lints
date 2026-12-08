@@ -56,10 +56,19 @@ import 'package:fiber_app_lints/src/analysis/format/formatted_value.dart';
 /// ```
 ///
 /// A log is read by the developer, not the user, so what a `log` call
-/// writes stays as it is:
+/// writes stays as it is, whether a message of a `@LogMessages` group or,
+/// in a service, `log.info`:
 ///
 /// ```dart
-/// log.info(message: 'Synced at ${date.toIso8601String()}.');
+/// log.sync.done(at: date.toIso8601String());
+/// ```
+///
+/// A message can also take the value itself, such as a `DateTime`, as a
+/// typed parameter: the entry then keeps it in its data, in UTC, with no
+/// formatting at the call site:
+///
+/// ```dart
+/// log.sync.done(at: date);
 /// ```
 final class UseFormat extends AnalysisRule {
   /// The diagnostic: `{0}` is the kind of value, `{1}` the formatter.
@@ -144,11 +153,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
   }
 
   /// Whether [node] is a part of what a `log` call writes, such as
-  /// `log.info(message: '...')`: a log is for the developer.
+  /// `log.sync.done(at: '...')` or `log.info(message: '...')`: a log is for
+  /// the developer.
   static bool _isLogged(AstNode node) {
     for (var parent = node.parent; parent != null; parent = parent.parent) {
-      if (parent is MethodInvocation &&
-          _isLogWriter(parent.methodName.element)) {
+      if (parent is MethodInvocation && _isLog(parent.methodName.element)) {
         return true;
       }
       if (parent is FunctionBody || parent is Declaration) return false;
@@ -156,10 +165,28 @@ final class _Visitor extends SimpleAstVisitor<void> {
     return false;
   }
 
-  static bool _isLogWriter(Element? method) {
+  /// Whether [method] writes a log: a method of `LogWriter` or of
+  /// `LogGroupWriter`, or a message of a class annotated with
+  /// `@LogMessages`.
+  static bool _isLog(Element? method) {
     final owner = method?.enclosingElement;
-    return owner is ClassElement &&
-        owner.name == 'LogWriter' &&
-        owner.library.uri.toString().startsWith('package:fiber_log/');
+    if (owner is! ClassElement) return false;
+    if (_fromLog(owner) &&
+        (owner.name == 'LogWriter' || owner.name == 'LogGroupWriter')) {
+      return true;
+    }
+    return owner.metadata.annotations.any(_isLogMessages);
   }
+
+  /// Whether [annotation] is the `@LogMessages` of fiber_log, which
+  /// `fiber_app` and `fiber_services` export.
+  static bool _isLogMessages(ElementAnnotation annotation) {
+    final constructor = annotation.element;
+    if (constructor is! ConstructorElement) return false;
+    final type = constructor.enclosingElement;
+    return type.name == 'LogMessages' && _fromLog(type);
+  }
+
+  static bool _fromLog(Element element) =>
+      element.library?.uri.toString().startsWith('package:fiber_log/') ?? false;
 }

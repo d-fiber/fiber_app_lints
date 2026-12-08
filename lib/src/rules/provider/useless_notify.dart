@@ -59,7 +59,7 @@ import 'package:path/path.dart' as p;
 ///
 /// ```dart
 /// void refresh() {
-///   log.info(message: 'Refreshed.');
+///   log.tasks.refreshed();
 ///   notifyListeners();
 /// }
 ///

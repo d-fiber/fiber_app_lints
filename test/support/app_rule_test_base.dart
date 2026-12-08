@@ -120,8 +120,8 @@ class ProviderBuilder<T> {
 }
 ''';
 
-/// The annotations of the log messages of fiber_log, which `fiber_app`
-/// exports.
+/// The annotations of the log messages, declared by fiber_log and exported
+/// by `fiber_app`.
 const String _logMessages = '''
 final class LogMessages {
   const LogMessages({required String tag, String? name});
@@ -311,8 +311,9 @@ abstract class InlineSpan {
 /// read, `package:fiber_app/fiber_app.dart` to the `Money` of money
 /// ([_money]), provider ([_provider], with the `LogGroups` of its `log`),
 /// the `NavigatorView` annotation of navigator and the annotations of the
-/// log messages ([_logMessages]), `package:fiber_log/write.dart` to `log`
-/// and its `info`, and the generated `package:services/gen/services.g.dart`
+/// log messages ([_logMessages]) it exports from fiber_log,
+/// `package:fiber_log/write.dart` to `log`, its `info` and those
+/// annotations, and the generated `package:services/gen/services.g.dart`
 /// to [_services]. The package under test depends on `fiber_app`, as an app
 /// does.
 abstract base class AppRuleTest extends AnalysisRuleTest {
@@ -349,24 +350,27 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
             '  const NavigatorView({required String name, bool initial = false});\n'
             '}\n',
       )
-      ..addFile('lib/src/log/log_messages.dart', _logMessages)
       ..addFile(
         'lib/fiber_app.dart',
-        "export 'src/values/money/money/money.dart';\n"
+        "export 'package:fiber_log/write.dart' show InfoLog, LogMessages;\n"
+            "export 'src/values/money/money/money.dart';\n"
             "export 'src/navigation/navigator_view.dart';\n"
-            "export 'src/log/log_messages.dart';\n"
             "export 'src/state/provider.dart';\n",
       );
-    newPackage('fiber_log').addFile(
-      'lib/write.dart',
-      'final class LogWriter {\n'
-          '  const LogWriter();\n'
-          '\n'
-          '  void info({required String message, Map<String, Object?>? data}) {}\n'
-          '}\n'
-          '\n'
-          'const LogWriter log = LogWriter();\n',
-    );
+    newPackage('fiber_log')
+      ..addFile('lib/src/annotation/log_messages.dart', _logMessages)
+      ..addFile(
+        'lib/write.dart',
+        "export 'src/annotation/log_messages.dart';\n"
+            '\n'
+            'final class LogWriter {\n'
+            '  const LogWriter();\n'
+            '\n'
+            '  void info({required String message, Map<String, Object?>? data}) {}\n'
+            '}\n'
+            '\n'
+            'const LogWriter log = LogWriter();\n',
+      );
     newPackage('services').addFile('lib/gen/services.g.dart', _services);
     super.setUp();
     dependOnFiberApp(true);
