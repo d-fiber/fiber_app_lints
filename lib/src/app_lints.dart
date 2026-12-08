@@ -50,6 +50,7 @@ import 'package:fiber_app_lints/src/rules/builder/stale_provider_read.dart';
 import 'package:fiber_app_lints/src/rules/builder/untyped_provider_builder.dart';
 import 'package:fiber_app_lints/src/rules/feature/app_layout.dart';
 import 'package:fiber_app_lints/src/rules/feature/constants_at_top.dart';
+import 'package:fiber_app_lints/src/rules/feature/extension_in_common_extensions.dart';
 import 'package:fiber_app_lints/src/rules/feature/navigator_view_annotation.dart';
 import 'package:fiber_app_lints/src/rules/feature/no_nested_feature.dart';
 import 'package:fiber_app_lints/src/rules/feature/one_class_per_view.dart';
@@ -210,6 +211,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: NoNestedFeature()),
   Lint(rule: NavigatorViewAnnotation()),
   Lint(rule: WidgetInWidgetsFolder()),
+  Lint(rule: ExtensionInCommonExtensions()),
   Lint(rule: UnusedWidget()),
   Lint(rule: UnusedRoute()),
   Lint(rule: CallbackNaming()),

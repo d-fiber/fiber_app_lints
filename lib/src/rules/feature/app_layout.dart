@@ -45,6 +45,7 @@ import 'package:path/path.dart' as p;
 ///   gen/                  what the generators write
 ///   src/
 ///     common/strings.csv  the texts, and what the screens share
+///     common/extensions/  the extensions the screens share
 ///     features/           one folder for each screen
 ///   main.dart             the start, and the app on its router
 /// ```
