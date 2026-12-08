@@ -15,8 +15,8 @@ dependencies:
   analyzer: ^14.7.0
   analyzer_plugin: ^0.14.20
   dart_style: ^3.1.13
-  fiber_common_lints:
-    path: ../../../packages/lints/common
+  fiber_lint_foundation:
+    path: ../../../packages/lint_foundation
   fiber_parity:
     path: ../../../packages/core/parity
   meta: ^1.16.0

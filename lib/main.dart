@@ -32,7 +32,7 @@ import 'package:analysis_server_plugin/registry.dart';
 import 'package:fiber_app_lints/src/analysis/project/app_only_rule.dart';
 import 'package:fiber_app_lints/src/app_lints.dart';
 import 'package:fiber_app_lints/src/fixes/select/add_select.dart';
-import 'package:fiber_common_lints/common_lints.dart';
+import 'package:fiber_lint_foundation/lint_foundation.dart';
 
 /// The plugin the analysis server loads when `analysis_options.yaml` enables
 /// `app_lints`.

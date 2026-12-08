@@ -113,7 +113,7 @@ import 'package:fiber_app_lints/src/rules/view/view_without_async_builder.dart';
 import 'package:fiber_app_lints/src/rules/view/view_without_loops.dart';
 import 'package:fiber_app_lints/src/rules/view/view_without_methods.dart';
 import 'package:fiber_app_lints/src/rules/view/widget_builder_block_body.dart';
-import 'package:fiber_common_lints/common_lints.dart';
+import 'package:fiber_lint_foundation/lint_foundation.dart';
 
 /// The rules about provider itself: a builder that misses a change, a
 /// `select` that rebuilds too often or not at all, a subscription or a
@@ -142,8 +142,8 @@ final List<Lint> providerLints = <Lint>[
 /// providers, routes, texts and assets.
 ///
 /// Add each rule here as a [Lint] with its fixes. The rules of both sides
-/// belong to `commonLints` of common_lints. The plugin checks them only in
-/// a package that depends on `fiber_app`.
+/// belong to `commonLints` of fiber_lint_foundation. The plugin checks
+/// them only in a package that depends on `fiber_app`.
 final List<Lint> appLints = <Lint>[
   Lint(rule: ServicesOnlyImport()),
   Lint(rule: NoHardcodedText()),

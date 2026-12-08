@@ -32,7 +32,7 @@ import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer_plugin/protocol/protocol_common.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
-import 'package:fiber_common_lints/src/lint.dart';
+import 'package:fiber_lint_foundation/src/lint.dart';
 
 /// Runs a quick fix on the first lint of a file, as the editor does when
 /// it is picked, and gives back every file it writes, since the fixes of

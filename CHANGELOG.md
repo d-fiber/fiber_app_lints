@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Builds on `fiber_lint_foundation`, in `packages/lint_foundation`, the new name of `fiber_common_lints`: the shared rules and the `Lint` model are the same.
 - `services_only_import` reports `fiber_analytika_services` and `fiber_analytika_foundation` in place of `fiber_analytika` and `fiber_analytika_d`, which they replace. `fiber_analytika_app`, the capture that `fiber_app` brings, is not reported by this rule.
 - `services_only_import` reports `fiber_network_media_services`, the services side of the media of the network: listing, counting and clearing what the app keeps belongs to a service.
 - `services_only_import` no longer lists `fiber_service_core`, which is merged into `fiber_services`, already listed: the device and the preferences, now under `package:fiber_services/src/device/` and `package:fiber_services/src/preferences/`, are still reported.

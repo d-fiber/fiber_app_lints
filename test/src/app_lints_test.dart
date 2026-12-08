@@ -30,7 +30,7 @@
 import 'package:fiber_app_lints/src/analysis/project/app_only_rule.dart';
 import 'package:fiber_app_lints/src/app_lints.dart';
 import 'package:fiber_app_lints/src/rules/imports/services_only_import.dart';
-import 'package:fiber_common_lints/common_lints.dart';
+import 'package:fiber_lint_foundation/lint_foundation.dart';
 import 'package:test/test.dart';
 
 void main() {
