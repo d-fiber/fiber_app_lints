@@ -43,7 +43,8 @@ import 'package:analyzer/error/error.dart';
 /// records the custom events, so every library of it is reported, and an
 /// app gets only the capture of the analytics, which `fiber_app` holds,
 /// from `package:fiber_app/fiber_app.dart`. A provider that wants an event
-/// recorded calls a service, which writes it with its `analytika` getter. The device, `fiber_daemon`, is read by
+/// recorded calls a service, which writes it with its `analytika` getter.
+/// The device, read by the native code of `fiber_service_core`, is read by
 /// the services alone, through the `daemon` getter of `ServiceImpl`: a
 /// screen gets what it shows of it from a service. Those libraries are
 /// still reachable from the app, so without this rule nothing stops a
@@ -100,7 +101,6 @@ const Set<String> _servicesPackages = {
   'fiber_services',
   'fiber_analytika',
   'fiber_analytika_d',
-  'fiber_daemon',
   'fiber_database',
   'fiber_jobs',
   'fiber_logan',

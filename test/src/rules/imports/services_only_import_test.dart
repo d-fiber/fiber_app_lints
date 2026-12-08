@@ -62,8 +62,8 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
       );
     newPackage('fiber_services')
         .addFile('lib/fiber_services.dart', 'final class FiberServices {}\n');
-    newPackage('fiber_daemon')
-        .addFile('lib/daemon.dart', 'final class Daemon {}\n');
+    newPackage('fiber_service_core')
+        .addFile('lib/service_core.dart', 'final class Daemon {}\n');
     super.setUp();
   }
 
@@ -222,23 +222,23 @@ PreferencesDao? read;
   Future<void> test_daemonIsReadByTheServicesOnly() async {
     // Arrange
     const code = '''
-import 'package:fiber_daemon/daemon.dart';
+import 'package:fiber_service_core/service_core.dart';
 
 Daemon? read;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 34)]);
+    await assertDiagnostics(code, [lint(7, 46)]);
   }
 
   Future<void> test_daemonExportedIsReported() async {
     // Arrange
     const code = '''
-export 'package:fiber_daemon/daemon.dart';
+export 'package:fiber_service_core/service_core.dart';
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 34)]);
+    await assertDiagnostics(code, [lint(7, 46)]);
   }
 
   Future<void> test_conditionalImport() async {
