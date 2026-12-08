@@ -81,7 +81,7 @@ final class FiberImportsOnlyTest extends AppRuleTest {
     super.setUp();
     newPackage('fiber_app').addFile(
       'lib/fiber_app.dart',
-      "export 'src/provider/provider.dart';\n\nfinal class FiberApp {}\n",
+      "export 'src/state/provider.dart';\n\nfinal class FiberApp {}\n",
     );
   }
 

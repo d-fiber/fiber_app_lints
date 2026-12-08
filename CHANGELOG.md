@@ -1,5 +1,6 @@
 ## Unreleased
 
+- The rules about provider recognize its classes under `package:fiber_app/src/state/`, and the formatting rules `Money` under `package:fiber_app/src/values/money/`, the paths of their libraries once `fiber_app` grouped its sources by family. What the rules report does not change.
 - `services_only_import` no longer lists `fiber_jobs`, which is merged into `fiber_service_core`, still reported.
 - `services_only_import` no longer lists `fiber_logan_d`, which is merged back into `fiber_logan`.
 - The package moves from `packages/lints/app` to `fiber/app/lints`, nested in `fiber_app`. Its name, its rules and the name of the plugin, `fiber_app_lints`, do not change. It now holds the reading of assets and strings, formerly in `fiber_assets` and `fiber_strings`, under `lib/src/assets` and `lib/src/strings`, exported by `assets.dart` and `strings.dart` for the commands of `fiber_app`. It depends on neither Flutter nor `fiber_app`, and the CI checks that it reaches no package with build hooks.

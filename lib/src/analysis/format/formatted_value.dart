@@ -106,7 +106,7 @@ final class FormattedValue {
       };
     }
     return element.name == 'Money' &&
-            library.startsWith('package:fiber_app/src/money/')
+            library.startsWith('package:fiber_app/src/values/money/')
         ? money
         : null;
   }

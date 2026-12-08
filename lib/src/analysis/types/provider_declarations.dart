@@ -34,12 +34,12 @@ import 'package:fiber_app_lints/src/analysis/types/provider_class.dart';
 import 'package:fiber_app_lints/src/analysis/types/type_predicates.dart';
 
 /// The prefix of the URIs of the libraries of provider, which `fiber_app`
-/// holds under `lib/src/provider`.
+/// holds under `lib/src/state`.
 ///
 /// ```dart
 /// uri.startsWith(providerLibraryPrefix); // true for ProviderBuilder
 /// ```
-const providerLibraryPrefix = 'package:fiber_app/src/provider/';
+const providerLibraryPrefix = 'package:fiber_app/src/state/';
 
 /// Whether [element] is the class (or mixin, enum...) [providerClass] declared
 /// by provider.

@@ -45,11 +45,11 @@ const _lib = '$_realPackage/lib';
 
 /// The libraries of provider, the only exports of `fiber_app` the stub
 /// mirrors.
-const _mirroredPrefix = 'package:fiber_app/src/provider/';
+const _mirroredPrefix = 'package:fiber_app/src/state/';
 
 /// The exported folder the rules do not depend on, the debug tooling that
 /// declares `ProviderDebug`: not mirrored.
-const _notMirroredPrefix = 'package:fiber_app/src/provider/debug/';
+const _notMirroredPrefix = 'package:fiber_app/src/state/debug/';
 
 /// The classes the real package declares without exporting them, which the
 /// stub still declares because an exported class extends them:

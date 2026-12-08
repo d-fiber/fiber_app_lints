@@ -324,19 +324,19 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
             "export 'src/material/dialog.dart';\n",
       );
     newPackage('fiber_app')
-      ..addFile('lib/src/money/money/money.dart', _money)
-      ..addFile('lib/src/provider/provider.dart', _provider)
+      ..addFile('lib/src/values/money/money/money.dart', _money)
+      ..addFile('lib/src/state/provider.dart', _provider)
       ..addFile(
-        'lib/src/navigator/navigator_view.dart',
+        'lib/src/navigation/navigator_view.dart',
         'final class NavigatorView {\n'
             '  const NavigatorView({required String name, bool initial = false});\n'
             '}\n',
       )
       ..addFile(
         'lib/fiber_app.dart',
-        "export 'src/money/money/money.dart';\n"
-            "export 'src/navigator/navigator_view.dart';\n"
-            "export 'src/provider/provider.dart';\n",
+        "export 'src/values/money/money/money.dart';\n"
+            "export 'src/navigation/navigator_view.dart';\n"
+            "export 'src/state/provider.dart';\n",
       );
     newPackage('fiber_logan').addFile(
       'lib/write.dart',

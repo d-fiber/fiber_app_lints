@@ -61,11 +61,11 @@ abstract base class ProviderRuleTest extends AnalysisRuleTest {
   void setUp() {
     // Must be registered before `super.setUp()` writes package_config.json.
     newPackage('fiber_app')
-      ..addFile('lib/src/provider/flutter.dart', flutterStub)
-      ..addFile('lib/src/provider/api.dart', providerApiStub)
+      ..addFile('lib/src/state/flutter.dart', flutterStub)
+      ..addFile('lib/src/state/api.dart', providerApiStub)
       ..addFile(
         'lib/fiber_app.dart',
-        "export 'src/provider/api.dart';\nexport 'src/provider/flutter.dart';\n",
+        "export 'src/state/api.dart';\nexport 'src/state/flutter.dart';\n",
       );
     super.setUp();
   }
