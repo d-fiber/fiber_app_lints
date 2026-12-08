@@ -39,11 +39,13 @@ import 'package:analyzer/error/error.dart';
 ///
 /// An app only writes logs; starting, reading, sending and clearing them
 /// belongs to the services package. The same goes for the analytics:
-/// `fiber_analytika` keeps, reads and deletes them, holds the consent and
-/// records the custom events, so every library of it is reported, and an
-/// app gets only the capture of the analytics, which `fiber_app` holds,
-/// from `package:fiber_app/fiber_app.dart`. A provider that wants an event
-/// recorded calls a service, which writes it with its `analytika` getter.
+/// `fiber_analytika_services` reads, sends and deletes them, holds the
+/// consent and records the custom events, and
+/// `fiber_analytika_foundation` holds their tables, so every library of
+/// both is reported, and an app gets only the capture of the analytics,
+/// from `package:fiber_app/fiber_app.dart`, which brings
+/// `fiber_analytika_app`. A provider that wants an event recorded calls a
+/// service, which writes it with its `analytika` getter.
 /// What the app keeps of the media of the network is listed, counted and
 /// cleared by `fiber_network_media_services`, so a screen that shows the
 /// size of the cache gets it from a service. The device, read by the
@@ -102,8 +104,8 @@ final class ServicesOnlyImport extends AnalysisRule {
 /// The packages whose libraries only the services side imports.
 const Set<String> _servicesPackages = {
   'fiber_services',
-  'fiber_analytika',
-  'fiber_analytika_d',
+  'fiber_analytika_foundation',
+  'fiber_analytika_services',
   'fiber_database',
   'fiber_logan',
   'fiber_network_media_services',
