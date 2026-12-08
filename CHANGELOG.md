@@ -1,5 +1,6 @@
 ## Unreleased
 
+- `services_only_import` no longer lists `fiber_logan_d`, which is merged back into `fiber_logan`.
 - The package moves from `packages/lints/app` to `fiber/app/lints`, nested in `fiber_app`. Its name, its rules and the name of the plugin, `fiber_app_lints`, do not change. It now holds the reading of assets and strings, formerly in `fiber_assets` and `fiber_strings`, under `lib/src/assets` and `lib/src/strings`, exported by `assets.dart` and `strings.dart` for the commands of `fiber_app`. It depends on neither Flutter nor `fiber_app`, and the CI checks that it reaches no package with build hooks.
 - provider moved into `fiber_app`: the rules about provider recognize its classes in the libraries under `package:fiber_app/src/provider/`, in place of `package:fiber_provider/`. The example imports provider from `package:fiber_app/fiber_app.dart` and lists `fiber_app` under `dev_dependencies`, so it stays a package that is not an app and only gets the rules about provider.
 - `services_only_import` is tested on `package:fiber_analytika/analytika.dart` and `package:fiber_analytika/testing.dart`, imported or exported: `fiber_app` no longer exports `fiber_analytika`, so the whole package stays on the services side, and its doc says so.

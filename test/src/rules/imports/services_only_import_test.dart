@@ -51,8 +51,6 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
         .addFile('lib/preferences.dart', 'final class Preferences {}\n');
     newPackage('fiber_preferences_d')
         .addFile('lib/preferences_d.dart', 'final class PreferencesDao {}\n');
-    newPackage('fiber_logan_d')
-        .addFile('lib/logan_d.dart', 'final class LoganStorage {}\n');
     newPackage('fiber_analytika_d')
         .addFile('lib/analytika_d.dart', 'final class AnalytikaDaos {}\n');
     newPackage('fiber_analytika')
@@ -219,18 +217,6 @@ PreferencesDao? read;
 
     // Assert
     await assertDiagnostics(code, [lint(7, 48)]);
-  }
-
-  Future<void> test_tablesOfLoganAreOfTheServices() async {
-    // Arrange
-    const code = '''
-import 'package:fiber_logan_d/logan_d.dart';
-
-LoganStorage? read;
-''';
-
-    // Assert
-    await assertDiagnostics(code, [lint(7, 36)]);
   }
 
   Future<void> test_daemonIsReadByTheServicesOnly() async {
