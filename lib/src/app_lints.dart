@@ -33,6 +33,7 @@ import 'package:fiber_app_lints/src/fixes/feature/remove_unused_constant.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_equality_guard.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_store.dart';
 import 'package:fiber_app_lints/src/fixes/provider/add_disposed_guard.dart';
+import 'package:fiber_app_lints/src/fixes/provider/move_log_messages_to_top.dart';
 import 'package:fiber_app_lints/src/fixes/provider/move_to_init_state.dart';
 import 'package:fiber_app_lints/src/fixes/provider/move_to_ready.dart';
 import 'package:fiber_app_lints/src/fixes/select/add_select.dart';
@@ -72,6 +73,8 @@ import 'package:fiber_app_lints/src/rules/provider/context_in_provider_field.dar
 import 'package:fiber_app_lints/src/rules/provider/controller_disposed_by_provider.dart';
 import 'package:fiber_app_lints/src/rules/provider/disposed_after_await.dart';
 import 'package:fiber_app_lints/src/rules/provider/load_in_constructor.dart';
+import 'package:fiber_app_lints/src/rules/provider/log_messages_at_top.dart';
+import 'package:fiber_app_lints/src/rules/provider/log_messages_in_provider.dart';
 import 'package:fiber_app_lints/src/rules/provider/navigation_in_init_state.dart';
 import 'package:fiber_app_lints/src/rules/provider/no_silent_catch.dart';
 import 'package:fiber_app_lints/src/rules/provider/notify_after_write.dart';
@@ -157,6 +160,8 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ProviderParameterName()),
   Lint(rule: StateInProviderFile()),
   Lint(rule: StateTypesInProviderFile()),
+  Lint(rule: LogMessagesInProvider()),
+  Lint(rule: LogMessagesAtTop(), fixes: <FixFactory>[MoveLogMessagesToTop.new]),
   Lint(rule: UnusedProviderMember()),
   Lint(rule: SimpleProviderState()),
   Lint(rule: ProviderStateExtension()),

@@ -116,6 +116,18 @@ class ProviderBuilder<T> {
 }
 ''';
 
+/// The annotations of the log messages of fiber_log, which `fiber_app`
+/// exports.
+const String _logMessages = '''
+final class LogMessages {
+  const LogMessages({required String tag, String? name});
+}
+
+final class InfoLog {
+  const InfoLog(String template);
+}
+''';
+
 const String _services = '''
 abstract final class Services {
   static final TaskServices tasks = TaskServices();
@@ -293,11 +305,11 @@ abstract class InlineSpan {
 /// A test of one rule of app_lints, with `package:flutter/widgets.dart` and
 /// `package:flutter/material.dart` reduced to the few classes the rules
 /// read, `package:fiber_app/fiber_app.dart` to the `Money` of money
-/// ([_money]), provider ([_provider]) and the `NavigatorView` annotation of
-/// navigator, `package:fiber_log/write.dart` to `log` and its `info`,
-/// and the generated `package:services/gen/services.g.dart` to
-/// [_services]. The package under test depends on `fiber_app`, as an app
-/// does.
+/// ([_money]), provider ([_provider]), the `NavigatorView` annotation of
+/// navigator and the annotations of the log messages ([_logMessages]),
+/// `package:fiber_log/write.dart` to `log` and its `info`, and the generated
+/// `package:services/gen/services.g.dart` to [_services]. The package
+/// under test depends on `fiber_app`, as an app does.
 abstract base class AppRuleTest extends AnalysisRuleTest {
   @override
   void setUp() {
@@ -332,10 +344,12 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
             '  const NavigatorView({required String name, bool initial = false});\n'
             '}\n',
       )
+      ..addFile('lib/src/log/log_messages.dart', _logMessages)
       ..addFile(
         'lib/fiber_app.dart',
         "export 'src/values/money/money/money.dart';\n"
             "export 'src/navigation/navigator_view.dart';\n"
+            "export 'src/log/log_messages.dart';\n"
             "export 'src/state/provider.dart';\n",
       );
     newPackage('fiber_log').addFile(
