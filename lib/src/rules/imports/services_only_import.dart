@@ -35,10 +35,10 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 
 /// A warning on an app that imports a library meant for its services
-/// package, such as `package:fiber_log/logan.dart`.
+/// package, such as `package:fiber_log/log.dart`.
 ///
-/// An app only writes logs, from its providers, with the `logan` getter of
-/// `ProviderNotifier`: every library of logan is reported, the writing one
+/// An app only writes logs, from its providers, with the `log` getter of
+/// `ProviderNotifier`: every library of log is reported, the writing one
 /// included, so that a view or a helper cannot log on its own. Starting,
 /// reading, sending and clearing the logs belongs to the services package. The same goes for the analytics:
 /// `fiber_analytika_services` reads, sends and deletes them, holds the
@@ -60,7 +60,7 @@ import 'package:analyzer/error/error.dart';
 /// Bad, then good:
 ///
 /// ```dart
-/// import 'package:fiber_log/logan.dart';
+/// import 'package:fiber_log/log.dart';
 ///
 /// import 'package:fiber_app/fiber_app.dart';
 /// ```
@@ -72,7 +72,7 @@ final class ServicesOnlyImport extends AnalysisRule {
   static const LintCode code = LintCode(
     'services_only_import',
     "'{0}' belongs to the services side: the app reads it through its "
-        'services package, and writes logs from a provider, with its logan getter.',
+        'services package, and writes logs from a provider, with its log getter.',
     correctionMessage:
         'Import package:fiber_app/fiber_app.dart, or move this code to the '
         'services package.',

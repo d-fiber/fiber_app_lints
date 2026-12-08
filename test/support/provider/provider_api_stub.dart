@@ -37,7 +37,7 @@ import 'dart:async';
 
 import 'flutter.dart';
 
-// package:fiber_log/write.dart, the writer behind the logan getter
+// package:fiber_log/write.dart, the writer behind the log getter
 
 final class LogWriter {
   const LogWriter();
@@ -312,7 +312,7 @@ abstract class ProviderNotifier<T> with ChangeNotifier {
 
   bool get disposed => _disposed;
 
-  LogWriter get logan => const LogWriter();
+  LogWriter get log => const LogWriter();
 
   @override
   void notifyListeners() {}

@@ -112,9 +112,9 @@ String label(Money price) => $text;
     // Arrange
     const logs = r'''
 void synced(DateTime date, Duration duration) {
-  logan.info(message: 'Synced on ${date.day}/${date.month}.');
-  logan.info(message: 'Synced.', data: {'at': '${date.day}/${date.month}'});
-  logan.info(message: 'Took ${duration.inMinutes} min.');
+  log.info(message: 'Synced on ${date.day}/${date.month}.');
+  log.info(message: 'Synced.', data: {'at': '${date.day}/${date.month}'});
+  log.info(message: 'Took ${duration.inMinutes} min.');
 }
 ''';
     const text = r"'${date.day}/${date.month}'";

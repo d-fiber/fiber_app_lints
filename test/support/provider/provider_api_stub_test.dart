@@ -53,8 +53,8 @@ const _notMirroredPrefix = 'package:fiber_app/src/state/debug/';
 
 /// The classes the real package does not export, which the stub still
 /// declares because an exported class uses them: `ProviderMulti`, the base
-/// of `ProviderMulti2` to `ProviderMulti6`, and `LogWriter` of logan, the
-/// type of the `logan` getter of `ProviderNotifier`.
+/// of `ProviderMulti2` to `ProviderMulti6`, and `LogWriter` of log, the
+/// type of the `log` getter of `ProviderNotifier`.
 const _unexportedSupertypes = {'ProviderMulti', 'LogWriter'};
 
 /// Fails when the public API of the real `provider` (classes,

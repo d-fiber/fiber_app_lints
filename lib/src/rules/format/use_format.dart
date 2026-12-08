@@ -55,11 +55,11 @@ import 'package:fiber_app_lints/src/analysis/format/formatted_value.dart';
 /// Text(Format.number.decimal(value: ratio, digits: 2))
 /// ```
 ///
-/// A log is read by the developer, not the user, so what a `logan` call
+/// A log is read by the developer, not the user, so what a `log` call
 /// writes stays as it is:
 ///
 /// ```dart
-/// logan.info(message: 'Synced at ${date.toIso8601String()}.');
+/// log.info(message: 'Synced at ${date.toIso8601String()}.');
 /// ```
 final class UseFormat extends AnalysisRule {
   /// The diagnostic: `{0}` is the kind of value, `{1}` the formatter.
@@ -143,8 +143,8 @@ final class _Visitor extends SimpleAstVisitor<void> {
     rule.reportAtNode(node, arguments: <Object>[value.kind, value.formatter]);
   }
 
-  /// Whether [node] is a part of what a `logan` call writes, such as
-  /// `logan.info(message: '...')`: a log is for the developer.
+  /// Whether [node] is a part of what a `log` call writes, such as
+  /// `log.info(message: '...')`: a log is for the developer.
   static bool _isLogged(AstNode node) {
     for (var parent = node.parent; parent != null; parent = parent.parent) {
       if (parent is MethodInvocation &&

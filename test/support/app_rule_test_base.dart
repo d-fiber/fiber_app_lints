@@ -294,7 +294,7 @@ abstract class InlineSpan {
 /// `package:flutter/material.dart` reduced to the few classes the rules
 /// read, `package:fiber_app/fiber_app.dart` to the `Money` of money
 /// ([_money]), provider ([_provider]) and the `NavigatorView` annotation of
-/// navigator, `package:fiber_log/write.dart` to `logan` and its `info`,
+/// navigator, `package:fiber_log/write.dart` to `log` and its `info`,
 /// and the generated `package:services/gen/services.g.dart` to
 /// [_services]. The package under test depends on `fiber_app`, as an app
 /// does.
@@ -346,7 +346,7 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
           '  void info({required String message, Map<String, Object?>? data}) {}\n'
           '}\n'
           '\n'
-          'const LogWriter logan = LogWriter();\n',
+          'const LogWriter log = LogWriter();\n',
     );
     newPackage('services').addFile('lib/gen/services.g.dart', _services);
     super.setUp();

@@ -56,7 +56,7 @@ final class LogWriter {
   void error(String message) {}
 }
 
-const LogWriter logan = LogWriter();
+const LogWriter log = LogWriter();
 
 final class TasksState {
   String? error;
@@ -93,7 +93,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 
   Future<void> test_logged() => assertInFile(
     file: 'tasks/tasks_provider.dart',
-    code: _provider("catch (_) {\n      logan.error('Not saved.');\n    }"),
+    code: _provider("catch (_) {\n      log.error('Not saved.');\n    }"),
   );
 
   Future<void> test_inTheState() => assertInFile(
@@ -124,7 +124,7 @@ final class LogWriter {
   void error(String message) {}
 }
 
-const LogWriter logan = LogWriter();
+const LogWriter log = LogWriter();
 ''');
     return assertInFile(
       file: 'tasks/tasks_provider.dart',
@@ -142,7 +142,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     try {
       print('save');
     } catch (_) {
-      log.logan.error('Not saved.');
+      log.log.error('Not saved.');
     }
   }
 }
@@ -200,7 +200,7 @@ final class LogWriter {
   void error(String message) {}
 }
 
-const LogWriter logan = LogWriter();
+const LogWriter log = LogWriter();
 
 final class TasksState {
   String? error;
@@ -219,7 +219,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     }
   }
 
-  void _fail(Object error) => logan.error('Not saved.');
+  void _fail(Object error) => log.error('Not saved.');
 }
 
 extension on TasksState {

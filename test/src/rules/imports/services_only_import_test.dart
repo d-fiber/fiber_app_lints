@@ -43,8 +43,8 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
   void setUp() {
     rule = ServicesOnlyImport();
     newPackage('fiber_log')
-      ..addFile('lib/logan.dart', 'final class Logan {}\n')
-      ..addFile('lib/write.dart', 'const int logan = 0;\n');
+      ..addFile('lib/log.dart', 'final class Log {}\n')
+      ..addFile('lib/write.dart', 'const int log = 0;\n');
     newPackage('fiber_database')
         .addFile('lib/database.dart', 'final class Database {}\n');
     newPackage('fiber_analytika_foundation')
@@ -75,16 +75,16 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
     super.setUp();
   }
 
-  Future<void> test_fullLibraryOfLogan() async {
+  Future<void> test_fullLibraryOfLog() async {
     // Arrange
     const code = '''
-import 'package:fiber_log/logan.dart';
+import 'package:fiber_log/log.dart';
 
-Logan? read;
+Log? read;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 30)]);
+    await assertDiagnostics(code, [lint(7, 28)]);
   }
 
   Future<void> test_exportOfAServicesPackage() async {
@@ -103,12 +103,12 @@ export 'package:fiber_services/fiber_services.dart';
     ]);
   }
 
-  Future<void> test_writeLibraryOfLogan() async {
+  Future<void> test_writeLibraryOfLog() async {
     // Arrange
     const code = '''
 import 'package:fiber_log/write.dart';
 
-const int written = logan;
+const int written = log;
 ''';
 
     // Assert
@@ -266,12 +266,12 @@ export 'package:fiber_services/src/device/daemon.dart';
   Future<void> test_conditionalImport() async {
     // Arrange
     const code = '''
-import 'dart:async' if (dart.library.io) 'package:fiber_log/logan.dart';
+import 'dart:async' if (dart.library.io) 'package:fiber_log/log.dart';
 
 Future<void>? pending;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(41, 30)]);
+    await assertDiagnostics(code, [lint(41, 28)]);
   }
 }

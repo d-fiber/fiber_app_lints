@@ -39,7 +39,7 @@ import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a `catch` of a provider that neither logs the error with
-/// `logan`, nor writes it in the state, nor throws again.
+/// `log`, nor writes it in the state, nor throws again.
 ///
 /// A silent `catch` hides the failure from the user and from the logs: the
 /// screen looks fine while nothing happened. Logged, the failure is found
@@ -58,7 +58,7 @@ import 'package:path/path.dart' as p;
 /// try {
 ///   await _tasks.add(title: title, cost: cost);
 /// } on TaskException catch (error) {
-///   logan.error(message: 'Task not added.', error: error);
+///   log.error(message: 'Task not added.', error: error);
 ///   state._error = AddTaskError.notSaved;
 ///   notifyListeners();
 /// }
@@ -69,7 +69,7 @@ final class NoSilentCatch extends AnalysisRule {
     'no_silent_catch',
     'This catch hides the error.',
     correctionMessage:
-        'Log it with logan, write it in the state for the screen, or both; '
+        'Log it with log, write it in the state for the screen, or both; '
         'or throw it again.',
     severity: DiagnosticSeverity.WARNING,
   );
@@ -178,7 +178,7 @@ final class _Handled extends RecursiveAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     final target = node.realTarget;
-    if (target != null && _isLogan(target)) {
+    if (target != null && _isLog(target)) {
       isHandled = true;
     }
     if (changes.fieldChangedBy(node) != null) {
@@ -222,10 +222,10 @@ final class _Handled extends RecursiveAstVisitor<void> {
   @override
   void visitThrowExpression(ThrowExpression node) => isHandled = true;
 
-  static bool _isLogan(Expression target) => switch (target) {
-    SimpleIdentifier(:final name) => name == 'logan',
-    PrefixedIdentifier(:final identifier) => identifier.name == 'logan',
-    PropertyAccess(:final propertyName) => propertyName.name == 'logan',
+  static bool _isLog(Expression target) => switch (target) {
+    SimpleIdentifier(:final name) => name == 'log',
+    PrefixedIdentifier(:final identifier) => identifier.name == 'log',
+    PropertyAccess(:final propertyName) => propertyName.name == 'log',
     _ => false,
   };
 }

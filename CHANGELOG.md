@@ -1,5 +1,6 @@
 ## Unreleased
 
+- `no_silent_catch` takes a call of the `log` getter, the new name of `logan`, as the handling of an error; `services_only_import` and `use_format` know `package:fiber_log/log.dart`, the new name of `package:fiber_log/logan.dart`.
 - `services_only_import` and `use_format` know logan by its new package name, `fiber_log`, in place of `fiber_logan`: `package:fiber_log/logan.dart` and `package:fiber_log/write.dart` are reported as before.
 - `services_only_import` reports `package:fiber_logan/write.dart` too, which it allowed: in an app, only a provider writes logs, with the `logan` getter of `ProviderNotifier`, so a view or a helper that imports the writing of logan to log on its own is reported.
 - Builds on `fiber_lint_foundation`, in `packages/lint`, the new name of `fiber_common_lints`: the shared rules and the `Lint` model are the same.
