@@ -58,9 +58,9 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
       );
     newPackage('fiber_services')
       ..addFile('lib/fiber_services.dart', 'final class FiberServices {}\n')
-      ..addFile('lib/src/core/daemon/daemon.dart', 'final class Daemon {}\n')
+      ..addFile('lib/src/device/daemon.dart', 'final class Daemon {}\n')
       ..addFile(
-        'lib/src/core/preferences/preferences.dart',
+        'lib/src/preferences/preferences.dart',
         'final class Preferences {}\n',
       );
     super.setUp();
@@ -133,13 +133,13 @@ Database? read;
   Future<void> test_preferencesAreOfTheServices() async {
     // Arrange
     const code = '''
-import 'package:fiber_services/src/core/preferences/preferences.dart';
+import 'package:fiber_services/src/preferences/preferences.dart';
 
 Preferences? read;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 62)]);
+    await assertDiagnostics(code, [lint(7, 57)]);
   }
 
   Future<void> test_dataOfAnalytikaIsOfTheServices() async {
@@ -209,23 +209,23 @@ export 'package:fiber_analytika/analytika.dart';
   Future<void> test_daemonIsReadByTheServicesOnly() async {
     // Arrange
     const code = '''
-import 'package:fiber_services/src/core/daemon/daemon.dart';
+import 'package:fiber_services/src/device/daemon.dart';
 
 Daemon? read;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 52)]);
+    await assertDiagnostics(code, [lint(7, 47)]);
   }
 
   Future<void> test_daemonExportedIsReported() async {
     // Arrange
     const code = '''
-export 'package:fiber_services/src/core/daemon/daemon.dart';
+export 'package:fiber_services/src/device/daemon.dart';
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 52)]);
+    await assertDiagnostics(code, [lint(7, 47)]);
   }
 
   Future<void> test_conditionalImport() async {

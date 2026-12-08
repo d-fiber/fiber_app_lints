@@ -1,6 +1,6 @@
 ## Unreleased
 
-- `services_only_import` no longer lists `fiber_service_core`, which is merged into `fiber_services`, already listed: the device and the preferences, now under `package:fiber_services/src/core/`, are still reported.
+- `services_only_import` no longer lists `fiber_service_core`, which is merged into `fiber_services`, already listed: the device and the preferences, now under `package:fiber_services/src/device/` and `package:fiber_services/src/preferences/`, are still reported.
 - `services_only_import` no longer lists `fiber_preferences`, which is merged into `fiber_service_core`, still reported.
 - The rules about provider recognize its classes under `package:fiber_app/src/state/`, and the formatting rules `Money` under `package:fiber_app/src/values/money/`, the paths of their libraries once `fiber_app` grouped its sources by family. What the rules report does not change.
 - `services_only_import` no longer lists `fiber_jobs`, which is merged into `fiber_service_core`, still reported.
