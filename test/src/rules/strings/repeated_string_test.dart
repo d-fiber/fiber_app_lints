@@ -45,7 +45,7 @@ final class RepeatedStringTest extends AppRuleTest {
     rule = RepeatedString();
     newFile('$testPackageLibPath/main.dart', 'final class App {}\n');
     newFile(
-      '$testPackageLibPath/gen/strings.g.dart',
+      '$testPackageLibPath/gen/app/strings.g.dart',
       'abstract final class S {\n'
           '  static dynamic tasks;\n'
           '  static dynamic settings;\n'
@@ -65,7 +65,7 @@ final class RepeatedStringTest extends AppRuleTest {
     return assertInFile(
       file: 'src/features/tasks/tasks_view.dart',
       code:
-          "import '../../../gen/strings.g.dart';\n"
+          "import '../../../gen/app/strings.g.dart';\n"
           'final a = S.tasks.settings;\nfinal b = S.settings.title;\n',
       at: <String>['S.tasks.settings', 'S.settings.title'],
     );
@@ -79,7 +79,7 @@ final class RepeatedStringTest extends AppRuleTest {
     return assertInFile(
       file: 'src/features/tasks/tasks_view.dart',
       code:
-          "import '../../../gen/strings.g.dart' as texts;\n"
+          "import '../../../gen/app/strings.g.dart' as texts;\n"
           'final a = texts.S.tasks.settings.length;\n',
       at: <String>['texts.S.tasks.settings.length'],
     );
@@ -93,7 +93,7 @@ final class RepeatedStringTest extends AppRuleTest {
     return assertInFile(
       file: 'src/features/tasks/tasks_view.dart',
       code:
-          "import '../../../gen/strings.g.dart';\n"
+          "import '../../../gen/app/strings.g.dart';\n"
           'final a = S.common.cancel;\nfinal b = S.tasks.cancel;\n',
       at: <String>['S.tasks.cancel'],
     );
@@ -107,7 +107,7 @@ final class RepeatedStringTest extends AppRuleTest {
     return assertInFile(
       file: 'src/features/tasks/tasks_view.dart',
       code:
-          "import '../../../gen/strings.g.dart';\n"
+          "import '../../../gen/app/strings.g.dart';\n"
           'final a = S.tasks.open;\n',
     );
   }
@@ -117,7 +117,7 @@ final class RepeatedStringTest extends AppRuleTest {
       'tasks;settings;Settings;Réglages\n'
       'settings;title;Settings;Réglages\n',
     );
-    return assertInFile(file: 'gen/app_routes.g.dart', code: "import 'strings.g.dart';\nfinal a = S.tasks.settings;\n");
+    return assertInFile(file: 'gen/app/routes.g.dart', code: "import 'strings.g.dart';\nfinal a = S.tasks.settings;\n");
   }
 
   Future<void> test_inAComment() {

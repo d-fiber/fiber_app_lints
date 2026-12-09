@@ -118,7 +118,7 @@ Widget? view;
   );
 
   Future<void> test_aGeneratedFile() =>
-      assertInFile(file: 'gen/strings.g.dart', code: "import 'package:flutter/material.dart';\n\nWidget? view;\n");
+      assertInFile(file: 'gen/app/strings.g.dart', code: "import 'package:flutter/material.dart';\n\nWidget? view;\n");
 
   Future<void> test_prefixesAndCombinators() => assertInFile(
     file: 'tasks/tasks_view.dart',

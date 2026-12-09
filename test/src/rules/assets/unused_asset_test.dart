@@ -99,7 +99,7 @@ final class UnusedAssetTest extends AppRuleTest {
 
   Future<void> test_theGeneratedFileIsNotAUse() {
     _assets(<String>['assets/images/logo.png']);
-    newFile('$testPackageLibPath/gen/assets.g.dart', "String get logo => 'assets/images/logo.png';\n");
+    newFile('$testPackageLibPath/gen/app/assets.g.dart', "String get logo => 'assets/images/logo.png';\n");
     return assertInFile(file: 'main.dart', code: _main, at: <String>['^final class App {}^']);
   }
 

@@ -85,7 +85,10 @@ String label(String path) => '$path/assets/x.png';
 
   Future<void> test_generatedFile() async {
     // Arrange
-    final file = newFile('$testPackageLibPath/gen/assets.g.dart', "const String empty = 'assets/images/empty.png';\n");
+    final file = newFile(
+      '$testPackageLibPath/gen/app/assets.g.dart',
+      "const String empty = 'assets/images/empty.png';\n",
+    );
 
     // Assert
     await assertNoDiagnosticsInFile(file.path);

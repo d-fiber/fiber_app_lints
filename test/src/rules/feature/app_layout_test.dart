@@ -77,7 +77,7 @@ final class AppLayoutTest extends AppRuleTest {
 
   Future<void> test_aSharedFileInCommon() => assertInFile(file: 'src/common/money_text.dart', code: _code);
 
-  Future<void> test_aGeneratedFile() => assertInFile(file: 'gen/app_routes.g.dart', code: _code);
+  Future<void> test_aGeneratedFile() => assertInFile(file: 'gen/app/routes.g.dart', code: _code);
 
   Future<void> test_aFeatureOutOfFeatures() =>
       assertInFile(file: 'tasks/tasks_view.dart', code: _code, at: <String>['^final^ class']);

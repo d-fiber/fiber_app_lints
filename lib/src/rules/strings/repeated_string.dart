@@ -56,7 +56,7 @@ import 'package:fiber_app_lints/src/strings/usage/string_usage.dart';
 /// ```
 ///
 /// The quick fix moves the rows to `common`, renames every chain of `lib/`
-/// and `test/` that read them, and writes `lib/gen/strings.g.dart` again;
+/// and `test/` that read them, and writes `lib/gen/app/strings.g.dart` again;
 /// `fiber strings common` does it for every repeated text. Rows whose
 /// texts differ in one language are not repeated: the same English word
 /// may need two translations.

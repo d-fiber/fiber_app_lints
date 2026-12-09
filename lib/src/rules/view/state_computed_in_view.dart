@@ -232,7 +232,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   };
 
   /// Whether [value] reads a text of `S`, the class `fiber strings` writes
-  /// in `lib/gen/strings.g.dart`, such as `S.tasks.untitled`.
+  /// in `lib/gen/app/strings.g.dart`, such as `S.tasks.untitled`.
   static bool _isText(Expression value) {
     var root = value;
     while (true) {

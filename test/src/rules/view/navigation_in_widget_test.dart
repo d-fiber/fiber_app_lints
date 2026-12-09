@@ -47,7 +47,7 @@ final class NavigationInWidgetTest extends AppRuleTest {
   }
 
   void _routes() => newFile(
-    '$testPackageLibPath/gen/app_routes.g.dart',
+    '$testPackageLibPath/gen/app/routes.g.dart',
     source('''
 final class AppNavigator {
   void settings() {}
@@ -62,7 +62,7 @@ extension AppRouterContextExtension on BuildContext {
   Future<void> test_aWidgetNavigates() {
     _routes();
     final code = source('''
-import '../../gen/app_routes.g.dart';
+import '../../gen/app/routes.g.dart';
 
 void open(BuildContext context) => context.navigator.settings();
 ''');
@@ -72,7 +72,7 @@ void open(BuildContext context) => context.navigator.settings();
   Future<void> test_throughALocalVariable() {
     _routes();
     final code = source('''
-import '../../gen/app_routes.g.dart';
+import '../../gen/app/routes.g.dart';
 
 void open(BuildContext context) {
   final screens = context.navigator;
@@ -85,7 +85,7 @@ void open(BuildContext context) {
   Future<void> test_throughAnExtensionOfTheWidget() {
     _routes();
     final code = source('''
-import '../../gen/app_routes.g.dart';
+import '../../gen/app/routes.g.dart';
 
 extension on BuildContext {
   AppNavigator get screens => navigator;
@@ -97,7 +97,7 @@ extension on BuildContext {
   Future<void> test_throughAnExplicitExtension() {
     _routes();
     final code = source('''
-import '../../gen/app_routes.g.dart';
+import '../../gen/app/routes.g.dart';
 
 void open(BuildContext context) =>
     AppRouterContextExtension(context).navigator.settings();
@@ -112,7 +112,7 @@ void open(BuildContext context) =>
   Future<void> test_throughAPrefixedImport() {
     _routes();
     final code = source('''
-import '../../gen/app_routes.g.dart' as routes;
+import '../../gen/app/routes.g.dart' as routes;
 
 void open(BuildContext context) =>
     routes.AppRouterContextExtension(context).navigator.settings();
@@ -127,7 +127,7 @@ void open(BuildContext context) =>
   Future<void> test_aWidgetOfANestedFolder() {
     _routes();
     final code = source('''
-import '../../../gen/app_routes.g.dart';
+import '../../../gen/app/routes.g.dart';
 
 void open(BuildContext context) => context.navigator.settings();
 ''');
@@ -156,7 +156,7 @@ final class TaskTile extends StatelessWidget {
     return assertInFile(
       file: 'tasks/tasks_provider.dart',
       code: source('''
-import '../gen/app_routes.g.dart';
+import '../gen/app/routes.g.dart';
 
 void open(BuildContext context) => context.navigator.settings();
 '''),

@@ -145,13 +145,13 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
   }
 
   Future<void> test_generatedType() {
-    newFile('$testPackageLibPath/gen/strings.g.dart', 'enum Language { en, fr }\n');
+    newFile('$testPackageLibPath/gen/app/strings.g.dart', 'enum Language { en, fr }\n');
     return assertInFile(
       file: 'settings_provider.dart',
       code: '''
 import 'package:fiber_app/fiber_app.dart';
 
-import 'gen/strings.g.dart';
+import 'gen/app/strings.g.dart';
 
 final class SettingsState {
   Language language = Language.en;

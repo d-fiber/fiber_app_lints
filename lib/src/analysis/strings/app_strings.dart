@@ -41,7 +41,7 @@ import 'package:fiber_app_lints/src/strings/usage/string_usages.dart';
 ///
 /// The rules of the texts and their quick fixes share it, so they agree on
 /// what is unused or repeated, and write the CSV file and
-/// `lib/gen/strings.g.dart` as `fiber strings` does.
+/// `lib/gen/app/strings.g.dart` as `fiber strings` does.
 ///
 /// ```dart
 /// final strings = AppStrings.of(file);
@@ -52,7 +52,7 @@ final class AppStrings {
   static const String csvPath = StringsLocation.path;
 
   /// The generated getters, from the package.
-  static const String generatedPath = 'lib/gen/strings.g.dart';
+  static const String generatedPath = 'lib/gen/app/strings.g.dart';
 
   /// The folder of the app.
   final Folder package;

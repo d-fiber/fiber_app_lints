@@ -122,7 +122,7 @@ final class AddTaskView extends StatelessWidget {
 
   Future<void> test_theGeneratedRoutesAreNotAUse() {
     newFile(
-      '$testPackageLibPath/gen/app_routes.g.dart',
+      '$testPackageLibPath/gen/app/routes.g.dart',
       'void open(dynamic navigator) => navigator.tasks.addTask();\n',
     );
     return assertInFile(file: _view, code: view(), at: <String>['final class ^AddTaskView^ extends']);

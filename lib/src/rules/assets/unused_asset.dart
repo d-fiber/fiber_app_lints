@@ -57,7 +57,7 @@ import 'package:fiber_app_lints/src/assets/usage/asset_usages.dart';
 /// `Assets` is read (`Assets.images.logo`, or its folder as a whole), its
 /// path is written (`'assets/images/logo.png'`, or the start of a path
 /// built with a value), or `pubspec.yaml` names it, as a font does.
-/// `fiber assets clean` deletes them all and writes `lib/gen/assets.g.dart`
+/// `fiber assets clean` deletes them all and writes `lib/gen/app/assets.g.dart`
 /// again.
 final class UnusedAsset extends AnalysisRule {
   /// The diagnostic: `{0}` is the path of the asset.

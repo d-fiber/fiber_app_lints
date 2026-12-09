@@ -340,7 +340,7 @@ final class InvalidOutput extends UnsafeProjectException {
   @override
   String get message =>
       '--output $output is not a .dart file inside the app and outside the '
-      'assets folder: give one, such as lib/gen/assets.g.dart.';
+      'assets folder: give one, such as lib/gen/app/assets.g.dart.';
 }
 
 /// Thrown when the file of `--output` exists and was not written by

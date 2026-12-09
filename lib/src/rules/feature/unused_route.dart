@@ -59,7 +59,7 @@ import 'package:path/path.dart' as p;
 /// `AppLocations.tasks.addTask`, used by a redirect. The view the app
 /// starts on, `@NavigatorView(initial: true)`, is never reported. A route
 /// written in a comment or in a string is not a use, and neither is the
-/// generated `lib/gen/app_routes.g.dart`.
+/// generated `lib/gen/app/routes.g.dart`.
 ///
 /// The rule reads the files of `lib/` when the view is analyzed. In the
 /// editor, a file changed since is seen the next time the view is opened;

@@ -253,7 +253,7 @@ final class _Finder extends RecursiveAstVisitor<void> {
       return NavigationInInitState.shows.contains(element.name) && FlutterElement.isFlutter(element);
     }
     if (node.name == 'navigator') {
-      return element.library?.uri.path.endsWith('/gen/app_routes.g.dart') ?? false;
+      return element.library?.uri.path.endsWith('/gen/app/routes.g.dart') ?? false;
     }
     if (_isNavigator(element)) return true;
     final owner = element.enclosingElement;

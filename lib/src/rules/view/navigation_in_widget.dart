@@ -95,7 +95,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
     final library = node.element?.library?.uri.path ?? '';
-    if (!library.endsWith('/gen/app_routes.g.dart')) return;
+    if (!library.endsWith('/gen/app/routes.g.dart')) return;
     final parent = node.parent;
     if (parent is PrefixedIdentifier && identical(parent.identifier, node)) {
       rule.reportAtNode(parent);

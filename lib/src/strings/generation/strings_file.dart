@@ -38,7 +38,7 @@ import 'package:fiber_app_lints/src/strings/generation/localization/strings_clas
 import 'package:fiber_app_lints/src/strings/generation/localization/strings_delegate_section.dart';
 import 'package:fiber_app_lints/src/strings/table/string_table.dart';
 
-/// The formatted source of `lib/gen/strings.g.dart` for [table]: the enum
+/// The formatted source of `lib/gen/app/strings.g.dart` for [table]: the enum
 /// `Language`, the class `S` with one static field per group, its
 /// `LocalizationsDelegate`, the class `StringsIn` of the strings in one
 /// language, and one class per group with a getter per string.

@@ -40,12 +40,12 @@ final class AssetOptions {
   static const String defaultRoot = 'assets';
 
   /// The generated file when `--output` is not given.
-  static const String defaultOutput = 'lib/gen/assets.g.dart';
+  static const String defaultOutput = 'lib/gen/app/assets.g.dart';
 
   /// The folder of the assets, from the root of the app (`assets`).
   final String root;
 
-  /// The generated file (`lib/gen/assets.g.dart`).
+  /// The generated file (`lib/gen/app/assets.g.dart`).
   final String output;
 
   /// Whether the tests also count as users of the assets

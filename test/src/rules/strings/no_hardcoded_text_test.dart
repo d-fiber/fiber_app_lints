@@ -400,7 +400,7 @@ final b = Field(validator: (v) => v ?? 'Missing');
   Future<void> test_generatedFileIsNotReported() async {
     // Arrange
     final file = newFile(
-      '$testPackageLibPath/gen/app_routes.g.dart',
+      '$testPackageLibPath/gen/app/routes.g.dart',
       source("const title = Text('Page not found');\n"),
     );
 

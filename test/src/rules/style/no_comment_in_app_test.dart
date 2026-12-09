@@ -144,7 +144,7 @@ int count = 0;
   }
 
   Future<void> test_generatedFile() =>
-      assertInFile(file: 'gen/strings.g.dart', code: '// Generated.\nint count = 0;\n');
+      assertInFile(file: 'gen/app/strings.g.dart', code: '// Generated.\nint count = 0;\n');
 
   Future<void> test_headerWithWindowsLineEnds() => assertInFile(
     file: 'tasks/tasks_provider.dart',

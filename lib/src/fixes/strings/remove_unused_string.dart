@@ -41,7 +41,7 @@ import 'package:fiber_app_lints/src/strings/table/keys/string_key.dart';
 
 /// The quick fix of `unused_string`: removes the row of the string the
 /// diagnostic names from the CSV file, every other character kept, and
-/// writes `lib/gen/strings.g.dart` again. A run of fixes over the files,
+/// writes `lib/gen/app/strings.g.dart` again. A run of fixes over the files,
 /// such as `fiber_app:fix`, gets nothing from it: `fiber strings clean`
 /// is the command for that.
 final class RemoveUnusedString extends ResolvedCorrectionProducer {

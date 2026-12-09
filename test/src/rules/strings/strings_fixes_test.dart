@@ -60,7 +60,7 @@ final class MoveToCommonTest extends AppRuleTest {
     rule = RepeatedString();
     super.setUp();
     newFile('$testPackageLibPath/main.dart', 'final class App {}\n');
-    newFile('$testPackageLibPath/gen/strings.g.dart', _stub);
+    newFile('$testPackageLibPath/gen/app/strings.g.dart', _stub);
   }
 
   Future<void> test_movesTheRowsAndRenamesEveryUse() async {
@@ -74,10 +74,10 @@ final class MoveToCommonTest extends AppRuleTest {
     );
     final other = newFile(
       '$testPackageLibPath/src/features/settings/settings_view.dart',
-      "import '../../../gen/strings.g.dart';\nfinal b = S.settings.title;\n",
+      "import '../../../gen/app/strings.g.dart';\nfinal b = S.settings.title;\n",
     );
     const code =
-        "import '../../../gen/strings.g.dart';\n"
+        "import '../../../gen/app/strings.g.dart';\n"
         'final a = S.tasks.settings;\n';
     await assertInFile(file: 'src/features/tasks/tasks_view.dart', code: code, at: <String>['S.tasks.settings']);
 
@@ -91,9 +91,12 @@ final class MoveToCommonTest extends AppRuleTest {
       'common;settings;Settings;Réglages\n'
       'tasks;add;Add;Ajouter\n',
     );
-    expect(files[result.path], "import '../../../gen/strings.g.dart';\nfinal a = S.common.settings;\n");
-    expect(files[other.path], "import '../../../gen/strings.g.dart';\nfinal b = S.common.settings;\n");
-    expect(files['$testPackageLibPath/gen/strings.g.dart'], allOf(contains('_Common'), isNot(contains('_Settings'))));
+    expect(files[result.path], "import '../../../gen/app/strings.g.dart';\nfinal a = S.common.settings;\n");
+    expect(files[other.path], "import '../../../gen/app/strings.g.dart';\nfinal b = S.common.settings;\n");
+    expect(
+      files['$testPackageLibPath/gen/app/strings.g.dart'],
+      allOf(contains('_Common'), isNot(contains('_Settings'))),
+    );
   }
 
   Future<void> test_nothingWhenAGroupIsReadWhole() async {
@@ -106,12 +109,12 @@ final class MoveToCommonTest extends AppRuleTest {
     );
     newFile(
       '$testPackageRootPath/test/settings_test.dart',
-      "import 'package:test/gen/strings.g.dart';\nfinal all = S.settings;\n",
+      "import 'package:test/gen/app/strings.g.dart';\nfinal all = S.settings;\n",
     );
     await assertInFile(
       file: 'src/features/tasks/tasks_view.dart',
       code:
-          "import '../../../gen/strings.g.dart';\n"
+          "import '../../../gen/app/strings.g.dart';\n"
           'final a = S.tasks.settings;\n',
       at: <String>['S.tasks.settings'],
     );
@@ -150,6 +153,6 @@ final class RemoveUnusedStringTest extends AppRuleTest {
 
     // Assert
     expect(files[_csvPath], 'group;id;en;fr\r\ntasks;title;Tasks;Tâches\r\n');
-    expect(files['$testPackageLibPath/gen/strings.g.dart'], allOf(contains('title'), isNot(contains('remove'))));
+    expect(files['$testPackageLibPath/gen/app/strings.g.dart'], allOf(contains('title'), isNot(contains('remove'))));
   }
 }

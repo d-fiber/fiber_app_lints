@@ -73,7 +73,7 @@ final class StateComputedInViewTest extends AppRuleTest {
   void setUp() {
     newFile('$testPackageLibPath/form/form_provider.dart', _provider);
     newFile(
-      '$testPackageLibPath/gen/strings.g.dart',
+      '$testPackageLibPath/gen/app/strings.g.dart',
       'abstract final class S {\n'
           '  static const FormStrings form = FormStrings();\n'
           '}\n'
@@ -126,7 +126,7 @@ Object? read(FormProvider provider) {
   Future<void> test_negationAndFallbackPickWhatToShow() => assertInFile(
     file: 'form/form_view.dart',
     code: '''
-import '../gen/strings.g.dart';
+import '../gen/app/strings.g.dart';
 import 'form_provider.dart';
 
 const String none = '-';

@@ -134,7 +134,7 @@ void close(BuildContext context) => Navigator.of(context)
   Future<void> test_generatedFile() async {
     // Arrange
     final file = newFile(
-      '$testPackageLibPath/gen/app_routes.g.dart',
+      '$testPackageLibPath/gen/app/routes.g.dart',
       source('void close(BuildContext context) => Navigator.pop(context);\n'),
     );
 

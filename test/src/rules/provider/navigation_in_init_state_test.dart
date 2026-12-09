@@ -50,7 +50,7 @@ final class NavigationInInitStateTest extends AppRuleTest {
     rule = NavigationInInitState();
     super.setUp();
     newFile(
-      '$testPackageLibPath/gen/app_routes.g.dart',
+      '$testPackageLibPath/gen/app/routes.g.dart',
       source('''
 final class AppNavigator {
   Future<void> settings() async {}
@@ -70,7 +70,7 @@ import 'dart:async';
 
 import 'package:fiber_app/fiber_app.dart';
 
-import '../gen/app_routes.g.dart';
+import '../gen/app/routes.g.dart';
 
 final class TasksState {}
 

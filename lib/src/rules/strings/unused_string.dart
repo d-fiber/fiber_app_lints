@@ -41,7 +41,7 @@ import 'package:fiber_app_lints/src/analysis/strings/app_strings.dart';
 ///
 /// The analyzer reads Dart files only, so the warning shows on
 /// `lib/main.dart`, one for each unused row, with its line in the CSV
-/// file. The quick fix removes the row and writes `lib/gen/strings.g.dart`
+/// file. The quick fix removes the row and writes `lib/gen/app/strings.g.dart`
 /// again; `fiber strings clean` removes them all.
 ///
 /// ```text

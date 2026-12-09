@@ -42,7 +42,7 @@ import 'package:fiber_app_lints/src/strings/usage/string_usage.dart';
 
 /// The quick fix of `repeated_string`: moves the rows with the texts of
 /// the chain to one row of `common`, renames every chain of `lib/` and
-/// `test/` that read them, and writes `lib/gen/strings.g.dart` again, as
+/// `test/` that read them, and writes `lib/gen/app/strings.g.dart` again, as
 /// `fiber strings common` does for one text.
 ///
 /// It changes several files, so a run that keeps the edits of one file,

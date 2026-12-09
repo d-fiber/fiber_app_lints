@@ -112,8 +112,8 @@ int count() => read<CounterProvider?>()?.state.count ?? 0;
   }
 
   Future<void> test_aGeneratedFile() => assertInFile(
-    file: 'gen/app_routes.g.dart',
-    code: "import '../counter_provider.dart';\n\nCounterProvider? provider;\n",
+    file: 'gen/app/routes.g.dart',
+    code: "import '../../counter_provider.dart';\n\nCounterProvider? provider;\n",
   );
 
   Future<void> test_aStateOutsideAView() =>
