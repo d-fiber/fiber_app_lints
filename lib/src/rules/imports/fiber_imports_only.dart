@@ -46,6 +46,9 @@ import 'package:analyzer/error/error.dart';
 /// An app may import:
 ///
 /// - `package:fiber_app/fiber_app.dart`;
+/// - the theme library of its family, such as
+///   `package:fiber_app/theme/mobile.dart`, which
+///   `theme_of_project_family` checks;
 /// - its own files, by `package:` or by a relative path;
 /// - its services, `package:services/services.dart`;
 /// - `dart:async`, `dart:collection`, `dart:convert`, `dart:core`,
@@ -74,6 +77,9 @@ final class FiberImportsOnly extends AnalysisRule {
   /// The libraries of other packages an app may import.
   static const Set<String> allowedPackages = <String>{
     'package:fiber_app/fiber_app.dart',
+    'package:fiber_app/theme/desktop.dart',
+    'package:fiber_app/theme/mobile.dart',
+    'package:fiber_app/theme/web.dart',
     'package:services/services.dart',
   };
 

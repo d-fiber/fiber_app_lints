@@ -66,6 +66,7 @@ import 'package:fiber_app_lints/src/rules/feature/widget_in_widgets_folder.dart'
 import 'package:fiber_app_lints/src/rules/format/use_format.dart';
 import 'package:fiber_app_lints/src/rules/imports/fiber_imports_only.dart';
 import 'package:fiber_app_lints/src/rules/imports/services_only_import.dart';
+import 'package:fiber_app_lints/src/rules/imports/theme_of_project_family.dart';
 import 'package:fiber_app_lints/src/rules/navigation/use_typed_navigation.dart';
 import 'package:fiber_app_lints/src/rules/notifier/unguarded_notify.dart';
 import 'package:fiber_app_lints/src/rules/notifier/unremoved_listener.dart';
@@ -196,6 +197,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ViewNaming()),
   Lint(rule: StatelessView()),
   Lint(rule: FiberImportsOnly()),
+  Lint(rule: ThemeOfProjectFamily()),
   Lint(rule: WidgetBuilderBlockBody(), fixes: <FixFactory>[ConvertToBlockBody.new]),
   Lint(rule: OneClassPerView()),
   Lint(rule: OneViewPerFeature()),

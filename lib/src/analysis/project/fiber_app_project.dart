@@ -31,8 +31,10 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:yaml/yaml.dart';
 
-/// Whether the package being analyzed is the app of a Fiber project: its
-/// `pubspec.yaml` lists `fiber_app` under `dependencies`.
+/// What the package being analyzed says of itself in its `pubspec.yaml`:
+/// whether it is the app of a Fiber project, which lists `fiber_app`
+/// under `dependencies`, and the family of devices it is made for, which
+/// `fiber create` writes under `fiber: family:`.
 ///
 /// The plugin runs wherever `analysis_options.yaml` turns it on, also in a
 /// package that uses provider without being an app. The rules about
@@ -43,10 +45,14 @@ import 'package:yaml/yaml.dart';
 /// dependencies:
 ///   fiber_app:
 ///     path: ../../fiber_app
+///
+/// fiber:
+///   family: mobile
 /// ```
 final class FiberAppProject {
   /// The answer for each `pubspec.yaml` read, by its path, with the stamp
-  /// of the file when it was read, so an edited pubspec is read again.
+  /// of the file when it was read and the file system it was read from, so
+  /// an edited pubspec is read again.
   static final Map<String, _Answer> _answers = <String, _Answer>{};
 
   const FiberAppProject._();
@@ -54,27 +60,39 @@ final class FiberAppProject {
   /// Whether the package of the file [context] analyzes depends on
   /// `fiber_app`. A file outside a package, or a package without a
   /// readable `pubspec.yaml`, is not an app.
-  static bool isApp(RuleContext context) {
+  static bool isApp(RuleContext context) => _answerOf(context)?.isApp ?? false;
+
+  /// The family of devices the package of the file [context] analyzes is
+  /// made for, such as `mobile`, or null when its `pubspec.yaml` names
+  /// none.
+  static String? familyOf(RuleContext context) => _answerOf(context)?.family;
+
+  static _Answer? _answerOf(RuleContext context) {
     final root = context.package?.root;
-    if (root == null) return false;
+    if (root == null) return null;
     final pubspec = root.getFile('pubspec.yaml');
-    if (!pubspec.exists) return false;
+    if (!pubspec.exists) return null;
     final stamp = pubspec.modificationStamp;
     final known = _answers[pubspec.path];
-    if (known != null && known.stamp == stamp) return known.isApp;
-    final isApp = _dependsOnFiberApp(pubspec);
-    _answers[pubspec.path] = _Answer(stamp: stamp, isApp: isApp);
-    return isApp;
+    if (known != null && known.stamp == stamp && identical(known.files, pubspec.provider)) return known;
+    return _answers[pubspec.path] = _read(pubspec: pubspec, stamp: stamp);
   }
 
-  static bool _dependsOnFiberApp(File pubspec) {
+  static _Answer _read({required File pubspec, required int stamp}) {
     try {
       final content = loadYaml(pubspec.readAsStringSync());
-      if (content is! YamlMap) return false;
+      if (content is! YamlMap) return _Answer(stamp: stamp, files: pubspec.provider, isApp: false, family: null);
       final dependencies = content['dependencies'];
-      return dependencies is YamlMap && dependencies.containsKey('fiber_app');
+      final fiber = content['fiber'];
+      final family = fiber is YamlMap ? fiber['family'] : null;
+      return _Answer(
+        stamp: stamp,
+        files: pubspec.provider,
+        isApp: dependencies is YamlMap && dependencies.containsKey('fiber_app'),
+        family: family is String ? family : null,
+      );
     } on Exception {
-      return false;
+      return _Answer(stamp: stamp, files: pubspec.provider, isApp: false, family: null);
     }
   }
 }
@@ -82,7 +100,9 @@ final class FiberAppProject {
 /// What [FiberAppProject] found in one `pubspec.yaml`.
 final class _Answer {
   final int stamp;
+  final ResourceProvider files;
   final bool isApp;
+  final String? family;
 
-  const _Answer({required this.stamp, required this.isApp});
+  const _Answer({required this.stamp, required this.files, required this.isApp, required this.family});
 }

@@ -39,10 +39,13 @@ void main() {
   });
 
   group('FiberImportsOnly.isAllowed', () {
-    test('lets the door, the services and the own files through', () {
+    test('lets the door, the theme libraries, the services and the own files through', () {
       // Act
       final allowed = <String>[
         'package:fiber_app/fiber_app.dart',
+        'package:fiber_app/theme/mobile.dart',
+        'package:fiber_app/theme/desktop.dart',
+        'package:fiber_app/theme/web.dart',
         'package:services/services.dart',
         'package:app/tasks/tasks_provider.dart',
         'tasks_provider.dart',
