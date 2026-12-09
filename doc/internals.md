@@ -1,6 +1,6 @@
 # fiber_app_lints internals
 
-For the people who change this package: why it is a package of its own, what its libraries hold, and how its code and tests are laid out. The [README](../README.md) is for the people who use it.
+For the people who change this package: why it is a package of its own, what its libraries hold, and how its code and tests are laid out. The [README](../README.md) and the docs site are for the people who use it.
 
 ## Why a package of its own
 
@@ -43,4 +43,4 @@ dart test
 
 `test/src` mirrors `lib/src`. The tests of the rules about provider analyze code against `test/support/provider/provider_api_stub.dart`, a copy of the public API of provider, because the plugin cannot depend on Flutter; `provider_api_stub_test.dart` fails as soon as the copy and the real API differ. `test/integration` checks whole screens with every rule about provider at once. The [example](../example/lib/stale_provider_read.dart) loads the plugin for real, by path, with the opt-in rules turned on.
 
-To add a rule, follow [Add a rule](../../doc/lints.md#add-a-rule) in the lints guide.
+To add a rule, follow [Add a rule](https://docs.page/d-fiber/fiber_flutter/app/lints#add-a-rule) in the lints guide.
