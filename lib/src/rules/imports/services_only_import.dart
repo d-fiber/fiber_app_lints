@@ -41,10 +41,10 @@ import 'package:analyzer/error/error.dart';
 /// `ProviderNotifier`: every library of log is reported, the writing one
 /// included, so that a view or a helper cannot log on its own. Starting,
 /// reading, sending and clearing the logs belongs to the services package. The same goes for the analytics:
-/// `fiber_analytika_services` reads, sends and deletes them, holds the
-/// consent and records the custom events, and
+/// `fiber_analytika_services` starts, reads, sends and deletes them and
+/// records the custom events, and
 /// `fiber_analytika_foundation` holds their tables, so every library of
-/// both is reported, and an app gets only the capture of the analytics,
+/// both is reported, and an app gets only the app side of the analytics,
 /// from `package:fiber_app/fiber_app.dart`, which brings
 /// `fiber_analytika_app`. A provider that wants an event recorded calls a
 /// service, which writes it with its `analytika` getter.
