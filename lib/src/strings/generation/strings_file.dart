@@ -57,7 +57,7 @@ String writeStrings({required StringTable table, required String csvPath, Format
   final sections = <GeneratedSection>[
     FileHeaderSection(csvPath: csvPath, format: format),
     LanguageEnumSection(languages: table.languages, format: format),
-    StringsClassSection(table),
+    StringsClassSection(table: table, format: format),
     StringsDelegateSection(languages: table.languages, format: format),
     StringsInSection(table),
     for (final group in table.groups) GroupClassSection(group: group, languages: table.languages),

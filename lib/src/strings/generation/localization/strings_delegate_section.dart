@@ -36,7 +36,9 @@ import 'package:fiber_app_lints/src/strings/languages/language_tag.dart';
 /// `LocalizationsDelegate` that tells `S` the language Flutter resolved for
 /// the app, and lists the locales of the languages.
 ///
-/// When the package sees `format`, the delegate also ties `Format` to that
+/// When the package sees `format`, the delegate is the
+/// `FiberStringsDelegate` that `FiberApp(strings: S.delegate)` takes, so
+/// the app gives its strings in one value. It also ties `Format` to that
 /// language, and `Currency.current` to the region of the phone and that
 /// language, so the app sets up neither in `main`. The region is read from
 /// `PlatformDispatcher.instance`, which exists before the binding of
@@ -61,13 +63,11 @@ final class StringsDelegateSection implements GeneratedSection {
 
   @override
   void writeTo(StringBuffer code) => code.write('''
-/// Gives the language of the app to [S]: put [S.delegate] in the
-/// `localizationsDelegates` of the app, and [supportedLocales] in its
-/// `supportedLocales`.${_formatDoc()}
-final class StringsDelegate extends LocalizationsDelegate<S> {
+${_usageDoc()}${_formatDoc()}
+final class StringsDelegate extends ${_followsFormat ? 'FiberStringsDelegate<S>' : 'LocalizationsDelegate<S>'} {
   const StringsDelegate._();
 
-  /// One locale per language of the strings, the first one first.
+  /// One locale per language of the strings, the first one first.${_followsFormat ? '\n  @override' : ''}
   List<Locale> get supportedLocales => const [${languages.map(localeLiteral).join(', ')}];
 
   @override
@@ -84,6 +84,20 @@ final class StringsDelegate extends LocalizationsDelegate<S> {
 }
 
 ''');
+
+  /// How the app gives the delegate its language: through `FiberApp` when
+  /// the package depends on `fiber_app`, else through the root widget.
+  String _usageDoc() => _followsFormat
+      ? '/// Gives the language of the app to [S]: give it to `FiberApp`, which\n'
+            '/// shows the language of the device among [supportedLocales] and follows\n'
+            '/// it when it changes:\n'
+            '///\n'
+            '/// ```dart\n'
+            '/// FiberApp(router: router(), title: () => S.app.title, strings: S.delegate);\n'
+            '/// ```'
+      : '/// Gives the language of the app to [S]: put [S.delegate] in the\n'
+            '/// `localizationsDelegates` of the app, and [supportedLocales] in its\n'
+            '/// `supportedLocales`.';
 
   /// The lines that tell the delegate also sets `Format` and `Currency`.
   String _formatDoc() => _followsFormat

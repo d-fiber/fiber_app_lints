@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_app_lints/src/strings/generation/format_library.dart';
 import 'package:fiber_app_lints/src/strings/generation/generated_section.dart';
 import 'package:fiber_app_lints/src/strings/generation/groups/group_class_section.dart';
 import 'package:fiber_app_lints/src/strings/table/string_group.dart';
@@ -45,8 +46,13 @@ final class StringsClassSection implements GeneratedSection {
   /// The strings the class gives access to.
   final StringTable table;
 
-  /// The class `S` of [table].
-  const StringsClassSection(this.table);
+  /// The library the generated file imports `FiberStringsDelegate` from,
+  /// which tells how the app gives `S.delegate` its language.
+  final FormatLibrary format;
+
+  /// The class `S` of [table], given to the app through `FiberApp` when
+  /// [format] is `fiber_app`.
+  const StringsClassSection({required this.table, required this.format});
 
   @override
   void writeTo(StringBuffer code) => code.write('''
@@ -63,18 +69,7 @@ final class S {
   /// fits.
   static const List<Language> languages = Language.values;
 
-  /// Gives the language of the app to the strings, and rebuilds the
-  /// widgets that call [S.of] when it changes.
-  ///
-  /// ```dart
-  /// MaterialApp(
-  ///   localizationsDelegates: [
-  ///     S.delegate,
-  ///     ...GlobalMaterialLocalizations.delegates,
-  ///   ],
-  ///   supportedLocales: S.delegate.supportedLocales,
-  /// )
-  /// ```
+${_delegateDoc()}
   static const StringsDelegate delegate = StringsDelegate._();
 
   static Language? _fromApp;
@@ -83,8 +78,7 @@ final class S {
   /// [delegate]. Before the delegate loads, or in an app without it, the
   /// first language of the phone the strings have, else
   /// [Language.${table.languages.first.memberName}].
-  ///
-  /// To show another language, give its locale to `MaterialApp.locale`.
+${_currentDoc()}
   static Language get current => _fromApp ?? _phoneLanguage();
 
   /// The strings, for a widget that must rebuild when the language of the
@@ -189,4 +183,39 @@ ${table.groups.map(_fieldOf).join('\n')}
     if (group == null) return 'common.next';
     return '${group.name}.${group.strings.first.id}';
   }
+
+  bool get _isFiberApp => format != FormatLibrary.none;
+
+  /// The doc of `S.delegate`: how the app gives it its language.
+  String _delegateDoc() => _isFiberApp
+      ? '''
+  /// Gives the language of the app to the strings: `FiberApp` shows the
+  /// language of the device among them, and builds every widget again when
+  /// it changes, so that the strings read with no context follow it.
+  ///
+  /// ```dart
+  /// FiberApp(router: router(), title: () => S.app.title, strings: S.delegate);
+  /// ```'''
+      : '''
+  /// Gives the language of the app to the strings, and rebuilds the
+  /// widgets that call [S.of] when it changes.
+  ///
+  /// ```dart
+  /// MaterialApp(
+  ///   localizationsDelegates: [
+  ///     S.delegate,
+  ///     ...GlobalMaterialLocalizations.delegates,
+  ///   ],
+  ///   supportedLocales: S.delegate.supportedLocales,
+  /// )
+  /// ```''';
+
+  /// The end of the doc of `S.current`: how the app shows another language.
+  String _currentDoc() => _isFiberApp
+      ? '''
+  ///
+  /// `FiberApp` follows the language of the device.'''
+      : '''
+  ///
+  /// To show another language, give its locale to `MaterialApp.locale`.''';
 }

@@ -36,12 +36,13 @@ final class FileHeaderSection implements GeneratedSection {
   /// The CSV file the strings come from, as the command was given it.
   final String csvPath;
 
-  /// The library the file imports `TaggedLanguage`, `Format` and `Currency`
-  /// from, if any.
+  /// The library the file imports `TaggedLanguage`, `Format`, `Currency`
+  /// and `FiberStringsDelegate` from, if any.
   final FormatLibrary format;
 
   /// The header of a file generated from the CSV file at [csvPath], that
-  /// imports `TaggedLanguage`, `Format` and `Currency` from [format].
+  /// imports `TaggedLanguage`, `Format`, `Currency` and
+  /// `FiberStringsDelegate` from [format].
   const FileHeaderSection({required this.csvPath, required this.format});
 
   @override
@@ -60,9 +61,11 @@ import 'package:flutter/widgets.dart';
 
 ''');
 
-  /// The import of `TaggedLanguage`, `Format` and `Currency`, before the
+  /// The import of `TaggedLanguage`, `Format`, `Currency` and
+  /// `FiberStringsDelegate`, before the
   /// ones of Flutter in the order of their names, or nothing when the
   /// package sees no `format`.
-  String _formatImport() =>
-      format == FormatLibrary.none ? '' : "import '${format.uri}' show Currency, Format, TaggedLanguage;\n";
+  String _formatImport() => format == FormatLibrary.none
+      ? ''
+      : "import '${format.uri}' show Currency, FiberStringsDelegate, Format, TaggedLanguage;\n";
 }
