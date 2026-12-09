@@ -63,9 +63,7 @@ final class TopConstants {
         path.startsWith('${AppLayout.generated}/')) {
       return false;
     }
-    return ViewFile.isView(path) ||
-        ViewFile.isWidget(path) ||
-        path.endsWith(ProviderFile.suffix);
+    return ViewFile.isView(path) || ViewFile.isWidget(path) || path.endsWith(ProviderFile.suffix);
   }
 
   /// Whether the library [context] analyzes is a file of `widgets/`.
@@ -75,14 +73,13 @@ final class TopConstants {
   }
 
   /// The public `const` and `final` top-level variables of [unit].
-  static List<VariableDeclaration> publicOf(CompilationUnit unit) =>
-      <VariableDeclaration>[
-        for (final declaration in unit.declarations)
-          if (declaration is TopLevelVariableDeclaration &&
-              (declaration.variables.isConst || declaration.variables.isFinal))
-            for (final variable in declaration.variables.variables)
-              if (!variable.name.lexeme.startsWith('_')) variable,
-      ];
+  static List<VariableDeclaration> publicOf(CompilationUnit unit) => <VariableDeclaration>[
+    for (final declaration in unit.declarations)
+      if (declaration is TopLevelVariableDeclaration &&
+          (declaration.variables.isConst || declaration.variables.isFinal))
+        for (final variable in declaration.variables.variables)
+          if (!variable.name.lexeme.startsWith('_')) variable,
+  ];
 
   /// The top-level variables that the code of [units] reads or writes.
   static Set<Element> readIn(Iterable<CompilationUnit> units) {
@@ -95,8 +92,7 @@ final class TopConstants {
 
   /// The top-level variable [variable] declares, or `null` when the code
   /// is not resolved.
-  static Element? elementOf(VariableDeclaration variable) =>
-      variable.declaredFragment?.element;
+  static Element? elementOf(VariableDeclaration variable) => variable.declaredFragment?.element;
 }
 
 /// Collects the top-level variables a piece of code names.

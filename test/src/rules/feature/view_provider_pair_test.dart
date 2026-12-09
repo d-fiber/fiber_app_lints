@@ -48,16 +48,10 @@ final class ViewProviderPairTest extends AppRuleTest {
 
   Future<void> test_aViewWithItsProvider() {
     // Arrange
-    newFile(
-      '$testPackageLibPath/settings/settings_provider.dart',
-      'final class SettingsProvider {}\n',
-    );
+    newFile('$testPackageLibPath/settings/settings_provider.dart', 'final class SettingsProvider {}\n');
 
     // Assert
-    return assertInFile(
-      file: 'settings/settings_view.dart',
-      code: 'final class SettingsView {}\n',
-    );
+    return assertInFile(file: 'settings/settings_view.dart', code: 'final class SettingsView {}\n');
   }
 
   Future<void> test_aViewAlone() => assertInFile(
@@ -68,10 +62,7 @@ final class ViewProviderPairTest extends AppRuleTest {
 
   Future<void> test_aProviderWithAnotherView() {
     // Arrange
-    newFile(
-      '$testPackageLibPath/settings/settings_view.dart',
-      'final class SettingsView {}\n',
-    );
+    newFile('$testPackageLibPath/settings/settings_view.dart', 'final class SettingsView {}\n');
 
     // Assert
     return assertInFile(

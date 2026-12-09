@@ -61,10 +61,7 @@ final class AssetUsages {
   /// Adds what the Dart [source] says, even when it does not compile.
   void addSource(String source) {
     final visitor = AssetSourceVisitor();
-    parseString(
-      content: source,
-      throwIfDiagnostics: false,
-    ).unit.accept(visitor);
+    parseString(content: source, throwIfDiagnostics: false).unit.accept(visitor);
     visitor.chains.forEach(_chains.add);
     visitor.texts.forEach(_addText);
     visitor.pathStarts.forEach(_pathStarts.add);
@@ -91,13 +88,7 @@ final class AssetUsages {
   /// the code writes its family name, and every file of a family is used
   /// as one.
   List<AssetFile> unusedIn(AssetFolder root) {
-    final evidences = <UsageEvidence>[
-      _paths,
-      _families,
-      _pathStarts,
-      _pathEnds,
-      _chains,
-    ];
+    final evidences = <UsageEvidence>[_paths, _families, _pathStarts, _pathEnds, _chains];
     return [
       for (final file in root.allFiles)
         if (!evidences.any((evidence) => evidence.covers(file))) file,

@@ -202,15 +202,10 @@ final class _SyncResultTile extends StatelessWidget {
 }
 '''),
     );
-    final resolved = await resolveFile(
-      '$testPackageLibPath/settings/settings_view.dart',
-    );
+    final resolved = await resolveFile('$testPackageLibPath/settings/settings_view.dart');
     final diagnostic = resolved.diagnostics.singleWhere(
       (diagnostic) => diagnostic.diagnosticCode.lowerCaseName == rule.name,
     );
-    expect(
-      diagnostic.correctionMessage,
-      contains('widgets/sync_result_tile.dart'),
-    );
+    expect(diagnostic.correctionMessage, contains('widgets/sync_result_tile.dart'));
   }
 }

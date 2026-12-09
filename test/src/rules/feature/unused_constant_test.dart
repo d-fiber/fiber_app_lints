@@ -75,11 +75,7 @@ final class SettingsView extends StatelessWidget {
 
   Future<void> test_usedByAnotherConstant() => assertInFile(
     file: _view,
-    code: view(
-      constants:
-          "const String name = 'Settings';\nconst String _title = name;\n",
-      read: '_title',
-    ),
+    code: view(constants: "const String name = 'Settings';\nconst String _title = name;\n", read: '_title'),
   );
 
   Future<void> test_usedInAnotherFile() {
@@ -95,10 +91,7 @@ final class SettingsView extends StatelessWidget {
   }
 
   Future<void> test_exported() {
-    newFile(
-      '$testPackageLibPath/src/features/screens.dart',
-      "export 'settings/settings_view.dart';\n",
-    );
+    newFile('$testPackageLibPath/src/features/screens.dart', "export 'settings/settings_view.dart';\n");
     return assertInFile(
       file: _view,
       code: view(constants: "const String title = 'Settings';\n"),
@@ -118,10 +111,7 @@ final class SettingsView extends StatelessWidget {
   }
 
   Future<void> test_namedOnlyInACommentOrAString() {
-    newFile(
-      '$testPackageLibPath/src/features/tasks/tasks_view.dart',
-      "// title\nconst String name = 'title';\n",
-    );
+    newFile('$testPackageLibPath/src/features/tasks/tasks_view.dart', "// title\nconst String name = 'title';\n");
     return assertInFile(
       file: _view,
       code: view(constants: "const String title = 'Settings';\n"),
@@ -141,10 +131,7 @@ final class SettingsView extends StatelessWidget {
 
   Future<void> test_oneOfSeveralVariables() => assertInFile(
     file: _view,
-    code: view(
-      constants: 'const int first = 1, second = 2;\n',
-      read: '"\$first"',
-    ),
+    code: view(constants: 'const int first = 1, second = 2;\n', read: '"\$first"'),
     at: <String>['^second^ = 2'],
   );
 
@@ -183,15 +170,11 @@ final class SettingsView extends StatelessWidget {
     );
   }
 
-  Future<void> test_outsideTheScreens() => assertInFile(
-    file: 'src/common/spacing.dart',
-    code: 'const double gap = 8;\n',
-  );
+  Future<void> test_outsideTheScreens() =>
+      assertInFile(file: 'src/common/spacing.dart', code: 'const double gap = 8;\n');
 
-  Future<void> test_aGeneratedFile() => assertInFile(
-    file: 'src/features/settings/settings_view.g.dart',
-    code: 'const double gap = 8;\n',
-  );
+  Future<void> test_aGeneratedFile() =>
+      assertInFile(file: 'src/features/settings/settings_view.g.dart', code: 'const double gap = 8;\n');
 
   Future<void> test_fixRemovesTheDeclaration() async {
     // Arrange
@@ -213,8 +196,7 @@ const int _pageSize = 20;
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: RemoveUnusedConstant.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: RemoveUnusedConstant.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -240,8 +222,7 @@ const int _pageSize = 20;
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: RemoveUnusedConstant.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: RemoveUnusedConstant.new, provider: resourceProvider);
 
     // Assert
     expect(files[result.path], 'enum Tab { general }\n');
@@ -251,46 +232,29 @@ const int _pageSize = 20;
     // Arrange
     await assertInFile(
       file: _view,
-      code: view(
-        constants: 'const int first = 1, second = 2, third = 3;\n',
-        read: r"'$first $third'",
-      ),
+      code: view(constants: 'const int first = 1, second = 2, third = 3;\n', read: r"'$first $third'"),
       at: <String>['^second^ = 2'],
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: RemoveUnusedConstant.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: RemoveUnusedConstant.new, provider: resourceProvider);
 
     // Assert
-    expect(
-      files[result.path],
-      view(
-        constants: 'const int first = 1, third = 3;\n',
-        read: r"'$first $third'",
-      ),
-    );
+    expect(files[result.path], view(constants: 'const int first = 1, third = 3;\n', read: r"'$first $third'"));
   }
 
   Future<void> test_fixRemovesTheLastOfSeveralVariables() async {
     // Arrange
     await assertInFile(
       file: _view,
-      code: view(
-        constants: 'const int first = 1, second = 2;\n',
-        read: r"'$first'",
-      ),
+      code: view(constants: 'const int first = 1, second = 2;\n', read: r"'$first'"),
       at: <String>['^second^ = 2'],
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: RemoveUnusedConstant.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: RemoveUnusedConstant.new, provider: resourceProvider);
 
     // Assert
-    expect(
-      files[result.path],
-      view(constants: 'const int first = 1;\n', read: r"'$first'"),
-    );
+    expect(files[result.path], view(constants: 'const int first = 1;\n', read: r"'$first'"));
   }
 }

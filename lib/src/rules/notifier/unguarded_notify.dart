@@ -80,10 +80,7 @@ final class UnguardedNotify extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodDeclaration(this, _Visitor(this));
   }
 }
@@ -98,9 +95,6 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitMethodDeclaration(MethodDeclaration node) {
     final setter = UnguardedSetter.of(node);
     if (setter == null) return;
-    rule.reportAtNode(
-      setter.notify,
-      arguments: [setter.fieldSource, setter.parameterName],
-    );
+    rule.reportAtNode(setter.notify, arguments: [setter.fieldSource, setter.parameterName]);
   }
 }

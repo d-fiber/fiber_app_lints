@@ -35,5 +35,4 @@ import 'package:fiber_app_lints/src/assets/tree/model/asset_chain.dart';
 ///
 /// Two chains can give the same name (`Assets.imagesIcons` and
 /// `Assets.images.icons`): a `ClassNames` then numbers the second one.
-String privateClassNameOf(AssetChain chain) =>
-    '_${chain.members.map(pascalCase).join()}';
+String privateClassNameOf(AssetChain chain) => '_${chain.members.map(pascalCase).join()}';

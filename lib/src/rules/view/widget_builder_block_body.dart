@@ -85,10 +85,7 @@ final class WidgetBuilderBlockBody extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addFunctionExpression(this, visitor)

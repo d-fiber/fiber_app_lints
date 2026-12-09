@@ -61,11 +61,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
   void open(BuildContext context) => _context = context;
 }
 ''';
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: code,
-      at: <String>['BuildContext? ^_context^;'],
-    );
+    return assertInFile(file: 'form/form_provider.dart', code: code, at: <String>['BuildContext? ^_context^;']);
   }
 
   Future<void> test_contextAsParameter() => assertInFile(
@@ -128,11 +124,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
   FormProvider() : super(FormState());
 }
 ''';
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: code,
-      at: <String>['ScreenContext? ^_context^;'],
-    );
+    return assertInFile(file: 'form/form_provider.dart', code: code, at: <String>['ScreenContext? ^_context^;']);
   }
 
   Future<void> test_contextInAMixinOrABaseProvider() {

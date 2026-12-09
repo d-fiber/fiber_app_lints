@@ -61,8 +61,7 @@ final class MoveLogMessagesToTop extends ResolvedCorrectionProducer {
   MoveLogMessagesToTop({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   FixKind get fixKind => kind;
@@ -73,18 +72,12 @@ final class MoveLogMessagesToTop extends ResolvedCorrectionProducer {
     final content = unitResult.content;
     final group = LogGroups.misplacedIn(unit);
     final anchor = LogGroups.anchorOf(unit);
-    if (group == null ||
-        anchor == null ||
-        node.thisOrAncestorOfType<ClassDeclaration>() != group) {
+    if (group == null || anchor == null || node.thisOrAncestorOfType<ClassDeclaration>() != group) {
       return;
     }
     final declarations = unit.declarations;
     final previous = declarations[declarations.indexOf(group) - 1];
-    final start = _startAfter(
-      content: content,
-      end: previous.end,
-      next: group.offset,
-    );
+    final start = _startAfter(content: content, end: previous.end, next: group.offset);
     final end = _endOf(content: content, group: group);
     final text = content.substring(start, end).trim();
     final eol = defaultEol;
@@ -98,28 +91,17 @@ final class MoveLogMessagesToTop extends ResolvedCorrectionProducer {
   /// Where the text of the declaration at [next], after a node ending at
   /// [end], starts: the end of the line of that node, so that a comment
   /// closing that line stays with it.
-  static int _startAfter({
-    required String content,
-    required int end,
-    required int next,
-  }) {
+  static int _startAfter({required String content, required int end, required int next}) {
     final newline = content.indexOf('\n', end);
     if (newline == -1 || newline > next) return end;
-    return newline > end && content[newline - 1] == '\r'
-        ? newline - 1
-        : newline;
+    return newline > end && content[newline - 1] == '\r' ? newline - 1 : newline;
   }
 
   /// The end of [group], a comment closing its line included.
-  static int _endOf({
-    required String content,
-    required ClassDeclaration group,
-  }) {
+  static int _endOf({required String content, required ClassDeclaration group}) {
     final newline = content.indexOf('\n', group.end);
     final lineEnd = newline == -1 ? content.length : newline;
     final rest = content.substring(group.end, lineEnd).trimRight();
-    return rest.trimLeft().startsWith('//')
-        ? group.end + rest.length
-        : group.end;
+    return rest.trimLeft().startsWith('//') ? group.end + rest.length : group.end;
   }
 }

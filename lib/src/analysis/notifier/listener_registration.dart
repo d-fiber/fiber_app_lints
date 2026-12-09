@@ -52,13 +52,8 @@ final class ListenerRegistration with Parity {
 
   /// The registration of the [callback] argument of an `addListener` or a
   /// `removeListener` called on [target].
-  ListenerRegistration.of({
-    required Expression target,
-    required AstNode callback,
-  }) : this(
-         target: withoutThisPrefix(target.toSource()),
-         callback: withoutThisPrefix(callback.toSource()),
-       );
+  ListenerRegistration.of({required Expression target, required AstNode callback})
+    : this(target: withoutThisPrefix(target.toSource()), callback: withoutThisPrefix(callback.toSource()));
 
   @override
   void props(ParityProps props) => props

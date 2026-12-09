@@ -47,10 +47,7 @@ final class StateInProviderFileTest extends AppRuleTest {
   }
 
   Future<void> test_stateInAnotherFile() {
-    newFile(
-      '$testPackageLibPath/tasks_state.dart',
-      'final class TasksState {\n  int count = 0;\n}\n',
-    );
+    newFile('$testPackageLibPath/tasks_state.dart', 'final class TasksState {\n  int count = 0;\n}\n');
     return assertInFile(
       file: 'tasks_provider.dart',
       code: '''
@@ -104,10 +101,7 @@ final class PriceProvider extends ProviderNotifier<Money> {
   );
 
   Future<void> test_stateOfABaseProvider() {
-    newFile(
-      '$testPackageLibPath/tasks_state.dart',
-      'final class TasksState {\n  int count = 0;\n}\n',
-    );
+    newFile('$testPackageLibPath/tasks_state.dart', 'final class TasksState {\n  int count = 0;\n}\n');
     return assertInFile(
       file: 'tasks_provider.dart',
       code: '''

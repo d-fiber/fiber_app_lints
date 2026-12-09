@@ -36,8 +36,7 @@ final class UnremovedListenerDemo extends ProviderNotifier<CounterState> {
 
   final ValueListenable<int> count;
 
-  UnremovedListenerDemo({required this.name, required this.count})
-    : super(CounterState()) {
+  UnremovedListenerDemo({required this.name, required this.count}) : super(CounterState()) {
     name.addListener(_onChange);
     count.addListener(_onChange);
   }

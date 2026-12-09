@@ -75,8 +75,7 @@ final class TableHeader {
   /// Whether [cells] are the names of the key columns, followed by at least
   /// one more.
   static bool _startsWithKeyColumns(List<String> cells) =>
-      cells.length > KeyColumn.values.length &&
-      KeyColumn.values.every((column) => cells[column.index] == column.name);
+      cells.length > KeyColumn.values.length && KeyColumn.values.every((column) => cells[column.index] == column.name);
 
   /// The language [name] of the header [row].
   static LanguageTag _languageIn({required CsvRow row, required String name}) {

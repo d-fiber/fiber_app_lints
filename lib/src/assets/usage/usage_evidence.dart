@@ -65,9 +65,7 @@ final class ReachedChains extends UsageEvidence {
   @override
   bool covers(AssetFile file) =>
       _reached.contains(file.chain) ||
-      file.chain.starts.any(
-        (start) => start != AssetChain.root && _chains.contains(start),
-      );
+      file.chain.starts.any((start) => start != AssetChain.root && _chains.contains(start));
 }
 
 /// The texts of the code and of the pubspec.
@@ -145,6 +143,5 @@ final class FontFamilyNames extends UsageEvidence {
   void add(String text) => _names.add(text);
 
   @override
-  bool covers(AssetFile file) =>
-      file is AssetFontFile && _names.contains(file.face.family);
+  bool covers(AssetFile file) => file is AssetFontFile && _names.contains(file.face.family);
 }

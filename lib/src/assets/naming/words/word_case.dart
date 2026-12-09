@@ -54,8 +54,7 @@ String camelCase(String text) {
 String pascalCase(String text) => wordsOf(text).map(capitalized).join();
 
 /// [word] with its first letter in capital: `logo` gives `Logo`.
-String capitalized(String word) =>
-    word.isEmpty ? word : word[0].toUpperCase() + word.substring(1);
+String capitalized(String word) => word.isEmpty ? word : word[0].toUpperCase() + word.substring(1);
 
 /// A lower case letter or a digit followed by a capital, where camelCase
 /// starts a new word.

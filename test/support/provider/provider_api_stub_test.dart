@@ -72,11 +72,7 @@ void main() {
   test('the stub mirrors the public API of provider', () {
     // Arrange
     final lib = Directory(_lib);
-    expect(
-      lib.existsSync(),
-      isTrue,
-      reason: 'The real package is expected at $_realPackage.',
-    );
+    expect(lib.existsSync(), isTrue, reason: 'The real package is expected at $_realPackage.');
     final stubUnit = parseString(content: providerApiStub).unit;
 
     // Act
@@ -99,8 +95,7 @@ Map<String, String> _declarationsOf(File file) {
     final source = _sourceOf(directive.uri.stringValue);
     if (source == null) continue;
     for (final MapEntry(:key, :value) in _declarationsOf(source).entries) {
-      if (_isExported(directive: directive, name: key))
-        declarations[key] = value;
+      if (_isExported(directive: directive, name: key)) declarations[key] = value;
     }
   }
   return declarations;
@@ -109,9 +104,7 @@ Map<String, String> _declarationsOf(File file) {
 /// The file that [uri] points to, or `null` when it is outside provider or
 /// not mirrored.
 File? _sourceOf(String? uri) {
-  if (uri == null ||
-      !uri.startsWith(_mirroredPrefix) ||
-      uri.startsWith(_notMirroredPrefix)) {
+  if (uri == null || !uri.startsWith(_mirroredPrefix) || uri.startsWith(_notMirroredPrefix)) {
     return null;
   }
   return File('$_lib/${uri.substring('package:fiber_app/'.length)}');
@@ -134,10 +127,7 @@ bool _isExported({required ExportDirective directive, required String name}) {
 
 /// One line per declaration that is only in [real], only in [stub], or
 /// different in both, sorted by name.
-List<String> _differences({
-  required Map<String, String> real,
-  required Map<String, String> stub,
-}) {
+List<String> _differences({required Map<String, String> real, required Map<String, String> stub}) {
   final problems = <String>[];
   for (final name in {...real.keys, ...stub.keys}.toList()..sort()) {
     final realSignature = real[name];
@@ -148,16 +138,13 @@ List<String> _differences({
     } else if (stubSignature == null) {
       problems.add('$name: exported by the real package, not in the stub');
     } else if (realSignature != stubSignature) {
-      problems.add(
-        '$name differs:\n  real: $realSignature\n  stub: $stubSignature',
-      );
+      problems.add('$name differs:\n  real: $realSignature\n  stub: $stubSignature');
     }
   }
   return problems;
 }
 
-CompilationUnit _parse(File file) =>
-    parseString(content: file.readAsStringSync(), path: file.path).unit;
+CompilationUnit _parse(File file) => parseString(content: file.readAsStringSync(), path: file.path).unit;
 
 /// Public top-level declarations of [unit] by name, each as a normalized
 /// signature.
@@ -186,12 +173,10 @@ String? _nameOf(CompilationUnitMember declaration) {
     token != null && token != declaration.endToken;
     token = token.next
   ) {
-    if (keywords.contains(token.lexeme) &&
-        token.next?.type == TokenType.IDENTIFIER) {
+    if (keywords.contains(token.lexeme) && token.next?.type == TokenType.IDENTIFIER) {
       final next = token.next;
       if (next == null) return null;
-      final isExtensionType =
-          token.lexeme == 'extension' && next.lexeme == 'type';
+      final isExtensionType = token.lexeme == 'extension' && next.lexeme == 'type';
       if (!isExtensionType) return next.lexeme;
     }
   }
@@ -204,14 +189,10 @@ String _signature(AstNode node) {
   node.accept(_Skipped(skipped));
   final tokens = <String>[];
   final end = node.endToken;
-  final begin = node is AnnotatedNode
-      ? node.firstTokenAfterCommentAndMetadata
-      : node.beginToken;
+  final begin = node is AnnotatedNode ? node.firstTokenAfterCommentAndMetadata : node.beginToken;
   for (Token? token = begin; token != null; token = token.next) {
     final current = token;
-    final isSkipped = skipped.any(
-      (range) => current.offset >= range.start && current.end <= range.end,
-    );
+    final isSkipped = skipped.any((range) => current.offset >= range.start && current.end <= range.end);
     if (!isSkipped) tokens.add(current.lexeme);
     if (current == end) break;
   }
@@ -228,9 +209,7 @@ String _signature(AstNode node) {
 /// Whether the token at [index] of [tokens] is a comma that closes a list,
 /// which the formatter adds or removes without changing the API.
 bool _isTrailingComma({required List<String> tokens, required int index}) =>
-    tokens[index] == ',' &&
-    index + 1 < tokens.length &&
-    const {')', '}', ']', '>'}.contains(tokens[index + 1]);
+    tokens[index] == ',' && index + 1 < tokens.length && const {')', '}', ']', '>'}.contains(tokens[index + 1]);
 
 /// A source range, from [start] (inclusive) to [end] (exclusive).
 final class _Range {
@@ -253,8 +232,7 @@ final class _Skipped extends RecursiveAstVisitor<void> {
   _Skipped(this.ranges);
 
   /// Skips the source of [node].
-  void _skip(AstNode node) =>
-      ranges.add(_Range(start: node.offset, end: node.end));
+  void _skip(AstNode node) => ranges.add(_Range(start: node.offset, end: node.end));
 
   @override
   void visitAnnotation(Annotation node) => _skip(node);
@@ -275,29 +253,24 @@ final class _Skipped extends RecursiveAstVisitor<void> {
 
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
-    if (_isPrivateOrOverride(member: node, name: node.name?.lexeme))
-      return _skip(node);
+    if (_isPrivateOrOverride(member: node, name: node.name?.lexeme)) return _skip(node);
     final separator = node.separator;
     if (separator != null && node.initializers.isNotEmpty) {
-      ranges.add(
-        _Range(start: separator.offset, end: node.initializers.last.end),
-      );
+      ranges.add(_Range(start: separator.offset, end: node.initializers.last.end));
     }
     super.visitConstructorDeclaration(node);
   }
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
-    if (_isPrivateOrOverride(member: node, name: node.name.lexeme))
-      return _skip(node);
+    if (_isPrivateOrOverride(member: node, name: node.name.lexeme)) return _skip(node);
     super.visitMethodDeclaration(node);
   }
 
   @override
   void visitFieldDeclaration(FieldDeclaration node) {
     final names = node.fields.variables.map((v) => v.name.lexeme);
-    if (_isPrivateOrOverride(member: node, name: names.first))
-      return _skip(node);
+    if (_isPrivateOrOverride(member: node, name: names.first)) return _skip(node);
     for (final variable in node.fields.variables) {
       final equals = variable.equals;
       final initializer = variable.initializer;
@@ -308,10 +281,6 @@ final class _Skipped extends RecursiveAstVisitor<void> {
     super.visitFieldDeclaration(node);
   }
 
-  static bool _isPrivateOrOverride({
-    required ClassMember member,
-    required String? name,
-  }) =>
-      (name != null && name.startsWith('_')) ||
-      member.metadata.any((a) => a.name.name == 'override');
+  static bool _isPrivateOrOverride({required ClassMember member, required String? name}) =>
+      (name != null && name.startsWith('_')) || member.metadata.any((a) => a.name.name == 'override');
 }

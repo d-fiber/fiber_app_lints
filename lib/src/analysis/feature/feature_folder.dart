@@ -51,8 +51,7 @@ final class FeatureFolder {
   const FeatureFolder._();
 
   /// Whether the file at [path] is the view or the provider of a feature.
-  static bool isFeatureFile(String path) =>
-      ViewFile.isView(path) || path.endsWith(ProviderFile.suffix);
+  static bool isFeatureFile(String path) => ViewFile.isView(path) || path.endsWith(ProviderFile.suffix);
 
   /// The name a view or a provider file gives its feature: `add_task` for
   /// `add_task_view.dart` and `add_task_provider.dart`, or `null`.
@@ -68,17 +67,10 @@ final class FeatureFolder {
   /// The class of [unit] named after its view or provider file [name],
   /// such as `TasksProvider` in `tasks_provider.dart`, or its first class
   /// when none is.
-  static ClassDeclaration? declarationOf({
-    required CompilationUnit unit,
-    required String name,
-  }) {
+  static ClassDeclaration? declarationOf({required CompilationUnit unit, required String name}) {
     final classes = unit.declarations.whereType<ClassDeclaration>();
-    final expected =
-        ViewFile.viewNameOf(name) ?? ProviderFile.providerNameOf(name);
-    return classes
-            .where((type) => type.namePart.typeName.lexeme == expected)
-            .firstOrNull ??
-        classes.firstOrNull;
+    final expected = ViewFile.viewNameOf(name) ?? ProviderFile.providerNameOf(name);
+    return classes.where((type) => type.namePart.typeName.lexeme == expected).firstOrNull ?? classes.firstOrNull;
   }
 
   /// The folder of the package of [file]: the nearest one with a
@@ -86,9 +78,7 @@ final class FeatureFolder {
   static Folder? packageOf(File file) {
     final context = file.provider.pathContext;
     for (var folder = file.parent; ; folder = folder.parent) {
-      if (folder.provider
-          .getFile(context.join(folder.path, 'pubspec.yaml'))
-          .exists) {
+      if (folder.provider.getFile(context.join(folder.path, 'pubspec.yaml')).exists) {
         return folder;
       }
       if (folder.isRoot) return null;
@@ -102,9 +92,7 @@ final class FeatureFolder {
     final package = packageOf(file);
     if (package == null) return null;
     final context = file.provider.pathContext;
-    return context
-        .split(context.relative(file.path, from: package.path))
-        .join('/');
+    return context.split(context.relative(file.path, from: package.path)).join('/');
   }
 
   /// The folder of the features of the package of [file] when [file] is
@@ -115,12 +103,7 @@ final class FeatureFolder {
     if (package == null || path == null || !path.startsWith('$features/')) {
       return null;
     }
-    return file.provider.getFolder(
-      file.provider.pathContext.joinAll(<String>[
-        package.path,
-        ...features.split('/'),
-      ]),
-    );
+    return file.provider.getFolder(file.provider.pathContext.joinAll(<String>[package.path, ...features.split('/')]));
   }
 
   /// The files of [folder] itself that are a view or a provider.
@@ -134,17 +117,10 @@ final class FeatureFolder {
 
   /// The folders between [features] and [folder], both left out, nearest
   /// first, or none when [folder] is not inside [features].
-  static List<Folder> ancestorsOf({
-    required Folder folder,
-    required Folder features,
-  }) {
+  static List<Folder> ancestorsOf({required Folder folder, required Folder features}) {
     if (!features.contains(folder.path)) return const <Folder>[];
     final ancestors = <Folder>[];
-    for (
-      var current = folder.parent;
-      current.path != features.path && !current.isRoot;
-      current = current.parent
-    ) {
+    for (var current = folder.parent; current.path != features.path && !current.isRoot; current = current.parent) {
       ancestors.add(current);
     }
     return ancestors;
@@ -165,15 +141,10 @@ final class FeatureFolder {
     }
   }
 
-  static List<Folder> _nestedFeaturesOf({
-    required Folder folder,
-    required Set<String> seen,
-  }) {
+  static List<Folder> _nestedFeaturesOf({required Folder folder, required Set<String> seen}) {
     final nested = <Folder>[];
     for (final child in childrenOf(folder)) {
-      if (child is Folder &&
-          child.shortName != widgets &&
-          seen.add(realPathOf(child))) {
+      if (child is Folder && child.shortName != widgets && seen.add(realPathOf(child))) {
         if (holdsFeature(child)) {
           nested.add(child);
         }

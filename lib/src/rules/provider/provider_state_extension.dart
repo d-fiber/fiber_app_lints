@@ -86,10 +86,7 @@ final class ProviderStateExtension extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -107,14 +104,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
     for (final provider in ProviderFile.providersOf(node)) {
       final state = provider.stateIn(node);
       if (state == null) continue;
-      final bottom = provider.declaration.end > state.end
-          ? provider.declaration.end
-          : state.end;
+      final bottom = provider.declaration.end > state.end ? provider.declaration.end : state.end;
       var hasUnnamed = false;
       for (final member in node.declarations) {
         if (member is ExtensionDeclaration &&
-            member.declaredFragment?.element.extendedType.element ==
-                provider.state.element) {
+            member.declaredFragment?.element.extendedType.element == provider.state.element) {
           _check(
             extension: member,
             provider: provider,
@@ -172,13 +166,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   /// Reports [extension] when it extends the state of a provider declared
   /// in a file other than [path].
-  void _checkFile({
-    required ExtensionDeclaration extension,
-    required String path,
-  }) {
+  void _checkFile({required ExtensionDeclaration extension, required String path}) {
     final extended = extension.declaredFragment?.element.extendedType;
-    if (extended is! InterfaceType ||
-        ProviderFile.isFramework(extended.element)) {
+    if (extended is! InterfaceType || ProviderFile.isFramework(extended.element)) {
       return;
     }
     final state = extended.element;
@@ -197,10 +187,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   }
 
   /// Whether [provider] is a provider whose state is [state].
-  static bool _holds({
-    required ClassElement provider,
-    required InterfaceElement state,
-  }) =>
+  static bool _holds({required ClassElement provider, required InterfaceElement state}) =>
       ProviderFile.isProvider(provider) &&
       provider.allSupertypes.any(
         (type) =>

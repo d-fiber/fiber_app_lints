@@ -40,11 +40,7 @@ import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
 /// change.
 final class AddEqualityGuard extends ResolvedCorrectionProducer {
   /// The fix kind: `{0}` is the inserted guard.
-  static const kind = FixKind(
-    'provider.fix.addEqualityGuard',
-    DartFixKindPriority.standard,
-    "Add '{0}'",
-  );
+  static const kind = FixKind('provider.fix.addEqualityGuard', DartFixKindPriority.standard, "Add '{0}'");
 
   /// The inserted code, shown in the label of the fix once computed.
   String _label = '';
@@ -53,8 +49,7 @@ final class AddEqualityGuard extends ResolvedCorrectionProducer {
   AddEqualityGuard({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   FixKind get fixKind => kind;
@@ -69,20 +64,13 @@ final class AddEqualityGuard extends ResolvedCorrectionProducer {
     final unguarded = UnguardedSetter.of(setter);
     if (unguarded == null) return;
 
-    final guard =
-        'if (${unguarded.fieldSource} == ${unguarded.parameterName}) return;';
+    final guard = 'if (${unguarded.fieldSource} == ${unguarded.parameterName}) return;';
     _label = guard;
     // Not empty: the block holds at least the assignment.
     final first = unguarded.body.block.statements.first;
-    final indent = leadingIndent(
-      content: unitResult.content,
-      offset: first.offset,
-    );
+    final indent = leadingIndent(content: unitResult.content, offset: first.offset);
     await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleInsertion(
-        first.offset,
-        indent == null ? '$guard ' : '$guard\n$indent',
-      );
+      builder.addSimpleInsertion(first.offset, indent == null ? '$guard ' : '$guard\n$indent');
     });
   }
 }

@@ -38,27 +38,14 @@ void main() {
     defineReflectiveTests(UnusedRouteTest);
   });
   test('the route follows the folders of the view', () {
-    expect(
-      UnusedRoute.routeOf(
-        path: 'lib/src/features/tasks/add_task/add_task_view.dart',
-        name: 'addTask',
-      ),
-      <String>['tasks', 'addTask'],
-    );
-    expect(
-      UnusedRoute.routeOf(
-        path: 'lib/src/features/settings/settings_view.dart',
-        name: 'settings',
-      ),
-      <String>['settings'],
-    );
-    expect(
-      UnusedRoute.routeOf(
-        path: 'lib/src/features/shop/shop_view.dart',
-        name: 'cart',
-      ),
-      <String>['shop', 'cart'],
-    );
+    expect(UnusedRoute.routeOf(path: 'lib/src/features/tasks/add_task/add_task_view.dart', name: 'addTask'), <String>[
+      'tasks',
+      'addTask',
+    ]);
+    expect(UnusedRoute.routeOf(path: 'lib/src/features/settings/settings_view.dart', name: 'settings'), <String>[
+      'settings',
+    ]);
+    expect(UnusedRoute.routeOf(path: 'lib/src/features/shop/shop_view.dart', name: 'cart'), <String>['shop', 'cart']);
   });
 }
 
@@ -87,9 +74,7 @@ final class AddTaskView extends StatelessWidget {
   void opener(String code) => newFile('$testPackageLibPath/$_provider', code);
 
   Future<void> test_openedByAProvider() {
-    opener(
-      'void open(dynamic context) => context.navigator.tasks.addTask();\n',
-    );
+    opener('void open(dynamic context) => context.navigator.tasks.addTask();\n');
     return assertInFile(file: _view, code: view());
   }
 
@@ -104,9 +89,7 @@ final class AddTaskView extends StatelessWidget {
   }
 
   Future<void> test_openedByReset() {
-    opener(
-      'void open(dynamic context) => context.navigator.reset.tasks.addTask();\n',
-    );
+    opener('void open(dynamic context) => context.navigator.reset.tasks.addTask();\n');
     return assertInFile(file: _view, code: view());
   }
 
@@ -115,11 +98,8 @@ final class AddTaskView extends StatelessWidget {
     return assertInFile(file: _view, code: view());
   }
 
-  Future<void> test_neverOpened() => assertInFile(
-    file: _view,
-    code: view(),
-    at: <String>['final class ^AddTaskView^ extends'],
-  );
+  Future<void> test_neverOpened() =>
+      assertInFile(file: _view, code: view(), at: <String>['final class ^AddTaskView^ extends']);
 
   Future<void> test_anotherRouteOnly() {
     opener(
@@ -129,11 +109,7 @@ final class AddTaskView extends StatelessWidget {
       '  provider.addTask();\n'
       '}\n',
     );
-    return assertInFile(
-      file: _view,
-      code: view(),
-      at: <String>['final class ^AddTaskView^ extends'],
-    );
+    return assertInFile(file: _view, code: view(), at: <String>['final class ^AddTaskView^ extends']);
   }
 
   Future<void> test_inACommentOrAString() {
@@ -141,11 +117,7 @@ final class AddTaskView extends StatelessWidget {
       '// context.navigator.tasks.addTask();\n'
       "const String help = 'context.navigator.tasks.addTask()';\n",
     );
-    return assertInFile(
-      file: _view,
-      code: view(),
-      at: <String>['final class ^AddTaskView^ extends'],
-    );
+    return assertInFile(file: _view, code: view(), at: <String>['final class ^AddTaskView^ extends']);
   }
 
   Future<void> test_theGeneratedRoutesAreNotAUse() {
@@ -153,15 +125,10 @@ final class AddTaskView extends StatelessWidget {
       '$testPackageLibPath/gen/app_routes.g.dart',
       'void open(dynamic navigator) => navigator.tasks.addTask();\n',
     );
-    return assertInFile(
-      file: _view,
-      code: view(),
-      at: <String>['final class ^AddTaskView^ extends'],
-    );
+    return assertInFile(file: _view, code: view(), at: <String>['final class ^AddTaskView^ extends']);
   }
 
-  Future<void> test_theInitialView() =>
-      assertInFile(file: _view, code: view("name: 'addTask', initial: true"));
+  Future<void> test_theInitialView() => assertInFile(file: _view, code: view("name: 'addTask', initial: true"));
 
   Future<void> test_theMainViewOfItsFolder() {
     opener('void open(dynamic context) => context.navigator.settings();\n');

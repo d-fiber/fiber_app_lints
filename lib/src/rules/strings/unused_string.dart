@@ -56,26 +56,18 @@ final class UnusedString extends AnalysisRule {
     'unused_string',
     '{0} is read by no file of lib/ '
         '(line {1} of lib/src/common/strings/strings.csv).',
-    correctionMessage:
-        'Remove its row, with the quick fix or fiber strings clean, or use it.',
+    correctionMessage: 'Remove its row, with the quick fix or fiber strings clean, or use it.',
     severity: DiagnosticSeverity.WARNING,
   );
 
   /// The rule, as the plugin registers it.
-  UnusedString()
-    : super(
-        name: 'unused_string',
-        description: 'Every row of the CSV file of the texts is read.',
-      );
+  UnusedString() : super(name: 'unused_string', description: 'Every row of the CSV file of the texts is read.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -100,11 +92,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     for (final key in strings.unused) {
       final row = strings.table.rows[key];
       if (row == null) continue;
-      rule.reportAtOffset(
-        at?.offset ?? 0,
-        at?.length ?? 0,
-        arguments: <Object>[key.chain, row.line.value],
-      );
+      rule.reportAtOffset(at?.offset ?? 0, at?.length ?? 0, arguments: <Object>[key.chain, row.line.value]);
     }
   }
 }

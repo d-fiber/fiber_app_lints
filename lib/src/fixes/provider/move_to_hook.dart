@@ -44,11 +44,7 @@ final class HookEdit {
   final String text;
 
   /// [text] written over the [length] characters at [offset].
-  const HookEdit({
-    required this.offset,
-    required this.length,
-    required this.text,
-  });
+  const HookEdit({required this.offset, required this.length, required this.text});
 }
 
 /// Moves a statement of a member of a provider, such as its constructor or
@@ -103,10 +99,7 @@ final class HookMove {
 
   /// The statement of the block of [body] that holds [node], or `null` when
   /// [node] is not in a statement of it.
-  static Statement? statementOf({
-    required AstNode node,
-    required FunctionBody body,
-  }) {
+  static Statement? statementOf({required AstNode node, required FunctionBody body}) {
     if (body is! BlockFunctionBody) return null;
     AstNode? current = node;
     while (current != null && !identical(current.parent, body.block)) {
@@ -154,27 +147,12 @@ final class HookMove {
           '$statementIndent$statement\n'
           '$memberIndent}';
       return removesMember
-          ? <HookEdit>[
-              HookEdit(
-                offset: member.offset,
-                length: member.end - member.offset,
-                text: method,
-              ),
-            ]
-          : <HookEdit>[
-              removal,
-              HookEdit(
-                offset: after.end,
-                length: 0,
-                text: '\n\n$memberIndent$method',
-              ),
-            ];
+          ? <HookEdit>[HookEdit(offset: member.offset, length: member.end - member.offset, text: method)]
+          : <HookEdit>[removal, HookEdit(offset: after.end, length: 0, text: '\n\n$memberIndent$method')];
     }
     final body = existing.body;
     final parameters = existing.parameters?.parameters;
-    final name = parameters == null || parameters.isEmpty
-        ? null
-        : parameters.first.name?.lexeme;
+    final name = parameters == null || parameters.isEmpty ? null : parameters.first.name?.lexeme;
     if (body is! BlockFunctionBody ||
         (waits && !body.isAsynchronous) ||
         (contextElement != null && name != contextName)) {
@@ -193,22 +171,11 @@ final class HookMove {
         text: '{\n$statementIndent$statement\n$memberIndent}',
       );
     } else if (content.substring(closingLine, closing.offset).trim().isEmpty) {
-      insertion = HookEdit(
-        offset: closingLine,
-        length: 0,
-        text: '$statementIndent$statement\n',
-      );
+      insertion = HookEdit(offset: closingLine, length: 0, text: '$statementIndent$statement\n');
     } else {
-      insertion = HookEdit(
-        offset: last?.end ?? block.leftBracket.end,
-        length: 0,
-        text: '\n$statementIndent$statement',
-      );
+      insertion = HookEdit(offset: last?.end ?? block.leftBracket.end, length: 0, text: '\n$statementIndent$statement');
     }
-    return <HookEdit>[
-      if (removesMember) removeMember(member) else removal,
-      insertion,
-    ];
+    return <HookEdit>[if (removesMember) removeMember(member) else removal, insertion];
   }
 
   /// Where [node] starts with the comments written on the lines above it,
@@ -254,18 +221,12 @@ final class HookMove {
         start = previous;
       }
     }
-    return HookEdit(
-      offset: start,
-      length: lines.offset + lines.length - start,
-      text: '',
-    );
+    return HookEdit(offset: start, length: lines.offset + lines.length - start, text: '');
   }
 
   MethodDeclaration? _hookOf(ClassDeclaration declaration) {
     for (final member in declaration.body.members) {
-      if (member is MethodDeclaration &&
-          !member.isStatic &&
-          member.name.lexeme == hook) {
+      if (member is MethodDeclaration && !member.isStatic && member.name.lexeme == hook) {
         return member;
       }
     }
@@ -278,8 +239,7 @@ final class HookMove {
   /// [contextElement] and the parameters that set a field, and does not
   /// return from [member].
   bool _movable({required ClassMember member, required AstNode moved}) {
-    if (moved is VariableDeclarationStatement ||
-        moved is FunctionDeclarationStatement) {
+    if (moved is VariableDeclarationStatement || moved is FunctionDeclarationStatement) {
       return false;
     }
     final reads = _Reads(moved);
@@ -289,9 +249,7 @@ final class HookMove {
       if (element == contextElement || element is FieldFormalParameterElement) {
         continue;
       }
-      if (element is! LocalVariableElement &&
-          element is! FormalParameterElement &&
-          element is! LocalFunctionElement) {
+      if (element is! LocalVariableElement && element is! FormalParameterElement && element is! LocalFunctionElement) {
         continue;
       }
       final offset = element.firstFragment.nameOffset;
@@ -316,21 +274,14 @@ final class HookMove {
 
   /// [text] whose lines after the first move from the indentation [from]
   /// to [to].
-  static String _reindented({
-    required String text,
-    required int from,
-    required int to,
-  }) {
+  static String _reindented({required String text, required int from, required int to}) {
     final lines = text.split('\n');
     final shift = to - from;
     if (shift == 0 || lines.length == 1) return text;
     return <String>[
       lines.first,
       for (final line in lines.skip(1))
-        if (shift > 0)
-          '${' ' * shift}$line'
-        else
-          _dedented(line: line, by: -shift),
+        if (shift > 0) '${' ' * shift}$line' else _dedented(line: line, by: -shift),
     ].join('\n');
   }
 

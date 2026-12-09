@@ -55,9 +55,7 @@ final class WidgetArrowBody {
   /// The body of [body] to write as a block, or `null` when [body] is a
   /// block already or does not return a widget.
   static WidgetArrowBody? of(FunctionBody body) {
-    if (body is! ExpressionFunctionBody ||
-        body.isGenerator ||
-        !_isWidget(body.expression.staticType)) {
+    if (body is! ExpressionFunctionBody || body.isGenerator || !_isWidget(body.expression.staticType)) {
       return null;
     }
     return WidgetArrowBody._(body);
@@ -70,12 +68,10 @@ final class WidgetArrowBody {
 
   static bool _isInterfaceWidget(DartType? type) =>
       type is InterfaceType &&
-      <InterfaceType>[type, ...type.element.allSupertypes].any(
-        (candidate) => FlutterElement.isFlutterClass(
-          element: candidate.element,
-          name: 'Widget',
-        ),
-      );
+      <InterfaceType>[
+        type,
+        ...type.element.allSupertypes,
+      ].any((candidate) => FlutterElement.isFlutterClass(element: candidate.element, name: 'Widget'));
 
   /// Where the replaced text starts: at `=>`.
   int get offset => body.functionDefinition.offset;
@@ -88,13 +84,9 @@ final class WidgetArrowBody {
   /// widget stays after it.
   String replacement(String content) {
     final expression = body.expression;
-    final before = content
-        .substring(body.functionDefinition.end, expression.offset)
-        .trim();
+    final before = content.substring(body.functionDefinition.end, expression.offset).trim();
     final source = content.substring(expression.offset, expression.end);
-    final after = content
-        .substring(expression.end, body.semicolon?.offset ?? expression.end)
-        .trim();
+    final after = content.substring(expression.end, body.semicolon?.offset ?? expression.end).trim();
     final lead = before.isEmpty ? '' : '$before\n';
     final tail = after.isEmpty
         ? ''

@@ -112,10 +112,7 @@ final class DisposedAfterAwait extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addClassDeclaration(this, _Visitor(rule: this));
   }
@@ -154,9 +151,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   static Set<InterfaceElement> _statesOf(ClassElement provider) {
     for (final type in provider.allSupertypes) {
-      final state = type.typeArguments.isEmpty
-          ? null
-          : type.typeArguments.first.element;
+      final state = type.typeArguments.isEmpty ? null : type.typeArguments.first.element;
       if (type.element.name == 'ProviderNotifier' &&
           ProviderFile.isFramework(type.element) &&
           state is InterfaceElement) {
@@ -216,9 +211,7 @@ final class _Writes extends RecursiveAstVisitor<void> {
     }
     final known = members;
     final callee = known?.calleeOf(node);
-    if (known != null &&
-        callee != null &&
-        (known.notifies(callee) || _writes(known, callee: callee))) {
+    if (known != null && callee != null && (known.notifies(callee) || _writes(known, callee: callee))) {
       nodes.add(node);
     }
   }
@@ -228,8 +221,7 @@ final class _Writes extends RecursiveAstVisitor<void> {
     final cached = _writing[callee];
     if (cached != null) return cached;
     _writing[callee] = false;
-    final inner = _Writes(changes: changes, members: known)
-      .._writing.addAll(_writing);
+    final inner = _Writes(changes: changes, members: known).._writing.addAll(_writing);
     known.bodies[callee]?.accept(inner);
     return _writing[callee] = inner.nodes.isNotEmpty;
   }

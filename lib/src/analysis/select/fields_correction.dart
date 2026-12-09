@@ -44,9 +44,7 @@ String fieldsCorrection(Expression value) {
   final names = _publicFields(type).take(3);
   if (names.isEmpty) return 'Select the values you display instead.';
   final source = value.toSource();
-  final dot = type?.nullabilitySuffix == NullabilitySuffix.question
-      ? '?.'
-      : '.';
+  final dot = type?.nullabilitySuffix == NullabilitySuffix.question ? '?.' : '.';
   return 'Select the fields you display, in a list: '
       '[${names.map((name) => '$source$dot$name').join(', ')}].';
 }

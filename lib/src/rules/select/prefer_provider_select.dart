@@ -90,10 +90,7 @@ final class PreferProviderSelect extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addInstanceCreationExpression(this, _Visitor(this));
   }
 }
@@ -110,9 +107,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (consumer == null || consumer.select != null) return;
     final select = inferSelect(consumer);
     if (select == null) return;
-    if (select.paths.any(
-      (path) => SelectIssue.of(path.node.staticType) != null,
-    )) {
+    if (select.paths.any((path) => SelectIssue.of(path.node.staticType) != null)) {
       return;
     }
     if (!_filtersRebuilds(consumer: node, paths: select.paths)) return;
@@ -131,10 +126,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
 /// Whether selecting [paths] skips some rebuilds: a path reads part of a
 /// value, or the notifier exposes other mutable members.
-bool _filtersRebuilds({
-  required InstanceCreationExpression consumer,
-  required List<ReadPath> paths,
-}) {
+bool _filtersRebuilds({required InstanceCreationExpression consumer, required List<ReadPath> paths}) {
   if (paths.any((path) => path.segments.length > 1)) return true;
   final type = scopeTypeArgument(consumer);
   if (type == null) return true;

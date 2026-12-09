@@ -87,9 +87,7 @@ final class CsvReader {
   /// Whether [_offset] is on the quote that closes a quoted cell: a quote
   /// that is not doubled.
   bool get _isOnClosingQuote =>
-      !_isAtEnd &&
-      _unit == _quote &&
-      (_offset + 1 >= _text.length || _text.codeUnitAt(_offset + 1) != _quote);
+      !_isAtEnd && _unit == _quote && (_offset + 1 >= _text.length || _text.codeUnitAt(_offset + 1) != _quote);
 
   /// Whether [_offset] is where a cell ends: a `;`, a line break or the end
   /// of the text.
@@ -164,9 +162,7 @@ final class CsvReader {
   /// unit.
   void _skipLineBreak() {
     final isCarriageReturnLineFeed =
-        _unit == _carriageReturn &&
-        _offset + 1 < _text.length &&
-        _text.codeUnitAt(_offset + 1) == _lineFeed;
+        _unit == _carriageReturn && _offset + 1 < _text.length && _text.codeUnitAt(_offset + 1) == _lineFeed;
     _offset += isCarriageReturnLineFeed ? 2 : 1;
   }
 
@@ -177,9 +173,7 @@ final class CsvReader {
 
   void _endRow() {
     _endCell();
-    _rows.add(
-      CsvRow(cells: _cells, start: _rowStart, end: _offset, line: _rowLine),
-    );
+    _rows.add(CsvRow(cells: _cells, start: _rowStart, end: _offset, line: _rowLine));
     _cells = [];
     _rowStart = _offset;
     _line = _line.next;

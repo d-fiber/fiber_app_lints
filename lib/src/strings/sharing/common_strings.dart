@@ -53,19 +53,12 @@ final class CommonStrings {
   /// The old key of each moved string, mapped to its key in `common`.
   final Map<StringKey, StringKey> renames;
 
-  const CommonStrings._({
-    required this.csv,
-    required this.table,
-    required this.renames,
-  });
+  const CommonStrings._({required this.csv, required this.table, required this.renames});
 
   /// [csv] with each of [repeated] moved to its row of `common`. The new
   /// row goes after the last row of `common`, or after the header when
   /// there is none; every other character of the file is kept.
-  factory CommonStrings.of({
-    required String csv,
-    required List<RepeatedString> repeated,
-  }) {
+  factory CommonStrings.of({required String csv, required List<RepeatedString> repeated}) {
     var text = csv;
     final renames = <StringKey, StringKey>{};
     for (final string in repeated) {
@@ -74,11 +67,7 @@ final class CommonStrings {
         renames[key] = string.target;
       }
     }
-    return CommonStrings._(
-      csv: text,
-      table: StringTable.parse(text),
-      renames: renames,
-    );
+    return CommonStrings._(csv: text, table: StringTable.parse(text), renames: renames);
   }
 
   static String _moved({required String csv, required RepeatedString string}) {
@@ -86,11 +75,7 @@ final class CommonStrings {
     final replacements = <SourceReplacement>[
       for (final key in string.moved)
         if (table.rows[key] case final row?)
-          SourceReplacement(
-            offset: row.start,
-            length: row.end - row.start,
-            replacement: '',
-          ),
+          SourceReplacement(offset: row.start, length: row.end - row.start, replacement: ''),
     ];
     if (!table.rows.containsKey(string.target)) {
       final first = table.rows[string.keys.first]!;
@@ -115,10 +100,7 @@ final class CommonStrings {
     return SourceReplacement.applied(text: csv, replacements: replacements);
   }
 
-  static int _insertionPoint({
-    required String csv,
-    required StringTable table,
-  }) {
+  static int _insertionPoint({required String csv, required StringTable table}) {
     var after = -1;
     for (final MapEntry(:key, value: row) in table.rows.entries) {
       if (key.group == RepeatedString.common && row.end > after) {

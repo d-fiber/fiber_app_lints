@@ -56,11 +56,7 @@ final class StringChains {
   /// code that reads it there.
   final bool readsEveryGroup;
 
-  const StringChains._({
-    required this.source,
-    required this.chains,
-    required this.readsEveryGroup,
-  });
+  const StringChains._({required this.source, required this.chains, required this.readsEveryGroup});
 
   /// The chains of [source], read without resolving it: a file with
   /// mistakes gives the chains it can.
@@ -74,16 +70,11 @@ final class StringChains {
           for (final directive in unit.directives)
             if (directive case ImportDirective(:final prefix?)) prefix.name,
         },
-        onUsage: (usage) =>
-            readsEveryGroup = readsEveryGroup || usage is EveryStringUsage,
+        onUsage: (usage) => readsEveryGroup = readsEveryGroup || usage is EveryStringUsage,
         onChain: chains.add,
       ),
     );
-    return StringChains._(
-      source: source,
-      chains: chains,
-      readsEveryGroup: readsEveryGroup,
-    );
+    return StringChains._(source: source, chains: chains, readsEveryGroup: readsEveryGroup);
   }
 
   /// The groups [source] reads whole, as `final texts = S.tasks;`: a string
@@ -96,38 +87,20 @@ final class StringChains {
   /// The chains of [source] that read one of [keys].
   List<StringChain> reading(Set<StringKey> keys) => <StringChain>[
     for (final chain in chains)
-      if (chain.usage case SingleStringUsage(:final key)
-          when keys.contains(key))
-        chain,
+      if (chain.usage case SingleStringUsage(:final key) when keys.contains(key)) chain,
   ];
 
   /// The replacements that make each chain of [renames] read its new key.
-  List<SourceReplacement> replacementsFor(Map<StringKey, StringKey> renames) =>
-      <SourceReplacement>[
-        for (final chain in chains)
-          if (chain case StringChain(
-            usage: SingleStringUsage(:final key),
-            :final group,
-            id: final id?,
-          ))
-            if (renames[key] case final target?) ...<SourceReplacement>[
-              SourceReplacement(
-                offset: group.offset,
-                length: group.length,
-                replacement: target.group,
-              ),
-              SourceReplacement(
-                offset: id.offset,
-                length: id.length,
-                replacement: target.id,
-              ),
-            ],
-      ];
+  List<SourceReplacement> replacementsFor(Map<StringKey, StringKey> renames) => <SourceReplacement>[
+    for (final chain in chains)
+      if (chain case StringChain(usage: SingleStringUsage(:final key), :final group, id: final id?))
+        if (renames[key] case final target?) ...<SourceReplacement>[
+          SourceReplacement(offset: group.offset, length: group.length, replacement: target.group),
+          SourceReplacement(offset: id.offset, length: id.length, replacement: target.id),
+        ],
+  ];
 
   /// [source] with each chain of [renames] reading its new key.
   String renamed(Map<StringKey, StringKey> renames) =>
-      SourceReplacement.applied(
-        text: source,
-        replacements: replacementsFor(renames),
-      );
+      SourceReplacement.applied(text: source, replacements: replacementsFor(renames));
 }

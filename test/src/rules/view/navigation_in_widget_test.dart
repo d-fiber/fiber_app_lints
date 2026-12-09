@@ -66,11 +66,7 @@ import '../../gen/app_routes.g.dart';
 
 void open(BuildContext context) => context.navigator.settings();
 ''');
-    return assertInFile(
-      file: 'tasks/widgets/task_tile.dart',
-      code: code,
-      at: <String>['=> ^context.navigator^.'],
-    );
+    return assertInFile(file: 'tasks/widgets/task_tile.dart', code: code, at: <String>['=> ^context.navigator^.']);
   }
 
   Future<void> test_throughALocalVariable() {
@@ -83,11 +79,7 @@ void open(BuildContext context) {
   screens.settings();
 }
 ''');
-    return assertInFile(
-      file: 'tasks/widgets/task_tile.dart',
-      code: code,
-      at: <String>['= ^context.navigator^;'],
-    );
+    return assertInFile(file: 'tasks/widgets/task_tile.dart', code: code, at: <String>['= ^context.navigator^;']);
   }
 
   Future<void> test_throughAnExtensionOfTheWidget() {
@@ -99,11 +91,7 @@ extension on BuildContext {
   AppNavigator get screens => navigator;
 }
 ''');
-    return assertInFile(
-      file: 'tasks/widgets/task_tile.dart',
-      code: code,
-      at: <String>['=> ^navigator^;'],
-    );
+    return assertInFile(file: 'tasks/widgets/task_tile.dart', code: code, at: <String>['=> ^navigator^;']);
   }
 
   Future<void> test_throughAnExplicitExtension() {

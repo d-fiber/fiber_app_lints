@@ -42,10 +42,7 @@ import 'package:path/path.dart' as p;
 /// ```
 enum AssetKind {
   /// An image Flutter decodes on every platform, drawn by `Image.asset`.
-  image(
-    typeName: 'GenAssetImage',
-    extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'wbmp'],
-  ),
+  image(typeName: 'GenAssetImage', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'wbmp']),
 
   /// A vector image.
   svg(typeName: 'GenAssetSvg', extensions: ['svg']),
@@ -65,10 +62,7 @@ enum AssetKind {
   tsv(typeName: 'GenAssetCsvFile', extensions: ['tsv']),
 
   /// A text file, read whole by its `get()`.
-  text(
-    typeName: 'GenAssetTextFile',
-    extensions: ['txt', 'md', 'yaml', 'yml', 'xml', 'html', 'htm'],
-  ),
+  text(typeName: 'GenAssetTextFile', extensions: ['txt', 'md', 'yaml', 'yml', 'xml', 'html', 'htm']),
 
   /// A font file, given with the other files of its family as one
   /// `GenAssetFont`, and declared under `flutter: fonts:`.
@@ -83,10 +77,7 @@ enum AssetKind {
   lottie(typeName: 'GenAssetLottie', extensions: ['lottie']),
 
   /// A sound, whose bytes load: playing it is the job of the app.
-  audio(
-    typeName: 'GenAssetAudio',
-    extensions: ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac'],
-  ),
+  audio(typeName: 'GenAssetAudio', extensions: ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac']),
 
   /// Any other file, such as a video or a PDF, whose bytes load.
   binary(typeName: 'GenAssetBinary', extensions: []);
@@ -105,10 +96,7 @@ enum AssetKind {
   /// which the reader of the assets folder checks.
   static AssetKind of(String path) {
     final extension = p.posix.extension(path).replaceFirst('.', '');
-    return values.firstWhere(
-      (kind) => kind.extensions.contains(extension.toLowerCase()),
-      orElse: () => binary,
-    );
+    return values.firstWhere((kind) => kind.extensions.contains(extension.toLowerCase()), orElse: () => binary);
   }
 
   /// Whether Flutter declares its files in a section of their own of

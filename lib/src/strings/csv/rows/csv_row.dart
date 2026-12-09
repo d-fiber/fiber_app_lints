@@ -47,12 +47,7 @@ final class CsvRow {
 
   /// The row of [cells], from the offset [start] to the offset [end] of the
   /// text, starting on [line].
-  const CsvRow({
-    required this.cells,
-    required this.start,
-    required this.end,
-    required this.line,
-  });
+  const CsvRow({required this.cells, required this.start, required this.end, required this.line});
 
   /// Whether every cell is empty or white space: a blank line, or `;;;`.
   bool get isBlank => cells.every(_isBlankCell);

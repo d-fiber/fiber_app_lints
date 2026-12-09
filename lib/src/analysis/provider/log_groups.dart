@@ -58,8 +58,7 @@ final class LogGroups {
   /// the file.
   static List<ClassDeclaration> of(CompilationUnit unit) => <ClassDeclaration>[
     for (final member in unit.declarations)
-      if (member is ClassDeclaration && member.metadata.any(isLogMessages))
-        member,
+      if (member is ClassDeclaration && member.metadata.any(isLogMessages)) member,
   ];
 
   /// Whether [meta] is `@LogMessages`, also when written through an import
@@ -83,10 +82,7 @@ final class LogGroups {
   static ClassDeclaration? anchorOf(CompilationUnit unit) {
     ClassDeclaration? anchor;
     for (final provider in ProviderFile.providersOf(unit)) {
-      for (final declaration in <ClassDeclaration>[
-        ?provider.stateIn(unit),
-        provider.declaration,
-      ]) {
+      for (final declaration in <ClassDeclaration>[?provider.stateIn(unit), provider.declaration]) {
         if (anchor == null || declaration.offset < anchor.offset) {
           anchor = declaration;
         }

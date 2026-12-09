@@ -81,20 +81,13 @@ final class UseFormat extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   UseFormat()
-    : super(
-        name: 'use_format',
-        description:
-            'Prices, dates, durations and decimals are written with Format.',
-      );
+    : super(name: 'use_format', description: 'Prices, dates, durations and decimals are written with Format.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     final visitor = _Visitor(this);
     registry
@@ -123,8 +116,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (!FormattedValue.writers.contains(node.methodName.name) ||
-        _isWrittenByAnOuterOne(node)) {
+    if (!FormattedValue.writers.contains(node.methodName.name) || _isWrittenByAnOuterOne(node)) {
       return;
     }
     final value = FormattedValue.of(node);
@@ -143,8 +135,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       return true;
     }
     final interpolation = node.thisOrAncestorOfType<InterpolationExpression>();
-    return interpolation != null &&
-        FormattedValue.of(interpolation.expression) != null;
+    return interpolation != null && FormattedValue.of(interpolation.expression) != null;
   }
 
   void _report({required AstNode node, required FormattedValue value}) {
@@ -171,8 +162,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   static bool _isLog(Element? method) {
     final owner = method?.enclosingElement;
     if (owner is! ClassElement) return false;
-    if (_fromLog(owner) &&
-        (owner.name == 'LogWriter' || owner.name == 'LogGroupWriter')) {
+    if (_fromLog(owner) && (owner.name == 'LogWriter' || owner.name == 'LogGroupWriter')) {
       return true;
     }
     return owner.metadata.annotations.any(_isLogMessages);
@@ -187,6 +177,5 @@ final class _Visitor extends SimpleAstVisitor<void> {
     return type.name == 'LogMessages' && _fromLog(type);
   }
 
-  static bool _fromLog(Element element) =>
-      element.library?.uri.toString().startsWith('package:fiber_log/') ?? false;
+  static bool _fromLog(Element element) => element.library?.uri.toString().startsWith('package:fiber_log/') ?? false;
 }

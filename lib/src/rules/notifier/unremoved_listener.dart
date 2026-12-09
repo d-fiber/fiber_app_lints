@@ -89,10 +89,7 @@ final class UnremovedListener extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }
@@ -120,10 +117,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (declaration == null) return;
 
     if (callback is FunctionExpression) {
-      rule.reportAtNode(
-        node,
-        arguments: [withoutThisPrefix(target.toSource()), '...'],
-      );
+      rule.reportAtNode(node, arguments: [withoutThisPrefix(target.toSource()), '...']);
       return;
     }
     final added = ListenerRegistration.of(target: target, callback: callback);
@@ -134,12 +128,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// The listeners removed in the `dispose()` of [declaration], computed on
   /// the first call for it.
   Set<ListenerRegistration> _removals(Declaration declaration) =>
-      _removalsByDeclaration[declaration] ??= listenersRemovedInDispose(
-        declaration,
-      );
+      _removalsByDeclaration[declaration] ??= listenersRemovedInDispose(declaration);
 }
 
 /// Whether [type] declares a `removeListener` method.
 bool _canRemoveListener(DartType? type) =>
-    type is InterfaceType &&
-    type.lookUpMethod('removeListener', type.element.library) != null;
+    type is InterfaceType && type.lookUpMethod('removeListener', type.element.library) != null;

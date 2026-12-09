@@ -72,8 +72,7 @@ final class UnguardedSetter {
     if (owner is! InterfaceElement || !_isChangeNotifier(owner)) return null;
     final body = node.body;
     if (body is! BlockFunctionBody) return null;
-    final parameter =
-        node.parameters?.parameters.firstOrNull?.declaredFragment?.element;
+    final parameter = node.parameters?.parameters.firstOrNull?.declaredFragment?.element;
     if (parameter == null) return null;
 
     final finder = _SetterBodyFinder(parameter);
@@ -85,12 +84,7 @@ final class UnguardedSetter {
 
     final fieldSource = assignment.leftHandSide.toSource();
     final bareField = withoutThisPrefix(fieldSource);
-    final names = {
-      bareField,
-      'this.$bareField',
-      node.name.lexeme,
-      'this.${node.name.lexeme}',
-    };
+    final names = {bareField, 'this.$bareField', node.name.lexeme, 'this.${node.name.lexeme}'};
     final isGuarded = finder.conditions.any(
       (condition) =>
           condition.offset < notify.offset &&
@@ -141,9 +135,8 @@ final class _ComparisonFinder extends RecursiveAstVisitor<void> {
   }
 }
 
-bool _isChangeNotifier(InterfaceElement element) => element.allSupertypes.any(
-  (supertype) => supertype.element.name == 'ChangeNotifier',
-);
+bool _isChangeNotifier(InterfaceElement element) =>
+    element.allSupertypes.any((supertype) => supertype.element.name == 'ChangeNotifier');
 
 /// Whether [node] contains an identifier that refers to [element].
 bool _mentionsElement({required AstNode node, required Element element}) {
@@ -180,9 +173,7 @@ final class _SetterBodyFinder extends RecursiveAstVisitor<void> {
   @override
   void visitAssignmentExpression(AssignmentExpression node) {
     final value = node.rightHandSide;
-    if (node.operator.lexeme == '=' &&
-        value is SimpleIdentifier &&
-        value.element == parameter) {
+    if (node.operator.lexeme == '=' && value is SimpleIdentifier && value.element == parameter) {
       assignment ??= node;
     }
     super.visitAssignmentExpression(node);
@@ -191,8 +182,7 @@ final class _SetterBodyFinder extends RecursiveAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     final target = node.target;
-    if (node.methodName.name == 'notifyListeners' &&
-        (target == null || target is ThisExpression)) {
+    if (node.methodName.name == 'notifyListeners' && (target == null || target is ThisExpression)) {
       notify ??= node;
     }
     super.visitMethodInvocation(node);
@@ -281,9 +271,7 @@ final class _SourceFinder extends GeneralizingAstVisitor<void> {
   /// Whether the source of [node] is one of the sources searched for.
   bool _matches(Expression node) {
     if (node is SimpleIdentifier) return _names.contains(node.name);
-    if (node is PropertyAccess &&
-        node.target is ThisExpression &&
-        node.operator.type == TokenType.PERIOD) {
+    if (node is PropertyAccess && node.target is ThisExpression && node.operator.type == TokenType.PERIOD) {
       if (_thisNames.contains(node.propertyName.name)) return true;
     }
     if (_otherSources.isEmpty) return false;

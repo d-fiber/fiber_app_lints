@@ -64,19 +64,13 @@ final class ProviderOutsideView extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ProviderOutsideView()
-    : super(
-        name: 'provider_outside_view',
-        description: 'A provider is used in a file that ends with _view.dart.',
-      );
+    : super(name: 'provider_outside_view', description: 'A provider is used in a file that ends with _view.dart.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addNamedType(this, _Visitor(rule: this, context: context));
   }

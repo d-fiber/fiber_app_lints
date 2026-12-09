@@ -80,10 +80,7 @@ final class NoHardcodedText extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     final visitor = _Visitor(rule: this, context: context);
     registry
@@ -113,19 +110,13 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitAdjacentStrings(AdjacentStrings node) => _check(node);
 
   void _check(StringLiteral node) {
-    if ((context.currentUnit?.file.path ?? '').endsWith('.g.dart') ||
-        !DisplayedText.isDisplayed(node)) {
+    if ((context.currentUnit?.file.path ?? '').endsWith('.g.dart') || !DisplayedText.isDisplayed(node)) {
       return;
     }
     final quoted = WrittenText.of(node);
     rule.reportAtNode(
       node,
-      arguments: <Object>[
-        if (quoted.length > _shownLength)
-          '${quoted.substring(0, _shownLength)}...'
-        else
-          quoted,
-      ],
+      arguments: <Object>[if (quoted.length > _shownLength) '${quoted.substring(0, _shownLength)}...' else quoted],
     );
   }
 }

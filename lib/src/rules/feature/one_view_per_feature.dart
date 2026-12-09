@@ -70,19 +70,13 @@ final class OneViewPerFeature extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   OneViewPerFeature()
-    : super(
-        name: 'one_view_per_feature',
-        description: 'A folder holds one view, its provider and its widgets.',
-      );
+    : super(name: 'one_view_per_feature', description: 'A folder holds one view, its provider and its widgets.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -101,24 +95,14 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (file == null || !ViewFile.isView(file.path)) return;
     final others = <String>[
       for (final child in file.parent.getChildren())
-        if (child is File &&
-            child.path != file.path &&
-            ViewFile.isView(child.path))
-          child.shortName,
+        if (child is File && child.path != file.path && ViewFile.isView(child.path)) child.shortName,
     ]..sort();
     final view = FeatureFolder.declarationOf(unit: node, name: file.shortName);
     if (others.isEmpty || view == null) return;
-    final base = file.shortName.substring(
-      0,
-      file.shortName.length - ViewFile.suffix.length,
-    );
+    final base = file.shortName.substring(0, file.shortName.length - ViewFile.suffix.length);
     rule.reportAtToken(
       view.namePart.typeName,
-      arguments: <Object>[
-        view.namePart.typeName.lexeme,
-        others.join(', '),
-        '${file.parent.shortName}/$base',
-      ],
+      arguments: <Object>[view.namePart.typeName.lexeme, others.join(', '), '${file.parent.shortName}/$base'],
     );
   }
 }

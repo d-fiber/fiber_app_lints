@@ -47,10 +47,7 @@ final class StateTypesInProviderFileTest extends AppRuleTest {
   }
 
   Future<void> test_enumInItsOwnFile() {
-    newFile(
-      '$testPackageLibPath/add_task_error.dart',
-      'enum AddTaskError { emptyTitle }\n',
-    );
+    newFile('$testPackageLibPath/add_task_error.dart', 'enum AddTaskError { emptyTitle }\n');
     return assertInFile(
       file: 'add_task_provider.dart',
       code: '''
@@ -71,10 +68,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
   }
 
   Future<void> test_classInATypeArgument() {
-    newFile(
-      '$testPackageLibPath/tasks_filter.dart',
-      'final class TasksFilter {}\n',
-    );
+    newFile('$testPackageLibPath/tasks_filter.dart', 'final class TasksFilter {}\n');
     return assertInFile(
       file: 'tasks_provider.dart',
       code: '''
@@ -131,10 +125,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
   );
 
   Future<void> test_typeOfAnotherProviderFile() {
-    newFile(
-      '$testPackageLibPath/tasks_provider.dart',
-      'enum TasksSort { name }\n',
-    );
+    newFile('$testPackageLibPath/tasks_provider.dart', 'enum TasksSort { name }\n');
     return assertInFile(
       file: 'settings_provider.dart',
       code: '''
@@ -154,10 +145,7 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
   }
 
   Future<void> test_generatedType() {
-    newFile(
-      '$testPackageLibPath/gen/strings.g.dart',
-      'enum Language { en, fr }\n',
-    );
+    newFile('$testPackageLibPath/gen/strings.g.dart', 'enum Language { en, fr }\n');
     return assertInFile(
       file: 'settings_provider.dart',
       code: '''
@@ -177,10 +165,7 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
   }
 
   Future<void> test_severalVariablesOfOneType() {
-    newFile(
-      '$testPackageLibPath/tasks_filter.dart',
-      'final class TasksFilter {}\n',
-    );
+    newFile('$testPackageLibPath/tasks_filter.dart', 'final class TasksFilter {}\n');
     return assertInFile(
       file: 'tasks_provider.dart',
       code: '''
@@ -201,10 +186,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   }
 
   Future<void> test_typeInARecordOrAFunction() {
-    newFile(
-      '$testPackageLibPath/tasks_filter.dart',
-      'final class TasksFilter {}\nenum TasksSort { name }\n',
-    );
+    newFile('$testPackageLibPath/tasks_filter.dart', 'final class TasksFilter {}\nenum TasksSort { name }\n');
     return assertInFile(
       file: 'tasks_provider.dart',
       code: '''
@@ -221,10 +203,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   TasksProvider() : super(TasksState());
 }
 ''',
-      at: <String>[
-        '^(TasksFilter, int)?^ pair',
-        '^void Function(TasksSort sort)?^ onSort',
-      ],
+      at: <String>['^(TasksFilter, int)?^ pair', '^void Function(TasksSort sort)?^ onSort'],
     );
   }
 }

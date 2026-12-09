@@ -62,11 +62,7 @@ final class StringTable {
   /// The row of each string in the file, to remove it with `withoutRows`.
   final Map<StringKey, CsvRow> rows;
 
-  const StringTable._({
-    required this.languages,
-    required this.groups,
-    required this.rows,
-  });
+  const StringTable._({required this.languages, required this.groups, required this.rows});
 
   /// The strings of [csv].
   ///
@@ -96,15 +92,12 @@ final class StringTable {
     return StringTable._(
       languages: header.languages,
       groups: _groupsOf(strings.values),
-      rows: Map.unmodifiable({
-        for (final string in strings.values) string.key: string.source,
-      }),
+      rows: Map.unmodifiable({for (final string in strings.values) string.key: string.source}),
     );
   }
 
   /// How many strings the table holds, every group together.
-  int get stringCount =>
-      groups.fold(0, (count, group) => count + group.strings.length);
+  int get stringCount => groups.fold(0, (count, group) => count + group.strings.length);
 
   /// The groups of [strings], each in the place of its first string, its
   /// strings in the order of the file.

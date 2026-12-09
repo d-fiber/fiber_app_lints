@@ -95,20 +95,13 @@ final class ControllerInView extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ControllerInView()
-    : super(
-        name: 'controller_in_view',
-        description:
-            'A controller lives in the state of the provider, not in a view.',
-      );
+    : super(name: 'controller_in_view', description: 'A controller lives in the state of the provider, not in a view.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     final visitor = _Visitor(rule: this, context: context);
     registry
@@ -126,21 +119,15 @@ final class _Visitor extends SimpleAstVisitor<void> {
   _Visitor({required this.rule, required this.context});
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) =>
-      _check(
-        constructor: node.constructorName.element,
-        offset: node.constructorName.type.offset,
-        end: node.constructorName.type.end,
-      );
+  void visitInstanceCreationExpression(InstanceCreationExpression node) => _check(
+    constructor: node.constructorName.element,
+    offset: node.constructorName.type.offset,
+    end: node.constructorName.type.end,
+  );
 
   @override
-  void visitDotShorthandConstructorInvocation(
-    DotShorthandConstructorInvocation node,
-  ) => _check(
-    constructor: node.constructorName.element,
-    offset: node.period.offset,
-    end: node.constructorName.end,
-  );
+  void visitDotShorthandConstructorInvocation(DotShorthandConstructorInvocation node) =>
+      _check(constructor: node.constructorName.element, offset: node.period.offset, end: node.constructorName.end);
 
   @override
   void visitConstructorReference(ConstructorReference node) => _check(
@@ -152,11 +139,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// Reports the creation, from [offset] to [end], of the class of
   /// [constructor] when it is a controller: the class, and not the name
   /// written, which may be a typedef or a dot shorthand.
-  void _check({
-    required Element? constructor,
-    required int offset,
-    required int end,
-  }) {
+  void _check({required Element? constructor, required int offset, required int end}) {
     if (!ViewFile.isViewOrWidget(context.currentUnit?.file.path ?? '') &&
         !ViewFile.isViewOrWidget(context.definingUnit.file.path)) {
       return;
@@ -165,10 +148,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (controller == null || !FlutterElement.isController(controller)) return;
     final name = controller.name ?? '';
     final ticks =
-        constructor is ConstructorElement &&
-        constructor.formalParameters.any(
-          (parameter) => parameter.name == 'vsync',
-        );
+        constructor is ConstructorElement && constructor.formalParameters.any((parameter) => parameter.name == 'vsync');
     rule.reportAtOffset(
       offset,
       end - offset,
@@ -184,6 +164,5 @@ final class _Visitor extends SimpleAstVisitor<void> {
   }
 
   /// `an` before a vowel, `a` otherwise: `an AnimationController`.
-  static String _article(String name) =>
-      RegExp('^[AEIOU]').hasMatch(name) ? 'an' : 'a';
+  static String _article(String name) => RegExp('^[AEIOU]').hasMatch(name) ? 'an' : 'a';
 }

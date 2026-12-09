@@ -45,6 +45,5 @@ enum KeyColumn {
 
   /// The cell of this column in [row], trimmed, or an empty text when the
   /// row stops before it.
-  String cellOf(CsvRow row) =>
-      index < row.cells.length ? row.cells[index].trim() : '';
+  String cellOf(CsvRow row) => index < row.cells.length ? row.cells[index].trim() : '';
 }

@@ -56,10 +56,7 @@ sealed class SelectIssue {
   static SelectIssue? of(DartType? type) {
     if (type is RecordType) return const RecordSelectIssue();
     if (type is! InterfaceType) return null;
-    if (typeOrSupertypeMatches(
-      type: type,
-      test: (supertype) => supertype.element.name == 'Listenable',
-    )) {
+    if (typeOrSupertypeMatches(type: type, test: (supertype) => supertype.element.name == 'Listenable')) {
       return ListenableSelectIssue(type.element.name);
     }
     // Compared by version: a change made in place is seen.
@@ -75,8 +72,7 @@ sealed class SelectIssue {
   /// work as a selection, or null when every element type works.
   /// Whether [type] is a `MapEntry`, whose key and value are compared one
   /// by one, like the elements of a collection.
-  static bool _isMapEntry(InterfaceType type) =>
-      type.element.name == 'MapEntry' && type.element.library.isDartCore;
+  static bool _isMapEntry(InterfaceType type) => type.element.name == 'MapEntry' && type.element.library.isDartCore;
 
   static SelectIssue? _elementsIssue(InterfaceType collection) {
     for (final argument in collection.typeArguments) {
@@ -85,9 +81,7 @@ sealed class SelectIssue {
       if (inner is RecordSelectIssue) {
         return const ElementsSelectIssue.records();
       }
-      return ElementsSelectIssue.byIdentity(
-        inPlaceMutation(argument) ?? argument.element?.name,
-      );
+      return ElementsSelectIssue.byIdentity(inPlaceMutation(argument) ?? argument.element?.name);
     }
     return null;
   }
@@ -104,8 +98,7 @@ final class RecordSelectIssue extends SelectIssue {
       );
 
   @override
-  String correctionFor(Expression value) =>
-      'Return its fields in a list instead.';
+  String correctionFor(Expression value) => 'Return its fields in a list instead.';
 }
 
 /// A record written as a literal in the `select` (`(p.state.a, p.state.b)`):
@@ -117,17 +110,14 @@ final class RecordLiteralSelectIssue extends SelectIssue {
 
   /// The issue of [literal].
   RecordLiteralSelectIssue(RecordLiteral literal)
-    : fieldSources = [
-        for (final field in literal.fields) field.fieldExpression.toSource(),
-      ],
+    : fieldSources = [for (final field in literal.fields) field.fieldExpression.toSource()],
       super(
         'a record is never equal to the previous one, so the widget '
         'updates on every notifyListeners(), as if there were no select',
       );
 
   @override
-  String correctionFor(Expression value) =>
-      'Return a list instead: [${fieldSources.join(', ')}].';
+  String correctionFor(Expression value) => 'Return a list instead: [${fieldSources.join(', ')}].';
 }
 
 /// A `Listenable` (the notifier itself, a controller...): the same instance
@@ -141,8 +131,7 @@ final class ListenableSelectIssue extends SelectIssue {
       );
 
   @override
-  String correctionFor(Expression value) =>
-      'Select the values you display instead.';
+  String correctionFor(Expression value) => 'Select the values you display instead.';
 }
 
 /// One of the application's mutable objects (`p.state.user`): the same

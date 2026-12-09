@@ -77,11 +77,7 @@ void keep(BuildContext context) => unawaited(Services.network.refresh());
     unawaited(Services.network.refresh());
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['^unawaited(Services.network.refresh())^;\n  }'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['^unawaited(Services.network.refresh())^;\n  }']);
   }
 
   Future<void> test_aDiscardedLoadOnce() {
@@ -93,9 +89,7 @@ void keep(BuildContext context) => unawaited(Services.network.refresh());
     return assertInFile(
       file: _file,
       code: code,
-      at: <String>[
-        '^Services.network.refresh().then((_) => notifyListeners())^',
-      ],
+      at: <String>['^Services.network.refresh().then((_) => notifyListeners())^'],
     );
   }
 
@@ -105,11 +99,7 @@ void keep(BuildContext context) => unawaited(Services.network.refresh());
 
   static bool _start(Future<void> load) => true;
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['_start(^Services.network.refresh()^)'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['_start(^Services.network.refresh()^)']);
   }
 
   Future<void> test_aLoadInAnInitializer() {
@@ -120,11 +110,7 @@ void keep(BuildContext context) => unawaited(Services.network.refresh());
 
   Future<void> get loading => _loading;
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['= ^Services.network.refresh()^, super'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['= ^Services.network.refresh()^, super']);
   }
 
   Future<void> test_aLoadInAField() {
@@ -133,11 +119,7 @@ void keep(BuildContext context) => unawaited(Services.network.refresh());
 
   TasksProvider() : super(TasksState());
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['= ^Services.network.refresh()^;\n\n  Tasks'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['= ^Services.network.refresh()^;\n\n  Tasks']);
   }
 
   Future<void> test_aFutureCreated() {
@@ -146,11 +128,7 @@ void keep(BuildContext context) => unawaited(Services.network.refresh());
     unawaited(Future<void>.delayed(Duration.zero));
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['^unawaited(Future<void>.delayed(Duration.zero))^'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['^unawaited(Future<void>.delayed(Duration.zero))^']);
   }
 
   Future<void> test_aListenerRunsLater() => assertInFile(
@@ -236,8 +214,7 @@ final class TasksLoader {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToInitState.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToInitState.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -269,8 +246,7 @@ final class TasksLoader {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToInitState.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToInitState.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -308,8 +284,7 @@ final class TasksLoader {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToInitState.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToInitState.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -342,8 +317,7 @@ final class TasksLoader {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToInitState.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToInitState.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);
@@ -362,8 +336,7 @@ final class TasksLoader {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToInitState.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToInitState.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);
@@ -382,8 +355,7 @@ final class TasksLoader {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToInitState.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToInitState.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);
@@ -409,9 +381,7 @@ final class TasksLoader {
     return assertInFile(
       file: _file,
       code: code,
-      at: <String>[
-        '^Services.network.refresh()\n      ..then((_) {})\n      ..then((_) {})^',
-      ],
+      at: <String>['^Services.network.refresh()\n      ..then((_) {})\n      ..then((_) {})^'],
     );
   }
 
@@ -422,11 +392,7 @@ final class TasksLoader {
     unawaited(loading);
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['= ^Services.network.refresh()^;\n    unawaited'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['= ^Services.network.refresh()^;\n    unawaited']);
   }
 
   Future<void> test_noFixForALocalFunction() async {
@@ -443,8 +409,7 @@ final class TasksLoader {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToInitState.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToInitState.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);
@@ -464,8 +429,7 @@ final class TasksLoader {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToInitState.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToInitState.new, provider: resourceProvider);
 
     // Assert
     expect(

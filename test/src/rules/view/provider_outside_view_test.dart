@@ -97,11 +97,7 @@ import '../counter_alias_provider.dart';
 
 Object create() => Counter();
 ''';
-    return assertInFile(
-      file: 'widgets/counter_tile.dart',
-      code: code,
-      at: <String>['=> ^Counter^()'],
-    );
+    return assertInFile(file: 'widgets/counter_tile.dart', code: code, at: <String>['=> ^Counter^()']);
   }
 
   Future<void> test_readThroughContext() {
@@ -112,11 +108,7 @@ T read<T>() => throw 0;
 
 int count() => read<CounterProvider?>()?.state.count ?? 0;
 ''';
-    return assertInFile(
-      file: 'widgets/counter_tile.dart',
-      code: code,
-      at: <String>['read<^CounterProvider?^>'],
-    );
+    return assertInFile(file: 'widgets/counter_tile.dart', code: code, at: <String>['read<^CounterProvider?^>']);
   }
 
   Future<void> test_aGeneratedFile() => assertInFile(
@@ -124,16 +116,11 @@ int count() => read<CounterProvider?>()?.state.count ?? 0;
     code: "import '../counter_provider.dart';\n\nCounterProvider? provider;\n",
   );
 
-  Future<void> test_aStateOutsideAView() => assertInFile(
-    file: 'counter_tile.dart',
-    code: "import 'counter_provider.dart';\n\nCounterState? state;\n",
-  );
+  Future<void> test_aStateOutsideAView() =>
+      assertInFile(file: 'counter_tile.dart', code: "import 'counter_provider.dart';\n\nCounterState? state;\n");
 
   Future<void> test_partsOfAViewAndOfAProvider() {
-    newFile(
-      '$testPackageLibPath/counter_view.dart',
-      "import 'counter_provider.dart';\n\npart 'counter_body.dart';\n",
-    );
+    newFile('$testPackageLibPath/counter_view.dart', "import 'counter_provider.dart';\n\npart 'counter_body.dart';\n");
     newFile('$testPackageLibPath/settings_provider.dart', '''
 import 'package:fiber_app/fiber_app.dart';
 

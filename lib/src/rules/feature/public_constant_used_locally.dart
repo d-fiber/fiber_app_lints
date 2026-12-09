@@ -80,10 +80,7 @@ final class PublicConstantUsedLocally extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -115,10 +112,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (uses.isExported) return;
     for (final variable in local) {
       if (uses.names(variable.name.lexeme)) continue;
-      rule.reportAtToken(
-        variable.name,
-        arguments: <Object>[variable.name.lexeme],
-      );
+      rule.reportAtToken(variable.name, arguments: <Object>[variable.name.lexeme]);
     }
   }
 }

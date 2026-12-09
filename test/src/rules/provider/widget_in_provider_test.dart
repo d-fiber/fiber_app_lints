@@ -110,12 +110,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     return assertInFile(
       file: _file,
       code: code,
-      at: <String>[
-        'Color ^accent^ =',
-        'Color get ^doneColor^ =>',
-        'set ^doneIcon^(',
-        'Widget ^buildTitle^()',
-      ],
+      at: <String>['Color ^accent^ =', 'Color get ^doneColor^ =>', 'set ^doneIcon^(', 'Widget ^buildTitle^()'],
     );
   }
 
@@ -142,13 +137,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     return assertInFile(
       file: _file,
       code: code,
-      at: <String>[
-        '> ^rows^ =',
-        '> ^colors^ =',
-        '> ^loadColor^()',
-        'get ^header^ =>',
-        ')? ^pair^;',
-      ],
+      at: <String>['> ^rows^ =', '> ^colors^ =', '> ^loadColor^()', 'get ^header^ =>', ')? ^pair^;'],
     );
   }
 
@@ -283,10 +272,6 @@ extension _Icons on TasksState {
   IconData get icon => const IconData(0);
 }
 ''',
-    at: <String>[
-      'Color get ^tint^',
-      'Color get ^shade^',
-      'IconData get ^icon^',
-    ],
+    at: <String>['Color get ^tint^', 'Color get ^shade^', 'IconData get ^icon^'],
   );
 }

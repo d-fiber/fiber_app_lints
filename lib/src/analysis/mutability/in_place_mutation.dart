@@ -54,10 +54,7 @@ String? inPlaceMutation(DartType? type) => _mutationOf(type: type, seen: null);
 
 /// [inPlaceMutation], skipping the classes of [seen] so that a class that
 /// refers to itself does not loop.
-String? _mutationOf({
-  required DartType? type,
-  required Set<InterfaceElement>? seen,
-}) {
+String? _mutationOf({required DartType? type, required Set<InterfaceElement>? seen}) {
   if (type is RecordType) {
     for (final field in [...type.positionalFields, ...type.namedFields]) {
       final reason = _mutationOf(type: field.type, seen: seen);
@@ -78,9 +75,7 @@ String? _mutationOf({
   if (!visited.add(element)) return null;
   for (final supertype in typeAndSupertypes(type)) {
     if (ProviderFile.isFramework(supertype.element)) continue;
-    final reason =
-        _fieldMutation(owner: supertype.element, seen: visited) ??
-        _setterMutation(supertype.element);
+    final reason = _fieldMutation(owner: supertype.element, seen: visited) ?? _setterMutation(supertype.element);
     if (reason != null) return reason;
   }
   return null;
@@ -88,10 +83,7 @@ String? _mutationOf({
 
 /// Why one of the instance fields declared by [owner] makes it mutable, or
 /// null.
-String? _fieldMutation({
-  required InterfaceElement owner,
-  required Set<InterfaceElement> seen,
-}) {
+String? _fieldMutation({required InterfaceElement owner, required Set<InterfaceElement> seen}) {
   for (final field in owner.fields) {
     if (field.isStatic || !field.isOriginDeclaration) continue;
     final name = '${owner.name}.${field.name}';
@@ -100,8 +92,7 @@ String? _fieldMutation({
     if (fieldType is InterfaceType && isCollectionType(fieldType)) {
       return "'$name' is a ${fieldType.element.name}";
     }
-    if (_mutationOf(type: fieldType, seen: seen) != null)
-      return "'$name' is mutable";
+    if (_mutationOf(type: fieldType, seen: seen) != null) return "'$name' is mutable";
   }
   return null;
 }

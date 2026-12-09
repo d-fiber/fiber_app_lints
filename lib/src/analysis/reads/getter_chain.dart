@@ -51,12 +51,7 @@ ReadPath? readPathFrom(SimpleIdentifier root) {
     current = next.access;
   }
   if (segments.isEmpty) return null;
-  return ReadPath(
-    root: root,
-    node: current,
-    segments: segments,
-    getters: getters,
-  );
+  return ReadPath(root: root, node: current, segments: segments, getters: getters);
 }
 
 /// The property access whose target is [target] and the name it reads, or
@@ -65,11 +60,14 @@ ReadPath? readPathFrom(SimpleIdentifier root) {
 _GetterStep? _nextGetter(Expression target) {
   final carrier = _throughNullChecks(target);
   return switch (carrier.parent) {
-    final PrefixedIdentifier access when access.prefix == carrier =>
-      _GetterStep(access: access, name: access.identifier),
-    final PropertyAccess access
-        when access.target == carrier && !access.isCascaded =>
-      _GetterStep(access: access, name: access.propertyName),
+    final PrefixedIdentifier access when access.prefix == carrier => _GetterStep(
+      access: access,
+      name: access.identifier,
+    ),
+    final PropertyAccess access when access.target == carrier && !access.isCascaded => _GetterStep(
+      access: access,
+      name: access.propertyName,
+    ),
     _ => null,
   };
 }
@@ -81,9 +79,7 @@ Expression _throughNullChecks(Expression target) {
   var carrier = target;
   while (true) {
     final parent = carrier.parent;
-    if (parent is PostfixExpression &&
-        parent.operator.lexeme == '!' &&
-        parent.operand == carrier) {
+    if (parent is PostfixExpression && parent.operator.lexeme == '!' && parent.operand == carrier) {
       carrier = parent;
     } else if (parent is ParenthesizedExpression) {
       carrier = parent;

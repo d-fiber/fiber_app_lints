@@ -55,12 +55,7 @@ final class ReadPath {
 
   /// A chain read from [root] up to [node], through [getters] whose names
   /// are [segments].
-  const ReadPath({
-    required this.root,
-    required this.node,
-    required this.segments,
-    required this.getters,
-  });
+  const ReadPath({required this.root, required this.node, required this.segments, required this.getters});
 
   /// The getter names joined with dots (`state.title`): two reads of the
   /// same chain have the same key.
@@ -74,8 +69,7 @@ final class ReadPath {
   /// `final` field holding a `Versioned` value is not stable: the value
   /// changes in place.
   bool get isStable =>
-      (getters.every(_isFinalField) && !isVersioned(node.staticType)) ||
-      isListenableType(node.staticType);
+      (getters.every(_isFinalField) && !isVersioned(node.staticType)) || isListenableType(node.staticType);
 
   /// Whether a `select` does not need this value.
   ///
@@ -84,14 +78,11 @@ final class ReadPath {
   /// what the builder shows of it can change while the reference stays the
   /// same.
   bool get isStableValue =>
-      isListenableType(node.staticType) ||
-      (getters.every(_isFinalField) &&
-          inPlaceMutation(node.staticType) == null);
+      isListenableType(node.staticType) || (getters.every(_isFinalField) && inPlaceMutation(node.staticType) == null);
 
   /// The same chain rooted at [name], keeping null-aware accesses:
   /// `p.user?.name` with [name] `provider` gives `provider.user?.name`.
-  String rootedAt(String name) =>
-      name + node.toSource().substring(root.name.length);
+  String rootedAt(String name) => name + node.toSource().substring(root.name.length);
 
   /// Whether a dependency on this path also covers [other]: `state` covers
   /// `state.title`.

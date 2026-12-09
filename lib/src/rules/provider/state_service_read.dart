@@ -99,10 +99,7 @@ final class StateServiceRead extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(this));
   }
@@ -124,8 +121,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
         final isState = member == state;
         final isExtension =
             member is ExtensionDeclaration &&
-            member.declaredFragment?.element.extendedType.element ==
-                provider.state.element;
+            member.declaredFragment?.element.extendedType.element == provider.state.element;
         if ((isState || isExtension) && checked.add(member)) {
           final reads = _ServiceReads();
           member.accept(reads);
@@ -142,13 +138,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void _checkProvider(ClassDeclaration provider) {
     for (final member in provider.body.members) {
       final isPublic = switch (member) {
-        MethodDeclaration(:final name, :final isStatic) =>
-          !isStatic && !name.lexeme.startsWith('_'),
+        MethodDeclaration(:final name, :final isStatic) => !isStatic && !name.lexeme.startsWith('_'),
         FieldDeclaration(:final fields, :final isStatic) =>
-          !isStatic &&
-              fields.variables.any(
-                (variable) => !variable.name.lexeme.startsWith('_'),
-              ),
+          !isStatic && fields.variables.any((variable) => !variable.name.lexeme.startsWith('_')),
         _ => false,
       };
       if (!isPublic) continue;
@@ -174,9 +166,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final parent = chain.parent;
     return switch (parent) {
       ExpressionFunctionBody() => parent.parent is MethodDeclaration,
-      ReturnStatement() =>
-        parent.thisOrAncestorOfType<FunctionBody>()?.parent
-            is MethodDeclaration,
+      ReturnStatement() => parent.thisOrAncestorOfType<FunctionBody>()?.parent is MethodDeclaration,
       VariableDeclaration() => parent.parent?.parent is FieldDeclaration,
       _ => false,
     };
@@ -204,9 +194,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   void _check(ServiceRead read) {
     final names = read.names;
-    final beforeValue = names.contains('value')
-        ? names.sublist(0, names.indexOf('value'))
-        : names;
+    final beforeValue = names.contains('value') ? names.sublist(0, names.indexOf('value')) : names;
     final cascade = read.chain.parent;
     if (beforeValue.contains('stream')) {
       rule.reportAtNode(
@@ -218,8 +206,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       );
     } else if (cascade is CascadeExpression && cascade.target == read.chain) {
       _reportCall(cascade);
-    } else if ((read.isCall && beforeValue.length == names.length) ||
-        _isTearOff(read.chain)) {
+    } else if ((read.isCall && beforeValue.length == names.length) || _isTearOff(read.chain)) {
       _reportCall(read.chain);
     } else if (_isWholeService(read)) {
       rule.reportAtNode(

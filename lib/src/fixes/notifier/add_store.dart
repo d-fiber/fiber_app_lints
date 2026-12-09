@@ -49,18 +49,13 @@ import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
 /// initializer.
 final class AddStore extends ResolvedCorrectionProducer {
   /// The fix kind.
-  static const kind = FixKind(
-    'provider.fix.addStore',
-    DartFixKindPriority.standard,
-    "Add '.store(this)'",
-  );
+  static const kind = FixKind('provider.fix.addStore', DartFixKindPriority.standard, "Add '.store(this)'");
 
   /// The fix for the diagnostic of [context].
   AddStore({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   FixKind get fixKind => kind;
@@ -73,11 +68,7 @@ final class AddStore extends ResolvedCorrectionProducer {
     if (unstored == null || !_isThisAvailable(listen)) return;
     final voidCall = unstored.voidCall;
     if (voidCall != null) {
-      await _cascadeVoidCall(
-        builder: builder,
-        unstored: unstored,
-        voidCall: voidCall,
-      );
+      await _cascadeVoidCall(builder: builder, unstored: unstored, voidCall: voidCall);
     } else {
       await _appendStore(builder: builder, unstored: unstored);
     }
@@ -101,23 +92,14 @@ final class AddStore extends ResolvedCorrectionProducer {
     }
     await builder.addDartFileEdit(file, (builder) {
       builder
-        ..addSimpleReplacement(
-          SourceRange(operator.offset, operator.length),
-          '..',
-        )
-        ..addSimpleInsertion(
-          voidCall.end,
-          '${_separator(operator)}..store(this)',
-        );
+        ..addSimpleReplacement(SourceRange(operator.offset, operator.length), '..')
+        ..addSimpleInsertion(voidCall.end, '${_separator(operator)}..store(this)');
     });
   }
 
   /// Appends `.store(this)` to the subscription, or `..store(this)` when it
   /// is a cascade.
-  Future<void> _appendStore({
-    required ChangeBuilder builder,
-    required UnstoredListen unstored,
-  }) async {
+  Future<void> _appendStore({required ChangeBuilder builder, required UnstoredListen unstored}) async {
     final subscription = unstored.subscription;
     final listen = unstored.listen;
     final String text;
@@ -126,10 +108,7 @@ final class AddStore extends ResolvedCorrectionProducer {
       text = '${operator == null ? '' : _separator(operator)}..store(this)';
     } else {
       final operator = listen.operator;
-      final separator =
-          operator != null &&
-              identical(subscription, listen) &&
-              operator.type == TokenType.PERIOD
+      final separator = operator != null && identical(subscription, listen) && operator.type == TokenType.PERIOD
           ? _separator(operator)
           : '';
       text = '$separator.store(this)';
@@ -137,12 +116,7 @@ final class AddStore extends ResolvedCorrectionProducer {
     final declaration = _lostLocal(subscription);
     await builder.addDartFileEdit(file, (builder) {
       if (declaration != null) {
-        builder.addDeletion(
-          SourceRange(
-            declaration.offset,
-            subscription.offset - declaration.offset,
-          ),
-        );
+        builder.addDeletion(SourceRange(declaration.offset, subscription.offset - declaration.offset));
       }
       builder.addSimpleInsertion(subscription.end, text);
     });
@@ -165,10 +139,7 @@ final class AddStore extends ResolvedCorrectionProducer {
   /// A new line with the indentation of [operator] when it starts a line,
   /// or an empty string.
   String _separator(Token operator) {
-    final indent = leadingIndent(
-      content: unitResult.content,
-      offset: operator.offset,
-    );
+    final indent = leadingIndent(content: unitResult.content, offset: operator.offset);
     return indent == null ? '' : '\n$indent';
   }
 }
@@ -198,11 +169,7 @@ Token? _cascadeOperator(Expression section) {
 /// Whether `this` can be used at [node]: not in a constructor initializer
 /// list, nor in the initializer of a non-`late` field.
 bool _isThisAvailable(AstNode node) {
-  for (
-    var ancestor = node.parent;
-    ancestor != null;
-    ancestor = ancestor.parent
-  ) {
+  for (var ancestor = node.parent; ancestor != null; ancestor = ancestor.parent) {
     switch (ancestor) {
       case ConstructorInitializer():
         return false;

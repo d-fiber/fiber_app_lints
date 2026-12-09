@@ -75,20 +75,13 @@ final class LoadInConstructor extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  LoadInConstructor()
-    : super(
-        name: 'load_in_constructor',
-        description: 'A provider starts its loads in initState.',
-      );
+  LoadInConstructor() : super(name: 'load_in_constructor', description: 'A provider starts its loads in initState.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
   }
@@ -113,9 +106,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
           initializer.accept(finder);
         }
         member.body.accept(finder);
-      } else if (member is FieldDeclaration &&
-          !member.isStatic &&
-          member.fields.lateKeyword == null) {
+      } else if (member is FieldDeclaration && !member.isStatic && member.fields.lateKeyword == null) {
         for (final variable in member.fields.variables) {
           variable.initializer?.accept(finder);
         }
@@ -193,6 +184,5 @@ final class _Finder extends RecursiveAstVisitor<void> {
         element.library.uri.toString() == 'dart:async';
   }
 
-  static bool _isFuture(DartType? type) =>
-      type != null && (type.isDartAsyncFuture || type.isDartAsyncFutureOr);
+  static bool _isFuture(DartType? type) => type != null && (type.isDartAsyncFuture || type.isDartAsyncFutureOr);
 }

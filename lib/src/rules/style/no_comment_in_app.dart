@@ -90,10 +90,7 @@ final class NoCommentInApp extends AnalysisRule {
 
   /// A line of a block comment that starts the work left to do, as the
   /// analyzer reads it: ` * TODO: ...`.
-  static final RegExp _workInBlock = RegExp(
-    r'^[ \t]*\*?[ \t]*(?:TODO|FIXME|HACK|UNDONE)\b',
-    multiLine: true,
-  );
+  static final RegExp _workInBlock = RegExp(r'^[ \t]*\*?[ \t]*(?:TODO|FIXME|HACK|UNDONE)\b', multiLine: true);
 
   /// A line that goes on with the work left to do of the line above it,
   /// indented under it.
@@ -101,29 +98,20 @@ final class NoCommentInApp extends AnalysisRule {
 
   /// Whether [comment] is an instruction, or goes on with the one of
   /// `previous` on the line above: it stays.
-  static bool isInstruction({
-    required String comment,
-    required bool previousIsInstruction,
-  }) =>
+  static bool isInstruction({required String comment, required bool previousIsInstruction}) =>
       instruction.hasMatch(comment) ||
       (comment.startsWith('/*') && _workInBlock.hasMatch(comment)) ||
       (previousIsInstruction && _continued.hasMatch(comment));
 
   /// The rule, as the plugin registers it.
   NoCommentInApp()
-    : super(
-        name: 'no_comment_in_app',
-        description: 'The code of an app, its tests included, has no comment.',
-      );
+    : super(name: 'no_comment_in_app', description: 'The code of an app, its tests included, has no comment.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
 }
@@ -138,17 +126,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitCompilationUnit(CompilationUnit node) {
     if ((context.currentUnit?.file.path ?? '').endsWith('.g.dart')) return;
-    final headerEnd = _headerEnd(
-      comment: node.beginToken.precedingComments,
-      lines: node.lineInfo,
-    );
+    final headerEnd = _headerEnd(comment: node.beginToken.precedingComments, lines: node.lineInfo);
     Token? token = node.beginToken;
     while (token != null) {
-      _report(
-        comment: token.precedingComments,
-        headerEnd: headerEnd,
-        lines: node.lineInfo,
-      );
+      _report(comment: token.precedingComments, headerEnd: headerEnd, lines: node.lineInfo);
       if (token.isEof) break;
       token = token.next;
     }
@@ -156,11 +137,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   /// Reports the comments from [comment] on, past the header: one range
   /// for each run of comments that no blank line splits.
-  void _report({
-    required Token? comment,
-    required int headerEnd,
-    required LineInfo lines,
-  }) {
+  void _report({required Token? comment, required int headerEnd, required LineInfo lines}) {
     Token? first;
     Token? last;
     Token? instruction;
@@ -168,12 +145,8 @@ final class _Visitor extends SimpleAstVisitor<void> {
       if (next.end <= headerEnd) continue;
       final follows =
           instruction != null &&
-          lines.getLocation(next.offset).lineNumber ==
-              lines.getLocation(instruction.end).lineNumber + 1;
-      if (NoCommentInApp.isInstruction(
-        comment: next.lexeme,
-        previousIsInstruction: follows,
-      )) {
+          lines.getLocation(next.offset).lineNumber == lines.getLocation(instruction.end).lineNumber + 1;
+      if (NoCommentInApp.isInstruction(comment: next.lexeme, previousIsInstruction: follows)) {
         instruction = next;
         if (first != null && last != null) {
           rule.reportAtOffset(first.offset, last.end - first.offset);
@@ -185,9 +158,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       instruction = null;
       if (first != null &&
           last != null &&
-          lines.getLocation(next.offset).lineNumber -
-                  lines.getLocation(last.end).lineNumber >
-              1) {
+          lines.getLocation(next.offset).lineNumber - lines.getLocation(last.end).lineNumber > 1) {
         rule.reportAtOffset(first.offset, last.end - first.offset);
         first = null;
       }
@@ -210,8 +181,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     var end = 0;
     var line = 0;
     for (Token? next = comment; next != null; next = next.next) {
-      final isLine =
-          next.lexeme.startsWith('//') && !next.lexeme.startsWith('///');
+      final isLine = next.lexeme.startsWith('//') && !next.lexeme.startsWith('///');
       final nextLine = lines.getLocation(next.offset).lineNumber;
       if (!isLine || (line > 0 && nextLine != line + 1)) break;
       end = next.end;

@@ -53,18 +53,11 @@ final class FontFace {
   final bool isItalic;
 
   /// Creates the face of [family] at [weight], italic when [isItalic].
-  const FontFace({
-    required this.family,
-    this.weight = regularWeight,
-    this.isItalic = false,
-  });
+  const FontFace({required this.family, this.weight = regularWeight, this.isItalic = false});
 
   @override
   bool operator ==(Object other) =>
-      other is FontFace &&
-      other.family == family &&
-      other.weight == weight &&
-      other.isItalic == isItalic;
+      other is FontFace && other.family == family && other.weight == weight && other.isItalic == isItalic;
 
   @override
   int get hashCode => Object.hash(family, weight, isItalic);

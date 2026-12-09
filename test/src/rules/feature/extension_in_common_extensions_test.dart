@@ -77,10 +77,7 @@ final class ExtensionInCommonExtensionsTest extends AppRuleTest {
   Future<void> test_anExtensionInAFeature() async {
     // Arrange
     final code = _shared;
-    final file = newFile(
-      '$testPackageLibPath/src/features/tasks/tasks/cost_money.dart',
-      code,
-    );
+    final file = newFile('$testPackageLibPath/src/features/tasks/tasks/cost_money.dart', code);
 
     // Assert
     await assertDiagnosticsInFile(file.path, [
@@ -99,23 +96,14 @@ final class ExtensionInCommonExtensionsTest extends AppRuleTest {
     ]);
   }
 
-  Future<void> test_anExtensionInCommon() => assertInFile(
-    file: 'src/common/cost_money.dart',
-    code: _shared,
-    at: <String>['CostMoneyExtension'],
-  );
+  Future<void> test_anExtensionInCommon() =>
+      assertInFile(file: 'src/common/cost_money.dart', code: _shared, at: <String>['CostMoneyExtension']);
 
-  Future<void> test_anExtensionInAView() => assertInFile(
-    file: 'src/features/tasks/tasks/tasks_view.dart',
-    code: _shared,
-    at: <String>['CostMoneyExtension'],
-  );
+  Future<void> test_anExtensionInAView() =>
+      assertInFile(file: 'src/features/tasks/tasks/tasks_view.dart', code: _shared, at: <String>['CostMoneyExtension']);
 
-  Future<void> test_anExtensionInMain() => assertInFile(
-    file: 'main.dart',
-    code: _shared,
-    at: <String>['CostMoneyExtension'],
-  );
+  Future<void> test_anExtensionInMain() =>
+      assertInFile(file: 'main.dart', code: _shared, at: <String>['CostMoneyExtension']);
 
   Future<void> test_anExtensionOfAnotherTypeInAProviderFile() => assertInFile(
     file: 'src/features/counter/counter_provider.dart',
@@ -123,20 +111,14 @@ final class ExtensionInCommonExtensionsTest extends AppRuleTest {
     at: <String>['CostMoneyExtension'],
   );
 
-  Future<void> test_anExtensionInCommonExtensions() => assertInFile(
-    file: 'src/common/extensions/cost_money.dart',
-    code: _shared,
-  );
+  Future<void> test_anExtensionInCommonExtensions() =>
+      assertInFile(file: 'src/common/extensions/cost_money.dart', code: _shared);
 
-  Future<void> test_anExtensionInAFolderOfCommonExtensions() => assertInFile(
-    file: 'src/common/extensions/money/cost_money.dart',
-    code: _shared,
-  );
+  Future<void> test_anExtensionInAFolderOfCommonExtensions() =>
+      assertInFile(file: 'src/common/extensions/money/cost_money.dart', code: _shared);
 
-  Future<void> test_theExtensionOfAStateInItsProviderFile() => assertInFile(
-    file: 'src/features/counter/counter_provider.dart',
-    code: _counter,
-  );
+  Future<void> test_theExtensionOfAStateInItsProviderFile() =>
+      assertInFile(file: 'src/features/counter/counter_provider.dart', code: _counter);
 
   Future<void> test_anExtensionWithoutAName() => assertInFile(
     file: 'src/features/tasks/tasks/widgets/task_tile.dart',
@@ -148,18 +130,12 @@ final class ExtensionInCommonExtensionsTest extends AppRuleTest {
     code: 'extension _Amount on int {\n  double get amount => this / 100;\n}\n',
   );
 
-  Future<void> test_anExtensionType() => assertInFile(
-    file: 'src/features/tasks/tasks/task_id.dart',
-    code: 'extension type const TaskId(int value) {}\n',
-  );
+  Future<void> test_anExtensionType() =>
+      assertInFile(file: 'src/features/tasks/tasks/task_id.dart', code: 'extension type const TaskId(int value) {}\n');
 
-  Future<void> test_aGeneratedFolder() =>
-      assertInFile(file: 'gen/logs.dart', code: _shared);
+  Future<void> test_aGeneratedFolder() => assertInFile(file: 'gen/logs.dart', code: _shared);
 
-  Future<void> test_aGeneratedPart() => assertInFile(
-    file: 'src/features/tasks/tasks/cost_money.g.dart',
-    code: _shared,
-  );
+  Future<void> test_aGeneratedPart() => assertInFile(file: 'src/features/tasks/tasks/cost_money.g.dart', code: _shared);
 
   Future<void> test_aPackageWithoutMain() async {
     // Arrange
@@ -187,11 +163,8 @@ final class ExtensionInCommonExtensionsOutsideAnAppTest extends AppRuleTest {
     newFile('$testPackageLibPath/main.dart', '');
   }
 
-  Future<void> test_aPackageWithFiberApp() => assertInFile(
-    file: 'src/common/cost_money.dart',
-    code: _shared,
-    at: <String>['CostMoneyExtension'],
-  );
+  Future<void> test_aPackageWithFiberApp() =>
+      assertInFile(file: 'src/common/cost_money.dart', code: _shared, at: <String>['CostMoneyExtension']);
 
   Future<void> test_aPackageWithoutFiberApp() async {
     // Arrange

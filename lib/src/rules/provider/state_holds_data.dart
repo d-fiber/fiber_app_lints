@@ -98,35 +98,23 @@ final class StateHoldsData extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this));
   }
 
   /// What [type] is when it is not data, such as `Stream`, or `null`.
-  static String? notDataIn(DartType type) =>
-      _notDataIn(type: type, seen: <TypeParameterElement>{});
+  static String? notDataIn(DartType type) => _notDataIn(type: type, seen: <TypeParameterElement>{});
 
   /// [notDataIn], where [seen] stops the bounds of type parameters that
   /// refer to themselves, such as `T extends Comparable<T>`.
-  static String? _notDataIn({
-    required DartType type,
-    required Set<TypeParameterElement> seen,
-  }) {
+  static String? _notDataIn({required DartType type, required Set<TypeParameterElement> seen}) {
     if (type is FunctionType || type.isDartCoreFunction) return 'function';
     if (type is TypeParameterType) {
-      return seen.add(type.element)
-          ? _notDataIn(type: type.bound, seen: seen)
-          : null;
+      return seen.add(type.element) ? _notDataIn(type: type.bound, seen: seen) : null;
     }
     if (type is RecordType) {
-      for (final field in <RecordTypeField>[
-        ...type.positionalFields,
-        ...type.namedFields,
-      ]) {
+      for (final field in <RecordTypeField>[...type.positionalFields, ...type.namedFields]) {
         final inside = _notDataIn(type: field.type, seen: seen);
         if (inside != null) return inside;
       }
@@ -134,14 +122,8 @@ final class StateHoldsData extends AnalysisRule {
     }
     if (type is! InterfaceType) return null;
     final element = type.element;
-    final kinds = <InterfaceElement>[
-      element,
-      for (final supertype in element.allSupertypes) supertype.element,
-    ];
-    if (kinds.any(
-      (kind) =>
-          FlutterElement.isFlutterClass(element: kind, name: 'BuildContext'),
-    )) {
+    final kinds = <InterfaceElement>[element, for (final supertype in element.allSupertypes) supertype.element];
+    if (kinds.any((kind) => FlutterElement.isFlutterClass(element: kind, name: 'BuildContext'))) {
       return 'BuildContext';
     }
     for (final kind in kinds) {
@@ -171,9 +153,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
     final states = <InterfaceElement>{
       for (final provider in ProviderFile.providersOf(node))
-        if (!ProviderFile.isFramework(
-          provider.state.element,
-        )) ...<InterfaceElement>[
+        if (!ProviderFile.isFramework(provider.state.element)) ...<InterfaceElement>[
           provider.state.element,
           for (final type in provider.state.element.allSupertypes) type.element,
         ],
@@ -196,10 +176,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
           final type = variable.declaredFragment?.element.type;
           final held = type == null ? null : StateHoldsData.notDataIn(type);
           if (held != null) {
-            rule.reportAtToken(
-              variable.name,
-              arguments: <Object>[variable.name.lexeme, held],
-            );
+            rule.reportAtToken(variable.name, arguments: <Object>[variable.name.lexeme, held]);
           }
         }
       }

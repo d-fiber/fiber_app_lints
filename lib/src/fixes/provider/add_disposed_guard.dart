@@ -55,18 +55,13 @@ import 'package:fiber_app_lints/src/analysis/provider/disposed_guard.dart';
 /// give.
 final class AddDisposedGuard extends ResolvedCorrectionProducer {
   /// The fix kind.
-  static const kind = FixKind(
-    'fiber.fix.addDisposedGuard',
-    DartFixKindPriority.standard,
-    'Add if (disposed) return;',
-  );
+  static const kind = FixKind('fiber.fix.addDisposedGuard', DartFixKindPriority.standard, 'Add if (disposed) return;');
 
   /// The fix for the diagnostic of [context].
   AddDisposedGuard({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.automatically;
+  CorrectionApplicability get applicability => CorrectionApplicability.automatically;
 
   @override
   FixKind get fixKind => kind;
@@ -87,13 +82,11 @@ final class AddDisposedGuard extends ResolvedCorrectionProducer {
     }
     final statement = _statementBefore(write, from: unguarded.from);
     final awaited = unguarded.node;
-    if (statement == null ||
-        (statement.offset <= awaited.offset && awaited.end <= statement.end)) {
+    if (statement == null || (statement.offset <= awaited.offset && awaited.end <= statement.end)) {
       return;
     }
     final content = unitResult.content;
-    final start =
-        statement.beginToken.precedingComments?.offset ?? statement.offset;
+    final start = statement.beginToken.precedingComments?.offset ?? statement.offset;
     final lineStart = content.lastIndexOf('\n', start - 1) + 1;
     final indent = content.substring(lineStart, start);
     if (indent.trim().isNotEmpty) return;
@@ -106,11 +99,7 @@ final class AddDisposedGuard extends ResolvedCorrectionProducer {
   AstNode? _write() {
     final offset = diagnosticOffset ?? selectionOffset;
     final length = diagnosticLength ?? selectionLength;
-    for (
-      AstNode? candidate = node;
-      candidate != null && candidate.offset >= offset;
-      candidate = candidate.parent
-    ) {
+    for (AstNode? candidate = node; candidate != null && candidate.offset >= offset; candidate = candidate.parent) {
       if (candidate.offset == offset && candidate.length == length) {
         return candidate;
       }
@@ -123,15 +112,8 @@ final class AddDisposedGuard extends ResolvedCorrectionProducer {
   /// `await`.
   static Statement? _statementBefore(AstNode write, {required int from}) {
     var child = write;
-    for (
-      var parent = write.parent;
-      parent != null && parent is! FunctionBody;
-      parent = parent.parent
-    ) {
-      if (parent is Block &&
-          parent.offset <= from &&
-          child is Statement &&
-          child.offset >= from) {
+    for (var parent = write.parent; parent != null && parent is! FunctionBody; parent = parent.parent) {
+      if (parent is Block && parent.offset <= from && child is Statement && child.offset >= from) {
         return child;
       }
       child = parent;
@@ -143,9 +125,7 @@ final class AddDisposedGuard extends ResolvedCorrectionProducer {
   /// the one of `then`, and returns no value: `return;` ends it.
   static bool _isCallbackWithoutValue(FunctionBody body) {
     final function = body.parent;
-    if (body is! BlockFunctionBody ||
-        function is! FunctionExpression ||
-        !DisposedGuard.runsLater(function)) {
+    if (body is! BlockFunctionBody || function is! FunctionExpression || !DisposedGuard.runsLater(function)) {
       return false;
     }
     final returns = _ValueReturns();

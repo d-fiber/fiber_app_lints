@@ -120,9 +120,7 @@ extension on CounterState {
 }
 ''';
     final file = newFile('$testPackageLibPath/counter_provider.dart', code);
-    return assertDiagnosticsInFile(file.path, [
-      lint(code.lastIndexOf('extension on'), 'extension'.length),
-    ]);
+    return assertDiagnosticsInFile(file.path, [lint(code.lastIndexOf('extension on'), 'extension'.length)]);
   }
 
   Future<void> test_extensionInAnotherFile() {

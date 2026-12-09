@@ -100,10 +100,7 @@ final class FiberImportsOnly extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     final visitor = _Visitor(rule: this, context: context);
     registry
@@ -117,8 +114,7 @@ final class FiberImportsOnly extends AnalysisRule {
     if (!uri.startsWith('package:')) {
       return !(Uri.tryParse(uri)?.hasScheme ?? false);
     }
-    return allowedPackages.contains(uri) ||
-        (own != null && uri.startsWith('package:$own/'));
+    return allowedPackages.contains(uri) || (own != null && uri.startsWith('package:$own/'));
   }
 }
 
@@ -144,8 +140,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       for (final configuration in node.configurations) configuration.uri,
     ]) {
       final uri = written.stringValue;
-      if (uri != null &&
-          !FiberImportsOnly.isAllowed(uri: uri, own: _ownPackage)) {
+      if (uri != null && !FiberImportsOnly.isAllowed(uri: uri, own: _ownPackage)) {
         rule.reportAtNode(written, arguments: <Object>[uri]);
       }
     }
@@ -155,8 +150,6 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// `package:` URI.
   String? get _ownPackage {
     final uri = context.libraryElement?.uri;
-    return uri != null && uri.isScheme('package')
-        ? uri.pathSegments.first
-        : null;
+    return uri != null && uri.isScheme('package') ? uri.pathSegments.first : null;
   }
 }

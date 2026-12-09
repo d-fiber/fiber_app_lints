@@ -63,12 +63,7 @@ final class RepeatedString {
   final List<String> texts;
 
   /// The strings of [keys], moved to [target].
-  const RepeatedString({
-    required this.keys,
-    required this.target,
-    required this.targetCell,
-    required this.texts,
-  });
+  const RepeatedString({required this.keys, required this.target, required this.targetCell, required this.texts});
 
   /// The strings of [keys] other than [target], which the code reads
   /// through [target] once they are moved.
@@ -87,9 +82,7 @@ final class RepeatedString {
         if (string.texts.every((text) => text.trim().isEmpty)) continue;
         final texts = <String>[for (final text in string.texts) text.trim()];
         final family = texts.join('\u0000');
-        families
-            .putIfAbsent(family, () => <StringKey>[])
-            .add(StringKey(group: group.name, id: string.id));
+        families.putIfAbsent(family, () => <StringKey>[]).add(StringKey(group: group.name, id: string.id));
         textsOf[family] = texts;
       }
     }
@@ -100,13 +93,7 @@ final class RepeatedString {
     };
     return <RepeatedString>[
       for (final MapEntry(key: family, value: keys) in families.entries)
-        if (keys.length > 1)
-          RepeatedString._of(
-            table: table,
-            keys: keys,
-            texts: textsOf[family]!,
-            taken: taken,
-          ),
+        if (keys.length > 1) RepeatedString._of(table: table, keys: keys, texts: textsOf[family]!, taken: taken),
     ];
   }
 
@@ -118,12 +105,7 @@ final class RepeatedString {
   }) {
     for (final key in keys) {
       if (key.group == common) {
-        return RepeatedString(
-          keys: keys,
-          target: key,
-          targetCell: KeyColumn.id.cellOf(table.rows[key]!),
-          texts: texts,
-        );
+        return RepeatedString(keys: keys, target: key, targetCell: KeyColumn.id.cellOf(table.rows[key]!), texts: texts);
       }
     }
     final cell = <String>[
@@ -141,8 +123,7 @@ final class RepeatedString {
     );
   }
 
-  static String _groupAndIdCell(CsvRow row) =>
-      '${KeyColumn.group.cellOf(row)}_${KeyColumn.id.cellOf(row)}';
+  static String _groupAndIdCell(CsvRow row) => '${KeyColumn.group.cellOf(row)}_${KeyColumn.id.cellOf(row)}';
 
   /// `settings` for `Settings`, `sync_now` for `Sync now`: a text of at
   /// most three plain words names its string, a longer one does not.

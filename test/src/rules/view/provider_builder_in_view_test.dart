@@ -52,14 +52,10 @@ Object build() => ProviderBuilder<int>(select: (provider) => provider);
     super.setUp();
   }
 
-  Future<void> test_inAView() =>
-      assertInFile(file: 'tasks/tasks_view.dart', code: _code);
+  Future<void> test_inAView() => assertInFile(file: 'tasks/tasks_view.dart', code: _code);
 
-  Future<void> test_inAWidget() => assertInFile(
-    file: 'tasks/widgets/total_tile.dart',
-    code: _code,
-    at: <String>['=> ^ProviderBuilder<int>^('],
-  );
+  Future<void> test_inAWidget() =>
+      assertInFile(file: 'tasks/widgets/total_tile.dart', code: _code, at: <String>['=> ^ProviderBuilder<int>^(']);
 
   Future<void> test_throughATypedef() {
     const code = '''
@@ -69,11 +65,7 @@ typedef CountBuilder = ProviderBuilder<int>;
 
 Object build() => CountBuilder(select: (provider) => provider);
 ''';
-    return assertInFile(
-      file: 'tasks/widgets/total_tile.dart',
-      code: code,
-      at: <String>['=> ^CountBuilder^('],
-    );
+    return assertInFile(file: 'tasks/widgets/total_tile.dart', code: code, at: <String>['=> ^CountBuilder^(']);
   }
 
   Future<void> test_throughADotShorthand() {
@@ -82,11 +74,7 @@ import 'package:fiber_app/fiber_app.dart';
 
 ProviderBuilder<int> build() => .new(select: (provider) => provider);
 ''';
-    return assertInFile(
-      file: 'tasks/widgets/total_tile.dart',
-      code: code,
-      at: <String>['=> ^.new^('],
-    );
+    return assertInFile(file: 'tasks/widgets/total_tile.dart', code: code, at: <String>['=> ^.new^(']);
   }
 
   Future<void> test_throughAPrefixedImport() {
@@ -113,11 +101,8 @@ Object build() => ProviderBuilder();
 ''',
   );
 
-  Future<void> test_elsewhere() => assertInFile(
-    file: 'shell/boot.dart',
-    code: _code,
-    at: <String>['=> ^ProviderBuilder<int>^('],
-  );
+  Future<void> test_elsewhere() =>
+      assertInFile(file: 'shell/boot.dart', code: _code, at: <String>['=> ^ProviderBuilder<int>^(']);
 
   Future<void> test_aPartOfAViewAndATearOff() {
     newFile(

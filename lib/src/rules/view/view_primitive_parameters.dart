@@ -75,24 +75,15 @@ final class ViewPrimitiveParameters extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ViewPrimitiveParameters()
-    : super(
-        name: 'view_primitive_parameters',
-        description: 'A view receives only Strings, numbers, bools and enums.',
-      );
+    : super(name: 'view_primitive_parameters', description: 'A view receives only Strings, numbers, bools and enums.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addConstructorDeclaration(
-      this,
-      _Visitor(rule: this, context: context),
-    );
+    registry.addConstructorDeclaration(this, _Visitor(rule: this, context: context));
   }
 }
 
@@ -105,8 +96,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
-    if (!ViewFile.isView(context.currentUnit?.file.path ?? '') &&
-        !ViewFile.isView(context.definingUnit.file.path)) {
+    if (!ViewFile.isView(context.currentUnit?.file.path ?? '') && !ViewFile.isView(context.definingUnit.file.path)) {
       return;
     }
     final owner = node.declaredFragment?.element.enclosingElement;
@@ -116,23 +106,15 @@ final class _Visitor extends SimpleAstVisitor<void> {
     for (final parameter in node.parameters.parameters) {
       final name = parameter.name;
       final type = parameter.declaredFragment?.element.type;
-      if (name == null ||
-          type == null ||
-          type is InvalidType ||
-          _isAllowed(type)) {
+      if (name == null || type == null || type is InvalidType || _isAllowed(type)) {
         continue;
       }
-      rule.reportAtToken(
-        name,
-        arguments: <Object>[name.lexeme, type.getDisplayString()],
-      );
+      rule.reportAtToken(name, arguments: <Object>[name.lexeme, type.getDisplayString()]);
     }
   }
 
-  static bool _isWidget(InterfaceElement element) => element.allSupertypes.any(
-    (type) =>
-        FlutterElement.isFlutterClass(element: type.element, name: 'Widget'),
-  );
+  static bool _isWidget(InterfaceElement element) =>
+      element.allSupertypes.any((type) => FlutterElement.isFlutterClass(element: type.element, name: 'Widget'));
 
   static bool _isAllowed(DartType type) =>
       type.isDartCoreString ||
@@ -141,9 +123,5 @@ final class _Visitor extends SimpleAstVisitor<void> {
       type.isDartCoreNum ||
       type.isDartCoreBool ||
       (type is InterfaceType &&
-          (type.element is EnumElement ||
-              FlutterElement.isFlutterClass(
-                element: type.element,
-                name: 'Key',
-              )));
+          (type.element is EnumElement || FlutterElement.isFlutterClass(element: type.element, name: 'Key')));
 }

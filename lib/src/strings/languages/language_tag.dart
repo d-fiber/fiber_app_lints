@@ -53,10 +53,7 @@ extension type const LanguageTag._(String value) implements String {
   /// extensions (`sl-rozaj`, `en-x-test`) are refused.
   factory LanguageTag.parse(String name) {
     final subtags = name.trim().split(_subtagSeparator);
-    final tag = [
-      subtags.first.toLowerCase(),
-      for (final subtag in subtags.skip(1)) _normalized(subtag),
-    ].join('-');
+    final tag = [subtags.first.toLowerCase(), for (final subtag in subtags.skip(1)) _normalized(subtag)].join('-');
     if (!_supportedTag.hasMatch(tag)) {
       throw UnsupportedLanguageTag(name);
     }
@@ -68,17 +65,11 @@ extension type const LanguageTag._(String value) implements String {
 
   /// The script subtag, `Hant` for `zh-Hant-TW`, or `null` when this tag
   /// has none.
-  String? get scriptCode => _subtags
-      .skip(1)
-      .where((subtag) => subtag.length == _scriptLength)
-      .firstOrNull;
+  String? get scriptCode => _subtags.skip(1).where((subtag) => subtag.length == _scriptLength).firstOrNull;
 
   /// The region subtag, `BR` for `pt-BR` or `419` for `es-419`, or `null`
   /// when this tag has none.
-  String? get countryCode => _subtags
-      .skip(1)
-      .where((subtag) => subtag.length != _scriptLength)
-      .firstOrNull;
+  String? get countryCode => _subtags.skip(1).where((subtag) => subtag.length != _scriptLength).firstOrNull;
 
   /// The name of this language in the generated enum `Language`, in
   /// lowerCamelCase (`pt-BR` gives `ptBr`), with `language` in front when
@@ -101,8 +92,7 @@ extension type const LanguageTag._(String value) implements String {
   /// as it is.
   static String _normalized(String subtag) => switch (subtag.length) {
     _regionLength => subtag.toUpperCase(),
-    _scriptLength =>
-      subtag[0].toUpperCase() + subtag.substring(1).toLowerCase(),
+    _scriptLength => subtag[0].toUpperCase() + subtag.substring(1).toLowerCase(),
     _ => subtag,
   };
 }
@@ -119,16 +109,8 @@ final RegExp _subtagSeparator = RegExp('[-_]');
 
 /// A tag a Flutter `Locale` can hold, once normalized: a language, an
 /// optional script and an optional region.
-final RegExp _supportedTag = RegExp(
-  r'^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$',
-);
+final RegExp _supportedTag = RegExp(r'^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$');
 
 /// The members every enum already has, and the fields of the generated
 /// enum `Language`, which cannot name one of its values.
-const Set<String> _membersOfLanguage = {
-  'index',
-  'name',
-  'values',
-  'tag',
-  'locale',
-};
+const Set<String> _membersOfLanguage = {'index', 'name', 'values', 'tag', 'locale'};

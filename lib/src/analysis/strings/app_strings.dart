@@ -63,29 +63,20 @@ final class AppStrings {
   /// The table of [csv].
   final StringTable table;
 
-  const AppStrings._({
-    required this.package,
-    required this.csv,
-    required this.table,
-  });
+  const AppStrings._({required this.package, required this.csv, required this.table});
 
   /// The texts of the app of [file], or `null` when [file] is not in an app
   /// (no `lib/main.dart`), or when the CSV file is missing or has a mistake
   /// (`fiber strings` and `app_layout` say which).
   static AppStrings? of(File file) {
     final package = FeatureFolder.packageOf(file);
-    if (package == null ||
-        !_fileIn(package: package, path: 'lib/main.dart').exists) {
+    if (package == null || !_fileIn(package: package, path: 'lib/main.dart').exists) {
       return null;
     }
     final csvFile = _fileIn(package: package, path: csvPath);
     try {
       final csv = csvFile.readAsStringSync();
-      return AppStrings._(
-        package: package,
-        csv: csv,
-        table: StringTable.parse(csv),
-      );
+      return AppStrings._(package: package, csv: csv, table: StringTable.parse(csv));
     } on FileSystemException {
       return null;
     } on FormatException {
@@ -127,18 +118,14 @@ final class AppStrings {
       for (final child in FeatureFolder.childrenOf(folder)) {
         if (child is Folder) {
           visit(child);
-        } else if (child is File &&
-            child.path.endsWith('.dart') &&
-            child.path != generated) {
+        } else if (child is File && child.path.endsWith('.dart') && child.path != generated) {
           files.add(child);
         }
       }
     }
 
     for (final folder in folders) {
-      final root = package.provider.getFolder(
-        package.provider.pathContext.join(package.path, folder),
-      );
+      final root = package.provider.getFolder(package.provider.pathContext.join(package.path, folder));
       if (root.exists) {
         visit(root);
       }
@@ -147,14 +134,8 @@ final class AppStrings {
   }
 
   /// The generated getters of [table], as `fiber strings` writes them.
-  static String generatedFor(StringTable table) =>
-      writeStrings(table: table, csvPath: csvPath);
+  static String generatedFor(StringTable table) => writeStrings(table: table, csvPath: csvPath);
 
   static File _fileIn({required Folder package, required String path}) =>
-      package.provider.getFile(
-        package.provider.pathContext.joinAll(<String>[
-          package.path,
-          ...path.split('/'),
-        ]),
-      );
+      package.provider.getFile(package.provider.pathContext.joinAll(<String>[package.path, ...path.split('/')]));
 }

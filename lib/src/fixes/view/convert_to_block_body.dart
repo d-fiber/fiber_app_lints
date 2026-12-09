@@ -49,8 +49,7 @@ final class ConvertToBlockBody extends ResolvedCorrectionProducer {
   ConvertToBlockBody({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.automatically;
+  CorrectionApplicability get applicability => CorrectionApplicability.automatically;
 
   @override
   FixKind get fixKind => kind;

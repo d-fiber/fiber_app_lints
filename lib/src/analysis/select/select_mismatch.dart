@@ -54,11 +54,7 @@ final class SelectMismatch {
 
   /// Creates the mismatch of the [missing] reads, covered by the `select`
   /// `(parameterName) => expression`.
-  const SelectMismatch({
-    required this.missing,
-    required this.parameterName,
-    required this.expression,
-  });
+  const SelectMismatch({required this.missing, required this.parameterName, required this.expression});
 }
 
 /// The builder (or painter) reads that the `select` of [consumer] does not
@@ -76,26 +72,19 @@ SelectMismatch? selectMismatch(ScopeConsumer consumer) {
 
   final selected = scanReads(
     body: select.body,
-    isNotifier: refersToConsumerNotifier(
-      parameter: selectParameter,
-      type: type,
-    ),
+    isNotifier: refersToConsumerNotifier(parameter: selectParameter, type: type),
   );
   if (selected.hasEscapedOutsideCalls) return null;
 
   final read = scanReads(
     body: builder.body,
-    isNotifier: refersToConsumerNotifier(
-      parameter: builderParameter,
-      type: type,
-    ),
+    isNotifier: refersToConsumerNotifier(parameter: builderParameter, type: type),
   );
   final missedKeys = <String>{};
   final missed = <ReadPath>[];
   for (final path in read.paths) {
     if (path.isStableValue) continue;
-    if (selected.paths.any((selectedPath) => selectedPath.covers(path)))
-      continue;
+    if (selected.paths.any((selectedPath) => selectedPath.covers(path))) continue;
     if (missedKeys.add(path.key)) missed.add(path);
   }
 
@@ -106,10 +95,7 @@ SelectMismatch? selectMismatch(ScopeConsumer consumer) {
   for (final call in callReads(scan: read, closure: builder)) {
     final receiver = call.receiver;
     if (selectedCallKeys.contains(call.key) ||
-        (receiver != null &&
-            selected.paths.any(
-              (selectedPath) => selectedPath.covers(receiver),
-            )))
+        (receiver != null && selected.paths.any((selectedPath) => selectedPath.covers(receiver))))
       continue;
     missedCalls.add(call);
     missedCallKeys.add(call.key);

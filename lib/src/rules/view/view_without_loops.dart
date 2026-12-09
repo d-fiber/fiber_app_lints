@@ -85,10 +85,7 @@ final class ViewWithoutLoops extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     final visitor = _Visitor(rule: this, context: context);
     registry
@@ -104,14 +101,7 @@ final class ViewWithoutLoops extends AnalysisRule {
 /// Reports the loops that break [ViewWithoutLoops].
 final class _Visitor extends SimpleAstVisitor<void> {
   /// The methods of a list that go through it.
-  static const Set<String> _walks = <String>{
-    'map',
-    'expand',
-    'forEach',
-    'fold',
-    'reduce',
-    'where',
-  };
+  static const Set<String> _walks = <String>{'map', 'expand', 'forEach', 'fold', 'reduce', 'where'};
 
   /// The classes of `dart:core` whose `generate` builds a list.
   static const Set<String> _generators = <String>{'List', 'Iterable'};
@@ -121,33 +111,23 @@ final class _Visitor extends SimpleAstVisitor<void> {
   _Visitor({required this.rule, required this.context});
 
   @override
-  void visitForStatement(ForStatement node) =>
-      _report(keyword: 'for', at: node.forKeyword.offset);
+  void visitForStatement(ForStatement node) => _report(keyword: 'for', at: node.forKeyword.offset);
 
   @override
-  void visitForElement(ForElement node) =>
-      _report(keyword: 'for', at: node.forKeyword.offset);
+  void visitForElement(ForElement node) => _report(keyword: 'for', at: node.forKeyword.offset);
 
   @override
-  void visitWhileStatement(WhileStatement node) =>
-      _report(keyword: 'while', at: node.whileKeyword.offset);
+  void visitWhileStatement(WhileStatement node) => _report(keyword: 'while', at: node.whileKeyword.offset);
 
   @override
-  void visitDoStatement(DoStatement node) =>
-      _report(keyword: 'do', at: node.doKeyword.offset);
+  void visitDoStatement(DoStatement node) => _report(keyword: 'do', at: node.doKeyword.offset);
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
     final name = node.methodName;
     final target = node.realTarget;
-    if (name.name == 'generate' &&
-        target is SimpleIdentifier &&
-        _isGenerator(target.element)) {
-      _report(
-        keyword: '${target.name}.generate',
-        at: target.offset,
-        length: name.end - target.offset,
-      );
+    if (name.name == 'generate' && target is SimpleIdentifier && _isGenerator(target.element)) {
+      _report(keyword: '${target.name}.generate', at: target.offset, length: name.end - target.offset);
     } else if (_walks.contains(name.name) && _isIterable(target?.staticType)) {
       _report(keyword: name.name, at: name.offset);
     }
@@ -161,11 +141,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (named == null || named.name != 'generate' || !_isGenerator(owner)) {
       return;
     }
-    _report(
-      keyword: '${owner?.name}.generate',
-      at: constructor.offset,
-      length: constructor.length,
-    );
+    _report(keyword: '${owner?.name}.generate', at: constructor.offset, length: constructor.length);
   }
 
   static bool _isGenerator(Element? element) =>
@@ -175,18 +151,12 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   static bool _isIterable(DartType? type) =>
       type is InterfaceType &&
-      (type.isDartCoreIterable ||
-          type.allSupertypes.any((supertype) => supertype.isDartCoreIterable));
+      (type.isDartCoreIterable || type.allSupertypes.any((supertype) => supertype.isDartCoreIterable));
 
   void _report({required String keyword, required int at, int? length}) {
-    if (!ViewFile.isView(context.currentUnit?.file.path ?? '') &&
-        !ViewFile.isView(context.definingUnit.file.path)) {
+    if (!ViewFile.isView(context.currentUnit?.file.path ?? '') && !ViewFile.isView(context.definingUnit.file.path)) {
       return;
     }
-    rule.reportAtOffset(
-      at,
-      length ?? keyword.length,
-      arguments: <Object>[keyword],
-    );
+    rule.reportAtOffset(at, length ?? keyword.length, arguments: <Object>[keyword]);
   }
 }

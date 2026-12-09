@@ -92,10 +92,7 @@ final class UselessNotify extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -117,12 +114,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       final notifies = _Notifies();
       provider.declaration.accept(notifies);
       for (final notify in notifies.found) {
-        if (_forwards(notify) ||
-            _followsChange(
-              members: members,
-              notify: notify,
-              visited: <Element>{},
-            )) {
+        if (_forwards(notify) || _followsChange(members: members, notify: notify, visited: <Element>{})) {
           continue;
         }
         rule.reportAtNode(notify);
@@ -155,9 +147,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final changes = _Changes(members: members, before: notify.offset);
     member.accept(changes);
     if (changes.found) return true;
-    final element = member is MethodDeclaration
-        ? member.declaredFragment?.element.baseElement
-        : null;
+    final element = member is MethodDeclaration ? member.declaredFragment?.element.baseElement : null;
     if (member is! MethodDeclaration ||
         element == null ||
         !member.name.lexeme.startsWith('_') ||
@@ -166,10 +156,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
     final calls = _Calls(members: members, callee: element);
     members.provider.declaration.accept(calls);
-    return calls.found.any(
-      (call) =>
-          _followsChange(members: members, notify: call, visited: visited),
-    );
+    return calls.found.any((call) => _followsChange(members: members, notify: call, visited: visited));
   }
 }
 
@@ -215,8 +202,7 @@ final class _Changes extends RecursiveAstVisitor<void> {
   final Set<Element> visited;
   bool found = false;
 
-  _Changes({required this.members, required this.before, Set<Element>? visited})
-    : visited = visited ?? <Element>{};
+  _Changes({required this.members, required this.before, Set<Element>? visited}) : visited = visited ?? <Element>{};
 
   @override
   void visitAwaitExpression(AwaitExpression node) {
@@ -237,10 +223,7 @@ final class _Changes extends RecursiveAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     final target = node.realTarget;
-    if (_isBefore(node) &&
-        target != null &&
-        !_onlyReads(node) &&
-        members.changes.readsState(target)) {
+    if (_isBefore(node) && target != null && !_onlyReads(node) && members.changes.readsState(target)) {
       found = true;
     }
     _check(node);
@@ -293,14 +276,12 @@ final class _Changes extends RecursiveAstVisitor<void> {
 
   bool _isBefore(AstNode node) => before == null || node.end <= before!;
 
-  static bool _isState(Expression expression) =>
-      StateChange.isState(expression);
+  static bool _isState(Expression expression) => StateChange.isState(expression);
 
   /// Whether [node] is a method of `dart:` that only reads, such as
   /// `contains` or `where`, on a list, a map or a string.
   static bool _onlyReads(MethodInvocation node) {
     final library = node.methodName.element?.library?.uri.toString() ?? '';
-    return library.startsWith('dart:') &&
-        !StateChange.mutations.contains(node.methodName.name);
+    return library.startsWith('dart:') && !StateChange.mutations.contains(node.methodName.name);
   }
 }

@@ -48,8 +48,7 @@ void main() {
   test('a link back to a parent folder is read once', () {
     // Arrange
     final features = p.join(root.path, 'lib', 'src', 'features');
-    final tasks = Directory(p.join(features, 'tasks', 'add_task'))
-      ..createSync(recursive: true);
+    final tasks = Directory(p.join(features, 'tasks', 'add_task'))..createSync(recursive: true);
     File(p.join(tasks.path, 'add_task_view.dart')).writeAsStringSync('');
     Link(p.join(tasks.path, 'loop')).createSync(features);
     final folder = PhysicalResourceProvider.INSTANCE.getFolder(features);
@@ -63,9 +62,7 @@ void main() {
 
   test('a folder that cannot be read has no children', () {
     // Arrange
-    final folder = PhysicalResourceProvider.INSTANCE.getFolder(
-      p.join(root.path, 'missing'),
-    );
+    final folder = PhysicalResourceProvider.INSTANCE.getFolder(p.join(root.path, 'missing'));
 
     // Act
     final children = FeatureFolder.childrenOf(folder);

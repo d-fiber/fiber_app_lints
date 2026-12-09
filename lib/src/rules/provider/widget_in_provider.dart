@@ -98,14 +98,9 @@ final class WidgetInProvider extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
-    if (!p
-        .basename(context.definingUnit.file.path)
-        .endsWith(ProviderFile.suffix)) {
+    if (!p.basename(context.definingUnit.file.path).endsWith(ProviderFile.suffix)) {
       return;
     }
     registry.addCompilationUnit(this, _Visitor(rule: this));
@@ -113,20 +108,14 @@ final class WidgetInProvider extends AnalysisRule {
 
   /// What [type] gives to a screen, `widget` or a class such as `Color`,
   /// itself or inside its type arguments, or `null`.
-  static String? lookIn(DartType type) =>
-      _lookIn(type: type, seen: <TypeParameterElement>{});
+  static String? lookIn(DartType type) => _lookIn(type: type, seen: <TypeParameterElement>{});
 
   /// [lookIn], where [seen] stops the bounds of type parameters that refer
   /// to themselves, such as `T extends Comparable<T>`.
-  static String? _lookIn({
-    required DartType type,
-    required Set<TypeParameterElement> seen,
-  }) {
+  static String? _lookIn({required DartType type, required Set<TypeParameterElement> seen}) {
     if (type is FunctionType) return _lookIn(type: type.returnType, seen: seen);
     if (type is TypeParameterType) {
-      return seen.add(type.element)
-          ? _lookIn(type: type.bound, seen: seen)
-          : null;
+      return seen.add(type.element) ? _lookIn(type: type.bound, seen: seen) : null;
     }
     final inside = switch (type) {
       InterfaceType() => type.typeArguments,
@@ -163,8 +152,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
           ? const <InterfaceElement>{}
           : <InterfaceElement>{
               provider.state.element,
-              for (final type in provider.state.element.allSupertypes)
-                type.element,
+              for (final type in provider.state.element.allSupertypes) type.element,
             };
       for (final declaration in node.declarations) {
         final element = switch (declaration) {
@@ -180,8 +168,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
         if (declaration is ExtensionDeclaration) {
           final extended = declaration.declaredFragment?.element.extendedType;
           final name = declaration.name?.lexeme;
-          if (states.contains(extended?.element) &&
-              (name == null || name.startsWith('_'))) {
+          if (states.contains(extended?.element) && (name == null || name.startsWith('_'))) {
             for (final member in declaration.body.members) {
               _check(member, isState: false, extension: extension);
             }
@@ -189,10 +176,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
           continue;
         }
         final isState = states.contains(element);
-        if (element == null ||
-            !(isState ||
-                element == provided ||
-                _isProviderMixin(element, provider: provided))) {
+        if (element == null || !(isState || element == provided || _isProviderMixin(element, provider: provided))) {
           continue;
         }
         for (final member in members) {
@@ -204,31 +188,18 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   /// Whether [element] is a mixin of providers: one on `ProviderNotifier`,
   /// or one [provider] mixes in.
-  static bool _isProviderMixin(
-    InterfaceElement element, {
-    required InterfaceElement? provider,
-  }) =>
+  static bool _isProviderMixin(InterfaceElement element, {required InterfaceElement? provider}) =>
       element is MixinElement &&
       (element.superclassConstraints.any(
-            (type) =>
-                type.element.name == 'ProviderNotifier' &&
-                ProviderFile.isFramework(type.element),
+            (type) => type.element.name == 'ProviderNotifier' && ProviderFile.isFramework(type.element),
           ) ||
-          (provider?.allSupertypes.any((type) => type.element == element) ??
-              false));
+          (provider?.allSupertypes.any((type) => type.element == element) ?? false));
 
-  void _check(
-    ClassMember member, {
-    required bool isState,
-    required String extension,
-  }) {
+  void _check(ClassMember member, {required bool isState, required String extension}) {
     if (member is FieldDeclaration) {
       for (final variable in member.fields.variables) {
         final type = variable.declaredFragment?.element.type;
-        if (type == null ||
-            (isState &&
-                !member.isStatic &&
-                StateHoldsData.notDataIn(type) != null)) {
+        if (type == null || (isState && !member.isStatic && StateHoldsData.notDataIn(type) != null)) {
           continue;
         }
         _report(variable.name, type: type, extension: extension);
@@ -247,17 +218,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
   }
 
-  void _report(
-    Token name, {
-    required DartType type,
-    required String extension,
-  }) {
+  void _report(Token name, {required DartType type, required String extension}) {
     final look = WidgetInProvider.lookIn(type);
     if (look != null) {
-      rule.reportAtToken(
-        name,
-        arguments: <Object>[name.lexeme, look, extension],
-      );
+      rule.reportAtToken(name, arguments: <Object>[name.lexeme, look, extension]);
     }
   }
 }

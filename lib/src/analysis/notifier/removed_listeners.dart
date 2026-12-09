@@ -44,8 +44,7 @@ import 'package:fiber_app_lints/src/analysis/notifier/listener_registration.dart
 /// ```
 Set<ListenerRegistration> listenersRemovedInDispose(Declaration declaration) {
   final methods = <String, MethodDeclaration>{
-    if (declaration
-        case ClassDeclaration(:final body) || MixinDeclaration(:final body))
+    if (declaration case ClassDeclaration(:final body) || MixinDeclaration(:final body))
       for (final member in body.members)
         if (member is MethodDeclaration) member.name.lexeme: member,
   };
@@ -69,14 +68,10 @@ final class _RemovalFinder extends RecursiveAstVisitor<void> {
     final arguments = node.argumentList.arguments;
     final name = node.methodName.name;
     if (name == 'removeListener' && target != null && arguments.length == 1) {
-      removed.add(
-        ListenerRegistration.of(target: target, callback: arguments.single),
-      );
+      removed.add(ListenerRegistration.of(target: target, callback: arguments.single));
     }
     final helper = methods[name];
-    if ((target == null || target is ThisExpression) &&
-        helper != null &&
-        _visited.add(name)) {
+    if ((target == null || target is ThisExpression) && helper != null && _visited.add(name)) {
       helper.accept(this);
     }
     super.visitMethodInvocation(node);

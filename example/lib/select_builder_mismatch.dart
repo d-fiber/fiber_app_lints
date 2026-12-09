@@ -39,13 +39,11 @@ final class SelectBuilderMismatchDemo extends StatelessWidget {
       children: [
         ProviderBuilder<ProviderCounter>(
           select: (counter) => counter.state.count,
-          builder: (counter) =>
-              Text('${counter.state.name}: ${counter.state.count}'),
+          builder: (counter) => Text('${counter.state.name}: ${counter.state.count}'),
         ),
         ProviderBuilder<ProviderCounter>(
           select: (counter) => [counter.state.count, counter.state.name],
-          builder: (counter) =>
-              Text('${counter.state.name}: ${counter.state.count}'),
+          builder: (counter) => Text('${counter.state.name}: ${counter.state.count}'),
         ),
       ],
     );

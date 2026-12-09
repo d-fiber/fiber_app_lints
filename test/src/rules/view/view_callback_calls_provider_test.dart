@@ -157,11 +157,7 @@ final class Limits {
     final code = _view('''
   tap(() => router.open());
 ''');
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['() => router.open()'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['() => router.open()']);
   }
 
   Future<void> test_computesAnArgument() {
@@ -209,22 +205,14 @@ final class Limits {
     final code = _view('''
   tapIfShown(() => router.open());
 ''');
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['() => router.open()'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['() => router.open()']);
   }
 
   Future<void> test_aCascadeOnTheProvider() {
     final code = _view('''
   tap(() => provider..add()..add());
 ''');
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['() => provider..add()..add()'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['() => provider..add()..add()']);
   }
 
   Future<void> test_throughALocalOrAConditional() {
@@ -243,10 +231,7 @@ final class Limits {
     return assertInFile(
       file: 'tasks/tasks_view.dart',
       code: code,
-      at: <String>[
-        '() {\n    router.open();\n  }',
-        '? ^() => router.open()^ :',
-      ],
+      at: <String>['() {\n    router.open();\n  }', '? ^() => router.open()^ :'],
     );
   }
 
@@ -265,11 +250,7 @@ void build(TasksProvider provider) {
   tap(() => print(provider));
 }
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view_actions.dart',
-      code: code,
-      at: <String>['() => print(provider)'],
-    );
+    return assertInFile(file: 'tasks/tasks_view_actions.dart', code: code, at: <String>['() => print(provider)']);
   }
 
   Future<void> test_valuesOfAClosureAround() => assertInFile(

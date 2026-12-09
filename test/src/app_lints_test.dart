@@ -53,10 +53,7 @@ void main() {
 
   test('services_only_import is a rule of the app', () {
     // Assert
-    expect(
-      appLints.map((lint) => lint.rule),
-      contains(isA<ServicesOnlyImport>()),
-    );
+    expect(appLints.map((lint) => lint.rule), contains(isA<ServicesOnlyImport>()));
   });
 
   test('only unguarded_notify and unremoved_listener are opt-in', () {
@@ -68,10 +65,7 @@ void main() {
     ].where((lint) => lint.isOptIn).map((lint) => lint.rule.name);
 
     // Assert
-    expect(
-      optIn,
-      unorderedEquals(<String>['unguarded_notify', 'unremoved_listener']),
-    );
+    expect(optIn, unorderedEquals(<String>['unguarded_notify', 'unremoved_listener']));
   });
 
   test('every rule of the app keeps its fixes and its opt-in once wrapped', () {

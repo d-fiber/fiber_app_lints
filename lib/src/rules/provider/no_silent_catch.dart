@@ -88,10 +88,7 @@ final class NoSilentCatch extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCatchClause(this, _Visitor(rule: this, context: context));
   }
@@ -111,9 +108,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitCatchClause(CatchClause node) {
     final path = context.currentUnit?.file.path ?? '';
     if (!p.basename(path).endsWith(ProviderFile.suffix) &&
-        !p
-            .basename(context.definingUnit.file.path)
-            .endsWith(ProviderFile.suffix)) {
+        !p.basename(context.definingUnit.file.path).endsWith(ProviderFile.suffix)) {
       return;
     }
     final unit = node.thisOrAncestorOfType<CompilationUnit>();
@@ -121,8 +116,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       _unit = unit;
       _bodies = _bodiesOf(unit);
       _changes = StateChange(<InterfaceElement>{
-        for (final provider in ProviderFile.providersOf(unit))
-          ...StateChange.of(provider).states,
+        for (final provider in ProviderFile.providersOf(unit)) ...StateChange.of(provider).states,
       });
     }
     final handled = _Handled(bodies: _bodies, changes: _changes);
@@ -226,10 +220,8 @@ final class _Handled extends RecursiveAstVisitor<void> {
   /// Whether [target] is `log`, or a group of it such as `log.tasks`.
   static bool _isLog(Expression target) => switch (target) {
     SimpleIdentifier(:final name) => name == 'log',
-    PrefixedIdentifier(:final prefix, :final identifier) =>
-      identifier.name == 'log' || prefix.name == 'log',
-    PropertyAccess(:final target?, :final propertyName) =>
-      propertyName.name == 'log' || _isLog(target),
+    PrefixedIdentifier(:final prefix, :final identifier) => identifier.name == 'log' || prefix.name == 'log',
+    PropertyAccess(:final target?, :final propertyName) => propertyName.name == 'log' || _isLog(target),
     PropertyAccess(:final propertyName) => propertyName.name == 'log',
     _ => false,
   };

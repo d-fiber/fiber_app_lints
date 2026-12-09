@@ -71,19 +71,13 @@ final class ContextInProviderField extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ContextInProviderField()
-    : super(
-        name: 'context_in_provider_field',
-        description: 'A provider takes a BuildContext as a parameter only.',
-      );
+    : super(name: 'context_in_provider_field', description: 'A provider takes a BuildContext as a parameter only.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this));
   }
@@ -99,8 +93,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitCompilationUnit(CompilationUnit node) {
     final kinds = <InterfaceElement>{
       for (final provider in ProviderFile.providersOf(node))
-        if (provider.declaration.declaredFragment?.element
-            case final element?) ...<InterfaceElement>[
+        if (provider.declaration.declaredFragment?.element case final element?) ...<InterfaceElement>[
           element,
           for (final type in element.allSupertypes) type.element,
         ],
@@ -116,20 +109,15 @@ final class _Visitor extends SimpleAstVisitor<void> {
         MixinDeclaration() => declaration.body.members,
         _ => const <ClassMember>[],
       };
-      if (element == null ||
-          !(kinds.contains(element) || ProviderFile.isProvider(element))) {
+      if (element == null || !(kinds.contains(element) || ProviderFile.isProvider(element))) {
         continue;
       }
       for (final member in members) {
         if (member is! FieldDeclaration) continue;
         for (final variable in member.fields.variables) {
           final type = variable.declaredFragment?.element.type;
-          if (type != null &&
-              _keepsContext(type: type, seen: <TypeParameterElement>{})) {
-            rule.reportAtToken(
-              variable.name,
-              arguments: <Object>[variable.name.lexeme],
-            );
+          if (type != null && _keepsContext(type: type, seen: <TypeParameterElement>{})) {
+            rule.reportAtToken(variable.name, arguments: <Object>[variable.name.lexeme]);
           }
         }
       }
@@ -140,31 +128,19 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// a class that implements it, a collection or a record holding one, or a
   /// function that returns one. [seen] stops the bounds of type parameters
   /// that refer to themselves.
-  static bool _keepsContext({
-    required DartType type,
-    required Set<TypeParameterElement> seen,
-  }) => switch (type) {
+  static bool _keepsContext({required DartType type, required Set<TypeParameterElement> seen}) => switch (type) {
     InterfaceType() =>
       <InterfaceElement>[
             type.element,
-            for (final supertype in type.element.allSupertypes)
-              supertype.element,
-          ].any(
-            (element) => FlutterElement.isFlutterClass(
-              element: element,
-              name: 'BuildContext',
-            ),
-          ) ||
-          type.typeArguments.any(
-            (argument) => _keepsContext(type: argument, seen: seen),
-          ),
+            for (final supertype in type.element.allSupertypes) supertype.element,
+          ].any((element) => FlutterElement.isFlutterClass(element: element, name: 'BuildContext')) ||
+          type.typeArguments.any((argument) => _keepsContext(type: argument, seen: seen)),
     RecordType() => <RecordTypeField>[
       ...type.positionalFields,
       ...type.namedFields,
     ].any((field) => _keepsContext(type: field.type, seen: seen)),
     FunctionType() => _keepsContext(type: type.returnType, seen: seen),
-    TypeParameterType() =>
-      seen.add(type.element) && _keepsContext(type: type.bound, seen: seen),
+    TypeParameterType() => seen.add(type.element) && _keepsContext(type: type.bound, seen: seen),
     _ => false,
   };
 }

@@ -49,6 +49,5 @@ final class TranslatedString {
   /// const TranslatedString(id: StringId('hello'), texts: ['', 'Bonjour'])
   ///     .fallback; // Bonjour
   /// ```
-  String get fallback =>
-      texts.firstWhere((text) => text.isNotEmpty, orElse: () => '');
+  String get fallback => texts.firstWhere((text) => text.isNotEmpty, orElse: () => '');
 }

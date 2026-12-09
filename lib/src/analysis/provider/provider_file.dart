@@ -66,8 +66,7 @@ final class ProviderDeclaration {
   /// declared in another file.
   ClassDeclaration? stateIn(CompilationUnit unit) {
     for (final member in unit.declarations) {
-      if (member is ClassDeclaration &&
-          member.declaredFragment?.element == state.element) {
+      if (member is ClassDeclaration && member.declaredFragment?.element == state.element) {
         return member;
       }
     }
@@ -86,12 +85,10 @@ final class ProviderFile {
   const ProviderFile._();
 
   /// The providers declared in [unit], abstract classes left out.
-  static List<ProviderDeclaration> providersOf(CompilationUnit unit) =>
-      <ProviderDeclaration>[
-        for (final member in unit.declarations)
-          if (member is ClassDeclaration && member.abstractKeyword == null)
-            ?_providerOf(member),
-      ];
+  static List<ProviderDeclaration> providersOf(CompilationUnit unit) => <ProviderDeclaration>[
+    for (final member in unit.declarations)
+      if (member is ClassDeclaration && member.abstractKeyword == null) ?_providerOf(member),
+  ];
 
   /// The name of the provider of the file at [path], such as
   /// `CounterProvider` for `counter_provider.dart`, or `null` when the name
@@ -112,10 +109,7 @@ final class ProviderFile {
   /// `CounterProvider`, `CounterViewModel` or `Counter`.
   static String fileNameOf(String name) {
     final base = name.replaceFirst(RegExp(r'(Provider|ViewModel)$'), '');
-    final snake = base.replaceAllMapped(
-      RegExp('(?<=[a-z0-9])([A-Z])'),
-      (match) => '_${match[1]}',
-    );
+    final snake = base.replaceAllMapped(RegExp('(?<=[a-z0-9])([A-Z])'), (match) => '_${match[1]}');
     return '${snake.toLowerCase()}$suffix';
   }
 
@@ -124,11 +118,7 @@ final class ProviderFile {
   static bool isProvider(Element element) =>
       element is ClassElement &&
       !isFramework(element) &&
-      element.allSupertypes.any(
-        (type) =>
-            type.element.name == 'ProviderNotifier' &&
-            isFramework(type.element),
-      );
+      element.allSupertypes.any((type) => type.element.name == 'ProviderNotifier' && isFramework(type.element));
 
   /// Whether [element] is declared by the SDK, Flutter or `provider`, and
   /// not by the app.
@@ -138,9 +128,7 @@ final class ProviderFile {
   /// as `hasListeners`, are not a state the app chose to show.
   static bool isFramework(Element element) {
     final uri = element.library?.uri.toString() ?? '';
-    return uri.startsWith('dart:') ||
-        uri.startsWith('package:flutter/') ||
-        uri.startsWith(providerLibraryPrefix);
+    return uri.startsWith('dart:') || uri.startsWith('package:flutter/') || uri.startsWith(providerLibraryPrefix);
   }
 
   static String? _baseOf(String path) {
@@ -158,13 +146,10 @@ final class ProviderFile {
     final element = declaration.declaredFragment?.element;
     if (element == null) return null;
     for (final type in element.allSupertypes) {
-      if (type.element.name == 'ProviderNotifier' &&
-          isFramework(type.element) &&
-          type.typeArguments.isNotEmpty) {
+      if (type.element.name == 'ProviderNotifier' && isFramework(type.element) && type.typeArguments.isNotEmpty) {
         final state = type.typeArguments.first;
         if (state is! InterfaceType) return null;
-        final written =
-            declaration.extendsClause?.superclass.typeArguments?.arguments;
+        final written = declaration.extendsClause?.superclass.typeArguments?.arguments;
         final name = declaration.namePart.typeName;
         final at = written == null || written.isEmpty ? null : written.first;
         return ProviderDeclaration(

@@ -48,14 +48,10 @@ final class NoHardcodedAssetTest extends AppRuleTest {
 
   Future<void> test_imagePath() async {
     // Arrange
-    final code = source(
-      "const image = Image.asset('assets/images/empty.png');",
-    );
+    final code = source("const image = Image.asset('assets/images/empty.png');");
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: "'assets/images/empty.png'"),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: "'assets/images/empty.png'")]);
   }
 
   Future<void> test_pathBuiltWithAValue() async {
@@ -65,9 +61,7 @@ String icon(String name) => 'assets/icons/$name.svg';
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: r"'assets/icons/$name.svg'"),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: r"'assets/icons/$name.svg'")]);
   }
 
   Future<void> test_pathOutsideAWidget() async {
@@ -75,9 +69,7 @@ String icon(String name) => 'assets/icons/$name.svg';
     const code = "const path = 'assets/strings.csv';\n";
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: "'assets/strings.csv'"),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: "'assets/strings.csv'")]);
   }
 
   Future<void> test_otherStrings() async {
@@ -93,10 +85,7 @@ String label(String path) => '$path/assets/x.png';
 
   Future<void> test_generatedFile() async {
     // Arrange
-    final file = newFile(
-      '$testPackageLibPath/gen/assets.g.dart',
-      "const String empty = 'assets/images/empty.png';\n",
-    );
+    final file = newFile('$testPackageLibPath/gen/assets.g.dart', "const String empty = 'assets/images/empty.png';\n");
 
     // Assert
     await assertNoDiagnosticsInFile(file.path);
@@ -104,10 +93,7 @@ String label(String path) => '$path/assets/x.png';
 
   Future<void> test_testFile() async {
     // Arrange
-    final file = newFile(
-      '$testPackageRootPath/test/assets_test.dart',
-      "const path = 'assets/images/empty.png';\n",
-    );
+    final file = newFile('$testPackageRootPath/test/assets_test.dart', "const path = 'assets/images/empty.png';\n");
 
     // Assert
     await assertNoDiagnosticsInFile(file.path);
@@ -125,16 +111,12 @@ const long = '''assets/images/long.png''';
       lint(
         code.indexOf("r'assets"),
         "r'assets/images/raw.png'".length,
-        messageContainsAll: [
-          _startingWith("'assets/images/raw.png' is the path"),
-        ],
+        messageContainsAll: [_startingWith("'assets/images/raw.png' is the path")],
       ),
       lint(
         code.indexOf("'''assets"),
         "'''assets/images/long.png'''".length,
-        messageContainsAll: [
-          _startingWith("'assets/images/long.png' is the path"),
-        ],
+        messageContainsAll: [_startingWith("'assets/images/long.png' is the path")],
       ),
     ]);
   }
@@ -148,9 +130,7 @@ const long = '''assets/images/long.png''';
       lint(
         code.indexOf("'ass'"),
         "'ass' 'ets/images/empty.png'".length,
-        messageContainsAll: [
-          _startingWith("'assets/images/empty.png' is the path"),
-        ],
+        messageContainsAll: [_startingWith("'assets/images/empty.png' is the path")],
       ),
     ]);
   }
@@ -162,9 +142,7 @@ const long = '''assets/images/long.png''';
         '\n';
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: r"'assets\\images\\empty.png'"),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: r"'assets\\images\\empty.png'")]);
   }
 
   /// A message that starts with [text].
@@ -173,10 +151,7 @@ const long = '''assets/images/long.png''';
   Future<void> test_theUriOfADirective() async {
     // Arrange
     newFile('$testPackageLibPath/assets/names.dart', 'const int count = 0;\n');
-    final file = newFile(
-      '$testPackageLibPath/main.dart',
-      "import 'assets/names.dart';\n\nconst int total = count;\n",
-    );
+    final file = newFile('$testPackageLibPath/main.dart', "import 'assets/names.dart';\n\nconst int total = count;\n");
 
     // Assert
     await assertDiagnosticsInFile(file.path, []);

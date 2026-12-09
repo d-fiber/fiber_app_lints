@@ -55,11 +55,7 @@ final class StringChainVisitor extends RecursiveAstVisitor<void> {
   /// A visitor that gives each usage it meets to [onUsage], and each chain
   /// with its place to [onChain], `S` being reachable through
   /// [importPrefixes] too.
-  StringChainVisitor({
-    required this.importPrefixes,
-    required this.onUsage,
-    this.onChain,
-  });
+  StringChainVisitor({required this.importPrefixes, required this.onUsage, this.onChain});
 
   @override
   void visitComment(Comment node) {}
@@ -78,9 +74,7 @@ final class StringChainVisitor extends RecursiveAstVisitor<void> {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (node.methodName.name == _languageOf &&
-        _isLongestChain(node) &&
-        _chainFromS(node) != null) {
+    if (node.methodName.name == _languageOf && _isLongestChain(node) && _chainFromS(node) != null) {
       onUsage(const EveryStringUsage());
     }
     super.visitMethodInvocation(node);
@@ -100,11 +94,7 @@ final class StringChainVisitor extends RecursiveAstVisitor<void> {
     final onChain = this.onChain;
     if (onChain == null) return;
     final names = <Token>[];
-    for (
-      Token? token = node.beginToken;
-      token != null && token.offset <= node.endToken.offset;
-      token = token.next
-    ) {
+    for (Token? token = node.beginToken; token != null && token.offset <= node.endToken.offset; token = token.next) {
       if (token.type == TokenType.IDENTIFIER) {
         names.add(token);
       }
@@ -129,9 +119,7 @@ final class StringChainVisitor extends RecursiveAstVisitor<void> {
   /// Whether the last of [names] are `S.languageOf`, so that the next
   /// parentheses hold its argument rather than a part of the chain.
   static bool _isLanguageOfCall(List<Token> names) =>
-      names.length >= 2 &&
-      names.last.lexeme == _languageOf &&
-      names[names.length - 2].lexeme == _s;
+      names.length >= 2 && names.last.lexeme == _languageOf && names[names.length - 2].lexeme == _s;
 
   bool _isLongestChain(Expression node) => switch (node.parent) {
     PropertyAccess(:final target) => target != node,

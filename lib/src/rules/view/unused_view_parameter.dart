@@ -84,19 +84,13 @@ final class UnusedViewParameter extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   UnusedViewParameter()
-    : super(
-        name: 'unused_view_parameter',
-        description: 'Every parameter of a view or a widget is read by it.',
-      );
+    : super(name: 'unused_view_parameter', description: 'Every parameter of a view or a widget is read by it.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
   }
@@ -112,9 +106,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitClassDeclaration(ClassDeclaration node) {
     final element = node.declaredFragment?.element;
-    if (element == null ||
-        !_isWidget(element) ||
-        !ViewFile.isViewOrWidget(context.currentUnit?.file.path ?? '')) {
+    if (element == null || !_isWidget(element) || !ViewFile.isViewOrWidget(context.currentUnit?.file.path ?? '')) {
       return;
     }
     final read = _ReadElements();
@@ -140,8 +132,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       }
     }
     for (final member in node.body.members) {
-      if (member is! ConstructorDeclaration ||
-          member.redirectedConstructor != null) {
+      if (member is! ConstructorDeclaration || member.redirectedConstructor != null) {
         continue;
       }
       for (final parameter in member.parameters.parameters) {
@@ -160,20 +151,13 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   /// Whether [element] is a widget: its `State`, and the other classes of
   /// the file, read its parameters.
-  static bool _isWidget(ClassElement element) => element.allSupertypes.any(
-    (type) =>
-        FlutterElement.isFlutterClass(element: type.element, name: 'Widget'),
-  );
+  static bool _isWidget(ClassElement element) =>
+      element.allSupertypes.any((type) => FlutterElement.isFlutterClass(element: type.element, name: 'Widget'));
 
-  static bool _isRead({
-    required FormalParameterElement element,
-    required Set<Element> read,
-  }) {
+  static bool _isRead({required FormalParameterElement element, required Set<Element> read}) {
     if (element is FieldFormalParameterElement) {
       final field = element.field;
-      return read.contains(element) ||
-          (field != null &&
-              (read.contains(field) || read.contains(field.getter)));
+      return read.contains(element) || (field != null && (read.contains(field) || read.contains(field.getter)));
     }
     return read.contains(element);
   }

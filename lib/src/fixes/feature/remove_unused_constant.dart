@@ -44,19 +44,14 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 /// ```
 final class RemoveUnusedConstant extends ResolvedCorrectionProducer {
   /// The fix kind.
-  static const kind = FixKind(
-    'fiber.fix.removeUnusedConstant',
-    DartFixKindPriority.standard,
-    "Remove '{0}'",
-  );
+  static const kind = FixKind('fiber.fix.removeUnusedConstant', DartFixKindPriority.standard, "Remove '{0}'");
   String _name = '';
 
   /// The fix for the diagnostic of [context].
   RemoveUnusedConstant({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   List<String> get fixArguments => <String>[_name];
@@ -69,9 +64,7 @@ final class RemoveUnusedConstant extends ResolvedCorrectionProducer {
     final variable = node.thisOrAncestorOfType<VariableDeclaration>();
     final list = variable?.parent;
     final declaration = list?.parent;
-    if (variable == null ||
-        list is! VariableDeclarationList ||
-        declaration is! TopLevelVariableDeclaration) {
+    if (variable == null || list is! VariableDeclarationList || declaration is! TopLevelVariableDeclaration) {
       return;
     }
     _name = variable.name.lexeme;
@@ -80,20 +73,10 @@ final class RemoveUnusedConstant extends ResolvedCorrectionProducer {
     final SourceRange range;
     if (variables.length > 1) {
       range = index < variables.length - 1
-          ? SourceRange(
-              variable.offset,
-              variables[index + 1].offset - variable.offset,
-            )
-          : SourceRange(
-              variables[index - 1].end,
-              variable.end - variables[index - 1].end,
-            );
+          ? SourceRange(variable.offset, variables[index + 1].offset - variable.offset)
+          : SourceRange(variables[index - 1].end, variable.end - variables[index - 1].end);
     } else {
-      range = _linesOf(
-        content: unitResult.content,
-        start: declaration.offset,
-        end: declaration.end,
-      );
+      range = _linesOf(content: unitResult.content, start: declaration.offset, end: declaration.end);
     }
     await builder.addDartFileEdit(file, (builder) {
       builder.addDeletion(range);
@@ -103,32 +86,19 @@ final class RemoveUnusedConstant extends ResolvedCorrectionProducer {
   /// What to delete for the code from [start] to [end] of [content]: its
   /// lines when it stands alone on them, and one of the blank lines around
   /// it when it sits between two, so that one blank line is left.
-  static SourceRange _linesOf({
-    required String content,
-    required int start,
-    required int end,
-  }) {
+  static SourceRange _linesOf({required String content, required int start, required int end}) {
     final lineStart = _lineStartOf(content: content, offset: start);
     final lineEnd = _lineEndOf(content: content, offset: end);
-    if (content.substring(lineStart, start).trim().isNotEmpty ||
-        content.substring(end, lineEnd).trim().isNotEmpty) {
+    if (content.substring(lineStart, start).trim().isNotEmpty || content.substring(end, lineEnd).trim().isNotEmpty) {
       return SourceRange(start, end - start);
     }
     var from = lineStart;
     var to = lineEnd;
     final blankBefore =
         lineStart > 0 &&
-        content
-            .substring(
-              _lineStartOf(content: content, offset: lineStart - 1),
-              lineStart,
-            )
-            .trim()
-            .isEmpty;
+        content.substring(_lineStartOf(content: content, offset: lineStart - 1), lineStart).trim().isEmpty;
     final nextEnd = _lineEndOf(content: content, offset: lineEnd);
-    final blankAfter =
-        lineEnd < content.length &&
-        content.substring(lineEnd, nextEnd).trim().isEmpty;
+    final blankAfter = lineEnd < content.length && content.substring(lineEnd, nextEnd).trim().isEmpty;
     if (blankAfter && (blankBefore || lineStart == 0)) {
       to = nextEnd;
     } else if (blankBefore && lineEnd == content.length) {

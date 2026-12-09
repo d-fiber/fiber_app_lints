@@ -77,20 +77,12 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 
   Future<void> test_silent() {
     final code = _provider('on FormatException {\n      return;\n    }');
-    return assertInFile(
-      file: 'tasks/tasks_provider.dart',
-      code: code,
-      at: <String>['} ^on^ FormatException'],
-    );
+    return assertInFile(file: 'tasks/tasks_provider.dart', code: code, at: <String>['} ^on^ FormatException']);
   }
 
   Future<void> test_silentCatchAll() {
     final code = _provider('catch (_) {}');
-    return assertInFile(
-      file: 'tasks/tasks_provider.dart',
-      code: code,
-      at: <String>['} ^catch^ (_)'],
-    );
+    return assertInFile(file: 'tasks/tasks_provider.dart', code: code, at: <String>['} ^catch^ (_)']);
   }
 
   Future<void> test_logged() => assertInFile(
@@ -108,10 +100,8 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     code: _provider("catch (_) {\n      state.error = 'Not saved.';\n    }"),
   );
 
-  Future<void> test_thrownAgain() => assertInFile(
-    file: 'tasks/tasks_provider.dart',
-    code: _provider('catch (_) {\n      rethrow;\n    }'),
-  );
+  Future<void> test_thrownAgain() =>
+      assertInFile(file: 'tasks/tasks_provider.dart', code: _provider('catch (_) {\n      rethrow;\n    }'));
 
   Future<void> test_outsideAProvider() => assertInFile(
     file: 'tasks/widgets/task_tile.dart',
@@ -247,11 +237,7 @@ catch (error) {
   void _forget(Object error) {
     _forget(error);
 ''');
-    return assertInFile(
-      file: 'tasks/tasks_provider.dart',
-      code: code,
-      at: <String>['} ^catch^ (error)'],
-    );
+    return assertInFile(file: 'tasks/tasks_provider.dart', code: code, at: <String>['} ^catch^ (error)']);
   }
 
   Future<void> test_silentInAClosure() {
@@ -273,11 +259,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   }
 }
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_provider.dart',
-      code: code,
-      at: <String>['} ^on^ FormatException'],
-    );
+    return assertInFile(file: 'tasks/tasks_provider.dart', code: code, at: <String>['} ^on^ FormatException']);
   }
 
   Future<void> test_silentInAPartOfAProvider() {
@@ -303,11 +285,7 @@ extension on TasksProvider {
   }
 }
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_saving.dart',
-      code: code,
-      at: <String>['} ^catch^ (_)'],
-    );
+    return assertInFile(file: 'tasks/tasks_saving.dart', code: code, at: <String>['} ^catch^ (_)']);
   }
 
   Future<void> test_aLocalNamedStateIsNotTheState() {
@@ -316,11 +294,7 @@ catch (_) {
       final state = TasksState();
       state.error = 'Not saved.';
     }''');
-    return assertInFile(
-      file: 'tasks/tasks_provider.dart',
-      code: code,
-      at: <String>['^catch^ (_)'],
-    );
+    return assertInFile(file: 'tasks/tasks_provider.dart', code: code, at: <String>['^catch^ (_)']);
   }
 
   Future<void> test_writtenThroughThisState() => assertInFile(

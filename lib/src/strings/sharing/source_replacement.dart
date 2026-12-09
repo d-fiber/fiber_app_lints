@@ -47,19 +47,11 @@ final class SourceReplacement {
   final String replacement;
 
   /// The replacement of [length] code units at [offset] by [replacement].
-  const SourceReplacement({
-    required this.offset,
-    required this.length,
-    required this.replacement,
-  });
+  const SourceReplacement({required this.offset, required this.length, required this.replacement});
 
   /// [text] with every one of [replacements] made. They must not overlap.
-  static String applied({
-    required String text,
-    required List<SourceReplacement> replacements,
-  }) {
-    final sorted = replacements.toList()
-      ..sort((first, second) => second.offset.compareTo(first.offset));
+  static String applied({required String text, required List<SourceReplacement> replacements}) {
+    final sorted = replacements.toList()..sort((first, second) => second.offset.compareTo(first.offset));
     var result = text;
     for (final replacement in sorted) {
       result = result.replaceRange(

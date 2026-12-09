@@ -27,8 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app_lints/src/assets/pubspec/reading/declared_assets.dart'
-    as declared;
+import 'package:fiber_app_lints/src/assets/pubspec/reading/declared_assets.dart' as declared;
 import 'package:fiber_app_lints/src/assets/pubspec/reading/json_models.dart';
 import 'package:fiber_app_lints/src/assets/tree/model/asset_json_model.dart';
 
@@ -52,18 +51,13 @@ final class AssetSettings {
   final Map<String, String> declaredFontFamilies;
 
   /// Creates the settings.
-  const AssetSettings({
-    this.jsonModels = const [],
-    this.declaredFontFamilies = const {},
-  });
+  const AssetSettings({this.jsonModels = const [], this.declaredFontFamilies = const {}});
 
   /// The settings the pubspec [yaml] holds.
   ///
   /// Throws an `InvalidPubspec` when `fiber_app: assets:` is malformed.
-  factory AssetSettings.ofPubspec(String yaml) => AssetSettings(
-    jsonModels: jsonModelsOf(yaml),
-    declaredFontFamilies: declared.declaredFontFamilies(yaml),
-  );
+  factory AssetSettings.ofPubspec(String yaml) =>
+      AssetSettings(jsonModels: jsonModelsOf(yaml), declaredFontFamilies: declared.declaredFontFamilies(yaml));
 
   /// The model the JSON file at [path] is mapped to, or `null`.
   AssetJsonModel? jsonModelOf(String path) {

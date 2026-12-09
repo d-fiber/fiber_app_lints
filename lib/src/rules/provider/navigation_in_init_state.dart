@@ -106,10 +106,7 @@ final class NavigationInInitState extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addMethodDeclaration(this, _Visitor(rule: this, context: context));
   }
@@ -131,21 +128,15 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
     final owner = node.parent?.parent;
     final members = switch (owner) {
-      ClassDeclaration() when _isProvider(owner.declaredFragment?.element) =>
-        owner.body.members,
-      MixinDeclaration()
-          when _isProviderMixin(owner.declaredFragment?.element) =>
-        owner.body.members,
+      ClassDeclaration() when _isProvider(owner.declaredFragment?.element) => owner.body.members,
+      MixinDeclaration() when _isProviderMixin(owner.declaredFragment?.element) => owner.body.members,
       _ => null,
     };
     if (members == null) return;
     final finder = _Finder(
       methods: <String, MethodDeclaration>{
         for (final member in members)
-          if (member is MethodDeclaration &&
-              !member.isStatic &&
-              !member.isGetter &&
-              !member.isSetter)
+          if (member is MethodDeclaration && !member.isStatic && !member.isGetter && !member.isSetter)
             member.name.lexeme: member,
       },
       visiting: <String>{'initState'},
@@ -159,16 +150,14 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
   }
 
-  static bool _isProvider(Element? element) =>
-      element != null && ProviderFile.isProvider(element);
+  static bool _isProvider(Element? element) => element != null && ProviderFile.isProvider(element);
 
   static bool _isProviderMixin(MixinElement? element) =>
       element != null &&
       element.superclassConstraints.any(
         (type) =>
             ProviderFile.isProvider(type.element) ||
-            (type.element.name == 'ProviderNotifier' &&
-                ProviderFile.isFramework(type.element)),
+            (type.element.name == 'ProviderNotifier' && ProviderFile.isFramework(type.element)),
       );
 
   /// Where the first frame ends in [body]: after the first statement of an
@@ -176,9 +165,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   static int _firstFrameEnd(FunctionBody body) {
     if (body is! BlockFunctionBody || !body.isAsynchronous) return body.end;
     for (final statement in body.block.statements) {
-      if ((statement is ExpressionStatement ||
-              statement is VariableDeclarationStatement) &&
-          _Awaits.isIn(statement)) {
+      if ((statement is ExpressionStatement || statement is VariableDeclarationStatement) && _Awaits.isIn(statement)) {
         return statement.end;
       }
     }
@@ -233,10 +220,7 @@ final class _Finder extends RecursiveAstVisitor<void> {
         helper != null &&
         node.methodName.element is MethodElement &&
         !visiting.contains(node.methodName.name)) {
-      final inner = _Finder(
-        methods: methods,
-        visiting: <String>{...visiting, node.methodName.name},
-      );
+      final inner = _Finder(methods: methods, visiting: <String>{...visiting, node.methodName.name});
       helper.body.accept(inner);
       if (inner.found.isNotEmpty) {
         _add(node);
@@ -266,23 +250,17 @@ final class _Finder extends RecursiveAstVisitor<void> {
     final element = node.element;
     if (element == null) return false;
     if (element is TopLevelFunctionElement) {
-      return NavigationInInitState.shows.contains(element.name) &&
-          FlutterElement.isFlutter(element);
+      return NavigationInInitState.shows.contains(element.name) && FlutterElement.isFlutter(element);
     }
     if (node.name == 'navigator') {
-      return element.library?.uri.path.endsWith('/gen/app_routes.g.dart') ??
-          false;
+      return element.library?.uri.path.endsWith('/gen/app_routes.g.dart') ?? false;
     }
     if (_isNavigator(element)) return true;
     final owner = element.enclosingElement;
     if (owner == null) return false;
     return _isNavigator(owner) ||
-        (FlutterElement.isFlutterClass(
-              element: owner,
-              name: 'ScaffoldMessengerState',
-            ) &&
-            (element.name == 'showSnackBar' ||
-                element.name == 'showMaterialBanner'));
+        (FlutterElement.isFlutterClass(element: owner, name: 'ScaffoldMessengerState') &&
+            (element.name == 'showSnackBar' || element.name == 'showMaterialBanner'));
   }
 
   static bool _isNavigator(Element element) =>
@@ -296,12 +274,8 @@ final class _Finder extends RecursiveAstVisitor<void> {
     while (true) {
       final parent = current.parent;
       final isPart = switch (parent) {
-        MethodInvocation() =>
-          identical(parent.target, current) ||
-              identical(parent.methodName, current),
-        PropertyAccess() =>
-          identical(parent.target, current) ||
-              identical(parent.propertyName, current),
+        MethodInvocation() => identical(parent.target, current) || identical(parent.methodName, current),
+        PropertyAccess() => identical(parent.target, current) || identical(parent.propertyName, current),
         PrefixedIdentifier() => true,
         FunctionExpressionInvocation() => identical(parent.function, current),
         CascadeExpression() => true,

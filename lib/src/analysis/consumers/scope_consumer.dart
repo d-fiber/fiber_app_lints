@@ -48,8 +48,7 @@ final class ScopeConsumer {
   const ScopeConsumer._({required this.node, required this.kind});
 
   /// The `builder:` or `painter:` argument, or null when it is not given.
-  NamedArgument? get callbackArgument =>
-      namedArgument(node: node, name: kind.callbackName);
+  NamedArgument? get callbackArgument => namedArgument(node: node, name: kind.callbackName);
 
   /// The closure given as `builder:` or `painter:`, or null when it is not a
   /// closure (a tear-off, a variable).

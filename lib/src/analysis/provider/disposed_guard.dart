@@ -79,10 +79,7 @@ final class DisposedGuard {
     final body = write.thisOrAncestorOfType<FunctionBody>();
     if (body == null) return null;
     final function = body.parent;
-    var last =
-        function is FunctionExpression &&
-            runsLater(function) &&
-            !_isChecked(write, from: body.offset)
+    var last = function is FunctionExpression && runsLater(function) && !_isChecked(write, from: body.offset)
         ? UnguardedAwait(function, from: body.offset)
         : null;
     if (!body.isAsynchronous) return last;
@@ -99,12 +96,7 @@ final class DisposedGuard {
   }
 
   /// The methods of `Future` whose callback runs once the future completes.
-  static const Set<String> _futureCallbacks = <String>{
-    'then',
-    'catchError',
-    'whenComplete',
-    'timeout',
-  };
+  static const Set<String> _futureCallbacks = <String>{'then', 'catchError', 'whenComplete', 'timeout'};
 
   /// Whether [closure] runs later than the code that gives it: a callback
   /// of `then`, `catchError`, `whenComplete` or `timeout` of a `Future`,
@@ -132,22 +124,17 @@ final class DisposedGuard {
   static bool _isFutureCallback(MethodInvocation call) {
     final element = call.methodName.element;
     if (element is TopLevelFunctionElement) {
-      return element.name == 'scheduleMicrotask' &&
-          _isAsync(element, names: const <String>{'scheduleMicrotask'});
+      return element.name == 'scheduleMicrotask' && _isAsync(element, names: const <String>{'scheduleMicrotask'});
     }
     if (element is! MethodElement) return false;
     final owner = element.enclosingElement;
-    return (_futureCallbacks.contains(element.name) &&
-            _isAsync(owner, names: const <String>{'Future'})) ||
-        (element.isStatic &&
-            _isAsync(owner, names: const <String>{'Future', 'Timer'}));
+    return (_futureCallbacks.contains(element.name) && _isAsync(owner, names: const <String>{'Future'})) ||
+        (element.isStatic && _isAsync(owner, names: const <String>{'Future', 'Timer'}));
   }
 
   /// Whether [element] is one of [names], declared by `dart:async`.
   static bool _isAsync(Element? element, {required Set<String> names}) =>
-      element != null &&
-      names.contains(element.name) &&
-      element.library?.uri.toString() == 'dart:async';
+      element != null && names.contains(element.name) && element.library?.uri.toString() == 'dart:async';
 
   /// Whether [expression] is true when the provider is disposed: `disposed`,
   /// `disposed == true`, or one side of `||` that is.
@@ -156,8 +143,7 @@ final class DisposedGuard {
     if (_isDisposed(inner)) return true;
     if (inner is! BinaryExpression) return false;
     return switch (inner.operator.type) {
-      TokenType.BAR_BAR =>
-        meansDisposed(inner.leftOperand) || meansDisposed(inner.rightOperand),
+      TokenType.BAR_BAR => meansDisposed(inner.leftOperand) || meansDisposed(inner.rightOperand),
       TokenType.EQ_EQ => _compares(inner, value: true),
       _ => false,
     };
@@ -172,8 +158,7 @@ final class DisposedGuard {
     }
     if (inner is! BinaryExpression) return false;
     return switch (inner.operator.type) {
-      TokenType.AMPERSAND_AMPERSAND =>
-        meansAlive(inner.leftOperand) || meansAlive(inner.rightOperand),
+      TokenType.AMPERSAND_AMPERSAND => meansAlive(inner.leftOperand) || meansAlive(inner.rightOperand),
       TokenType.EQ_EQ => _compares(inner, value: false),
       _ => false,
     };
@@ -184,8 +169,7 @@ final class DisposedGuard {
   /// branch, or leaves the function first.
   static int? _runsFrom(AstNode node, {required AstNode write}) {
     final shared = _sharedAncestor(node, other: write);
-    if (shared == null ||
-        _inOtherBranches(shared, first: node, second: write)) {
+    if (shared == null || _inOtherBranches(shared, first: node, second: write)) {
       return null;
     }
     if (_leavesBefore(node, shared: shared)) return null;
@@ -204,9 +188,7 @@ final class DisposedGuard {
         DoStatement() => loop.body,
         _ => null,
       };
-      if (loopBody != null &&
-          loopBody.offset <= write.offset &&
-          write.end <= loopBody.end) {
+      if (loopBody != null && loopBody.offset <= write.offset && write.end <= loopBody.end) {
         return loopBody.offset;
       }
     }
@@ -220,14 +202,11 @@ final class DisposedGuard {
     var child = write;
     for (var parent = write.parent; parent != null; parent = parent.parent) {
       if (parent is FunctionBody) return false;
-      if (parent is IfStatement &&
-          _checksAfter(parent.expression, from: from)) {
-        if (identical(child, parent.thenStatement) &&
-            meansAlive(parent.expression)) {
+      if (parent is IfStatement && _checksAfter(parent.expression, from: from)) {
+        if (identical(child, parent.thenStatement) && meansAlive(parent.expression)) {
           return true;
         }
-        if (identical(child, parent.elseStatement) &&
-            meansDisposed(parent.expression)) {
+        if (identical(child, parent.elseStatement) && meansDisposed(parent.expression)) {
           return true;
         }
       }
@@ -259,21 +238,15 @@ final class DisposedGuard {
   /// Whether [statement] ends with `return` or `throw`.
   static bool _leaves(Statement statement) => switch (statement) {
     ReturnStatement() => true,
-    ExpressionStatement(:final expression) =>
-      expression is ThrowExpression || expression is RethrowExpression,
-    Block(:final statements) =>
-      statements.isNotEmpty && _leaves(statements.last),
+    ExpressionStatement(:final expression) => expression is ThrowExpression || expression is RethrowExpression,
+    Block(:final statements) => statements.isNotEmpty && _leaves(statements.last),
     _ => false,
   };
 
   /// Whether [node] is in a block, inside [shared], that ends with
   /// `return` or `throw`: the code after that block never follows [node].
   static bool _leavesBefore(AstNode node, {required AstNode shared}) {
-    for (
-      AstNode? parent = node;
-      parent != null && !identical(parent, shared);
-      parent = parent.parent
-    ) {
+    for (AstNode? parent = node; parent != null && !identical(parent, shared); parent = parent.parent) {
       if (parent is Block && _leaves(parent)) return true;
     }
     return false;
@@ -281,33 +254,22 @@ final class DisposedGuard {
 
   /// Whether [first] and [second] sit in two branches of [shared] that
   /// never both run: the two sides of an `if` or of `? :`, or two cases.
-  static bool _inOtherBranches(
-    AstNode shared, {
-    required AstNode first,
-    required AstNode second,
-  }) {
+  static bool _inOtherBranches(AstNode shared, {required AstNode first, required AstNode second}) {
     final branches = switch (shared) {
       IfStatement() => <AstNode?>[shared.thenStatement, shared.elseStatement],
-      ConditionalExpression() => <AstNode?>[
-        shared.thenExpression,
-        shared.elseExpression,
-      ],
+      ConditionalExpression() => <AstNode?>[shared.thenExpression, shared.elseExpression],
       SwitchStatement() => shared.members,
       SwitchExpression() => shared.cases,
       _ => const <AstNode?>[],
     };
     final firstBranch = _branchOf(branches, node: first);
     final secondBranch = _branchOf(branches, node: second);
-    return firstBranch != null &&
-        secondBranch != null &&
-        !identical(firstBranch, secondBranch);
+    return firstBranch != null && secondBranch != null && !identical(firstBranch, secondBranch);
   }
 
   static AstNode? _branchOf(List<AstNode?> branches, {required AstNode node}) {
     for (final branch in branches) {
-      if (branch != null &&
-          branch.offset <= node.offset &&
-          node.end <= branch.end) {
+      if (branch != null && branch.offset <= node.offset && node.end <= branch.end) {
         return branch;
       }
     }
@@ -326,10 +288,8 @@ final class DisposedGuard {
   static bool _compares(BinaryExpression node, {required bool value}) {
     final left = node.leftOperand.unParenthesized;
     final right = node.rightOperand.unParenthesized;
-    bool isValue(Expression side) =>
-        side is BooleanLiteral && side.value == value;
-    return (_isDisposed(left) && isValue(right)) ||
-        (_isDisposed(right) && isValue(left));
+    bool isValue(Expression side) => side is BooleanLiteral && side.value == value;
+    return (_isDisposed(left) && isValue(right)) || (_isDisposed(right) && isValue(left));
   }
 
   /// Whether [expression] reads the `disposed` of `ProviderNotifier`.
@@ -342,9 +302,7 @@ final class DisposedGuard {
     };
     if (element is! GetterElement || element.name != 'disposed') return false;
     final owner = element.baseElement.enclosingElement;
-    return owner is InterfaceElement &&
-        owner.name == 'ProviderNotifier' &&
-        ProviderFile.isFramework(owner);
+    return owner is InterfaceElement && owner.name == 'ProviderNotifier' && ProviderFile.isFramework(owner);
   }
 }
 

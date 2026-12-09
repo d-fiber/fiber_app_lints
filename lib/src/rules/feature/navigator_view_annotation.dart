@@ -64,10 +64,7 @@ final class NavigatorViewAnnotation extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   NavigatorViewAnnotation()
-    : super(
-        name: 'navigator_view_annotation',
-        description: 'Every view is annotated with @NavigatorView.',
-      );
+    : super(name: 'navigator_view_annotation', description: 'Every view is annotated with @NavigatorView.');
 
   @override
   LintCode get diagnosticCode => code;
@@ -89,10 +86,7 @@ final class NavigatorViewAnnotation extends AnalysisRule {
   }
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
   }
@@ -114,10 +108,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
         node.metadata.any(NavigatorViewAnnotation.isNavigatorView)) {
       return;
     }
-    rule.reportAtToken(
-      name,
-      arguments: <Object>[name.lexeme, _routeOf(name.lexeme)],
-    );
+    rule.reportAtToken(name, arguments: <Object>[name.lexeme, _routeOf(name.lexeme)]);
   }
 
   /// The route a view suggests: `addTask` for `AddTaskView`.

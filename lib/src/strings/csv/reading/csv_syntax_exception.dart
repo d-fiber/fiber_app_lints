@@ -39,8 +39,7 @@ sealed class CsvSyntaxException extends FormatException {
   /// The line where the quoting breaks.
   final LineNumber line;
 
-  CsvSyntaxException({required this.line, required String reason})
-    : super('Line $line: $reason');
+  CsvSyntaxException({required this.line, required String reason}) : super('Line $line: $reason');
 }
 
 /// A cell that opens a double quote and never closes it.
@@ -49,11 +48,7 @@ sealed class CsvSyntaxException extends FormatException {
 /// usually is, not the end of the file the reader reached.
 final class UnclosedQuote extends CsvSyntaxException {
   /// The refusal of a quote opened on [line].
-  UnclosedQuote(LineNumber line)
-    : super(
-        line: line,
-        reason: 'a cell opens a double quote that is never closed.',
-      );
+  UnclosedQuote(LineNumber line) : super(line: line, reason: 'a cell opens a double quote that is never closed.');
 }
 
 /// A quoted cell followed by more text before the next `;` or line break,

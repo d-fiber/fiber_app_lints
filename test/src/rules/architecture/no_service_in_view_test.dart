@@ -65,9 +65,7 @@ ${_imports}class TasksView extends StatelessWidget {
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(code.indexOf('Services.'), 'Services'.length),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf('Services.'), 'Services'.length)]);
   }
 
   Future<void> test_stateOfAWidget() async {
@@ -80,9 +78,7 @@ ${_imports}class TasksState extends State<Widget> {
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(code.indexOf('Services.'), 'Services'.length),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf('Services.'), 'Services'.length)]);
   }
 
   Future<void> test_serviceGivenToTheProvider() async {
@@ -124,9 +120,7 @@ class TasksView extends StatelessWidget {
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(code.indexOf('Services.'), 'Services'.length),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf('Services.'), 'Services'.length)]);
   }
 
   Future<void> test_provider() async {
@@ -183,11 +177,7 @@ extension TasksViewExtension on TasksView {
     // Assert
     await assertDiagnostics(code, [
       lint(code.indexOf('Services.tasks'), 'Services'.length),
-      lint(
-        code.indexOf('Services.network'),
-        'Services'.length,
-        messageContainsAll: ['The view TasksView '],
-      ),
+      lint(code.indexOf('Services.network'), 'Services'.length, messageContainsAll: ['The view TasksView ']),
     ]);
   }
 
@@ -205,9 +195,7 @@ class TasksView extends StatelessWidget {
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(code.indexOf('All.tasks'), 'All'.length),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf('All.tasks'), 'All'.length)]);
   }
 
   Future<void> test_prefixedServicesGivenToTheProvider() async {
@@ -231,9 +219,7 @@ class TasksView extends StatelessWidget {
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(code.lastIndexOf('Services.tasks'), 'Services'.length),
-    ]);
+    await assertDiagnostics(code, [lint(code.lastIndexOf('Services.tasks'), 'Services'.length)]);
   }
 
   Future<void> test_codeOfAScreenOutsideAWidget() {

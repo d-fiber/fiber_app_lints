@@ -66,34 +66,19 @@ final class $name extends StatelessWidget {
 
   Future<void> test_oneViewPerFolder() {
     // Arrange
-    newFile(
-      '$testPackageLibPath/tasks/tasks/tasks_view.dart',
-      _view('TasksView'),
-    );
+    newFile('$testPackageLibPath/tasks/tasks/tasks_view.dart', _view('TasksView'));
 
     // Assert
-    return assertInFile(
-      file: 'tasks/add_task/add_task_view.dart',
-      code: _view('AddTaskView'),
-    );
+    return assertInFile(file: 'tasks/add_task/add_task_view.dart', code: _view('AddTaskView'));
   }
 
   Future<void> test_aViewWithItsProviderAndWidgets() {
     // Arrange
-    newFile(
-      '$testPackageLibPath/settings/settings_provider.dart',
-      'final class SettingsProvider {}\n',
-    );
-    newFile(
-      '$testPackageLibPath/settings/widgets/sync_result_tile.dart',
-      _view('SyncResultTile'),
-    );
+    newFile('$testPackageLibPath/settings/settings_provider.dart', 'final class SettingsProvider {}\n');
+    newFile('$testPackageLibPath/settings/widgets/sync_result_tile.dart', _view('SyncResultTile'));
 
     // Assert
-    return assertInFile(
-      file: 'settings/settings_view.dart',
-      code: _view('SettingsView'),
-    );
+    return assertInFile(file: 'settings/settings_view.dart', code: _view('SettingsView'));
   }
 
   Future<void> test_theViewAfterAnotherClass() {

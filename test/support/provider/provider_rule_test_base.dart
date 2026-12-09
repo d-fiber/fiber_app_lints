@@ -36,8 +36,7 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
 // `ExpectedDiagnostic` is not exported by the public library.
 // ignore: implementation_imports
-import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart'
-    show ExpectedDiagnostic;
+import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart' show ExpectedDiagnostic;
 import 'package:test/test.dart';
 
 import 'flutter_stub.dart';
@@ -46,9 +45,7 @@ import 'sample_models.dart';
 
 /// Creates a fix or an assist of the plugin for a [context], as the plugin
 /// registers them (`AddSelect.new`).
-typedef ResolvedProducerFactory = ResolvedCorrectionProducer Function({
-  required CorrectionProducerContext context,
-});
+typedef ResolvedProducerFactory = ResolvedCorrectionProducer Function({required CorrectionProducerContext context});
 
 /// A test of one rule of the plugin, against the stubs of Flutter and
 /// `provider` ([flutterStub], [providerApiStub]).
@@ -63,10 +60,7 @@ abstract base class ProviderRuleTest extends AnalysisRuleTest {
     newPackage('fiber_app')
       ..addFile('lib/src/state/flutter.dart', flutterStub)
       ..addFile('lib/src/state/api.dart', providerApiStub)
-      ..addFile(
-        'lib/fiber_app.dart',
-        "export 'src/state/api.dart';\nexport 'src/state/flutter.dart';\n",
-      );
+      ..addFile('lib/fiber_app.dart', "export 'src/state/api.dart';\nexport 'src/state/flutter.dart';\n");
     super.setUp();
   }
 
@@ -110,9 +104,7 @@ abstract base class ProviderRuleTest extends AnalysisRuleTest {
   /// rule under test in [result] (set by `assertDiagnostics`) and returns the
   /// fixed source.
   Future<String> applyFix(ResolvedProducerFactory producer) async {
-    final diagnostic = result.diagnostics.singleWhere(
-      (Diagnostic d) => d.diagnosticCode.lowerCaseName == rule.name,
-    );
+    final diagnostic = result.diagnostics.singleWhere((Diagnostic d) => d.diagnosticCode.lowerCaseName == rule.name);
     final fixed = await _apply(
       producer: producer,
       selection: SourceRange(diagnostic.offset, diagnostic.length),
@@ -131,16 +123,8 @@ abstract base class ProviderRuleTest extends AnalysisRuleTest {
     required String snippet,
     int occurrence = 0,
   }) async {
-    final offset = _offsetOf(
-      code: result.content,
-      snippet: snippet,
-      occurrence: occurrence,
-    );
-    return _apply(
-      producer: producer,
-      selection: SourceRange(offset, 0),
-      diagnostic: null,
-    );
+    final offset = _offsetOf(code: result.content, snippet: snippet, occurrence: occurrence);
+    return _apply(producer: producer, selection: SourceRange(offset, 0), diagnostic: null);
   }
 
   Future<String?> _apply({
@@ -167,11 +151,7 @@ abstract base class ProviderRuleTest extends AnalysisRuleTest {
 
   /// The offset of the [occurrence]-th [snippet] in [code], after the
   /// sample model that starts it.
-  static int _offsetOf({
-    required String code,
-    required String snippet,
-    required int occurrence,
-  }) {
+  static int _offsetOf({required String code, required String snippet, required int occurrence}) {
     var offset = _modelLength(code) - 1;
     for (var i = 0; i <= occurrence; i++) {
       offset = code.indexOf(snippet, offset + 1);

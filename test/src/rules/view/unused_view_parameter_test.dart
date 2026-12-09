@@ -70,11 +70,7 @@ final class TaskView extends StatelessWidget {
   String build() => taskId;
 }
 ''');
-    return assertInFile(
-      file: 'task/task_view.dart',
-      code: code,
-      at: <String>['required this.^index^'],
-    );
+    return assertInFile(file: 'task/task_view.dart', code: code, at: <String>['required this.^index^']);
   }
 
   Future<void> test_plainParameter() {
@@ -87,11 +83,7 @@ final class TaskView extends StatelessWidget {
   String build() => title;
 }
 ''');
-    return assertInFile(
-      file: 'task/task_view.dart',
-      code: code,
-      at: <String>['String ^id^,'],
-    );
+    return assertInFile(file: 'task/task_view.dart', code: code, at: <String>['String ^id^,']);
   }
 
   Future<void> test_unusedInAWidget() {
@@ -106,11 +98,7 @@ final class TaskList extends StatelessWidget {
   int build() => tasks.length;
 }
 ''');
-    return assertInFile(
-      file: 'tasks/widgets/task_list.dart',
-      code: code,
-      at: <String>['required this.^onRemove^'],
-    );
+    return assertInFile(file: 'tasks/widgets/task_list.dart', code: code, at: <String>['required this.^onRemove^']);
   }
 
   Future<void> test_readByTheStateOfAWidget() => assertInFile(
@@ -240,11 +228,7 @@ final class _Badge extends StatelessWidget {
 
 Widget badge() => const _Badge(count: 1);
 ''');
-    return assertInFile(
-      file: 'tasks/widgets/tiles/badge.dart',
-      code: code,
-      at: <String>['required this.^count^'],
-    );
+    return assertInFile(file: 'tasks/widgets/tiles/badge.dart', code: code, at: <String>['required this.^count^']);
   }
 
   Future<void> test_namedByACallerOfTheFile() {
@@ -259,11 +243,7 @@ final class Tile extends StatelessWidget {
 
 Widget tile() => Tile(id: 'a', title: 'b');
 ''');
-    return assertInFile(
-      file: 'tasks/widgets/tile.dart',
-      code: code,
-      at: <String>['String? ^id^,'],
-    );
+    return assertInFile(file: 'tasks/widgets/tile.dart', code: code, at: <String>['String? ^id^,']);
   }
 
   Future<void> test_outsideAViewOrAWidget() => assertInFile(

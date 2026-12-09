@@ -45,11 +45,7 @@ import 'package:fiber_app_lints/src/analysis/select/select_mismatch.dart';
 /// ```
 final class CompleteSelect extends ResolvedCorrectionProducer {
   /// The fix kind: `{0}` is the new select.
-  static const kind = FixKind(
-    'provider.fix.completeSelect',
-    DartFixKindPriority.standard,
-    "Change select to '{0}'",
-  );
+  static const kind = FixKind('provider.fix.completeSelect', DartFixKindPriority.standard, "Change select to '{0}'");
 
   /// The inserted code, shown in the label of the fix once computed.
   String _label = '';
@@ -58,8 +54,7 @@ final class CompleteSelect extends ResolvedCorrectionProducer {
   CompleteSelect({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   FixKind get fixKind => kind;

@@ -48,11 +48,7 @@ final class CodeNames {
   static Set<String> of(String code) {
     final names = <String>{};
     final unit = parseString(content: code, throwIfDiagnostics: false).unit;
-    for (
-      var token = unit.beginToken;
-      !token.isEof;
-      token = token.next ?? unit.endToken
-    ) {
+    for (var token = unit.beginToken; !token.isEof; token = token.next ?? unit.endToken) {
       if (token.isIdentifier) {
         names.add(token.lexeme);
       }

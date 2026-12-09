@@ -45,11 +45,7 @@ final class FolderEntries {
   /// Its files.
   final List<File> files;
 
-  const FolderEntries._({
-    required this.folders,
-    required this.variantFolders,
-    required this.files,
-  });
+  const FolderEntries._({required this.folders, required this.variantFolders, required this.files});
 
   /// The entries of [directory], following symbolic links as Flutter
   /// does.
@@ -67,11 +63,7 @@ final class FolderEntries {
           files.add(entry);
       }
     }
-    return FolderEntries._(
-      folders: folders,
-      variantFolders: variantFolders,
-      files: files,
-    );
+    return FolderEntries._(folders: folders, variantFolders: variantFolders, files: files);
   }
 
   /// The files of [variantFolders] that have no main file in [files], as
@@ -83,9 +75,7 @@ final class FolderEntries {
       for (final variantFolder in variantFolders)
         for (final variant in _visibleEntriesOf(variantFolder))
           if (variant is File && !mainFiles.contains(p.basename(variant.path)))
-            folder
-                .child(p.basename(variantFolder.path))
-                .child(p.basename(variant.path)),
+            folder.child(p.basename(variantFolder.path)).child(p.basename(variant.path)),
     ];
   }
 
@@ -99,13 +89,7 @@ final class FolderEntries {
     for (final variantFolder in variantFolders)
       for (final subfolder in _realFoldersIn(variantFolder))
         for (final file in _visibleFilesUnder(subfolder))
-          folder.child(
-            p.posix.joinAll(
-              p.split(
-                p.relative(file.path, from: p.dirname(variantFolder.path)),
-              ),
-            ),
-          ),
+          folder.child(p.posix.joinAll(p.split(p.relative(file.path, from: p.dirname(variantFolder.path))))),
   ];
 
   /// The visible files under [directory], at any depth, the files of each
@@ -124,9 +108,7 @@ final class FolderEntries {
   /// The visible folders right inside [directory] that are not links, so
   /// that a link that loops cannot make a listing endless.
   static Iterable<Directory> _realFoldersIn(Directory directory) =>
-      _visibleEntriesOf(directory)
-          .whereType<Directory>()
-          .where((folder) => !FileSystemEntity.isLinkSync(folder.path));
+      _visibleEntriesOf(directory).whereType<Directory>().where((folder) => !FileSystemEntity.isLinkSync(folder.path));
 
   /// The entries right inside [directory] but the hidden ones, sorted by
   /// path.

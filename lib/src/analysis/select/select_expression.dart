@@ -37,8 +37,7 @@ import 'package:fiber_app_lints/src/analysis/reads/read_path.dart';
 /// ```
 List<ReadPath> minimalPaths(Iterable<ReadPath> paths) {
   final kept = <ReadPath>[];
-  final shortestFirst = [...paths]
-    ..sort((a, b) => a.segments.length.compareTo(b.segments.length));
+  final shortestFirst = [...paths]..sort((a, b) => a.segments.length.compareTo(b.segments.length));
   for (final path in shortestFirst) {
     if (kept.any((keptPath) => keptPath.covers(path))) continue;
     kept.add(path);
@@ -60,9 +59,6 @@ String selectExpression({
   required List<ReadPath> paths,
   List<String> calls = const <String>[],
 }) {
-  final values = [
-    for (final path in paths) path.rootedAt(parameterName),
-    ...calls,
-  ];
+  final values = [for (final path in paths) path.rootedAt(parameterName), ...calls];
   return values.length == 1 ? values.single : '[${values.join(', ')}]';
 }

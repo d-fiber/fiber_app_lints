@@ -48,8 +48,7 @@ final class UseListInSelect extends ResolvedCorrectionProducer {
   UseListInSelect({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.acrossFiles;
+  CorrectionApplicability get applicability => CorrectionApplicability.acrossFiles;
 
   @override
   FixKind get fixKind => kind;
@@ -60,17 +59,10 @@ final class UseListInSelect extends ResolvedCorrectionProducer {
     if (record == null) return;
     final content = unitResult.content;
     final fields = [
-      for (final field in record.fields)
-        content.substring(
-          field.fieldExpression.offset,
-          field.fieldExpression.end,
-        ),
+      for (final field in record.fields) content.substring(field.fieldExpression.offset, field.fieldExpression.end),
     ];
     await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleReplacement(
-        range.node(record),
-        '[${fields.join(', ')}]',
-      );
+      builder.addSimpleReplacement(range.node(record), '[${fields.join(', ')}]');
     });
   }
 }

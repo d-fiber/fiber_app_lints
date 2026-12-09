@@ -92,11 +92,7 @@ final class AssetNameConflict extends AssetNamingException {
 
   /// Creates the conflict between the [folder] and the [files] that ask for
   /// the getter [chain].
-  const AssetNameConflict({
-    required this.chain,
-    required this.folder,
-    required this.files,
-  });
+  const AssetNameConflict({required this.chain, required this.folder, required this.files});
 
   @override
   String get message =>
@@ -123,8 +119,7 @@ final class AssetNameCollision extends AssetNamingException {
   const AssetNameCollision({required this.chain, required this.paths});
 
   @override
-  String get message =>
-      '${paths.join(' and ')} would all be $chain: rename one of them.';
+  String get message => '${paths.join(' and ')} would all be $chain: rename one of them.';
 }
 
 /// Thrown when something the command reads is not there, or cannot be
@@ -188,8 +183,7 @@ final class UnreadableSource extends MissingInputException {
   const UnreadableSource(this.path);
 
   @override
-  String get message =>
-      'Cannot read $path as UTF-8: save it as UTF-8, then run again.';
+  String get message => 'Cannot read $path as UTF-8: save it as UTF-8, then run again.';
 }
 
 /// Thrown when the project is not one the command can change safely:
@@ -211,8 +205,7 @@ final class AssetSymlinkLoop extends UnsafeProjectException {
   const AssetSymlinkLoop(this.link);
 
   @override
-  String get message =>
-      'The link $link/ points to a folder that holds it: remove the link.';
+  String get message => 'The link $link/ points to a folder that holds it: remove the link.';
 }
 
 /// Thrown when `--root` names the app itself, a folder outside it, or an
@@ -379,8 +372,7 @@ final class WriteFailure extends AssetsException {
   const WriteFailure({required this.path, required this.reason});
 
   @override
-  String get message =>
-      'Cannot write $path ($reason): make it writable, then run again.';
+  String get message => 'Cannot write $path ($reason): make it writable, then run again.';
 
   @override
   CommandExit get exit => CommandExit.cannotWrite;

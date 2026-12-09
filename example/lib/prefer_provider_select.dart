@@ -37,9 +37,7 @@ final class PreferProviderSelectDemo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        ProviderBuilder<ProviderCounter>(
-          builder: (counter) => Text(counter.state.name),
-        ),
+        ProviderBuilder<ProviderCounter>(builder: (counter) => Text(counter.state.name)),
         ProviderBuilder<ProviderCounter>(
           select: (counter) => counter.state.name,
           builder: (counter) => Text(counter.state.name),

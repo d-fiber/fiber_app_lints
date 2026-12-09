@@ -67,11 +67,7 @@ final class TasksView {
   Future<void> save() async {}
 }
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['Future<void> ^save^('],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['Future<void> ^save^(']);
   }
 
   Future<void> test_staticHelperAndGetter() {
@@ -95,11 +91,7 @@ final class TasksView {
     const code = '''
 String label(int count) => '\$count';
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['String ^label^('],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['String ^label^(']);
   }
 
   Future<void> test_aWidgetOutsideAView() => assertInFile(
@@ -121,11 +113,7 @@ final class TasksView {
   }
 }
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['String ^label^()'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['String ^label^()']);
   }
 
   Future<void> test_extensionsMixinsAndEnums() {
@@ -159,12 +147,7 @@ enum TaskTab {
     return assertInFile(
       file: 'tasks/tasks_view.dart',
       code: code,
-      at: <String>[
-        'String ^title^()',
-        'void ^save^()',
-        'bool get ^isEmpty^',
-        'String get ^label^',
-      ],
+      at: <String>['String ^title^()', 'void ^save^()', 'bool get ^isEmpty^', 'String get ^label^'],
     );
   }
 
@@ -178,15 +161,10 @@ final class TasksView {
 }
 ''';
     newFile('$testPackageLibPath/tasks/tasks_view.dart', code);
-    final resolved = await resolveFile(
-      '$testPackageLibPath/tasks/tasks_view.dart',
-    );
+    final resolved = await resolveFile('$testPackageLibPath/tasks/tasks_view.dart');
     expect(
       resolved.diagnostics
-          .where(
-            (diagnostic) =>
-                diagnostic.diagnosticCode == ViewWithoutMethods.code,
-          )
+          .where((diagnostic) => diagnostic.diagnosticCode == ViewWithoutMethods.code)
           .map((diagnostic) => diagnostic.offset),
       <int>[code.indexOf('save')],
     );
@@ -208,20 +186,13 @@ final class TasksView {
   );
 
   Future<void> test_aPartOfAView() {
-    newFile(
-      '$testPackageLibPath/tasks/tasks_view.dart',
-      "part 'tasks_view_helpers.dart';\n",
-    );
+    newFile('$testPackageLibPath/tasks/tasks_view.dart', "part 'tasks_view_helpers.dart';\n");
     const code = '''
 part of 'tasks_view.dart';
 
 String label(int count) => '\$count';
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view_helpers.dart',
-      code: code,
-      at: <String>['String ^label^('],
-    );
+    return assertInFile(file: 'tasks/tasks_view_helpers.dart', code: code, at: <String>['String ^label^(']);
   }
 
   Future<void> test_operatorsAndClosuresStay() => assertInFile(

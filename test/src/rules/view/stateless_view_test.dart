@@ -89,11 +89,7 @@ final class CounterView extends _Base {
     final code = source('''
 Widget build() => StatefulBuilder(builder: (context, setState) => build());
 ''');
-    return assertInFile(
-      file: 'counter_view.dart',
-      code: code,
-      at: <String>['=> ^StatefulBuilder^('],
-    );
+    return assertInFile(file: 'counter_view.dart', code: code, at: <String>['=> ^StatefulBuilder^(']);
   }
 
   Future<void> test_aStatefulBuilderOutsideAView() => assertInFile(
@@ -122,10 +118,6 @@ part of 'counter_view.dart';
 
 Widget build() => StatefulBuilder(builder: (context, setState) => build());
 ''';
-    return assertInFile(
-      file: 'counter_body.dart',
-      code: code,
-      at: <String>['=> ^StatefulBuilder^('],
-    );
+    return assertInFile(file: 'counter_body.dart', code: code, at: <String>['=> ^StatefulBuilder^(']);
   }
 }

@@ -33,9 +33,7 @@ import 'package:yaml/yaml.dart';
 
 /// The paths under `flutter: assets:` in the pubspec [yaml], folders with a
 /// trailing `/`. An entry can be a path or a map with a `path` (flavors).
-Set<String> declaredAssets(String yaml) => {
-  for (final path in assetEntryPathsOf(yaml)) ?path,
-};
+Set<String> declaredAssets(String yaml) => {for (final path in assetEntryPathsOf(yaml)) ?path};
 
 /// The files of the fonts under `flutter: fonts:` in the pubspec [yaml],
 /// which the app already ships without an `assets:` entry.
@@ -53,13 +51,9 @@ Map<String, String> declaredFontFamilies(String yaml) {
   };
   return {
     for (final family in families)
-      if (family case {
-        'family': final String name,
-        'fonts': final List<Object?> fonts,
-      })
+      if (family case {'family': final String name, 'fonts': final List<Object?> fonts})
         for (final font in fonts)
-          if (font case {'asset': final String asset})
-            p.posix.normalize(asset): name,
+          if (font case {'asset': final String asset}) p.posix.normalize(asset): name,
   };
 }
 

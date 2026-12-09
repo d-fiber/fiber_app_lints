@@ -93,10 +93,7 @@ final class NotifyAfterWrite extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -144,12 +141,9 @@ final class _Check {
   final Map<Element, FieldElement?> _writes = <Element, FieldElement?>{};
   final Set<Element> _tornOff;
 
-  _Check({
-    required this.rule,
-    required this.members,
-    required CompilationUnit unit,
-  }) : shown = _shownIn(members: members, unit: unit),
-       _tornOff = members.tornOff();
+  _Check({required this.rule, required this.members, required CompilationUnit unit})
+    : shown = _shownIn(members: members, unit: unit),
+      _tornOff = members.tornOff();
 
   void run() {
     final closures = <FunctionExpression>[];
@@ -166,9 +160,7 @@ final class _Check {
       if (name == initState) {
         final first = _firstAwaitIn(member.body);
         if (first != null) {
-          _report(
-            eventsOf(member.body).where((event) => event.node.offset > first),
-          );
+          _report(eventsOf(member.body).where((event) => event.node.offset > first));
         }
       } else if (!name.startsWith('_') || _tornOff.contains(element)) {
         _report(eventsOf(member.body));
@@ -203,10 +195,7 @@ final class _Check {
     }
   }
 
-  void _reportAt(_Event event) => rule.reportAtNode(
-    event.node,
-    arguments: <Object>[event.field?.name ?? ''],
-  );
+  void _reportAt(_Event event) => rule.reportAtNode(event.node, arguments: <Object>[event.field?.name ?? '']);
 
   static _Event? _unmatched(Iterable<_Event> events) {
     _Event? pending;
@@ -225,10 +214,7 @@ final class _Check {
   /// The public fields of the state, and its private fields read by a
   /// public member of the state, by an extension on the state, or by a
   /// public getter of the provider.
-  static Set<FieldElement> _shownIn({
-    required ProviderMembers members,
-    required CompilationUnit unit,
-  }) {
+  static Set<FieldElement> _shownIn({required ProviderMembers members, required CompilationUnit unit}) {
     final changes = members.changes;
     final reads = _Reads(members);
     for (final state in changes.states) {
@@ -257,13 +243,9 @@ final class _Check {
     return reads.found;
   }
 
-  static Iterable<ClassMember> _publicMembersOf(ClassDeclaration declaration) =>
-      declaration.body.members.where(
-        (member) =>
-            member is MethodDeclaration &&
-            !member.isStatic &&
-            !member.name.lexeme.startsWith('_'),
-      );
+  static Iterable<ClassMember> _publicMembersOf(ClassDeclaration declaration) => declaration.body.members.where(
+    (member) => member is MethodDeclaration && !member.isStatic && !member.name.lexeme.startsWith('_'),
+  );
 }
 
 /// The events of a body, closures left out.
@@ -332,9 +314,7 @@ final class _Walker extends RecursiveAstVisitor<void> {
   void _changed(AstNode node) {
     final field = check.members.changes.fieldChangedBy(node);
     final type = field?.type.element;
-    if (field != null &&
-        check.shown.contains(field) &&
-        !(type != null && FlutterElement.isController(type))) {
+    if (field != null && check.shown.contains(field) && !(type != null && FlutterElement.isController(type))) {
       events.add(_Event(node: node, field: field));
     }
   }

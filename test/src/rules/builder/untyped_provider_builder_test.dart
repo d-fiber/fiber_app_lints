@@ -96,11 +96,7 @@ Widget f() => ProviderBuilder.child(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'ProviderBuilder.child',
-        messageContainsAll: ['ProviderBuilder'],
-      ),
+      at(code: code, snippet: 'ProviderBuilder.child', messageContainsAll: ['ProviderBuilder']),
     ]);
   }
 
@@ -115,16 +111,8 @@ Widget f() => Column(children: [
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'ProviderPaint',
-        messageContainsAll: ["'ProviderPaint'"],
-      ),
-      at(
-        code: code,
-        snippet: 'ProviderOpacity',
-        messageContainsAll: ["'ProviderOpacity'"],
-      ),
+      at(code: code, snippet: 'ProviderPaint', messageContainsAll: ["'ProviderPaint'"]),
+      at(code: code, snippet: 'ProviderOpacity', messageContainsAll: ["'ProviderOpacity'"]),
     ]);
   }
 

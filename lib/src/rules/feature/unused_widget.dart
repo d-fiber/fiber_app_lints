@@ -70,20 +70,13 @@ final class UnusedWidget extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  UnusedWidget()
-    : super(
-        name: 'unused_widget',
-        description: 'Every widget of a widgets/ folder is used in lib/.',
-      );
+  UnusedWidget() : super(name: 'unused_widget', description: 'Every widget of a widgets/ folder is used in lib/.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -109,8 +102,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
     final widgets = <ClassDeclaration>[
       for (final declaration in node.declarations)
-        if (declaration is ClassDeclaration && _isPublicWidget(declaration))
-          declaration,
+        if (declaration is ClassDeclaration && _isPublicWidget(declaration)) declaration,
     ];
     if (widgets.isEmpty) return;
     final uses = LibUses.around(file: file, own: <String>{file.path});
@@ -127,11 +119,6 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final element = declaration.declaredFragment?.element;
     return element != null &&
         !element.isPrivate &&
-        element.allSupertypes.any(
-          (type) => FlutterElement.isFlutterClass(
-            element: type.element,
-            name: 'Widget',
-          ),
-        );
+        element.allSupertypes.any((type) => FlutterElement.isFlutterClass(element: type.element, name: 'Widget'));
   }
 }

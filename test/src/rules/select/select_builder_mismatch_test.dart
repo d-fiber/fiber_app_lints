@@ -91,9 +91,7 @@ Widget f() => ProviderBuilder<ProviderCounter>.child(
       ),
     );
 ''');
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'provider.state.count'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'provider.state.count')]);
 
     // Act
     final fixed = await applyFix(CompleteSelect.new);
@@ -126,10 +124,7 @@ Widget f() => ProviderPaint<ProviderServer>(
       at(
         code: code,
         snippet: 'provider.state.name.isNotEmpty',
-        messageContainsAll: [
-          'read by painter',
-          'ProviderPaint will not repaint',
-        ],
+        messageContainsAll: ['read by painter', 'ProviderPaint will not repaint'],
         correctionContains: 'select: (provider) => [provider.state.status, provider.state.name.isNotEmpty]',
       ),
     ]);
@@ -149,8 +144,7 @@ Widget f() => ProviderBuilder<ProviderServer>(
       at(
         code: code,
         snippet: 'p.state.logs.length',
-        correctionContains:
-            'select: (p) => [p.state.status, p.state.logs.length]',
+        correctionContains: 'select: (p) => [p.state.status, p.state.logs.length]',
       ),
     ]);
   }
@@ -200,11 +194,7 @@ Widget f() => ProviderBuilder<ProviderCounter>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'b.state.title',
-        correctionContains: 'select: (s) => [s.state.count, s.state.title]',
-      ),
+      at(code: code, snippet: 'b.state.title', correctionContains: 'select: (s) => [s.state.count, s.state.title]'),
     ]);
   }
 
@@ -221,9 +211,7 @@ Widget f() => Provider(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'provider.state.title'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'provider.state.title')]);
   }
 
   Future<void> test_nullAwareChain_fixKeepsOperator() async {
@@ -248,13 +236,7 @@ Widget f() => ProviderBuilder<ProviderProfile>(
     final fixed = await applyFix(CompleteSelect.new);
 
     // Assert
-    expect(
-      fixed,
-      code.replaceFirst(
-        'select: (p) => p.isLoading,',
-        'select: (p) => [p.isLoading, p.profile?.name],',
-      ),
-    );
+    expect(fixed, code.replaceFirst('select: (p) => p.isLoading,', 'select: (p) => [p.isLoading, p.profile?.name],'));
   }
 
   Future<void> test_listViewItemsNotSelected_onlyLengthSelected() async {
@@ -270,9 +252,7 @@ Widget f() => ProviderBuilder<ProviderCounter>(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'p.state.items', occurrence: 2),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'p.state.items', occurrence: 2)]);
   }
 
   Future<void> test_realisticList() async {
@@ -391,11 +371,7 @@ Widget f() => ProviderBuilder<ProviderFeed>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'p.state.user',
-        correctionContains: "'select: (p) => [p.state.count, p.state.user]'",
-      ),
+      at(code: code, snippet: 'p.state.user', correctionContains: "'select: (p) => [p.state.count, p.state.user]'"),
     ]);
   }
 
@@ -428,9 +404,7 @@ Widget missed() => ProviderBuilder<ProviderServer>(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: '(p.state.owner)!.name'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: '(p.state.owner)!.name')]);
   }
 
   Future<void> test_aMethodCalledOnTheNotifier() async {
@@ -454,13 +428,7 @@ Widget f() => ProviderBuilder<ProviderCounter>(
     final fixed = await applyFix(CompleteSelect.new);
 
     // Assert
-    expect(
-      fixed,
-      code.replaceFirst(
-        'select: (p) => p.isLoading,',
-        'select: (p) => [p.isLoading, p.format()],',
-      ),
-    );
+    expect(fixed, code.replaceFirst('select: (p) => p.isLoading,', 'select: (p) => [p.isLoading, p.format()],'));
   }
 
   Future<void> test_aMethodOfTheAppOnAValueOfTheNotifier() async {
@@ -480,11 +448,7 @@ Widget f() => ProviderBuilder<ProviderCounter>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'p.apiUrl.shout()',
-        correctionContains: 'select: (p) => [p.isLoading, p.apiUrl.shout()]',
-      ),
+      at(code: code, snippet: 'p.apiUrl.shout()', correctionContains: 'select: (p) => [p.isLoading, p.apiUrl.shout()]'),
     ]);
   }
 

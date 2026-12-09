@@ -75,10 +75,7 @@ final class ReadScan {
 /// );
 /// scan.paths; // p.state.title, p.count
 /// ```
-ReadScan scanReads({
-  required AstNode body,
-  required NotifierReference isNotifier,
-}) {
+ReadScan scanReads({required AstNode body, required NotifierReference isNotifier}) {
   final scan = ReadScan();
   body.accept(_ReadVisitor(isNotifier: isNotifier, scan: scan));
   return scan;
@@ -88,19 +85,14 @@ ReadScan scanReads({
 /// closure: its [parameter], or any other parameter or local variable of
 /// type [type] (typically the `provider` parameter of the enclosing
 /// `Provider.builder`).
-NotifierReference refersToConsumerNotifier({
-  required FormalParameterElement parameter,
-  required InterfaceType? type,
-}) {
+NotifierReference refersToConsumerNotifier({required FormalParameterElement parameter, required InterfaceType? type}) {
   return (identifier) {
     final element = identifier.element;
     if (element == parameter) return true;
     if (type == null) return false;
     return switch (element) {
       FormalParameterElement(type: final InterfaceType declared) ||
-      LocalVariableElement(
-        type: final InterfaceType declared,
-      ) => declared.element == type.element,
+      LocalVariableElement(type: final InterfaceType declared) => declared.element == type.element,
       _ => false,
     };
   };
@@ -167,8 +159,5 @@ final class _ReadVisitor extends RecursiveAstVisitor<void> {
 /// `FutureOr` or a listenable.
 bool _returnsReadValue(MethodInvocation call) {
   final type = call.staticType;
-  return type != null &&
-      type is! VoidType &&
-      !type.isDartAsyncFutureOr &&
-      !isListenableType(type);
+  return type != null && type is! VoidType && !type.isDartAsyncFutureOr && !isListenableType(type);
 }

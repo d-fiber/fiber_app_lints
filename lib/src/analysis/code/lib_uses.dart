@@ -63,8 +63,7 @@ final class LibUses {
       final code = own.contains(other.path) ? null : CodeNames.read(other);
       if (code == null) continue;
       codes.add(code);
-      if (!isExported &&
-          exports(code: code, from: other, target: file, lib: lib)) {
+      if (!isExported && exports(code: code, from: other, target: file, lib: lib)) {
         isExported = true;
       }
     }
@@ -76,8 +75,7 @@ final class LibUses {
   bool names(String name) {
     final written = RegExp('\\b${RegExp.escape(name)}(?![\\w\$])');
     for (final code in _codes) {
-      if (written.hasMatch(code) &&
-          (_names[code] ??= CodeNames.of(code)).contains(name)) {
+      if (written.hasMatch(code) && (_names[code] ??= CodeNames.of(code)).contains(name)) {
         return true;
       }
     }
@@ -87,12 +85,7 @@ final class LibUses {
   /// Whether [code], the text of the file [from], exports [target]: a
   /// relative URI is read from the folder of [from], a `package:` URI from
   /// [lib]. A file of the same name in another folder is another file.
-  static bool exports({
-    required String code,
-    required File from,
-    required File target,
-    required Folder lib,
-  }) {
+  static bool exports({required String code, required File from, required File target, required Folder lib}) {
     if (!code.contains(target.shortName)) return false;
     final context = target.provider.pathContext;
     final unit = parseString(content: code, throwIfDiagnostics: false).unit;
@@ -113,10 +106,7 @@ final class LibUses {
       } else if (parsed.hasScheme) {
         return false;
       } else {
-        path = context.join(
-          from.parent.path,
-          context.joinAll(parsed.pathSegments),
-        );
+        path = context.join(from.parent.path, context.joinAll(parsed.pathSegments));
       }
       return context.equals(context.normalize(path), target.path);
     });

@@ -62,11 +62,7 @@ final class TasksList extends StatelessWidget {
   const TasksList();
 }
 ''');
-    return assertInFile(
-      file: 'tasks/widgets/task_list.dart',
-      code: code,
-      at: <String>['class ^TasksList^ extends'],
-    );
+    return assertInFile(file: 'tasks/widgets/task_list.dart', code: code, at: <String>['class ^TasksList^ extends']);
   }
 
   Future<void> test_somethingMore() {
@@ -166,9 +162,7 @@ final class TaskList extends StatelessWidget {
 const double gap = 8;
 '''),
     );
-    final resolved = await resolveFile(
-      '$testPackageLibPath/tasks/widgets/task_list.dart',
-    );
+    final resolved = await resolveFile('$testPackageLibPath/tasks/widgets/task_list.dart');
     final diagnostic = resolved.diagnostics.singleWhere(
       (diagnostic) => diagnostic.diagnosticCode.lowerCaseName == rule.name,
     );
@@ -235,10 +229,8 @@ final class EmptyState extends State<_Empty> {}
     await assertDiagnosticsInFile(file.path, []);
   }
 
-  Future<void> test_aGeneratedFile() => assertInFile(
-    file: 'gen/widgets/icons.dart',
-    code: 'enum Icons { add }\n\nfinal class IconsData {}\n',
-  );
+  Future<void> test_aGeneratedFile() =>
+      assertInFile(file: 'gen/widgets/icons.dart', code: 'enum Icons { add }\n\nfinal class IconsData {}\n');
 
   Future<void> test_outsideWidgets() => assertInFile(
     file: 'tasks/tasks_provider.dart',

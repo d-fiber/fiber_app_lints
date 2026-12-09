@@ -69,9 +69,7 @@ ${table.groups.map(_getterOf).join('\n')}}
   /// the same in every language is the static field of `S`.
   static String _getterOf(StringGroup group) {
     final type = GroupClassSection.classNameOf(group.name);
-    final value = GroupClassSection.followsLanguage(group)
-        ? '$type._(_language)'
-        : 'S.${group.name}';
+    final value = GroupClassSection.followsLanguage(group) ? '$type._(_language)' : 'S.${group.name}';
     return '  /// The strings of the group ${group.name}.\n'
         '  $type get ${group.name} => $value;\n';
   }

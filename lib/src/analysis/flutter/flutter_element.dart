@@ -35,21 +35,16 @@ final class FlutterElement {
   const FlutterElement._();
 
   /// Whether [element] is declared by Flutter.
-  static bool isFlutter(Element element) =>
-      element.library?.uri.toString().startsWith('package:flutter/') ?? false;
+  static bool isFlutter(Element element) => element.library?.uri.toString().startsWith('package:flutter/') ?? false;
 
   /// Whether [element] is the Flutter class named [name].
-  static bool isFlutterClass({
-    required Element element,
-    required String name,
-  }) =>
+  static bool isFlutterClass({required Element element, required String name}) =>
       element is InterfaceElement && element.name == name && isFlutter(element);
 
   /// Whether [element] is a widget, or the `State` of one.
   static bool isView(InterfaceElement element) => element.allSupertypes.any(
     (type) =>
-        isFlutterClass(element: type.element, name: 'Widget') ||
-        isFlutterClass(element: type.element, name: 'State'),
+        isFlutterClass(element: type.element, name: 'Widget') || isFlutterClass(element: type.element, name: 'State'),
   );
 
   /// The controllers of Flutter a view or a widget does not create: they
@@ -70,10 +65,7 @@ final class FlutterElement {
       <InterfaceElement>[
         element,
         for (final type in element.allSupertypes) type.element,
-      ].any(
-        (candidate) =>
-            controllers.contains(candidate.name) && isFlutter(candidate),
-      );
+      ].any((candidate) => controllers.contains(candidate.name) && isFlutter(candidate));
 
   /// The classes of Flutter, and `Color` of `dart:ui`, that only describe
   /// how something looks, as a widget does.
@@ -93,21 +85,15 @@ final class FlutterElement {
   /// `Decoration` for a `BoxDecoration`, or `null` when it is not about
   /// how a screen looks.
   static String? lookOf(InterfaceElement element) {
-    final kinds = <InterfaceElement>[
-      element,
-      for (final type in element.allSupertypes) type.element,
-    ];
+    final kinds = <InterfaceElement>[element, for (final type in element.allSupertypes) type.element];
     for (final kind in kinds) {
-      if (isFlutterClass(element: kind, name: 'Widget') ||
-          isFlutterClass(element: kind, name: 'State')) {
+      if (isFlutterClass(element: kind, name: 'Widget') || isFlutterClass(element: kind, name: 'State')) {
         return 'widget';
       }
     }
     for (final kind in kinds) {
       final name = kind.name;
-      if (name != null &&
-          looks.contains(name) &&
-          (isFlutter(kind) || kind.library.uri.toString() == 'dart:ui')) {
+      if (name != null && looks.contains(name) && (isFlutter(kind) || kind.library.uri.toString() == 'dart:ui')) {
         return name;
       }
     }

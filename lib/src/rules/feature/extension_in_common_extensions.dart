@@ -87,23 +87,16 @@ final class ExtensionInCommonExtensions extends AnalysisRule {
   ExtensionInCommonExtensions()
     : super(
         name: 'extension_in_common_extensions',
-        description:
-            'The extensions an app shares live in lib/src/common/extensions/.',
+        description: 'The extensions an app shares live in lib/src/common/extensions/.',
       );
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addExtensionDeclaration(
-      this,
-      _Visitor(rule: this, context: context),
-    );
+    registry.addExtensionDeclaration(this, _Visitor(rule: this, context: context));
   }
 
   /// Whether the file at [path], from [package], may share an extension:
@@ -116,12 +109,7 @@ final class ExtensionInCommonExtensions extends AnalysisRule {
 
   /// Whether [package] is an app: it starts from `lib/main.dart`.
   static bool _isApp(Folder package) => package.provider
-      .getFile(
-        package.provider.pathContext.joinAll(<String>[
-          package.path,
-          ..._main.split('/'),
-        ]),
-      )
+      .getFile(package.provider.pathContext.joinAll(<String>[package.path, ..._main.split('/')]))
       .exists;
 }
 
@@ -139,9 +127,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final file = context.currentUnit?.file;
     final package = file == null ? null : FeatureFolder.packageOf(file);
     final path = file == null ? null : FeatureFolder.pathInPackage(file);
-    if (package == null ||
-        path == null ||
-        !ExtensionInCommonExtensions._isChecked(package: package, path: path)) {
+    if (package == null || path == null || !ExtensionInCommonExtensions._isChecked(package: package, path: path)) {
       return;
     }
     final extended = node.declaredFragment?.element.extendedType;

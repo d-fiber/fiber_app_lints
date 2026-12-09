@@ -64,8 +64,7 @@ final class UnusedAsset extends AnalysisRule {
   static const LintCode code = LintCode(
     'unused_asset',
     '{0} is used by no file of lib/.',
-    correctionMessage:
-        'Delete it with fiber assets clean, or use it through Assets.',
+    correctionMessage: 'Delete it with fiber assets clean, or use it through Assets.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -74,20 +73,13 @@ final class UnusedAsset extends AnalysisRule {
   static AssetFolder? Function(String package) readTree = _readTree;
 
   /// The rule, as the plugin registers it.
-  UnusedAsset()
-    : super(
-        name: 'unused_asset',
-        description: 'Every asset of the app is used by the code.',
-      );
+  UnusedAsset() : super(name: 'unused_asset', description: 'Every asset of the app is used by the code.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -120,10 +112,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (tree == null) return;
     final usages = AssetUsages();
     final lib = package.getFolder('lib');
-    final generated = package.provider.pathContext.join(
-      package.path,
-      AssetOptions.defaultOutput,
-    );
+    final generated = package.provider.pathContext.join(package.path, AssetOptions.defaultOutput);
     for (final dart in _dartFilesOf(lib)) {
       if (dart.path == generated) continue;
       final code = _read(dart);
@@ -137,11 +126,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
     final at = node.directives.firstOrNull ?? node.declarations.firstOrNull;
     for (final asset in usages.unusedIn(tree)) {
-      rule.reportAtOffset(
-        at?.offset ?? 0,
-        at?.length ?? 0,
-        arguments: <Object>[asset.path.toString()],
-      );
+      rule.reportAtOffset(at?.offset ?? 0, at?.length ?? 0, arguments: <Object>[asset.path.toString()]);
     }
   }
 

@@ -56,10 +56,8 @@ final class GroupClassSection implements GeneratedSection {
 
   /// Whether a text of [group] depends on the language, so that its class
   /// holds the language it reads.
-  static bool followsLanguage(StringGroup group) => group.strings.any(
-    (string) =>
-        string.texts.any((text) => text.isNotEmpty && text != string.fallback),
-  );
+  static bool followsLanguage(StringGroup group) =>
+      group.strings.any((string) => string.texts.any((text) => text.isNotEmpty && text != string.fallback));
 
   @override
   void writeTo(StringBuffer code) {

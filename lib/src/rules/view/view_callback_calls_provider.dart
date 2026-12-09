@@ -90,23 +90,16 @@ final class ViewCallbackCallsProvider extends AnalysisRule {
   ViewCallbackCallsProvider()
     : super(
         name: 'view_callback_calls_provider',
-        description:
-            'A callback of a view only calls a method of the provider.',
+        description: 'A callback of a view only calls a method of the provider.',
       );
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addFunctionExpression(
-      this,
-      _Visitor(rule: this, context: context),
-    );
+    registry.addFunctionExpression(this, _Visitor(rule: this, context: context));
   }
 }
 
@@ -129,8 +122,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   /// Whether the unit [context] visits is a view, or a part of one.
   static bool _isView(RuleContext context) =>
-      ViewFile.isView(context.currentUnit?.file.path ?? '') ||
-      ViewFile.isView(context.definingUnit.file.path);
+      ViewFile.isView(context.currentUnit?.file.path ?? '') || ViewFile.isView(context.definingUnit.file.path);
 
   /// Whether [type] is what a callback that returns nothing returns: `void`,
   /// `Future<void>`, or `Null` for a closure with no type to follow.
@@ -145,12 +137,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
   static MethodInvocation? _onlyCall(FunctionBody body) {
     final expression = switch (body) {
       ExpressionFunctionBody() => body.expression,
-      BlockFunctionBody(:final block) when block.statements.length == 1 =>
-        switch (block.statements.single) {
-          ExpressionStatement(:final expression) => expression,
-          ReturnStatement(:final expression) => expression,
-          _ => null,
-        },
+      BlockFunctionBody(:final block) when block.statements.length == 1 => switch (block.statements.single) {
+        ExpressionStatement(:final expression) => expression,
+        ReturnStatement(:final expression) => expression,
+        _ => null,
+      },
       _ => null,
     };
     return switch (expression) {
@@ -160,23 +151,17 @@ final class _Visitor extends SimpleAstVisitor<void> {
     };
   }
 
-  static bool _callsProvider({
-    required MethodInvocation call,
-    required FunctionExpression callback,
-  }) {
+  static bool _callsProvider({required MethodInvocation call, required FunctionExpression callback}) {
     final target = call.realTarget;
     final type = target?.staticType;
-    if (target is! SimpleIdentifier ||
-        type is! InterfaceType ||
-        !ProviderFile.isProvider(type.element)) {
+    if (target is! SimpleIdentifier || type is! InterfaceType || !ProviderFile.isProvider(type.element)) {
       return false;
     }
     final given = _givenAround(callback);
     return call.argumentList.arguments.every((argument) {
       final value = argument.argumentExpression;
       return _isConstant(value) ||
-          (value is SimpleIdentifier &&
-              (value.name == 'context' || given.contains(value.element)));
+          (value is SimpleIdentifier && (value.name == 'context' || given.contains(value.element)));
     });
   }
 
@@ -189,12 +174,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
     TypedLiteral(:final constKeyword) => constKeyword != null,
     Literal() => true,
     InstanceCreationExpression() => value.isConst,
-    PrefixExpression(:final operator, :final operand) =>
-      operator.lexeme == '-' && _isConstant(operand),
+    PrefixExpression(:final operator, :final operand) => operator.lexeme == '-' && _isConstant(operand),
     Identifier() => _isConstantElement(value.element),
-    PropertyAccess(:final propertyName) => _isConstantElement(
-      propertyName.element,
-    ),
+    PropertyAccess(:final propertyName) => _isConstantElement(propertyName.element),
     _ => false,
   };
 
@@ -215,8 +197,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
         MethodDeclaration(:final parameters) => parameters,
         _ => null,
       };
-      for (final parameter
-          in parameters?.parameters ?? const <FormalParameter>[]) {
+      for (final parameter in parameters?.parameters ?? const <FormalParameter>[]) {
         final element = parameter.declaredFragment?.element;
         if (element != null) {
           given.add(element);

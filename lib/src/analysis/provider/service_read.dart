@@ -45,11 +45,7 @@ final class ServiceRead {
   /// first call, which is part of it.
   final Expression chain;
 
-  const ServiceRead._({
-    required this.services,
-    required this.start,
-    required this.chain,
-  });
+  const ServiceRead._({required this.services, required this.start, required this.chain});
 
   /// The read that starts at [identifier], or `null` when [identifier] is
   /// not the generated `Services`.
@@ -59,10 +55,7 @@ final class ServiceRead {
       return null;
     }
     final prefixed = identifier.parent;
-    final start =
-        prefixed is PrefixedIdentifier && prefixed.identifier == identifier
-        ? prefixed
-        : identifier;
+    final start = prefixed is PrefixedIdentifier && prefixed.identifier == identifier ? prefixed : identifier;
     Expression chain = start;
     while (true) {
       final parent = chain.parent;

@@ -52,11 +52,7 @@ final class InferredSelect {
 
   /// Creates the `select` `(parameterName) => expression` that selects
   /// [paths].
-  const InferredSelect({
-    required this.parameterName,
-    required this.expression,
-    required this.paths,
-  });
+  const InferredSelect({required this.parameterName, required this.expression, required this.paths});
 }
 
 /// The `select` that [consumer] should have, computed from what its builder
@@ -71,10 +67,7 @@ InferredSelect? inferSelect(ScopeConsumer consumer) {
   if (parameter == null) return null;
   final scan = scanReads(
     body: builder.body,
-    isNotifier: refersToConsumerNotifier(
-      parameter: parameter,
-      type: scopeTypeArgument(consumer.node),
-    ),
+    isNotifier: refersToConsumerNotifier(parameter: parameter, type: scopeTypeArgument(consumer.node)),
   );
   if (scan.hasEscaped) return null;
   final paths = minimalPaths(scan.paths.where((path) => !path.isStableValue));

@@ -64,11 +64,7 @@ Widget f() => ProviderBuilder<ProviderServer>(
       at(
         code: code,
         snippet: 'p.state.user',
-        messageContainsAll: [
-          "'p.state.user'",
-          "'User.name' is not final",
-          'never updates',
-        ],
+        messageContainsAll: ["'p.state.user'", "'User.name' is not final", 'never updates'],
         correctionContains: '[p.state.user.name]',
       ),
     ]);
@@ -80,11 +76,7 @@ Widget f() => ProviderBuilder<ProviderServer>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'p.state.owner',
-        correctionContains: '[p.state.owner?.name]',
-      ),
+      at(code: code, snippet: 'p.state.owner', correctionContains: '[p.state.owner?.name]'),
     ]);
   }
 
@@ -94,11 +86,7 @@ Widget f() => ProviderBuilder<ProviderServer>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'p.state.config',
-        messageContainsAll: ["'Config.tags' is a List"],
-      ),
+      at(code: code, snippet: 'p.state.config', messageContainsAll: ["'Config.tags' is a List"]),
     ]);
   }
 
@@ -108,11 +96,7 @@ Widget f() => ProviderBuilder<ProviderServer>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'p.state',
-        messageContainsAll: ['mutable object'],
-      ),
+      at(code: code, snippet: 'p.state', messageContainsAll: ['mutable object']),
     ]);
   }
 
@@ -138,11 +122,7 @@ Widget f() => ProviderBuilder<ProviderServer>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'p.state.users',
-        messageContainsAll: ['elements'],
-      ),
+      at(code: code, snippet: 'p.state.users', messageContainsAll: ['elements']),
     ]);
   }
 
@@ -154,8 +134,7 @@ Widget f() => ProviderBuilder<ProviderServer>(
         code: code,
         snippet: '(p.state.status, p.state.name)',
         messageContainsAll: ['record', 'every notifyListeners()'],
-        correctionContains:
-            'Return a list instead: [p.state.status, p.state.name]',
+        correctionContains: 'Return a list instead: [p.state.status, p.state.name]',
       ),
     ]);
 
@@ -169,9 +148,7 @@ Widget f() => ProviderBuilder<ProviderServer>(
   Future<void> test_namedRecord() async {
     // Arrange
     final code = select('(p) => (status: p.state.status, name: p.state.name)');
-    await assertDiagnostics(code, [
-      at(code: code, snippet: '(status: p.state.status, name: p.state.name)'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: '(status: p.state.status, name: p.state.name)')]);
 
     // Act
     final fixed = await applyFix(UseListInSelect.new);
@@ -185,9 +162,7 @@ Widget f() => ProviderBuilder<ProviderServer>(
     final code = select('(p) => [p.state.status, (p.state.name, 1)]');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: '(p.state.name, 1)'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: '(p.state.name, 1)')]);
   }
 
   Future<void> test_recordTypedValue() async {
@@ -222,9 +197,7 @@ Widget f() => ProviderBuilder<ProviderServer>.child(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: '(provider.state.status, provider.isBusy)'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: '(provider.state.status, provider.isBusy)')]);
   }
 
   Future<void> test_providerPaint() async {
@@ -237,9 +210,7 @@ Widget f() => ProviderPaint<ProviderServer>(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'provider.state.user'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'provider.state.user')]);
   }
 
   Future<void> test_immutableValues() async {
@@ -332,11 +303,7 @@ Widget f() => ProviderBuilder<ProviderFeed>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'p.state.user.value',
-        messageContainsAll: ["'Profile.name' is not final"],
-      ),
+      at(code: code, snippet: 'p.state.user.value', messageContainsAll: ["'Profile.name' is not final"]),
     ]);
   }
 
@@ -383,8 +350,6 @@ Widget f() => ProviderBuilder<ProviderServer>(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'MapEntry(p.state.name, p.state.user)'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'MapEntry(p.state.name, p.state.user)')]);
   }
 }

@@ -30,8 +30,7 @@
 /// Whether [name] can name a getter or a field of a Dart class: letters,
 /// digits, `_` and `$`, not starting with a digit, and neither a reserved
 /// word nor a member every object already has (`hashCode`).
-bool isDartIdentifier(String name) =>
-    _identifier.hasMatch(name) && !_reservedNames.contains(name);
+bool isDartIdentifier(String name) => _identifier.hasMatch(name) && !_reservedNames.contains(name);
 
 /// A name made of letters, digits, `_` and `$`, not starting with a digit.
 final RegExp _identifier = RegExp(r'^[a-zA-Z_$][a-zA-Z0-9_$]*$');

@@ -60,9 +60,7 @@ const String settingsKey = 'assets';
 /// and the `package:` URI of a Dart library.
 List<AssetJsonModel> jsonModelsOf(String yaml) {
   final settings = switch (loadYaml(yaml)) {
-    final Map<Object?, Object?> document => _assetSettingsOf(
-      document[fiberAppKey],
-    ),
+    final Map<Object?, Object?> document => _assetSettingsOf(document[fiberAppKey]),
     _ => null,
   };
   switch (settings) {
@@ -79,9 +77,7 @@ List<AssetJsonModel> jsonModelsOf(String yaml) {
       }
       return _modelsOf(settings['json']);
     default:
-      throw const InvalidPubspec(
-        'has a $fiberAppKey: $settingsKey: entry that is not a map',
-      );
+      throw const InvalidPubspec('has a $fiberAppKey: $settingsKey: entry that is not a map');
   }
 }
 
@@ -89,21 +85,16 @@ List<AssetJsonModel> jsonModelsOf(String yaml) {
 Object? _assetSettingsOf(Object? fiberApp) => switch (fiberApp) {
   null => null,
   final Map<Object?, Object?> settings => settings[settingsKey],
-  _ => throw const InvalidPubspec(
-    'has a $fiberAppKey: entry that is not a map',
-  ),
+  _ => throw const InvalidPubspec('has a $fiberAppKey: entry that is not a map'),
 };
 
 /// The mappings of [json], the value of `fiber_app: assets: json:`.
 List<AssetJsonModel> _modelsOf(Object? json) => switch (json) {
   null => const [],
   final Map<Object?, Object?> files => [
-    for (final MapEntry(key: asset, value: mapping) in files.entries)
-      _modelOf(asset: asset, mapping: mapping),
+    for (final MapEntry(key: asset, value: mapping) in files.entries) _modelOf(asset: asset, mapping: mapping),
   ],
-  _ => throw const InvalidPubspec(
-    'has a $fiberAppKey: $settingsKey: json: entry that is not a map of JSON files',
-  ),
+  _ => throw const InvalidPubspec('has a $fiberAppKey: $settingsKey: json: entry that is not a map of JSON files'),
 };
 
 /// The mapping of the JSON file [asset] described by [mapping].
@@ -115,10 +106,7 @@ AssetJsonModel _modelOf({required Object? asset, required Object? mapping}) {
     );
   }
   if (mapping case final Map<Object?, Object?> fields when fields.length == 2) {
-    if (fields case {
-      'model': final String model,
-      'import': final String library,
-    }) {
+    if (fields case {'model': final String model, 'import': final String library}) {
       return _checkedModel(asset: asset, model: model, library: library);
     }
   }
@@ -129,15 +117,9 @@ AssetJsonModel _modelOf({required Object? asset, required Object? mapping}) {
 }
 
 /// The mapping of [asset] to [model] from [library], checked.
-AssetJsonModel _checkedModel({
-  required String asset,
-  required String model,
-  required String library,
-}) {
+AssetJsonModel _checkedModel({required String asset, required String model, required String library}) {
   if (!RegExp(r'^[A-Za-z_$][\w$]*$').hasMatch(model)) {
-    throw InvalidPubspec(
-      'maps $asset to $model, which is not the name of a Dart class',
-    );
+    throw InvalidPubspec('maps $asset to $model, which is not the name of a Dart class');
   }
   final uri = Uri.tryParse(library);
   if (uri == null || !uri.isScheme('package') || !library.endsWith('.dart')) {
@@ -146,9 +128,5 @@ AssetJsonModel _checkedModel({
       'package: URI of a Dart library',
     );
   }
-  return AssetJsonModel(
-    asset: p.posix.normalize(asset),
-    model: model,
-    library: library,
-  );
+  return AssetJsonModel(asset: p.posix.normalize(asset), model: model, library: library);
 }

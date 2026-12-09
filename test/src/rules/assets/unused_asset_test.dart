@@ -45,16 +45,14 @@ void main() {
 @reflectiveTest
 final class UnusedAssetTest extends AppRuleTest {
   static const String _main = 'final class App {}\n';
-  static final AssetFolder? Function(String package) _readTree =
-      UnusedAsset.readTree;
+  static final AssetFolder? Function(String package) _readTree = UnusedAsset.readTree;
   late Directory _project;
 
   @override
   void setUp() {
     rule = UnusedAsset();
     _project = Directory.systemTemp.createTempSync('unused_asset_');
-    UnusedAsset.readTree = (_) =>
-        readAssetTree(project: _project.path, root: 'assets');
+    UnusedAsset.readTree = (_) => readAssetTree(project: _project.path, root: 'assets');
     super.setUp();
   }
 
@@ -73,24 +71,17 @@ final class UnusedAssetTest extends AppRuleTest {
     }
   }
 
-  void _view(String code) =>
-      newFile('$testPackageLibPath/src/features/tasks/tasks_view.dart', code);
+  void _view(String code) => newFile('$testPackageLibPath/src/features/tasks/tasks_view.dart', code);
 
   Future<void> test_anAssetNoFileReads() {
     _assets(<String>['assets/images/logo.png', 'assets/images/old.png']);
     _view('final logo = Assets.images.logo;\n');
-    return assertInFile(
-      file: 'main.dart',
-      code: _main,
-      at: <String>['^final class App {}^'],
-    );
+    return assertInFile(file: 'main.dart', code: _main, at: <String>['^final class App {}^']);
   }
 
   Future<void> test_everyAssetRead() {
     _assets(<String>['assets/images/logo.png', 'assets/icons/home.svg']);
-    _view(
-      "final logo = Assets.images.logo;\nconst home = 'assets/icons/home.svg';\n",
-    );
+    _view("final logo = Assets.images.logo;\nconst home = 'assets/icons/home.svg';\n");
     return assertInFile(file: 'main.dart', code: _main);
   }
 
@@ -108,33 +99,19 @@ final class UnusedAssetTest extends AppRuleTest {
 
   Future<void> test_theGeneratedFileIsNotAUse() {
     _assets(<String>['assets/images/logo.png']);
-    newFile(
-      '$testPackageLibPath/gen/assets.g.dart',
-      "String get logo => 'assets/images/logo.png';\n",
-    );
-    return assertInFile(
-      file: 'main.dart',
-      code: _main,
-      at: <String>['^final class App {}^'],
-    );
+    newFile('$testPackageLibPath/gen/assets.g.dart', "String get logo => 'assets/images/logo.png';\n");
+    return assertInFile(file: 'main.dart', code: _main, at: <String>['^final class App {}^']);
   }
 
   Future<void> test_namedOnlyInAComment() {
     _assets(<String>['assets/images/logo.png']);
     _view('// Assets.images.logo is gone.\nfinal int count = 0;\n');
-    return assertInFile(
-      file: 'main.dart',
-      code: _main,
-      at: <String>['^final class App {}^'],
-    );
+    return assertInFile(file: 'main.dart', code: _main, at: <String>['^final class App {}^']);
   }
 
   Future<void> test_onlyOnMain() {
     _assets(<String>['assets/images/old.png']);
-    return assertInFile(
-      file: 'src/features/tasks/tasks_view.dart',
-      code: _main,
-    );
+    return assertInFile(file: 'src/features/tasks/tasks_view.dart', code: _main);
   }
 
   Future<void> test_noAssetsFolder() {

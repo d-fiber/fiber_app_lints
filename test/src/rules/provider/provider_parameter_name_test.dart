@@ -63,11 +63,7 @@ import 'tasks_provider.dart';
 
 int Function(TasksProvider) read = (vm) => vm.state.count;
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['(^vm^)'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['(^vm^)']);
   }
 
   Future<void> test_builderOfProvider() {
@@ -78,11 +74,7 @@ void provide(int Function(Object context, TasksProvider provider, Object? child)
 
 void build() => provide((context, vm, child) => vm.state.count);
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['(context, ^vm^, child)'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['(context, ^vm^, child)']);
   }
 
   Future<void> test_methodParameter() {
@@ -91,11 +83,7 @@ import 'tasks_provider.dart';
 
 int count({required TasksProvider tasks}) => tasks.state.count;
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['TasksProvider ^tasks^}'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['TasksProvider ^tasks^}']);
   }
 
   Future<void> test_namedProvider() => assertInFile(
@@ -129,11 +117,7 @@ import 'tasks_provider.dart';
 
 int count<T extends TasksProvider>(T vm) => vm.state.count;
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['(T ^vm^)'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['(T ^vm^)']);
   }
 
   Future<void> test_nullableProvider() {
@@ -142,11 +126,7 @@ import 'tasks_provider.dart';
 
 int count(TasksProvider? vm) => vm?.state.count ?? 0;
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['TasksProvider? ^vm^)'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['TasksProvider? ^vm^)']);
   }
 
   Future<void> test_fieldFormalParameter() {
@@ -159,11 +139,7 @@ final class Reader {
   const Reader(this.vm);
 }
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['this.^vm^)'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['this.^vm^)']);
   }
 
   Future<void> test_twoProvidersInOneList() => assertInFile(

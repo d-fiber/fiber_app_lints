@@ -67,20 +67,13 @@ final class CallbackNaming extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  CallbackNaming()
-    : super(
-        name: 'callback_naming',
-        description: 'A callback of a widget is named on<Event>.',
-      );
+  CallbackNaming() : super(name: 'callback_naming', description: 'A callback of a widget is named on<Event>.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addFieldDeclaration(this, _Visitor(rule: this, context: context));
   }
@@ -103,15 +96,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
     for (final variable in node.fields.variables) {
       final element = variable.declaredFragment?.element;
       final name = variable.name.lexeme;
-      if (element == null ||
-          _event.hasMatch(name) ||
-          !_isCallback(element.type)) {
+      if (element == null || _event.hasMatch(name) || !_isCallback(element.type)) {
         continue;
       }
-      rule.reportAtToken(
-        variable.name,
-        arguments: <Object>[name, _expected(name)],
-      );
+      rule.reportAtToken(variable.name, arguments: <Object>[name, _expected(name)]);
     }
   }
 
@@ -125,12 +113,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       _ => null,
     };
     return element != null &&
-        element.allSupertypes.any(
-          (type) => FlutterElement.isFlutterClass(
-            element: type.element,
-            name: 'Widget',
-          ),
-        );
+        element.allSupertypes.any((type) => FlutterElement.isFlutterClass(element: type.element, name: 'Widget'));
   }
 
   static bool _isCallback(DartType type) {
@@ -146,9 +129,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   static String _expected(String name) {
     final isPrivate = name.startsWith('_');
     final bare = isPrivate ? name.substring(1) : name;
-    final event = bare.isEmpty
-        ? 'onEvent'
-        : 'on${bare[0].toUpperCase()}${bare.substring(1)}';
+    final event = bare.isEmpty ? 'onEvent' : 'on${bare[0].toUpperCase()}${bare.substring(1)}';
     return isPrivate ? '_$event' : event;
   }
 }

@@ -41,8 +41,7 @@ import 'package:fiber_app_lints/src/strings/csv/rows/csv_row.dart';
 /// // 'group;id;en\r\n'
 /// ```
 String withoutRows({required String csv, required Iterable<CsvRow> rows}) {
-  final removed = rows.toList()
-    ..sort((first, second) => first.start.compareTo(second.start));
+  final removed = rows.toList()..sort((first, second) => first.start.compareTo(second.start));
   final kept = StringBuffer();
   var from = 0;
   for (final row in removed) {

@@ -61,20 +61,13 @@ final class UnusedProvider extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  UnusedProvider()
-    : super(
-        name: 'unused_provider',
-        description: 'Every provider is used by a view.',
-      );
+  UnusedProvider() : super(name: 'unused_provider', description: 'Every provider is used by a view.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -93,18 +86,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (file == null) return;
     final providers = ProviderFile.providersOf(node);
     if (providers.isEmpty) return;
-    final views = <String>[
-      for (final view in _viewsOf(CodeNames.libOf(file.parent)))
-        ?CodeNames.read(view),
-    ];
+    final views = <String>[for (final view in _viewsOf(CodeNames.libOf(file.parent))) ?CodeNames.read(view)];
     final names = <String, Set<String>>{};
     for (final provider in providers) {
       final written = RegExp('\\b${RegExp.escape(provider.name)}(?![\\w\$])');
-      if (views.any(
-        (view) =>
-            written.hasMatch(view) &&
-            (names[view] ??= CodeNames.of(view)).contains(provider.name),
-      )) {
+      if (views.any((view) => written.hasMatch(view) && (names[view] ??= CodeNames.of(view)).contains(provider.name))) {
         continue;
       }
       rule.reportAtToken(

@@ -31,19 +31,14 @@ import 'package:analyzer/dart/element/type.dart';
 
 /// [type] followed by all its supertypes, so that a check on a class also
 /// applies to the classes it extends, implements or mixes in.
-List<InterfaceType> typeAndSupertypes(InterfaceType type) => [
-  type,
-  ...type.allSupertypes,
-];
+List<InterfaceType> typeAndSupertypes(InterfaceType type) => [type, ...type.allSupertypes];
 
 /// Whether [test] holds for [type] or for one of its supertypes.
 ///
 /// Gives the same answer as `typeAndSupertypes(type).any(test)`, without
 /// building a list.
-bool typeOrSupertypeMatches({
-  required InterfaceType type,
-  required bool Function(InterfaceType type) test,
-}) => test(type) || type.allSupertypes.any(test);
+bool typeOrSupertypeMatches({required InterfaceType type, required bool Function(InterfaceType type) test}) =>
+    test(type) || type.allSupertypes.any(test);
 
 /// Whether [type] is meant to be listened to rather than read: a
 /// `Listenable`, `Stream`, `Sink`, `Future` or `Key` (or a subtype).
@@ -53,10 +48,7 @@ bool typeOrSupertypeMatches({
 bool isListenableType(DartType? type) {
   if (type is! InterfaceType) return false;
   const names = {'Listenable', 'Stream', 'Sink', 'Future', 'Key'};
-  return typeOrSupertypeMatches(
-    type: type,
-    test: (supertype) => names.contains(supertype.element.name),
-  );
+  return typeOrSupertypeMatches(type: type, test: (supertype) => names.contains(supertype.element.name));
 }
 
 /// Whether [type] is a `List`, `Set`, `Map`, `Iterable` or a subtype.
@@ -64,8 +56,7 @@ bool isCollectionType(DartType? type) {
   if (type is! InterfaceType) return false;
   return typeOrSupertypeMatches(
     type: type,
-    test: (supertype) =>
-        supertype.isDartCoreIterable || supertype.isDartCoreMap,
+    test: (supertype) => supertype.isDartCoreIterable || supertype.isDartCoreMap,
   );
 }
 
@@ -78,7 +69,5 @@ bool isWidgetLike(DartType type) {
 }
 
 /// Whether [type] is, or extends, `Widget`.
-bool _isWidget(InterfaceType type) => typeOrSupertypeMatches(
-  type: type,
-  test: (supertype) => supertype.element.name == 'Widget',
-);
+bool _isWidget(InterfaceType type) =>
+    typeOrSupertypeMatches(type: type, test: (supertype) => supertype.element.name == 'Widget');

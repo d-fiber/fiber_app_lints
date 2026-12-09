@@ -67,20 +67,13 @@ final class StatelessView extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  StatelessView()
-    : super(
-        name: 'stateless_view',
-        description: 'The widgets of a view are StatelessWidget.',
-      );
+  StatelessView() : super(name: 'stateless_view', description: 'The widgets of a view are StatelessWidget.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     final visitor = _Visitor(rule: this, context: context);
     registry
@@ -102,17 +95,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (element == null ||
         !_isView() ||
         !element.allSupertypes.any(
-          (type) => FlutterElement.isFlutterClass(
-            element: type.element,
-            name: 'StatefulWidget',
-          ),
+          (type) => FlutterElement.isFlutterClass(element: type.element, name: 'StatefulWidget'),
         )) {
       return;
     }
-    rule.reportAtToken(
-      node.namePart.typeName,
-      arguments: <Object>[node.namePart.typeName.lexeme],
-    );
+    rule.reportAtToken(node.namePart.typeName, arguments: <Object>[node.namePart.typeName.lexeme]);
   }
 
   /// Reports a `StatefulBuilder`, whose `setState` keeps a state in the
@@ -120,22 +107,13 @@ final class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final builder = node.constructorName.element?.enclosingElement;
-    if (builder == null ||
-        !FlutterElement.isFlutterClass(
-          element: builder,
-          name: 'StatefulBuilder',
-        ) ||
-        !_isView()) {
+    if (builder == null || !FlutterElement.isFlutterClass(element: builder, name: 'StatefulBuilder') || !_isView()) {
       return;
     }
-    rule.reportAtNode(
-      node.constructorName.type,
-      arguments: <Object>['StatefulBuilder'],
-    );
+    rule.reportAtNode(node.constructorName.type, arguments: <Object>['StatefulBuilder']);
   }
 
   /// Whether the unit visited is a view, or a part of one.
   bool _isView() =>
-      ViewFile.isView(context.currentUnit?.file.path ?? '') ||
-      ViewFile.isView(context.definingUnit.file.path);
+      ViewFile.isView(context.currentUnit?.file.path ?? '') || ViewFile.isView(context.definingUnit.file.path);
 }

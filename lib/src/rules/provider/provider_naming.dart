@@ -75,10 +75,7 @@ final class ProviderNaming extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -96,9 +93,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final path = context.currentUnit?.file.path ?? '';
     final providerName = ProviderFile.providerNameOf(path);
     final stateName = ProviderFile.stateNameOf(path);
-    if (providerName == null ||
-        stateName == null ||
-        providerName == 'Provider') {
+    if (providerName == null || stateName == null || providerName == 'Provider') {
       return;
     }
     final file = p.basename(path);
@@ -109,8 +104,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
           arguments: <Object>[provider.name, providerName, file],
         );
       }
-      if (provider.stateName != stateName &&
-          !ProviderFile.isFramework(provider.state.element)) {
+      if (provider.stateName != stateName && !ProviderFile.isFramework(provider.state.element)) {
         rule.reportAtOffset(
           provider.stateOffset,
           provider.stateLength,

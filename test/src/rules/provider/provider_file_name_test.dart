@@ -61,24 +61,13 @@ final class ProviderFileNameTest extends AppRuleTest {
   }
 
   Future<void> test_viewModelFile() async {
-    await assertInFile(
-      file: 'tasks/tasks_view_model.dart',
-      code: _tasks,
-      at: <String>['TasksProvider'],
-    );
-    expect(
-      result.diagnostics.single.correctionMessage,
-      'Rename the file to tasks_provider.dart.',
-    );
+    await assertInFile(file: 'tasks/tasks_view_model.dart', code: _tasks, at: <String>['TasksProvider']);
+    expect(result.diagnostics.single.correctionMessage, 'Rename the file to tasks_provider.dart.');
   }
 
-  Future<void> test_providerFile() =>
-      assertInFile(file: 'tasks/tasks_provider.dart', code: _tasks);
+  Future<void> test_providerFile() => assertInFile(file: 'tasks/tasks_provider.dart', code: _tasks);
 
-  Future<void> test_otherClasses() => assertInFile(
-    file: 'tasks/task_tile.dart',
-    code: 'final class TaskTile {}\n',
-  );
+  Future<void> test_otherClasses() => assertInFile(file: 'tasks/task_tile.dart', code: 'final class TaskTile {}\n');
   Future<void> test_acronymAndPrivateNames() async {
     const code = '''
 import 'package:fiber_app/fiber_app.dart';
@@ -100,13 +89,10 @@ _CacheViewModel cache() => _CacheViewModel();
       code: code,
       at: <String>['^HTTPClientProvider^ extends', '^_CacheViewModel^ extends'],
     );
-    expect(
-      result.diagnostics.map((diagnostic) => diagnostic.correctionMessage),
-      <String>[
-        'Rename the file to http_client_provider.dart.',
-        'Rename the file to cache_provider.dart.',
-      ],
-    );
+    expect(result.diagnostics.map((diagnostic) => diagnostic.correctionMessage), <String>[
+      'Rename the file to http_client_provider.dart.',
+      'Rename the file to cache_provider.dart.',
+    ]);
   }
 
   Future<void> test_generatedOrAbstract() async {

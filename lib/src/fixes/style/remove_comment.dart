@@ -38,18 +38,13 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 /// ends a line of code.
 final class RemoveComment extends ResolvedCorrectionProducer {
   /// The fix kind.
-  static const kind = FixKind(
-    'fiber.fix.removeComment',
-    DartFixKindPriority.standard,
-    'Remove the comment',
-  );
+  static const kind = FixKind('fiber.fix.removeComment', DartFixKindPriority.standard, 'Remove the comment');
 
   /// The fix for the diagnostic of [context].
   RemoveComment({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.automatically;
+  CorrectionApplicability get applicability => CorrectionApplicability.automatically;
 
   @override
   FixKind get fixKind => kind;
@@ -62,11 +57,7 @@ final class RemoveComment extends ResolvedCorrectionProducer {
     final offset = diagnosticOffset ?? selectionOffset;
     final length = diagnosticLength ?? selectionLength;
     if (length == 0) return;
-    final range = _rangeOf(
-      content: unitResult.content,
-      start: offset,
-      end: offset + length,
-    );
+    final range = _rangeOf(content: unitResult.content, start: offset, end: offset + length);
     await builder.addDartFileEdit(file, (builder) {
       builder.addDeletion(range);
     });
@@ -76,11 +67,7 @@ final class RemoveComment extends ResolvedCorrectionProducer {
   /// its lines when it stands alone on them, else the comment with the
   /// spaces before it, or after it when none is before, so that the code
   /// around keeps one space at most.
-  static SourceRange _rangeOf({
-    required String content,
-    required int start,
-    required int end,
-  }) {
+  static SourceRange _rangeOf({required String content, required int start, required int end}) {
     final lineStart = start == 0 ? 0 : content.lastIndexOf('\n', start - 1) + 1;
     final newline = content.indexOf('\n', end);
     final lineEnd = newline == -1 ? content.length : newline;

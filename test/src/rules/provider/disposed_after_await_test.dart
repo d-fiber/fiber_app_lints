@@ -80,11 +80,7 @@ $members
     notifyListeners();
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.tasks = tasks'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['state.tasks = tasks']);
   }
 
   Future<void> test_notifyAfterAnAwait() {
@@ -94,11 +90,7 @@ $members
     notifyListeners();
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['notifyListeners()'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['notifyListeners()']);
   }
 
   Future<void> test_everyKindOfWrite() {
@@ -125,12 +117,7 @@ $members
     return assertInFile(
       file: _file,
       code: code,
-      at: <String>[
-        "state.tasks.add('a')",
-        'state.count++',
-        '..count = 0',
-        'state.tasks = await _load()',
-      ],
+      at: <String>["state.tasks.add('a')", 'state.count++', '..count = 0', 'state.tasks = await _load()'],
     );
   }
 
@@ -145,11 +132,7 @@ $members
     notifyListeners();
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.count = 1', 'state.count = 2'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['state.count = 1', 'state.count = 2']);
   }
 
   Future<void> test_checked() => assertInFile(
@@ -242,11 +225,7 @@ $members
     state.count = 3;
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.count = 1', 'state.count = 2', 'state.count = 3'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['state.count = 1', 'state.count = 2', 'state.count = 3']);
   }
 
   Future<void> test_closures() {
@@ -271,11 +250,7 @@ $members
 
   void _later(void Function() run) {}
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.count = 2'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['state.count = 2']);
   }
 
   Future<void> test_awaitFor() {
@@ -301,11 +276,7 @@ $members
     state.count = 1;
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.tasks.add(task)', 'state.count = 1'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['state.tasks.add(task)', 'state.count = 1']);
   }
 
   Future<void> test_awaitThatDoesNotComeBefore() => assertInFile(
@@ -343,11 +314,7 @@ $members
     }
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.count = state.count + 1'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['state.count = state.count + 1']);
   }
 
   Future<void> test_notAProvider() => assertInFile(
@@ -378,15 +345,10 @@ final class TasksCache {
     }
   }
 ''');
-    await assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.tasks = tasks'],
-    );
+    await assertInFile(file: _file, code: code, at: <String>['state.tasks = tasks']);
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: AddDisposedGuard.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: AddDisposedGuard.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -409,15 +371,10 @@ final class TasksCache {
     }
   }
 ''');
-    await assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.tasks.add(task)'],
-    );
+    await assertInFile(file: _file, code: code, at: <String>['state.tasks.add(task)']);
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: AddDisposedGuard.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: AddDisposedGuard.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -437,15 +394,10 @@ final class TasksCache {
     state.tasks = await _load();
   }
 ''');
-    await assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.tasks = await _load()'],
-    );
+    await assertInFile(file: _file, code: code, at: <String>['state.tasks = await _load()']);
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: AddDisposedGuard.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: AddDisposedGuard.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);
@@ -460,15 +412,10 @@ final class TasksCache {
     return state.count;
   }
 ''');
-    await assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.count = 1'],
-    );
+    await assertInFile(file: _file, code: code, at: <String>['state.count = 1']);
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: AddDisposedGuard.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: AddDisposedGuard.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);
@@ -498,10 +445,7 @@ final class TasksCache {
     notifyListeners();
   }
 '''),
-    at: <String>[
-      '^_show(tasks)^;\n  }\n\n  Future<void> reload',
-      'super.notifyListeners()',
-    ],
+    at: <String>['^_show(tasks)^;\n  }\n\n  Future<void> reload', 'super.notifyListeners()'],
   );
 
   Future<void> test_checkAfterAnAwaitOfTheCondition() => assertInFile(
@@ -544,15 +488,10 @@ final class TasksCache {
     state.tasks = tasks;
   }
 ''');
-    await assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.tasks = tasks'],
-    );
+    await assertInFile(file: _file, code: code, at: <String>['state.tasks = tasks']);
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: AddDisposedGuard.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: AddDisposedGuard.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -673,15 +612,10 @@ final class TasksCache {
     });
   }
 ''')}''';
-    await assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.tasks = sorted'],
-    );
+    await assertInFile(file: _file, code: code, at: <String>['state.tasks = sorted']);
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: AddDisposedGuard.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: AddDisposedGuard.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -703,15 +637,10 @@ final class TasksCache {
     _load().then((tasks) => state.count = tasks.length);
   }
 ''')}''';
-    await assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['state.count = tasks.length'],
-    );
+    await assertInFile(file: _file, code: code, at: <String>['state.count = tasks.length']);
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: AddDisposedGuard.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: AddDisposedGuard.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);

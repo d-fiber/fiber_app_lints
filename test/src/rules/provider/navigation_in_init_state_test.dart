@@ -95,9 +95,7 @@ void keep() {
     return assertInFile(
       file: _file,
       code: code,
-      at: <String>[
-        "^showDialog<void>(context: context, builder: (_) => const Text('Hi'))^",
-      ],
+      at: <String>["^showDialog<void>(context: context, builder: (_) => const Text('Hi'))^"],
     );
   }
 
@@ -113,9 +111,7 @@ void keep() {
     return assertInFile(
       file: _file,
       code: code,
-      at: <String>[
-        "^showModalBottomSheet<void>(context: context, builder: (_) => const Text('Hi'))^",
-      ],
+      at: <String>["^showModalBottomSheet<void>(context: context, builder: (_) => const Text('Hi'))^"],
     );
   }
 
@@ -141,11 +137,7 @@ void keep() {
     unawaited(context.navigator.settings());
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['^context.navigator.settings()^'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['^context.navigator.settings()^']);
   }
 
   Future<void> test_aSnackBar() {
@@ -158,9 +150,7 @@ void keep() {
     return assertInFile(
       file: _file,
       code: code,
-      at: <String>[
-        "^ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Hi')))^",
-      ],
+      at: <String>["^ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Hi')))^"],
     );
   }
 
@@ -225,8 +215,7 @@ final class TasksHelper {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToReady.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -257,8 +246,7 @@ final class TasksHelper {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToReady.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -299,8 +287,7 @@ final class TasksHelper {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToReady.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -332,8 +319,7 @@ final class TasksHelper {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToReady.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -364,8 +350,7 @@ final class TasksHelper {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToReady.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);
@@ -390,8 +375,7 @@ final class TasksHelper {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToReady.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);
@@ -412,8 +396,7 @@ final class TasksHelper {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToReady.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);
@@ -430,11 +413,7 @@ final class TasksHelper {
     }
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['^Navigator.of(context).pop()^'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['^Navigator.of(context).pop()^']);
   }
 
   Future<void> test_anAwaitInABranchStillRunsDuringTheBuild() {
@@ -447,11 +426,7 @@ final class TasksHelper {
     Navigator.pop(context);
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['^Navigator.pop(context)^'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['^Navigator.pop(context)^']);
   }
 
   Future<void> test_aHelperThatNavigates() {
@@ -468,11 +443,7 @@ final class TasksHelper {
 
   void _loop(BuildContext context) => _loop(context);
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['^_open(context)^;\n    _loop'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['^_open(context)^;\n    _loop']);
   }
 
   Future<void> test_aCascadeOnce() {
@@ -484,11 +455,7 @@ final class TasksHelper {
       ..pop();
   }
 ''');
-    return assertInFile(
-      file: _file,
-      code: code,
-      at: <String>['^Navigator.of(context)\n      ..pop()\n      ..pop()^'],
-    );
+    return assertInFile(file: _file, code: code, at: <String>['^Navigator.of(context)\n      ..pop()\n      ..pop()^']);
   }
 
   Future<void> test_aMixinOfAProvider() => assertInFile(
@@ -515,14 +482,11 @@ void keep()'''),
     await showDialog<void>(context: context, builder: (_) => const Text('Hi'));
   }
 '''),
-      at: <String>[
-        "^showDialog<void>(context: context, builder: (_) => const Text('Hi'))^",
-      ],
+      at: <String>["^showDialog<void>(context: context, builder: (_) => const Text('Hi'))^"],
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToReady.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -551,14 +515,11 @@ void keep()'''),
     notifyListeners();
   }
 '''),
-      at: <String>[
-        "^showDialog<void>(context: context, builder: (_) => const Text('Hi'))^",
-      ],
+      at: <String>["^showDialog<void>(context: context, builder: (_) => const Text('Hi'))^"],
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToReady.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);
@@ -585,8 +546,7 @@ void keep()'''),
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToReady.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -627,8 +587,7 @@ void keep()'''),
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveToReady.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);

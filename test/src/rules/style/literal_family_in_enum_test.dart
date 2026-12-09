@@ -67,10 +67,7 @@ const List<AnalytikaId> ids = <AnalytikaId>[
     return assertInFile(
       file: 'tasks/add_task/add_task_view.dart',
       code: code,
-      at: <String>[
-        "^AnalytikaId('save_task')^,",
-        "^AnalytikaId('save_task2')^,",
-      ],
+      at: <String>["^AnalytikaId('save_task')^,", "^AnalytikaId('save_task2')^,"],
     );
   }
 
@@ -154,11 +151,7 @@ final class Step {
 
 const List<Step> steps = <Step>[Step(-1), Step(1)];
 ''';
-    return assertInFile(
-      file: 'tasks/add_task/add_task_view.dart',
-      code: code,
-      at: <String>['^Step(-1)^', '^Step(1)^'],
-    );
+    return assertInFile(file: 'tasks/add_task/add_task_view.dart', code: code, at: <String>['^Step(-1)^', '^Step(1)^']);
   }
 
   Future<void> test_namedArgumentsAndNamedConstructors() {

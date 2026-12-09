@@ -69,11 +69,7 @@ sealed class AssetContainer extends AssetMember {
 
   /// Creates the container [name], reached through [chain] and written as
   /// the class [className].
-  const AssetContainer({
-    required super.name,
-    required super.chain,
-    required this.className,
-  });
+  const AssetContainer({required super.name, required super.chain, required this.className});
 
   /// The members of its class, in the order the generated file lists them.
   List<AssetMember> get members;
@@ -135,12 +131,7 @@ final class AssetFolder extends AssetContainer {
   /// Its sub-folders, then its groups, then its font families, then its
   /// lone files.
   @override
-  List<AssetMember> get members => [
-    ...folders,
-    ...groups,
-    ...fontFamilies,
-    ...loneFiles,
-  ];
+  List<AssetMember> get members => [...folders, ...groups, ...fontFamilies, ...loneFiles];
 
   /// This folder and every folder under it, each before its sub-folders.
   Iterable<AssetFolder> get allFolders sync* {
@@ -151,18 +142,15 @@ final class AssetFolder extends AssetContainer {
   }
 
   /// Every file under this folder, at any depth, folder by folder.
-  Iterable<AssetFile> get allFiles =>
-      allFolders.expand((folder) => folder.files);
+  Iterable<AssetFile> get allFiles => allFolders.expand((folder) => folder.files);
 
   /// Every resolution variant without a main file under this folder, as
   /// [orphanVariants] tells.
-  Iterable<AssetPath> get allOrphanVariants =>
-      allFolders.expand((folder) => folder.orphanVariants);
+  Iterable<AssetPath> get allOrphanVariants => allFolders.expand((folder) => folder.orphanVariants);
 
   /// Every file under a sub-folder of a resolution variant folder under
   /// this folder, as [variantSubfolderFiles] tells.
-  Iterable<AssetPath> get allVariantSubfolderFiles =>
-      allFolders.expand((folder) => folder.variantSubfolderFiles);
+  Iterable<AssetPath> get allVariantSubfolderFiles => allFolders.expand((folder) => folder.variantSubfolderFiles);
 }
 
 /// The files of one folder that share a name and differ by their extension
@@ -179,12 +167,7 @@ final class AssetGroup extends AssetContainer {
 
   /// Creates the group [name], reached through [chain], written as the
   /// class [className] that holds [files].
-  const AssetGroup({
-    required super.name,
-    required super.chain,
-    required super.className,
-    required this.files,
-  });
+  const AssetGroup({required super.name, required super.chain, required super.className, required this.files});
 
   @override
   List<AssetMember> get members => files;
@@ -205,12 +188,7 @@ final class AssetFontFamily extends AssetMember {
 
   /// Creates the family [family], whose getter is [name], reached through
   /// [chain], made of [files].
-  const AssetFontFamily({
-    required super.name,
-    required super.chain,
-    required this.family,
-    required this.files,
-  });
+  const AssetFontFamily({required super.name, required super.chain, required this.family, required this.files});
 }
 
 /// One asset file, with the getter that gives it.

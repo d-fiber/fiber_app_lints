@@ -77,19 +77,13 @@ final class ProviderBuilderInView extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ProviderBuilderInView()
-    : super(
-        name: 'provider_builder_in_view',
-        description: 'A ProviderBuilder is used in a view only.',
-      );
+    : super(name: 'provider_builder_in_view', description: 'A ProviderBuilder is used in a view only.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     final visitor = _Visitor(rule: this, context: context);
     registry
@@ -107,12 +101,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
   _Visitor({required this.rule, required this.context});
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) =>
-      _check(
-        constructor: node.constructorName.element,
-        offset: node.constructorName.type.offset,
-        end: node.constructorName.type.end,
-      );
+  void visitInstanceCreationExpression(InstanceCreationExpression node) => _check(
+    constructor: node.constructorName.element,
+    offset: node.constructorName.type.offset,
+    end: node.constructorName.type.end,
+  );
 
   @override
   void visitConstructorReference(ConstructorReference node) => _check(
@@ -122,31 +115,20 @@ final class _Visitor extends SimpleAstVisitor<void> {
   );
 
   @override
-  void visitDotShorthandConstructorInvocation(
-    DotShorthandConstructorInvocation node,
-  ) => _check(
-    constructor: node.constructorName.element,
-    offset: node.period.offset,
-    end: node.constructorName.end,
-  );
+  void visitDotShorthandConstructorInvocation(DotShorthandConstructorInvocation node) =>
+      _check(constructor: node.constructorName.element, offset: node.period.offset, end: node.constructorName.end);
 
   /// Reports the creation, from [offset] to [end], of the class of
   /// [constructor] when it is the `ProviderBuilder` of provider:
   /// the class, and not the name written, which may be a typedef or a dot
   /// shorthand.
-  void _check({
-    required Element? constructor,
-    required int offset,
-    required int end,
-  }) {
-    if (ViewFile.isView(context.currentUnit?.file.path ?? '') ||
-        ViewFile.isView(context.definingUnit.file.path)) {
+  void _check({required Element? constructor, required int offset, required int end}) {
+    if (ViewFile.isView(context.currentUnit?.file.path ?? '') || ViewFile.isView(context.definingUnit.file.path)) {
       return;
     }
     final builder = constructor?.enclosingElement;
     if (builder?.name != 'ProviderBuilder' ||
-        !(builder?.library?.uri.toString().startsWith(providerLibraryPrefix) ??
-            false)) {
+        !(builder?.library?.uri.toString().startsWith(providerLibraryPrefix) ?? false)) {
       return;
     }
     rule.reportAtOffset(offset, end - offset);

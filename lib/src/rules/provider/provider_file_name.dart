@@ -58,10 +58,7 @@ final class ProviderFileName extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ProviderFileName()
-    : super(
-        name: 'provider_file_name',
-        description: 'The file of a provider ends with _provider.dart.',
-      );
+    : super(name: 'provider_file_name', description: 'The file of a provider ends with _provider.dart.');
 
   @override
   LintCode get diagnosticCode => code;
@@ -70,21 +67,13 @@ final class ProviderFileName extends AnalysisRule {
   /// accepts back: `http_client_provider.dart` for `HttpClientProvider`,
   /// `HTTPClientProvider`, `HttpClientViewModel` or `_HttpClient`.
   static String fileNameOf(String name) {
-    final base = name
-        .replaceFirst(RegExp('^_+'), '')
-        .replaceFirst(RegExp(r'(Provider|ViewModel)$'), '');
-    final snake = base.replaceAllMapped(
-      RegExp('(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])'),
-      (match) => '_',
-    );
+    final base = name.replaceFirst(RegExp('^_+'), '').replaceFirst(RegExp(r'(Provider|ViewModel)$'), '');
+    final snake = base.replaceAllMapped(RegExp('(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])'), (match) => '_');
     return '${snake.toLowerCase()}${ProviderFile.suffix}';
   }
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -104,10 +93,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     for (final provider in ProviderFile.providersOf(node)) {
       rule.reportAtToken(
         provider.declaration.namePart.typeName,
-        arguments: <Object>[
-          provider.name,
-          ProviderFileName.fileNameOf(provider.name),
-        ],
+        arguments: <Object>[provider.name, ProviderFileName.fileNameOf(provider.name)],
       );
     }
   }

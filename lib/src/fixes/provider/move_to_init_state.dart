@@ -62,18 +62,13 @@ import 'package:fiber_app_lints/src/fixes/provider/move_to_hook.dart';
 /// reads a parameter or a variable of the constructor.
 final class MoveToInitState extends ResolvedCorrectionProducer {
   /// The fix kind.
-  static const kind = FixKind(
-    'fiber.fix.moveToInitState',
-    DartFixKindPriority.standard,
-    'Move it to initState',
-  );
+  static const kind = FixKind('fiber.fix.moveToInitState', DartFixKindPriority.standard, 'Move it to initState');
 
   /// The fix for the diagnostic of [context].
   MoveToInitState({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   FixKind get fixKind => kind;
@@ -86,35 +81,21 @@ final class MoveToInitState extends ResolvedCorrectionProducer {
     final body = constructor.body;
     final statement = HookMove.statementOf(node: node, body: body);
     if (statement == null || body is! BlockFunctionBody) return;
-    final move = HookMove(
-      content: unitResult.content,
-      owner: owner,
-      hook: 'initState',
-      contextName: 'context',
-    );
+    final move = HookMove(content: unitResult.content, owner: owner, hook: 'initState', contextName: 'context');
     final before = body.beginToken.previous;
     final edits = move.edits(
       member: constructor,
       moved: statement,
       removesMember: false,
       removal: body.block.statements.length == 1 && before != null
-          ? HookEdit(
-              offset: before.end,
-              length: body.end - before.end,
-              text: ';',
-            )
+          ? HookEdit(offset: before.end, length: body.end - before.end, text: ';')
           : move.removeLines(statement),
-      after: owner.body.members.lastWhere(
-        (member) => member is ConstructorDeclaration,
-      ),
+      after: owner.body.members.lastWhere((member) => member is ConstructorDeclaration),
     );
     if (edits == null) return;
     await builder.addDartFileEdit(file, (builder) {
       for (final edit in edits) {
-        builder.addSimpleReplacement(
-          SourceRange(edit.offset, edit.length),
-          edit.text,
-        );
+        builder.addSimpleReplacement(SourceRange(edit.offset, edit.length), edit.text);
       }
     });
   }

@@ -55,10 +55,7 @@ final class RepeatedStringTest extends AppRuleTest {
     super.setUp();
   }
 
-  void _csv(String rows) => newFile(
-    '$testPackageLibPath/src/common/strings/strings.csv',
-    'group;id;en;fr\n$rows',
-  );
+  void _csv(String rows) => newFile('$testPackageLibPath/src/common/strings/strings.csv', 'group;id;en;fr\n$rows');
 
   Future<void> test_theSameTextsOnTwoRows() {
     _csv(
@@ -120,10 +117,7 @@ final class RepeatedStringTest extends AppRuleTest {
       'tasks;settings;Settings;Réglages\n'
       'settings;title;Settings;Réglages\n',
     );
-    return assertInFile(
-      file: 'gen/app_routes.g.dart',
-      code: "import 'strings.g.dart';\nfinal a = S.tasks.settings;\n",
-    );
+    return assertInFile(file: 'gen/app_routes.g.dart', code: "import 'strings.g.dart';\nfinal a = S.tasks.settings;\n");
   }
 
   Future<void> test_inAComment() {
@@ -131,9 +125,6 @@ final class RepeatedStringTest extends AppRuleTest {
       'tasks;settings;Settings;Réglages\n'
       'settings;title;Settings;Réglages\n',
     );
-    return assertInFile(
-      file: 'src/features/tasks/tasks_view.dart',
-      code: '// S.tasks.settings\nfinal a = 1;\n',
-    );
+    return assertInFile(file: 'src/features/tasks/tasks_view.dart', code: '// S.tasks.settings\nfinal a = 1;\n');
   }
 }

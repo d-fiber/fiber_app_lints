@@ -109,10 +109,7 @@ const int _pageSize = 20;
 
   Future<void> test_aPartOfTheView() {
     // Arrange
-    newFile(
-      '$testPackageLibPath/$_view',
-      source("part 'settings_tabs.dart';\n\n$_settingsView"),
-    );
+    newFile('$testPackageLibPath/$_view', source("part 'settings_tabs.dart';\n\n$_settingsView"));
 
     // Assert
     return assertInFile(
@@ -133,10 +130,8 @@ const _Tab _first = _Tab.general;
     code: 'enum _Tab { general }\n\nconst _Tab _first = _Tab.general;\n',
   );
 
-  Future<void> test_aFileOutsideTheScreens() => assertInFile(
-    file: 'src/common/spacing.dart',
-    code: 'enum Spacing { small }\n\nconst double gap = 8;\n',
-  );
+  Future<void> test_aFileOutsideTheScreens() =>
+      assertInFile(file: 'src/common/spacing.dart', code: 'enum Spacing { small }\n\nconst double gap = 8;\n');
 
   Future<void> test_aTest() async {
     // Arrange
@@ -167,8 +162,7 @@ const int _first = 1, _second = 2;
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveConstantsToTop.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveConstantsToTop.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -200,8 +194,7 @@ const int _pageSize = 20;
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveConstantsToTop.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveConstantsToTop.new, provider: resourceProvider);
 
     // Assert
     expect(
@@ -231,8 +224,7 @@ const int _pageSize = 20;
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveConstantsToTop.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveConstantsToTop.new, provider: resourceProvider);
 
     // Assert
     expect(files[result.path], '''
@@ -258,8 +250,7 @@ const int _pageSize = 20;
 '''),
       at: <String>['const double ^_gap^ =', 'const int ^_pageSize^ ='],
     );
-    final files = await EditorFix(result)
-        .apply(factory: MoveConstantsToTop.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveConstantsToTop.new, provider: resourceProvider);
 
     // Assert
     await assertInFile(file: _view, code: files[result.path]!);

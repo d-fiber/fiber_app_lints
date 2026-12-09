@@ -60,12 +60,7 @@ void main() {
 
   test('a scope, ProviderOpacity or an unknown class is not a consumer', () {
     // Arrange
-    const notConsumers = [
-      ProviderClass.provider,
-      ProviderClass.providerMulti3,
-      ProviderClass.providerOpacity,
-      null,
-    ];
+    const notConsumers = [ProviderClass.provider, ProviderClass.providerMulti3, ProviderClass.providerOpacity, null];
 
     // Act
     final kinds = [for (final widget in notConsumers) ConsumerKind.of(widget)];

@@ -76,20 +76,13 @@ final class UnusedRoute extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  UnusedRoute()
-    : super(
-        name: 'unused_route',
-        description: 'Every view is opened by a file of lib/.',
-      );
+  UnusedRoute() : super(name: 'unused_route', description: 'Every view is opened by a file of lib/.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
   }
@@ -101,9 +94,7 @@ final class UnusedRoute extends AnalysisRule {
   /// folder.
   static List<String> routeOf({required String path, required String name}) {
     final folders = p.posix
-        .split(
-          p.posix.dirname(p.posix.relative(path, from: FeatureFolder.features)),
-        )
+        .split(p.posix.dirname(p.posix.relative(path, from: FeatureFolder.features)))
         .where((folder) => folder != '.')
         .map(_camelCase)
         .toList();
@@ -115,8 +106,7 @@ final class UnusedRoute extends AnalysisRule {
     final words = folder.split('_').where((word) => word.isNotEmpty).toList();
     return <String>[
       if (words.isNotEmpty) words.first,
-      for (final word in words.skip(1))
-        '${word[0].toUpperCase()}${word.substring(1)}',
+      for (final word in words.skip(1)) '${word[0].toUpperCase()}${word.substring(1)}',
     ].join();
   }
 }
@@ -140,9 +130,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
         name.lexeme != ViewFile.viewNameOf(file.path)) {
       return;
     }
-    final annotation = node.metadata
-        .where(NavigatorViewAnnotation.isNavigatorView)
-        .firstOrNull;
+    final annotation = node.metadata.where(NavigatorViewAnnotation.isNavigatorView).firstOrNull;
     final arguments = annotation?.arguments?.arguments;
     if (arguments == null || _isInitial(arguments)) return;
     final routeName = _nameIn(arguments);
@@ -165,10 +153,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       if (code == null || !code.contains(route.last)) continue;
       if (opened.hasMatch(_tokensOf(code))) return;
     }
-    rule.reportAtToken(
-      name,
-      arguments: <Object>[name.lexeme, 'context.navigator.${route.join('.')}'],
-    );
+    rule.reportAtToken(name, arguments: <Object>[name.lexeme, 'context.navigator.${route.join('.')}']);
   }
 
   /// Whether [arguments] hold `initial: true`.
@@ -197,11 +182,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   static String _tokensOf(String code) {
     final unit = parseString(content: code, throwIfDiagnostics: false).unit;
     final lexemes = <String>[];
-    for (
-      var token = unit.beginToken;
-      !token.isEof;
-      token = token.next ?? unit.endToken
-    ) {
+    for (var token = unit.beginToken; !token.isEof; token = token.next ?? unit.endToken) {
       lexemes.add(token.type == TokenType.STRING ? "''" : token.lexeme);
     }
     return lexemes.join(' ');

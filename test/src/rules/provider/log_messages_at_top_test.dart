@@ -79,8 +79,7 @@ final class LogMessagesAtTopTest extends AppRuleTest {
     super.setUp();
   }
 
-  Future<void> test_aboveTheState() =>
-      assertInFile(file: _file, code: '$_import\n$_logs\n$_state\n$_provider');
+  Future<void> test_aboveTheState() => assertInFile(file: _file, code: '$_import\n$_logs\n$_state\n$_provider');
 
   Future<void> test_belowATypeItUses() => assertInFile(
     file: _file,
@@ -99,10 +98,7 @@ final class LogMessagesAtTopTest extends AppRuleTest {
 
     // Assert
     final diagnostic = result.diagnostics.single;
-    expect(
-      diagnostic.message,
-      "'SettingsLogs' is declared below 'SettingsState'.",
-    );
+    expect(diagnostic.message, "'SettingsLogs' is declared below 'SettingsState'.");
     expect(
       diagnostic.correctionMessage,
       'Declare one group of log messages per provider, above its state: '
@@ -119,10 +115,7 @@ final class LogMessagesAtTopTest extends AppRuleTest {
     );
 
     // Assert
-    expect(
-      result.diagnostics.single.message,
-      "'SettingsLogs' is declared below 'SettingsState'.",
-    );
+    expect(result.diagnostics.single.message, "'SettingsLogs' is declared below 'SettingsState'.");
   }
 
   Future<void> test_belowAProviderWithoutItsState() async {
@@ -139,10 +132,7 @@ final class LogMessagesAtTopTest extends AppRuleTest {
     );
 
     // Assert
-    expect(
-      result.diagnostics.single.message,
-      "'SettingsLogs' is declared below 'SettingsProvider'.",
-    );
+    expect(result.diagnostics.single.message, "'SettingsLogs' is declared below 'SettingsProvider'.");
   }
 
   Future<void> test_aSecondGroup() async {
@@ -167,10 +157,8 @@ final class LogMessagesAtTopTest extends AppRuleTest {
     );
   }
 
-  Future<void> test_aFileWithoutProvider() => assertInFile(
-    file: 'src/features/settings/settings_view.dart',
-    code: '$_import\n$_state\n$_logs',
-  );
+  Future<void> test_aFileWithoutProvider() =>
+      assertInFile(file: 'src/features/settings/settings_view.dart', code: '$_import\n$_state\n$_logs');
 
   Future<void> test_aGeneratedFile() => assertInFile(
     file: 'src/features/settings/settings_provider.g.dart',
@@ -182,30 +170,22 @@ final class LogMessagesAtTopTest extends AppRuleTest {
     dependOnFiberApp(false);
 
     // Assert
-    return assertInFile(
-      file: _file,
-      code: '$_import\n$_state\n$_logs\n$_provider',
-    );
+    return assertInFile(file: _file, code: '$_import\n$_state\n$_logs\n$_provider');
   }
 
   Future<void> test_fixMovesAboveTheState() async {
     // Arrange
     await assertInFile(
       file: _file,
-      code:
-          '$_import\n$_state\n$_provider\n/// The logs of the settings.\n$_logs',
+      code: '$_import\n$_state\n$_provider\n/// The logs of the settings.\n$_logs',
       at: <String>['abstract final class ^SettingsLogs^'],
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveLogMessagesToTop.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveLogMessagesToTop.new, provider: resourceProvider);
 
     // Assert
-    expect(
-      files[result.path],
-      '$_import\n/// The logs of the settings.\n$_logs\n$_state\n$_provider',
-    );
+    expect(files[result.path], '$_import\n/// The logs of the settings.\n$_logs\n$_state\n$_provider');
   }
 
   Future<void> test_fixLeavesASecondGroup() async {
@@ -221,8 +201,7 @@ final class LogMessagesAtTopTest extends AppRuleTest {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MoveLogMessagesToTop.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveLogMessagesToTop.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);
@@ -235,8 +214,7 @@ final class LogMessagesAtTopTest extends AppRuleTest {
       code: '$_import\n$_state\n$_logs\n$_provider',
       at: <String>['abstract final class ^SettingsLogs^'],
     );
-    final files = await EditorFix(result)
-        .apply(factory: MoveLogMessagesToTop.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MoveLogMessagesToTop.new, provider: resourceProvider);
 
     // Assert
     await assertInFile(file: _file, code: files[result.path]!);

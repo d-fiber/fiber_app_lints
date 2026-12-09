@@ -68,19 +68,13 @@ final class NavigationInWidget extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   NavigationInWidget()
-    : super(
-        name: 'navigation_in_widget',
-        description: 'A widget of widgets/ navigates through a callback.',
-      );
+    : super(name: 'navigation_in_widget', description: 'A widget of widgets/ navigates through a callback.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addSimpleIdentifier(this, _Visitor(rule: this, context: context));
   }
@@ -97,8 +91,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// or `navigator` alone in an extension of `BuildContext`.
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
-    if (node.name != 'navigator' ||
-        !ViewFile.isWidget(context.currentUnit?.file.path ?? '')) {
+    if (node.name != 'navigator' || !ViewFile.isWidget(context.currentUnit?.file.path ?? '')) {
       return;
     }
     final library = node.element?.library?.uri.path ?? '';
@@ -106,8 +99,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final parent = node.parent;
     if (parent is PrefixedIdentifier && identical(parent.identifier, node)) {
       rule.reportAtNode(parent);
-    } else if (parent is PropertyAccess &&
-        identical(parent.propertyName, node)) {
+    } else if (parent is PropertyAccess && identical(parent.propertyName, node)) {
       rule.reportAtNode(parent);
     } else {
       rule.reportAtNode(node);

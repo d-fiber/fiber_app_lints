@@ -78,10 +78,7 @@ final class UseTypedNavigation extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     final visitor = _Visitor(rule: this, context: context);
     registry
@@ -102,18 +99,15 @@ final class _Visitor extends SimpleAstVisitor<void> {
   _Visitor({required this.rule, required this.context});
 
   @override
-  void visitMethodInvocation(MethodInvocation node) =>
-      _check(node: node, method: node.methodName);
+  void visitMethodInvocation(MethodInvocation node) => _check(node: node, method: node.methodName);
 
   /// A tear-off such as `onPressed: Navigator.pop`.
   @override
-  void visitPrefixedIdentifier(PrefixedIdentifier node) =>
-      _check(node: node, method: node.identifier);
+  void visitPrefixedIdentifier(PrefixedIdentifier node) => _check(node: node, method: node.identifier);
 
   /// A tear-off such as `onPressed: Navigator.of(context).pop`.
   @override
-  void visitPropertyAccess(PropertyAccess node) =>
-      _check(node: node, method: node.propertyName);
+  void visitPropertyAccess(PropertyAccess node) => _check(node: node, method: node.propertyName);
 
   void _check({required AstNode node, required SimpleIdentifier method}) {
     final element = method.element;
@@ -125,10 +119,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final owner = element.enclosingElement;
     if (owner == null ||
         !(FlutterElement.isFlutterClass(element: owner, name: 'Navigator') ||
-            FlutterElement.isFlutterClass(
-              element: owner,
-              name: 'NavigatorState',
-            ))) {
+            FlutterElement.isFlutterClass(element: owner, name: 'NavigatorState'))) {
       return;
     }
     rule.reportAtNode(node, arguments: <Object>[method.name]);

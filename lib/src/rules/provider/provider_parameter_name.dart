@@ -75,19 +75,13 @@ final class ProviderParameterName extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ProviderParameterName()
-    : super(
-        name: 'provider_parameter_name',
-        description: "A parameter that holds a provider is named 'provider'.",
-      );
+    : super(name: 'provider_parameter_name', description: "A parameter that holds a provider is named 'provider'.");
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addFormalParameterList(this, _Visitor(rule: this));
   }
@@ -108,9 +102,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (providers.length != 1) return;
     final parameter = providers.single;
     final name = parameter.name;
-    if (name == null ||
-        name.lexeme == ProviderParameterName.expected ||
-        name.lexeme == '_') {
+    if (name == null || name.lexeme == ProviderParameterName.expected || name.lexeme == '_') {
       return;
     }
     rule.reportAtToken(name, arguments: <Object>[name.lexeme]);

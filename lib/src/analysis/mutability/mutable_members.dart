@@ -50,10 +50,7 @@ Set<String> mutableMembers(InterfaceType type) {
       if (name == null || getter.isStatic || getter.isPrivate) continue;
       final variable = getter.variable;
       final valueType = getter.returnType;
-      final isUnchangingField =
-          variable.isOriginDeclaration &&
-          variable.isFinal &&
-          !isVersioned(valueType);
+      final isUnchangingField = variable.isOriginDeclaration && variable.isFinal && !isVersioned(valueType);
       if (isUnchangingField || isListenableType(valueType)) continue;
       names.add(name);
     }

@@ -92,10 +92,7 @@ final class StaleProviderRead extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addInstanceCreationExpression(this, _Visitor(this));
   }
 }
@@ -111,9 +108,7 @@ final class _Aliases extends RecursiveAstVisitor<void> {
   void visitVariableDeclaration(VariableDeclaration node) {
     final value = node.initializer?.unParenthesized;
     final element = node.declaredFragment?.element;
-    if (value is SimpleIdentifier &&
-        notifiers.contains(value.element) &&
-        element != null) {
+    if (value is SimpleIdentifier && notifiers.contains(value.element) && element != null) {
       notifiers.add(element);
     }
     super.visitVariableDeclaration(node);
@@ -133,22 +128,15 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final builder = namedArgumentValue(node: node, name: 'builder');
     if (builder is! FunctionExpression) return;
     final notifiers = <Element>{
-      for (var index = 1; index <= scope.scopeNotifierCount; index++)
-        ?closureParameter(closure: builder, index: index),
+      for (var index = 1; index <= scope.scopeNotifierCount; index++) ?closureParameter(closure: builder, index: index),
     };
     if (notifiers.isEmpty) return;
     builder.body.accept(_Aliases(notifiers));
 
-    final scan = scanReads(
-      body: builder.body,
-      isNotifier: (identifier) => notifiers.contains(identifier.element),
-    );
+    final scan = scanReads(body: builder.body, isNotifier: (identifier) => notifiers.contains(identifier.element));
     for (final path in scan.paths) {
       if (path.isStableValue) continue;
-      rule.reportAtNode(
-        path.node,
-        arguments: [path.node.toSource(), scope.className],
-      );
+      rule.reportAtNode(path.node, arguments: [path.node.toSource(), scope.className]);
     }
     for (final call in scan.calls) {
       rule.reportAtNode(call, arguments: [call.toSource(), scope.className]);

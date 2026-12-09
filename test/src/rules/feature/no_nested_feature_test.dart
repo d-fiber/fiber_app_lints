@@ -50,23 +50,14 @@ final class NoNestedFeatureTest extends AppRuleTest {
 
   void _feature(String folder) {
     final base = folder.split('/').last;
-    newFile(
-      '$testPackageLibPath/$folder/${base}_view.dart',
-      'final class V {}\n',
-    );
-    newFile(
-      '$testPackageLibPath/$folder/${base}_provider.dart',
-      'final class P {}\n',
-    );
+    newFile('$testPackageLibPath/$folder/${base}_view.dart', 'final class V {}\n');
+    newFile('$testPackageLibPath/$folder/${base}_provider.dart', 'final class P {}\n');
   }
 
   Future<void> test_theOuterFeature() {
     // Arrange
     _feature('$_features/example/subdir');
-    newFile(
-      '$testPackageLibPath/$_features/example/example_provider.dart',
-      'final class ExampleProvider {}\n',
-    );
+    newFile('$testPackageLibPath/$_features/example/example_provider.dart', 'final class ExampleProvider {}\n');
 
     // Assert
     return assertInFile(
@@ -79,10 +70,7 @@ final class NoNestedFeatureTest extends AppRuleTest {
   Future<void> test_theInnerFeature() {
     // Arrange
     _feature('$_features/example');
-    newFile(
-      '$testPackageLibPath/$_features/example/subdir/subdir_provider.dart',
-      'final class SubdirProvider {}\n',
-    );
+    newFile('$testPackageLibPath/$_features/example/subdir/subdir_provider.dart', 'final class SubdirProvider {}\n');
 
     // Assert
     return assertInFile(
@@ -111,30 +99,18 @@ final class SubdirProvider {}
   Future<void> test_featuresSideBySide() {
     // Arrange
     _feature('$_features/example/subdir2');
-    newFile(
-      '$testPackageLibPath/$_features/example/subdir/subdir_provider.dart',
-      'final class SubdirProvider {}\n',
-    );
+    newFile('$testPackageLibPath/$_features/example/subdir/subdir_provider.dart', 'final class SubdirProvider {}\n');
 
     // Assert
-    return assertInFile(
-      file: '$_features/example/subdir/subdir_view.dart',
-      code: 'final class SubdirView {}\n',
-    );
+    return assertInFile(file: '$_features/example/subdir/subdir_view.dart', code: 'final class SubdirView {}\n');
   }
 
   Future<void> test_aFeatureWithItsWidgets() {
     // Arrange
-    newFile(
-      '$testPackageLibPath/$_features/settings/widgets/sync_result_tile.dart',
-      'final class SyncResultTile {}\n',
-    );
+    newFile('$testPackageLibPath/$_features/settings/widgets/sync_result_tile.dart', 'final class SyncResultTile {}\n');
 
     // Assert
-    return assertInFile(
-      file: '$_features/settings/settings_view.dart',
-      code: 'final class SettingsView {}\n',
-    );
+    return assertInFile(file: '$_features/settings/settings_view.dart', code: 'final class SettingsView {}\n');
   }
 
   Future<void> test_aViewOutOfTheFeaturesAboveThem() {
@@ -142,10 +118,7 @@ final class SubdirProvider {}
     newFile('$testPackageLibPath/src/home_view.dart', 'final class V {}\n');
 
     // Assert
-    return assertInFile(
-      file: '$_features/settings/settings_view.dart',
-      code: 'final class SettingsView {}\n',
-    );
+    return assertInFile(file: '$_features/settings/settings_view.dart', code: 'final class SettingsView {}\n');
   }
 
   Future<void> test_aViewAtTheRootOfLib() {
@@ -153,9 +126,6 @@ final class SubdirProvider {}
     _feature('$_features/settings');
 
     // Assert
-    return assertInFile(
-      file: 'home_view.dart',
-      code: 'final class HomeView {}\n',
-    );
+    return assertInFile(file: 'home_view.dart', code: 'final class HomeView {}\n');
   }
 }

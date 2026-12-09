@@ -81,10 +81,7 @@ final class NoNestedFeature extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -102,18 +99,13 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final file = context.currentUnit?.file;
     if (file == null || !FeatureFolder.isFeatureFile(file.path)) return;
     final features = FeatureFolder.featuresOf(file);
-    final declaration = FeatureFolder.declarationOf(
-      unit: node,
-      name: file.shortName,
-    );
+    final declaration = FeatureFolder.declarationOf(unit: node, name: file.shortName);
     if (features == null || declaration == null) return;
     final outer = FeatureFolder.ancestorsOf(
       folder: file.parent,
       features: features,
     ).where(FeatureFolder.holdsFeature).firstOrNull;
-    final inner = outer == null
-        ? FeatureFolder.nestedFeaturesOf(file.parent).firstOrNull
-        : null;
+    final inner = outer == null ? FeatureFolder.nestedFeaturesOf(file.parent).firstOrNull : null;
     final String problem;
     if (outer != null) {
       problem = 'is inside ${outer.shortName}/, which holds a feature';
@@ -122,9 +114,6 @@ final class _Visitor extends SimpleAstVisitor<void> {
     } else {
       return;
     }
-    rule.reportAtToken(
-      declaration.namePart.typeName,
-      arguments: <Object>[file.shortName, problem],
-    );
+    rule.reportAtToken(declaration.namePart.typeName, arguments: <Object>[file.shortName, problem]);
   }
 }

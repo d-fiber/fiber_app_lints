@@ -88,10 +88,7 @@ final class OneWidgetPerFile extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -132,26 +129,17 @@ final class _Visitor extends SimpleAstVisitor<void> {
       }
       for (final name in _namesOf(declaration)) {
         if (name.lexeme.startsWith('_')) continue;
-        rule.reportAtToken(
-          name,
-          arguments: <Object>[name.lexeme, p.basename(path), expected],
-        );
+        rule.reportAtToken(name, arguments: <Object>[name.lexeme, p.basename(path), expected]);
       }
     }
   }
 
   /// Whether [declaration] is the `State` of the widget named [widget],
   /// which a `StatefulWidget` cannot go without.
-  static bool _isStateOf({
-    required ClassDeclaration declaration,
-    required String widget,
-  }) =>
+  static bool _isStateOf({required ClassDeclaration declaration, required String widget}) =>
       declaration.declaredFragment?.element.allSupertypes.any(
         (type) =>
-            FlutterElement.isFlutterClass(
-              element: type.element,
-              name: 'State',
-            ) &&
+            FlutterElement.isFlutterClass(element: type.element, name: 'State') &&
             type.typeArguments.length == 1 &&
             type.typeArguments.first.element?.name == widget,
       ) ??
@@ -160,18 +148,15 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// The names [declaration] gives: one, or one per variable of a list
   /// such as `const int a = 1, b = 2;`, or none for an extension without
   /// a name.
-  static List<Token> _namesOf(CompilationUnitMember declaration) =>
-      switch (declaration) {
-        ClassDeclaration(:final namePart) => <Token>[namePart.typeName],
-        EnumDeclaration(:final namePart) => <Token>[namePart.typeName],
-        ExtensionTypeDeclaration(:final namePart) => <Token>[namePart.typeName],
-        MixinDeclaration(:final name) => <Token>[name],
-        ExtensionDeclaration(:final name) => <Token>[?name],
-        FunctionDeclaration(:final name) => <Token>[name],
-        TypeAlias(:final name) => <Token>[name],
-        TopLevelVariableDeclaration(:final variables) => <Token>[
-          for (final variable in variables.variables) variable.name,
-        ],
-        _ => <Token>[declaration.firstTokenAfterCommentAndMetadata],
-      };
+  static List<Token> _namesOf(CompilationUnitMember declaration) => switch (declaration) {
+    ClassDeclaration(:final namePart) => <Token>[namePart.typeName],
+    EnumDeclaration(:final namePart) => <Token>[namePart.typeName],
+    ExtensionTypeDeclaration(:final namePart) => <Token>[namePart.typeName],
+    MixinDeclaration(:final name) => <Token>[name],
+    ExtensionDeclaration(:final name) => <Token>[?name],
+    FunctionDeclaration(:final name) => <Token>[name],
+    TypeAlias(:final name) => <Token>[name],
+    TopLevelVariableDeclaration(:final variables) => <Token>[for (final variable in variables.variables) variable.name],
+    _ => <Token>[declaration.firstTokenAfterCommentAndMetadata],
+  };
 }

@@ -34,18 +34,10 @@ import 'package:fiber_app_lints/src/analysis/types/provider_class.dart';
 enum ConsumerKind {
   /// `ProviderBuilder(builder: (p) ...)` and
   /// `ProviderBuilder.child(builder: (p, child) ...)`.
-  providerBuilder(
-    widget: ProviderClass.providerBuilder,
-    callbackName: 'builder',
-    update: 'rebuild',
-  ),
+  providerBuilder(widget: ProviderClass.providerBuilder, callbackName: 'builder', update: 'rebuild'),
 
   /// `ProviderPaint(painter: (p, canvas, size) ...)`.
-  providerPaint(
-    widget: ProviderClass.providerPaint,
-    callbackName: 'painter',
-    update: 'repaint',
-  );
+  providerPaint(widget: ProviderClass.providerPaint, callbackName: 'painter', update: 'repaint');
 
   /// The class of the widget; diagnostics show its name.
   final ProviderClass widget;
@@ -60,11 +52,7 @@ enum ConsumerKind {
 
   /// A widget named [widget] whose [callbackName] closure reads the
   /// notifier.
-  const ConsumerKind({
-    required this.widget,
-    required this.callbackName,
-    required this.update,
-  });
+  const ConsumerKind({required this.widget, required this.callbackName, required this.update});
 
   /// [update] in the third person: `rebuilds` or `repaints`.
   String get updates => '${update}s';

@@ -48,22 +48,12 @@ final class UnusedStringTest extends AppRuleTest {
     super.setUp();
   }
 
-  void _csv(String rows) => newFile(
-    '$testPackageLibPath/src/common/strings/strings.csv',
-    'group;id;en;fr\n$rows',
-  );
+  void _csv(String rows) => newFile('$testPackageLibPath/src/common/strings/strings.csv', 'group;id;en;fr\n$rows');
 
   Future<void> test_aRowNoFileReads() {
     _csv('tasks;title;Tasks;Tâches\ntasks;remove;Remove;Supprimer\n');
-    newFile(
-      '$testPackageLibPath/src/features/tasks/tasks_view.dart',
-      'final title = S.tasks.title;\n',
-    );
-    return assertInFile(
-      file: 'main.dart',
-      code: _main,
-      at: <String>['^final class App {}^'],
-    );
+    newFile('$testPackageLibPath/src/features/tasks/tasks_view.dart', 'final title = S.tasks.title;\n');
+    return assertInFile(file: 'main.dart', code: _main, at: <String>['^final class App {}^']);
   }
 
   Future<void> test_everyRowRead() {
@@ -77,24 +67,14 @@ final class UnusedStringTest extends AppRuleTest {
 
   Future<void> test_aGroupReadWhole() {
     _csv('tasks;title;Tasks;Tâches\ntasks;remove;Remove;Supprimer\n');
-    newFile(
-      '$testPackageLibPath/src/features/tasks/tasks_view.dart',
-      'final texts = S.tasks;\n',
-    );
+    newFile('$testPackageLibPath/src/features/tasks/tasks_view.dart', 'final texts = S.tasks;\n');
     return assertInFile(file: 'main.dart', code: _main);
   }
 
   Future<void> test_readInACommentOnly() {
     _csv('tasks;title;Tasks;Tâches\n');
-    newFile(
-      '$testPackageLibPath/src/features/tasks/tasks_view.dart',
-      '// S.tasks.title\nfinal a = 1;\n',
-    );
-    return assertInFile(
-      file: 'main.dart',
-      code: _main,
-      at: <String>['^final class App {}^'],
-    );
+    newFile('$testPackageLibPath/src/features/tasks/tasks_view.dart', '// S.tasks.title\nfinal a = 1;\n');
+    return assertInFile(file: 'main.dart', code: _main, at: <String>['^final class App {}^']);
   }
 
   Future<void> test_onlyMainIsChecked() {

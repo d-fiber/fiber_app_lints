@@ -99,9 +99,7 @@ $members
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'shared.addListener(_onChanged)'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'shared.addListener(_onChanged)')]);
   }
 
   Future<void> test_closureCannotBeRemoved() async {
@@ -119,9 +117,7 @@ $members
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'shared.addListener(() => notifyListeners())'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'shared.addListener(() => notifyListeners())')]);
   }
 
   Future<void> test_removedInDispose() async {
@@ -167,9 +163,7 @@ $members
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'shared.addListener(_onChanged)'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'shared.addListener(_onChanged)')]);
   }
 
   Future<void> test_eachNotifierUsesItsOwnDispose() async {
@@ -271,11 +265,6 @@ final class ProviderClock extends ProviderNotifier<int> {
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(
-        code.indexOf('other.addListener'),
-        'other.addListener(_onZone)'.length,
-      ),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf('other.addListener'), 'other.addListener(_onZone)'.length)]);
   }
 }

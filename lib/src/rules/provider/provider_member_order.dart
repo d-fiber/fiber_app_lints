@@ -97,10 +97,7 @@ final class ProviderMemberOrder extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this));
   }
@@ -118,18 +115,13 @@ final class ProviderMemberOrder extends AnalysisRule {
   /// Whether [method] overrides a member of a class above it, written with
   /// `@override`, through a prefix or not, or without it.
   static bool _overrides(MethodDeclaration method) {
-    if (method.metadata.any(
-      (note) => note.elementAnnotation?.isOverride ?? false,
-    )) {
+    if (method.metadata.any((note) => note.elementAnnotation?.isOverride ?? false)) {
       return true;
     }
     final element = method.declaredFragment?.element;
     final owner = element?.enclosingElement;
     final name = element == null ? null : Name.forElement(element);
-    return !method.isStatic &&
-        owner is InterfaceElement &&
-        name != null &&
-        owner.getInheritedMember(name) != null;
+    return !method.isStatic && owner is InterfaceElement && name != null && owner.getInheritedMember(name) != null;
   }
 }
 
@@ -142,12 +134,8 @@ final class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitCompilationUnit(CompilationUnit node) {
     for (final declaration in node.declarations) {
-      final element = declaration is ClassDeclaration
-          ? declaration.declaredFragment?.element
-          : null;
-      if (declaration is! ClassDeclaration ||
-          element == null ||
-          !ProviderFile.isProvider(element)) {
+      final element = declaration is ClassDeclaration ? declaration.declaredFragment?.element : null;
+      if (declaration is! ClassDeclaration || element == null || !ProviderFile.isProvider(element)) {
         continue;
       }
       _check(declaration);
@@ -162,11 +150,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       for (final member in provider.body.members) {
         final place = ProviderMemberOrder.placeOf(member);
         if (place < highest) {
-          final arguments = <Object>[
-            '',
-            ProviderMemberOrder.places[place],
-            ProviderMemberOrder.places[highest],
-          ];
+          final arguments = <Object>['', ProviderMemberOrder.places[place], ProviderMemberOrder.places[highest]];
           switch (member) {
             case MethodDeclaration():
               arguments[0] = member.name.lexeme;
@@ -184,11 +168,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
               final last = member.name ?? first;
               final named = member.name?.lexeme;
               arguments[0] = named == null ? name : '$name.$named';
-              rule.reportAtOffset(
-                first.offset,
-                last.end - first.offset,
-                arguments: arguments,
-              );
+              rule.reportAtOffset(first.offset, last.end - first.offset, arguments: arguments);
             case PrimaryConstructorBody():
               arguments[0] = name;
               rule.reportAtToken(member.beginToken, arguments: arguments);

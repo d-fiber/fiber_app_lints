@@ -42,8 +42,7 @@ final class ViewFile {
   /// even when its name ends with `_view.dart`, as
   /// `widgets/task_list_view.dart` for a `TaskListView` built on Flutter's
   /// `ListView`.
-  static bool isView(String path) =>
-      p.basename(path).endsWith(suffix) && !isWidget(path);
+  static bool isView(String path) => p.basename(path).endsWith(suffix) && !isWidget(path);
 
   /// Whether the file at [path] is in a `widgets/` folder of a feature,
   /// where the parts of a view live.
@@ -78,10 +77,7 @@ final class ViewFile {
   /// `CounterView`.
   static String fileNameOf(String name) {
     final base = name.replaceFirst(RegExp(r'View$'), '');
-    final snake = base.replaceAllMapped(
-      RegExp('(?<=[a-z0-9])([A-Z])'),
-      (match) => '_${match[1]}',
-    );
+    final snake = base.replaceAllMapped(RegExp('(?<=[a-z0-9])([A-Z])'), (match) => '_${match[1]}');
     return '${snake.toLowerCase()}$suffix';
   }
 }

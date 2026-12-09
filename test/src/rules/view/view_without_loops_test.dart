@@ -105,20 +105,13 @@ List<int> build(List<int> counts) => <int>[for (final count in counts) count];
   );
 
   Future<void> test_aPartOfAView() {
-    newFile(
-      '$testPackageLibPath/tasks/tasks_view.dart',
-      "part 'tasks_view_body.dart';\n",
-    );
+    newFile('$testPackageLibPath/tasks/tasks_view.dart', "part 'tasks_view_body.dart';\n");
     const code = '''
 part of 'tasks_view.dart';
 
 List<int> build(List<int> counts) => <int>[for (final count in counts) count];
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view_body.dart',
-      code: code,
-      at: <String>['^for^ (final count'],
-    );
+    return assertInFile(file: 'tasks/tasks_view_body.dart', code: code, at: <String>['^for^ (final count']);
   }
 
   Future<void> test_anAwaitFor() => assertInFile(

@@ -55,10 +55,7 @@ final class OneProviderPerFeatureTest extends AppRuleTest {
 
   Future<void> test_twoProvidersInOneFolder() {
     // Arrange
-    newFile(
-      '$testPackageLibPath/tasks/tasks_provider.dart',
-      _provider('Tasks'),
-    );
+    newFile('$testPackageLibPath/tasks/tasks_provider.dart', _provider('Tasks'));
 
     // Assert
     return assertInFile(
@@ -70,30 +67,20 @@ final class OneProviderPerFeatureTest extends AppRuleTest {
 
   Future<void> test_oneProviderPerFolder() {
     // Arrange
-    newFile(
-      '$testPackageLibPath/tasks/tasks/tasks_provider.dart',
-      _provider('Tasks'),
-    );
+    newFile('$testPackageLibPath/tasks/tasks/tasks_provider.dart', _provider('Tasks'));
 
     // Assert
-    return assertInFile(
-      file: 'tasks/add_task/add_task_provider.dart',
-      code: _provider('AddTask'),
-    );
+    return assertInFile(file: 'tasks/add_task/add_task_provider.dart', code: _provider('AddTask'));
   }
 
   Future<void> test_twoProvidersInOneFile() => assertInFile(
     file: 'tasks/tasks_provider.dart',
-    code:
-        '${_provider('Tasks')}\n${_provider('Filter').split('\n\n').skip(1).join('\n\n')}',
+    code: '${_provider('Tasks')}\n${_provider('Filter').split('\n\n').skip(1).join('\n\n')}',
     at: <String>['final class ^TasksProvider', 'final class ^FilterProvider'],
   );
 
   Future<void> test_aPartOfTheProvider() {
-    newFile(
-      '$testPackageLibPath/tasks/tasks_state_provider.dart',
-      "part of 'tasks_provider.dart';\n",
-    );
+    newFile('$testPackageLibPath/tasks/tasks_state_provider.dart', "part of 'tasks_provider.dart';\n");
     return assertInFile(
       file: 'tasks/tasks_provider.dart',
       code: _provider('Tasks').replaceFirst(

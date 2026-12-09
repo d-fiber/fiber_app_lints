@@ -107,10 +107,7 @@ final class TaskList extends StatelessWidget {
 '''),
   );
 
-  Future<void> test_notAWidget() => assertInFile(
-    file: 'add_task_view.dart',
-    code: 'final class AddTaskModel {}\n',
-  );
+  Future<void> test_notAWidget() => assertInFile(file: 'add_task_view.dart', code: 'final class AddTaskModel {}\n');
 
   Future<void> test_aViewOutsideAViewFileIsTold() async {
     await assertInFile(

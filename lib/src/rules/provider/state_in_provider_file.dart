@@ -61,19 +61,13 @@ final class StateInProviderFile extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   StateInProviderFile()
-    : super(
-        name: 'state_in_provider_file',
-        description: 'A state is declared in the file of its provider.',
-      );
+    : super(name: 'state_in_provider_file', description: 'A state is declared in the file of its provider.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -93,17 +87,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
     for (final provider in ProviderFile.providersOf(node)) {
       if (provider.stateIn(node) != null ||
           ProviderFile.isFramework(provider.state.element) ||
-          _isOfAnotherPackage(
-            state: provider.state.element.library.uri,
-            own: own,
-          )) {
+          _isOfAnotherPackage(state: provider.state.element.library.uri, own: own)) {
         continue;
       }
-      rule.reportAtOffset(
-        provider.stateOffset,
-        provider.stateLength,
-        arguments: <Object>[provider.stateName, file],
-      );
+      rule.reportAtOffset(provider.stateOffset, provider.stateLength, arguments: <Object>[provider.stateName, file]);
     }
   }
 
@@ -111,7 +98,5 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// than [own], the library analyzed: the app cannot move it.
   static bool _isOfAnotherPackage({required Uri state, required Uri? own}) =>
       state.scheme == 'package' &&
-      (own == null ||
-          own.scheme != 'package' ||
-          own.pathSegments.firstOrNull != state.pathSegments.firstOrNull);
+      (own == null || own.scheme != 'package' || own.pathSegments.firstOrNull != state.pathSegments.firstOrNull);
 }

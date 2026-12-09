@@ -98,8 +98,7 @@ final class UnsupportedLanguageColumn extends StringTableException {
   final UnsupportedLanguageTag cause;
 
   /// The refusal of the language [cause] names, in the header [row].
-  UnsupportedLanguageColumn({required this.row, required this.cause})
-    : super('Line ${row.line}: ${cause.message}');
+  UnsupportedLanguageColumn({required this.row, required this.cause}) : super('Line ${row.line}: ${cause.message}');
 }
 
 /// A language written twice in the header, maybe spelled differently
@@ -114,9 +113,7 @@ final class RepeatedLanguage extends StringTableException {
 
   /// The refusal of the second [name] of a language in the header [row].
   RepeatedLanguage({required this.row, required this.name})
-    : super(
-        'Line ${row.line}: the language "$name" appears twice in the first row.',
-      );
+    : super('Line ${row.line}: the language "$name" appears twice in the first row.');
 }
 
 /// A row with more filled cells than the header, which is most often a
@@ -145,8 +142,7 @@ final class MissingKeyCell extends StringTableException {
   final KeyColumn column;
 
   /// The refusal of [row], whose [column] is empty.
-  MissingKeyCell({required this.row, required this.column})
-    : super('Line ${row.line} has no ${column.name}.');
+  MissingKeyCell({required this.row, required this.column}) : super('Line ${row.line} has no ${column.name}.');
 }
 
 /// A group or an id that cannot name a Dart member, even in lowerCamelCase:

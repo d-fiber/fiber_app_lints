@@ -33,10 +33,7 @@ import 'package:analyzer/dart/element/element.dart';
 
 /// The element of the [index]th parameter of [closure], or null when it has
 /// fewer parameters.
-FormalParameterElement? closureParameter({
-  required FunctionExpression closure,
-  required int index,
-}) {
+FormalParameterElement? closureParameter({required FunctionExpression closure, required int index}) {
   final parameters = closure.parameters?.parameters;
   if (parameters == null || parameters.length <= index) return null;
   return parameters[index].declaredFragment?.element;

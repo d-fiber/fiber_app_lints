@@ -64,19 +64,13 @@ final class NoHardcodedAsset extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   NoHardcodedAsset()
-    : super(
-        name: 'no_hardcoded_asset',
-        description: 'An asset is read through the generated class Assets.',
-      );
+    : super(name: 'no_hardcoded_asset', description: 'An asset is read through the generated class Assets.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     final visitor = _Visitor(rule: this, context: context);
     registry

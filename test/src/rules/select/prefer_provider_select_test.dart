@@ -221,11 +221,7 @@ Widget f() => ProviderBuilder<ProviderInfo>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'ProviderBuilder<ProviderInfo>',
-        correctionContains: "select: (p) => p.state'",
-      ),
+      at(code: code, snippet: 'ProviderBuilder<ProviderInfo>', correctionContains: "select: (p) => p.state'"),
     ]);
   }
 
@@ -234,9 +230,7 @@ Widget f() => ProviderBuilder<ProviderInfo>(
     final code = source(r'''
 Widget f() => ProviderBuilder(builder: (ProviderCounter p) => Text(p.label));
 ''');
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'ProviderBuilder', occurrence: 0),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'ProviderBuilder', occurrence: 0)]);
 
     // Act
     final fixed = await applyFix(AddSelect.new);
@@ -388,11 +382,7 @@ Widget f() => ProviderBuilder<ProviderTwoFields>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'ProviderBuilder<ProviderTwoFields>',
-        correctionContains: "select: (p) => p.state'",
-      ),
+      at(code: code, snippet: 'ProviderBuilder<ProviderTwoFields>', correctionContains: "select: (p) => p.state'"),
     ]);
   }
 
@@ -409,11 +399,7 @@ Widget f() => ProviderBuilder<ProviderCounter>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'ProviderBuilder<ProviderCounter>',
-        correctionContains: "select: (p) => p.state.items'",
-      ),
+      at(code: code, snippet: 'ProviderBuilder<ProviderCounter>', correctionContains: "select: (p) => p.state.items'"),
     ]);
   }
 
@@ -458,15 +444,10 @@ Widget f() => ProviderBuilder<ProviderCounter>(
       builder: (p) => Text(p.state.title),
     );
 ''');
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'ProviderBuilder<ProviderCounter>'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'ProviderBuilder<ProviderCounter>')]);
 
     // Act
-    final fixed = await applyAssist(
-      producer: AddSelect.new,
-      snippet: 'Text(p.state',
-    );
+    final fixed = await applyAssist(producer: AddSelect.new, snippet: 'Text(p.state');
 
     // Assert
     expect(
@@ -493,10 +474,7 @@ Widget f() => ProviderBuilder<ProviderOneField>(
     await assertNoDiagnostics(code);
 
     // Act
-    final fixed = await applyAssist(
-      producer: AddSelect.new,
-      snippet: 'ProviderBuilder<',
-    );
+    final fixed = await applyAssist(producer: AddSelect.new, snippet: 'ProviderBuilder<');
 
     // Assert
     expect(
@@ -513,8 +491,7 @@ Widget f() => ProviderBuilder<ProviderOneField>(
     );
   }
 
-  Future<void>
-  test_assist_notOffered_withSelectOrEscapeOrOutsideBuilder() async {
+  Future<void> test_assist_notOffered_withSelectOrEscapeOrOutsideBuilder() async {
     // Arrange
     await assertNoDiagnostics(
       source(r'''
@@ -531,19 +508,9 @@ Widget h() => Text('');
     );
 
     // Act
-    final withSelect = await applyAssist(
-      producer: AddSelect.new,
-      snippet: 'ProviderBuilder<',
-    );
-    final withEscape = await applyAssist(
-      producer: AddSelect.new,
-      snippet: 'ProviderBuilder<',
-      occurrence: 1,
-    );
-    final outsideBuilder = await applyAssist(
-      producer: AddSelect.new,
-      snippet: "Text('')",
-    );
+    final withSelect = await applyAssist(producer: AddSelect.new, snippet: 'ProviderBuilder<');
+    final withEscape = await applyAssist(producer: AddSelect.new, snippet: 'ProviderBuilder<', occurrence: 1);
+    final outsideBuilder = await applyAssist(producer: AddSelect.new, snippet: "Text('')");
 
     // Assert
     expect(withSelect, isNull, reason: 'the builder already has a select');
@@ -561,16 +528,11 @@ Widget f() => ProviderBuilder<ProviderFeed>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'ProviderBuilder<ProviderFeed>',
-        correctionContains: "select: (p) => p.state.user'",
-      ),
+      at(code: code, snippet: 'ProviderBuilder<ProviderFeed>', correctionContains: "select: (p) => p.state.user'"),
     ]);
   }
 
-  Future<void>
-  test_versionedOnProvider_otherMembersMutable_selectFiltersTheirNotifications() async {
+  Future<void> test_versionedOnProvider_otherMembersMutable_selectFiltersTheirNotifications() async {
     // Arrange
     final code = feedSource('''
 final class P extends ProviderNotifier<int> {
@@ -585,11 +547,7 @@ Widget f() => ProviderBuilder<P>(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'ProviderBuilder<P>',
-        correctionContains: "select: (p) => p.name'",
-      ),
+      at(code: code, snippet: 'ProviderBuilder<P>', correctionContains: "select: (p) => p.name'"),
     ]);
   }
 }

@@ -79,18 +79,14 @@ final class LogMessagesAtTop extends AnalysisRule {
   LogMessagesAtTop()
     : super(
         name: 'log_messages_at_top',
-        description:
-            'A provider declares one group of log messages, above its state.',
+        description: 'A provider declares one group of log messages, above its state.',
       );
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -118,22 +114,14 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (LogGroups.misplacedIn(node) == first) {
       rule.reportAtToken(
         first.namePart.typeName,
-        arguments: <Object>[
-          firstName,
-          anchorName,
-          "move '$firstName' above '$anchorName'",
-        ],
+        arguments: <Object>[firstName, anchorName, "move '$firstName' above '$anchorName'"],
       );
     }
     for (final group in groups.skip(1)) {
       final name = group.namePart.typeName;
       rule.reportAtToken(
         name,
-        arguments: <Object>[
-          name.lexeme,
-          firstName,
-          "move the messages of '${name.lexeme}' into '$firstName'",
-        ],
+        arguments: <Object>[name.lexeme, firstName, "move the messages of '${name.lexeme}' into '$firstName'"],
       );
     }
   }

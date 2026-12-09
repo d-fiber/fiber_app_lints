@@ -53,24 +53,18 @@ import 'package:fiber_app_lints/src/strings/table/string_table.dart';
 /// ```dart
 /// writeStrings(table: StringTable.parse(csv), csvPath: 'assets/strings.csv');
 /// ```
-String writeStrings({
-  required StringTable table,
-  required String csvPath,
-  FormatLibrary format = FormatLibrary.none,
-}) {
+String writeStrings({required StringTable table, required String csvPath, FormatLibrary format = FormatLibrary.none}) {
   final sections = <GeneratedSection>[
     FileHeaderSection(csvPath: csvPath, format: format),
     LanguageEnumSection(languages: table.languages, format: format),
     StringsClassSection(table),
     StringsDelegateSection(languages: table.languages, format: format),
     StringsInSection(table),
-    for (final group in table.groups)
-      GroupClassSection(group: group, languages: table.languages),
+    for (final group in table.groups) GroupClassSection(group: group, languages: table.languages),
   ];
   final code = StringBuffer();
   for (final section in sections) {
     section.writeTo(code);
   }
-  return DartFormatter(languageVersion: DartFormatter.latestLanguageVersion)
-      .format(code.toString());
+  return DartFormatter(languageVersion: DartFormatter.latestLanguageVersion, pageWidth: 120).format(code.toString());
 }

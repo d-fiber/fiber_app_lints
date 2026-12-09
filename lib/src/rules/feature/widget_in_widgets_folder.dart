@@ -84,10 +84,7 @@ final class WidgetInWidgetsFolder extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
   }
@@ -110,16 +107,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
         !path.startsWith('${FeatureFolder.features}/') ||
         path.endsWith('.g.dart') ||
         ViewFile.isView(path) ||
-        !element.allSupertypes.any(
-          (type) => FlutterElement.isFlutterClass(
-            element: type.element,
-            name: 'Widget',
-          ),
-        )) {
+        !element.allSupertypes.any((type) => FlutterElement.isFlutterClass(element: type.element, name: 'Widget'))) {
       return;
     }
-    final folders = path.substring(FeatureFolder.features.length + 1).split('/')
-      ..removeLast();
+    final folders = path.substring(FeatureFolder.features.length + 1).split('/')..removeLast();
     if (folders.contains(WidgetInWidgetsFolder.folder)) return;
     final feature = folders.isEmpty ? '<feature>' : folders.join('/');
     rule.reportAtToken(

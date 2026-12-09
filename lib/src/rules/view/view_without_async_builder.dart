@@ -79,18 +79,14 @@ final class ViewWithoutAsyncBuilder extends AnalysisRule {
   ViewWithoutAsyncBuilder()
     : super(
         name: 'view_without_async_builder',
-        description:
-            'A view and its widgets have no FutureBuilder or StreamBuilder.',
+        description: 'A view and its widgets have no FutureBuilder or StreamBuilder.',
       );
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     final visitor = _Visitor(rule: this, context: context);
     registry
@@ -113,10 +109,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitConstructorReference(ConstructorReference node) {
     final created = node.staticType;
-    _check(
-      type: node.constructorName.type,
-      created: created is FunctionType ? created.returnType : null,
-    );
+    _check(type: node.constructorName.type, created: created is FunctionType ? created.returnType : null);
   }
 
   /// Reports [type] when it creates a [created] that is, or extends, a
@@ -132,14 +125,8 @@ final class _Visitor extends SimpleAstVisitor<void> {
         .map((candidate) => candidate.element)
         .where(
           (element) =>
-              FlutterElement.isFlutterClass(
-                element: element,
-                name: 'FutureBuilder',
-              ) ||
-              FlutterElement.isFlutterClass(
-                element: element,
-                name: 'StreamBuilder',
-              ),
+              FlutterElement.isFlutterClass(element: element, name: 'FutureBuilder') ||
+              FlutterElement.isFlutterClass(element: element, name: 'StreamBuilder'),
         )
         .firstOrNull;
     if (builder == null) return;

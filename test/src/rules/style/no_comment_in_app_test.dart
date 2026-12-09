@@ -32,8 +32,7 @@ import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/analysis/utilities.dart' show parseString;
 import 'package:analyzer_plugin/protocol/protocol_common.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
-import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart'
-    show ExpectedDiagnostic;
+import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart' show ExpectedDiagnostic;
 import 'package:fiber_app_lints/src/fixes/style/remove_comment.dart';
 import 'package:fiber_app_lints/src/rules/style/no_comment_in_app.dart';
 import 'package:test/test.dart';
@@ -61,10 +60,8 @@ final class NoCommentInAppTest extends AppRuleTest {
     super.setUp();
   }
 
-  Future<void> test_headerOnly() => assertInFile(
-    file: 'tasks/tasks_provider.dart',
-    code: '${_header}\nint count = 0;\n',
-  );
+  Future<void> test_headerOnly() =>
+      assertInFile(file: 'tasks/tasks_provider.dart', code: '${_header}\nint count = 0;\n');
 
   Future<void> test_comments() {
     const code =
@@ -80,11 +77,7 @@ int total = 0;
     return assertInFile(
       file: 'tasks/tasks_provider.dart',
       code: code,
-      at: <String>[
-        '^/// The count.\n/// Starts at zero.^\n',
-        '; ^// the count^',
-        '^/* old */^',
-      ],
+      at: <String>['^/// The count.\n/// Starts at zero.^\n', '; ^// the count^', '^/* old */^'],
     );
   }
 
@@ -138,10 +131,7 @@ $_header
     return <String>[
       for (final diagnostic in unit.diagnostics)
         if (diagnostic.diagnosticCode.lowerCaseName == 'no_comment_in_app')
-          code.substring(
-            diagnostic.offset,
-            diagnostic.offset + diagnostic.length,
-          ),
+          code.substring(diagnostic.offset, diagnostic.offset + diagnostic.length),
     ];
   }
 
@@ -150,27 +140,19 @@ $_header
 // A note.
 int count = 0;
 ''';
-    return assertInFile(
-      file: 'tasks/widgets/task_tile.dart',
-      code: code,
-      at: <String>['^// A note.^'],
-    );
+    return assertInFile(file: 'tasks/widgets/task_tile.dart', code: code, at: <String>['^// A note.^']);
   }
 
-  Future<void> test_generatedFile() => assertInFile(
-    file: 'gen/strings.g.dart',
-    code: '// Generated.\nint count = 0;\n',
-  );
+  Future<void> test_generatedFile() =>
+      assertInFile(file: 'gen/strings.g.dart', code: '// Generated.\nint count = 0;\n');
 
   Future<void> test_headerWithWindowsLineEnds() => assertInFile(
     file: 'tasks/tasks_provider.dart',
     code: '${_header.replaceAll('\n', '\r\n')}\r\nint count = 0;\r\n',
   );
 
-  Future<void> test_headerAfterAByteOrderMark() => assertInFile(
-    file: 'tasks/tasks_provider.dart',
-    code: '﻿$_header\nint count = 0;\n',
-  );
+  Future<void> test_headerAfterAByteOrderMark() =>
+      assertInFile(file: 'tasks/tasks_provider.dart', code: '﻿$_header\nint count = 0;\n');
 
   Future<void> test_headerThenAComment() {
     const code =
@@ -179,11 +161,7 @@ $_header
 // A note.
 int count = 0;
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_provider.dart',
-      code: code,
-      at: <String>['^// A note.^'],
-    );
+    return assertInFile(file: 'tasks/tasks_provider.dart', code: code, at: <String>['^// A note.^']);
   }
 
   Future<void> test_commentLikeTextInStrings() => assertInFile(
@@ -203,21 +181,12 @@ const String lines = '''
 int count = 0;
 String text = '${count /* count */}';
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_provider.dart',
-      code: code,
-      at: <String>['^/* count */^'],
-    );
+    return assertInFile(file: 'tasks/tasks_provider.dart', code: code, at: <String>['^/* count */^']);
   }
 
   Future<void> test_testFile() async {
-    final file = newFile(
-      '$testPackageRootPath/test/tasks_test.dart',
-      '// A note.\nvoid main() {}\n',
-    );
-    await assertDiagnosticsInFile(file.path, <ExpectedDiagnostic>[
-      lint(0, '// A note.'.length),
-    ]);
+    final file = newFile('$testPackageRootPath/test/tasks_test.dart', '// A note.\nvoid main() {}\n');
+    await assertDiagnosticsInFile(file.path, <ExpectedDiagnostic>[lint(0, '// A note.'.length)]);
   }
 
   Future<void> test_fixRemovesEveryComment() => _assertFixed(
@@ -270,29 +239,18 @@ String text = '${count}';
     fixed: 'int count = 0;\r\nint total = 0;\r\n',
   );
 
-  Future<void> test_fixAtTheEndOfTheFile() =>
-      _assertFixed(code: 'int count = 0;\n// last', fixed: 'int count = 0;\n');
+  Future<void> test_fixAtTheEndOfTheFile() => _assertFixed(code: 'int count = 0;\n// last', fixed: 'int count = 0;\n');
 
-  Future<void> test_emptyFile() =>
-      assertInFile(file: 'tasks/tasks_provider.dart', code: '');
+  Future<void> test_emptyFile() => assertInFile(file: 'tasks/tasks_provider.dart', code: '');
 
-  Future<void> test_fixOfAFileWithOnlyAComment() =>
-      _assertFixed(code: '/// Nothing yet.\n', fixed: '');
+  Future<void> test_fixOfAFileWithOnlyAComment() => _assertFixed(code: '/// Nothing yet.\n', fixed: '');
 
-  Future<void> _assertFixed({
-    required String code,
-    required String fixed,
-  }) async {
-    final path = newFile(
-      '$testPackageLibPath/tasks/tasks_provider.dart',
-      code,
-    ).path;
+  Future<void> _assertFixed({required String code, required String fixed}) async {
+    final path = newFile('$testPackageLibPath/tasks/tasks_provider.dart', code).path;
     final unit = await resolveFile(path);
     final library = await unit.session.getResolvedLibraryContaining(path);
     final edits = <SourceEdit>[];
-    for (final diagnostic in unit.diagnostics.where(
-      (diagnostic) => diagnostic.diagnosticCode == NoCommentInApp.code,
-    )) {
+    for (final diagnostic in unit.diagnostics.where((diagnostic) => diagnostic.diagnosticCode == NoCommentInApp.code)) {
       final producer = RemoveComment(
         context: CorrectionProducerContext.createResolved(
           libraryResult: library as ResolvedLibraryResult,

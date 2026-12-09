@@ -135,11 +135,7 @@ final class TaskView<T> extends StatelessWidget {
   const TaskView({required this.id, required this.value});
 }
 ''');
-    return assertInFile(
-      file: 'task/task_view.dart',
-      code: code,
-      at: <String>['required this.^value^'],
-    );
+    return assertInFile(file: 'task/task_view.dart', code: code, at: <String>['required this.^value^']);
   }
 
   Future<void> test_theMessageNamesTheType() async {
@@ -154,10 +150,7 @@ final class TaskView extends StatelessWidget {
 '''),
       at: <String>['required this.^owner^'],
     );
-    expect(
-      result.diagnostics.single.message,
-      "The view receives 'owner', of type Object.",
-    );
+    expect(result.diagnostics.single.message, "The view receives 'owner', of type Object.");
   }
 
   Future<void> test_anUnresolvedType() async {
@@ -169,14 +162,9 @@ final class TaskView extends StatelessWidget {
 }
 ''');
     newFile('$testPackageLibPath/task/task_view.dart', code);
-    final resolved = await resolveFile(
-      '$testPackageLibPath/task/task_view.dart',
-    );
+    final resolved = await resolveFile('$testPackageLibPath/task/task_view.dart');
     expect(
-      resolved.diagnostics.where(
-        (diagnostic) =>
-            diagnostic.diagnosticCode == ViewPrimitiveParameters.code,
-      ),
+      resolved.diagnostics.where((diagnostic) => diagnostic.diagnosticCode == ViewPrimitiveParameters.code),
       isEmpty,
     );
   }
@@ -198,11 +186,7 @@ final class TaskView extends StatelessWidget {
   const TaskView({required this.task});
 }
 ''';
-    return assertInFile(
-      file: 'task/task_view_widget.dart',
-      code: code,
-      at: <String>['required this.^task^'],
-    );
+    return assertInFile(file: 'task/task_view_widget.dart', code: code, at: <String>['required this.^task^']);
   }
 
   Future<void> test_aParameterOfAFactory() {
@@ -220,10 +204,6 @@ final class TasksView extends StatelessWidget {
   final String id;
 }
 ''');
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['Task ^task^)'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['Task ^task^)']);
   }
 }

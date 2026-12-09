@@ -85,10 +85,7 @@ final class ProviderServiceField extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(this));
   }
@@ -126,8 +123,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// read as in the provider itself.
   static bool _extendsProvider(ExtensionDeclaration extension) {
     final extended = extension.declaredFragment?.element.extendedType;
-    return extended is InterfaceType &&
-        ProviderFile.isProvider(extended.element);
+    return extended is InterfaceType && ProviderFile.isProvider(extended.element);
   }
 
   void _reportOutsideField(ServiceRead read) {
@@ -150,10 +146,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final declaration = field.parent!.parent! as FieldDeclaration;
     final name = field.name.lexeme;
     final isKept =
-        name.startsWith('_') &&
-        declaration.fields.isFinal &&
-        !declaration.isStatic &&
-        declaration.offset < firstCode;
+        name.startsWith('_') && declaration.fields.isFinal && !declaration.isStatic && declaration.offset < firstCode;
     if (!isKept) {
       rule.reportAtToken(
         field.name,

@@ -33,8 +33,7 @@
 /// digit, and be none of the reserved words of Dart, `await` and `yield`
 /// (no async or generator function could read such a getter), or the
 /// members of `Object`.
-bool isIdentifier(String name) =>
-    _identifier.hasMatch(name) && !_reservedWords.contains(name);
+bool isIdentifier(String name) => _identifier.hasMatch(name) && !_reservedWords.contains(name);
 
 /// A name made of letters, digits, `_` and `$`, not starting with a digit.
 final RegExp _identifier = RegExp(r'^[a-zA-Z_$][a-zA-Z0-9_$]*$');

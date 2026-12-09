@@ -66,13 +66,7 @@ final class DisplayedText {
 
   /// The words of a parameter name that make what it gives a name for the
   /// code, in lower case.
-  static const Set<String> _codeWords = <String>{
-    'key',
-    'id',
-    'tag',
-    'route',
-    'restoration',
-  };
+  static const Set<String> _codeWords = <String>{'key', 'id', 'tag', 'route', 'restoration'};
   static final RegExp _word = RegExp('[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])');
 
   const DisplayedText._();
@@ -108,8 +102,7 @@ final class DisplayedText {
   static bool _hasLetter(StringLiteral literal) => switch (literal) {
     SimpleStringLiteral(:final value) => _letter.hasMatch(value),
     StringInterpolation(:final elements) => elements.any(
-      (element) =>
-          element is InterpolationString && _letter.hasMatch(element.value),
+      (element) => element is InterpolationString && _letter.hasMatch(element.value),
     ),
     AdjacentStrings(:final strings) => strings.any(_hasLetter),
   };
@@ -133,8 +126,7 @@ final class DisplayedText {
           (parent is ConditionalExpression && parent.condition != expression) ||
           (parent is BinaryExpression &&
               (parent.operator.lexeme == '??' ||
-                  (parent.operator.lexeme == '+' &&
-                      (parent.staticType?.isDartCoreString ?? false))))) {
+                  (parent.operator.lexeme == '+' && (parent.staticType?.isDartCoreString ?? false))))) {
         expression = parent! as Expression;
       } else {
         return expression;
@@ -143,8 +135,7 @@ final class DisplayedText {
   }
 
   static bool _isTextParameter(FormalParameterElement parameter) {
-    if (!parameter.type.isDartCoreString ||
-        !parameterNames.contains(parameter.name)) {
+    if (!parameter.type.isDartCoreString || !parameterNames.contains(parameter.name)) {
       return false;
     }
     return _isOfTheInterface(parameter);
@@ -165,20 +156,14 @@ final class DisplayedText {
 
   /// Whether one of the words of the camelCase [name] is one of
   /// [_codeWords]: `heroTagOf` is `hero`, `tag`, `of`.
-  static bool _isNameForTheCode(String name) => _word
-      .allMatches(name)
-      .any((match) => _codeWords.contains(match.group(0)!.toLowerCase()));
+  static bool _isNameForTheCode(String name) =>
+      _word.allMatches(name).any((match) => _codeWords.contains(match.group(0)!.toLowerCase()));
 
   /// Whether [parameter] belongs to Flutter or to a widget.
   static bool _isOfTheInterface(FormalParameterElement parameter) {
     final owner = parameter.enclosingElement?.enclosingElement;
     return owner is InterfaceElement &&
         (FlutterElement.isFlutter(owner) ||
-            owner.allSupertypes.any(
-              (type) => FlutterElement.isFlutterClass(
-                element: type.element,
-                name: 'Widget',
-              ),
-            ));
+            owner.allSupertypes.any((type) => FlutterElement.isFlutterClass(element: type.element, name: 'Widget')));
   }
 }

@@ -73,11 +73,7 @@ $body
 ''';
 
   Future<void> _assert(String body, {List<String> at = const <String>[]}) =>
-      assertInFile(
-        file: 'tasks/tasks_provider.dart',
-        code: _provider(body),
-        at: at,
-      );
+      assertInFile(file: 'tasks/tasks_provider.dart', code: _provider(body), at: at);
 
   Future<void> test_nothingWritten() => _assert(
     '''

@@ -39,8 +39,7 @@ final class WrittenText {
   const WrittenText._();
 
   /// The text of [literal], on one line.
-  static String of(StringLiteral literal) =>
-      _of(literal).replaceAll(RegExp(r'\s+'), ' ');
+  static String of(StringLiteral literal) => _of(literal).replaceAll(RegExp(r'\s+'), ' ');
 
   static String _of(StringLiteral literal) => switch (literal) {
     SimpleStringLiteral(:final value) => value,

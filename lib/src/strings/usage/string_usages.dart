@@ -82,19 +82,13 @@ final class StringUsages {
   /// Adds the Dart files of [folders] (`lib`, `test`) of the package at
   /// [project], the generated file [generated] aside, since it names every
   /// string. A folder that does not exist is skipped.
-  Future<void> addFolders({
-    required String project,
-    required List<String> folders,
-    required String generated,
-  }) async {
+  Future<void> addFolders({required String project, required List<String> folders, required String generated}) async {
     final skipped = p.normalize(p.join(project, generated));
     for (final folder in folders) {
       final directory = Directory(p.join(project, folder));
       if (!directory.existsSync()) continue;
       await for (final entity in directory.list(recursive: true)) {
-        if (entity is File &&
-            entity.path.endsWith('.dart') &&
-            p.normalize(entity.path) != skipped) {
+        if (entity is File && entity.path.endsWith('.dart') && p.normalize(entity.path) != skipped) {
           addSource(await entity.readAsString());
         }
       }
@@ -111,9 +105,7 @@ final class StringUsages {
       for (final group in table.groups)
         if (!_wholeGroups.contains(group.name))
           for (final string in group.strings)
-            if (StringKey(group: group.name, id: string.id) case final key
-                when !_singleStrings.contains(key))
-              key,
+            if (StringKey(group: group.name, id: string.id) case final key when !_singleStrings.contains(key)) key,
   ];
 
   void _record(StringUsage usage) {

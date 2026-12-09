@@ -33,9 +33,7 @@ import 'package:test/test.dart';
 void main() {
   test('a file of a widgets folder of a feature is a widget', () {
     // Act
-    final widget = ViewFile.isWidget(
-      '/shop/lib/src/features/tasks/widgets/task_tile.dart',
-    );
+    final widget = ViewFile.isWidget('/shop/lib/src/features/tasks/widgets/task_tile.dart');
 
     // Assert
     expect(widget, isTrue);
@@ -43,9 +41,7 @@ void main() {
 
   test('a widgets folder above lib makes no file a widget', () {
     // Act
-    final widget = ViewFile.isWidget(
-      '/home/widgets/shop/lib/src/features/tasks/tasks_view.dart',
-    );
+    final widget = ViewFile.isWidget('/home/widgets/shop/lib/src/features/tasks/tasks_view.dart');
 
     // Assert
     expect(widget, isFalse);
@@ -61,12 +57,8 @@ void main() {
 
   test('a file of a widgets folder is never a view', () {
     // Act
-    final view = ViewFile.isView(
-      '/shop/lib/src/features/tasks/widgets/task_list_view.dart',
-    );
-    final name = ViewFile.viewNameOf(
-      '/shop/lib/src/features/tasks/widgets/task_list_view.dart',
-    );
+    final view = ViewFile.isView('/shop/lib/src/features/tasks/widgets/task_list_view.dart');
+    final name = ViewFile.viewNameOf('/shop/lib/src/features/tasks/widgets/task_list_view.dart');
 
     // Assert
     expect(view, isFalse);
@@ -75,9 +67,7 @@ void main() {
 
   test('a file that ends with _view.dart outside widgets is a view', () {
     // Act
-    final view = ViewFile.isView(
-      '/shop/lib/src/features/tasks/tasks_view.dart',
-    );
+    final view = ViewFile.isView('/shop/lib/src/features/tasks/tasks_view.dart');
 
     // Assert
     expect(view, isTrue);

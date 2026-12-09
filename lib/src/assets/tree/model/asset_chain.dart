@@ -49,11 +49,7 @@ extension type const AssetChain(String value) implements String {
   /// These are the folders and the group that hold what the chain
   /// reaches.
   Iterable<AssetChain> get starts sync* {
-    for (
-      var index = value.indexOf('.');
-      index != -1;
-      index = value.indexOf('.', index + 1)
-    ) {
+    for (var index = value.indexOf('.'); index != -1; index = value.indexOf('.', index + 1)) {
       yield AssetChain(value.substring(0, index));
     }
   }

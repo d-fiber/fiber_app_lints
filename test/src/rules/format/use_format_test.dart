@@ -74,13 +74,7 @@ String label(Money price) => $text;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(
-        code.indexOf(text),
-        text.length,
-        correctionContains: 'Format.currency',
-      ),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf(text), text.length, correctionContains: 'Format.currency')]);
   }
 
   Future<void> test_price() async {
@@ -103,9 +97,7 @@ String label(Money price) => $text;
     const code = '${_sdk}String label(DateTime date) => $text;\n';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(code.indexOf(text), text.length, correctionContains: 'Format.date'),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf(text), text.length, correctionContains: 'Format.date')]);
   }
 
   Future<void> test_inALog() async {
@@ -191,13 +183,7 @@ String synced(SyncTexts texts, DateTime date) =>
     const code = '${_sdk}String label(Duration duration) => $text;\n';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(
-        code.indexOf(text),
-        text.length,
-        correctionContains: 'Format.duration',
-      ),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf(text), text.length, correctionContains: 'Format.duration')]);
   }
 
   Future<void> test_toStringAsFixed() async {
@@ -206,13 +192,7 @@ String synced(SyncTexts texts, DateTime date) =>
     const code = '${_sdk}String label(double ratio) => $call;\n';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(
-        code.indexOf(call),
-        call.length,
-        correctionContains: 'Format.number',
-      ),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf(call), call.length, correctionContains: 'Format.number')]);
   }
 
   Future<void> test_toStringAsFixedInAString() async {
@@ -248,9 +228,7 @@ String label(DateTime date) => $text;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(code.indexOf(text), text.length, correctionContains: 'Format.date'),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf(text), text.length, correctionContains: 'Format.date')]);
   }
 
   Future<void> test_toStringOfAValue() async {
@@ -269,11 +247,7 @@ String count(int count) => count.toString();
     // Assert
     await assertDiagnostics(code, [
       lint(code.indexOf(date), date.length, correctionContains: 'Format.date'),
-      lint(
-        code.indexOf(amount),
-        amount.length,
-        correctionContains: 'Format.currency',
-      ),
+      lint(code.indexOf(amount), amount.length, correctionContains: 'Format.currency'),
     ]);
   }
 
@@ -290,13 +264,7 @@ String label(double ratio) => $call;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      lint(
-        code.indexOf(call),
-        call.length,
-        correctionContains: 'Format.number',
-      ),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf(call), call.length, correctionContains: 'Format.number')]);
   }
 
   Future<void> test_nullableAndAliasedDates() async {
@@ -312,10 +280,7 @@ String month(When when) => $aliased;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: nullable),
-      at(code: code, literal: aliased),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: nullable), at(code: code, literal: aliased)]);
   }
 
   Future<void> test_testFile() async {

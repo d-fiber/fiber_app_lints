@@ -54,14 +54,9 @@ final class EditorFix {
 
   /// The text of each file [factory] changes, by path, once its edits are
   /// applied: empty when the fix writes nothing.
-  Future<Map<String, String>> apply({
-    required FixFactory factory,
-    required ResourceProvider provider,
-  }) async {
+  Future<Map<String, String>> apply({required FixFactory factory, required ResourceProvider provider}) async {
     final library = await unit.session.getResolvedLibraryContaining(unit.path);
-    final diagnostic = unit.diagnostics.firstWhere(
-      (diagnostic) => diagnostic.diagnosticCode.type.name == 'LINT',
-    );
+    final diagnostic = unit.diagnostics.firstWhere((diagnostic) => diagnostic.diagnosticCode.type.name == 'LINT');
     final producer = factory(
       context: CorrectionProducerContext.createResolved(
         libraryResult: library as ResolvedLibraryResult,
@@ -75,13 +70,9 @@ final class EditorFix {
     await producer.compute(builder);
     return <String, String>{
       for (final fileEdit in builder.sourceChange.edits)
-        fileEdit.file: SourceEdit.applySequence(
-          _textOf(provider.getFile(fileEdit.file)),
-          fileEdit.edits,
-        ),
+        fileEdit.file: SourceEdit.applySequence(_textOf(provider.getFile(fileEdit.file)), fileEdit.edits),
     };
   }
 
-  static String _textOf(File file) =>
-      file.exists ? file.readAsStringSync() : '';
+  static String _textOf(File file) => file.exists ? file.readAsStringSync() : '';
 }

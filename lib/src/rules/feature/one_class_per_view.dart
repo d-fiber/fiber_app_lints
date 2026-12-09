@@ -83,10 +83,7 @@ final class OneClassPerView extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -105,28 +102,16 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final library = context.definingUnit.file;
     final isPart = file != null && file.path != library.path;
     final expected = ViewFile.viewNameOf(library.path);
-    if (file == null ||
-        expected == null ||
-        file.shortName.endsWith('.g.dart')) {
+    if (file == null || expected == null || file.shortName.endsWith('.g.dart')) {
       return;
     }
-    final view = isPart
-        ? null
-        : FeatureFolder.declarationOf(unit: node, name: library.shortName);
+    final view = isPart ? null : FeatureFolder.declarationOf(unit: node, name: library.shortName);
     for (final declaration in node.declarations) {
-      if (identical(declaration, view) ||
-          declaration is TopLevelVariableDeclaration) {
+      if (identical(declaration, view) || declaration is TopLevelVariableDeclaration) {
         continue;
       }
       final name = _nameOf(declaration);
-      rule.reportAtToken(
-        name,
-        arguments: <Object>[
-          name.lexeme,
-          library.shortName,
-          _fileOf(name.lexeme),
-        ],
-      );
+      rule.reportAtToken(name, arguments: <Object>[name.lexeme, library.shortName, _fileOf(name.lexeme)]);
     }
   }
 
@@ -134,21 +119,17 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// `_SyncResultTile`.
   static String _fileOf(String name) => name
       .replaceFirst(RegExp('^_+'), '')
-      .replaceAllMapped(
-        RegExp('(?<=[a-z0-9])([A-Z])'),
-        (match) => '_${match[1]}',
-      )
+      .replaceAllMapped(RegExp('(?<=[a-z0-9])([A-Z])'), (match) => '_${match[1]}')
       .toLowerCase();
 
-  static Token _nameOf(CompilationUnitMember declaration) =>
-      switch (declaration) {
-        ClassDeclaration(:final namePart) => namePart.typeName,
-        EnumDeclaration(:final namePart) => namePart.typeName,
-        ExtensionTypeDeclaration(:final namePart) => namePart.typeName,
-        MixinDeclaration(:final name) => name,
-        ExtensionDeclaration(:final name?) => name,
-        FunctionDeclaration(:final name) => name,
-        TypeAlias(:final name) => name,
-        _ => declaration.firstTokenAfterCommentAndMetadata,
-      };
+  static Token _nameOf(CompilationUnitMember declaration) => switch (declaration) {
+    ClassDeclaration(:final namePart) => namePart.typeName,
+    EnumDeclaration(:final namePart) => namePart.typeName,
+    ExtensionTypeDeclaration(:final namePart) => namePart.typeName,
+    MixinDeclaration(:final name) => name,
+    ExtensionDeclaration(:final name?) => name,
+    FunctionDeclaration(:final name) => name,
+    TypeAlias(:final name) => name,
+    _ => declaration.firstTokenAfterCommentAndMetadata,
+  };
 }

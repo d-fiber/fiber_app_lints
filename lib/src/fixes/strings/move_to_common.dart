@@ -64,8 +64,7 @@ final class MoveToCommon extends ResolvedCorrectionProducer {
   MoveToCommon({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   List<String> get fixArguments => <String>[_target];
@@ -84,36 +83,25 @@ final class MoveToCommon extends ResolvedCorrectionProducer {
         .map((chain) => chain.usage)
         .firstOrNull;
     if (usage is! SingleStringUsage) return;
-    final family = strings.repeated
-        .where((family) => family.moved.contains(usage.key))
-        .firstOrNull;
+    final family = strings.repeated.where((family) => family.moved.contains(usage.key)).firstOrNull;
     if (family == null) return;
     final files = <File, String>{
       for (final dart in strings.dartFiles(const <String>['lib', 'test']))
         dart: dart.path == file ? unitResult.content : dart.readAsStringSync(),
     };
     final groups = family.moved.map((key) => key.group).toSet();
-    if (files.values.any(
-      (source) => StringChains.of(source).wholeGroups.any(groups.contains),
-    )) {
+    if (files.values.any((source) => StringChains.of(source).wholeGroups.any(groups.contains))) {
       return;
     }
-    final moved = CommonStrings.of(
-      csv: strings.csv,
-      repeated: <RepeatedString>[family],
-    );
+    final moved = CommonStrings.of(csv: strings.csv, repeated: <RepeatedString>[family]);
     _target = family.target.chain;
     await StringsEdits(strings).write(builder: builder, csv: moved.csv);
     for (final MapEntry(key: dart, value: source) in files.entries) {
-      final replacements = StringChains.of(source)
-          .replacementsFor(moved.renames);
+      final replacements = StringChains.of(source).replacementsFor(moved.renames);
       if (replacements.isEmpty) continue;
       await builder.addGenericFileEdit(dart.path, (builder) {
         for (final replacement in replacements) {
-          builder.addSimpleReplacement(
-            SourceRange(replacement.offset, replacement.length),
-            replacement.replacement,
-          );
+          builder.addSimpleReplacement(SourceRange(replacement.offset, replacement.length), replacement.replacement);
         }
       });
     }

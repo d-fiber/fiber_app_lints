@@ -86,10 +86,7 @@ final class ControllerDisposedByProvider extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this));
   }
@@ -112,10 +109,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
         for (final kind in _kindsOf(providerElement))
           if (!ProviderFile.isFramework(kind)) kind,
       };
-      final calls = _Calls(
-        stateKinds: <InterfaceElement>{...stateKinds, ...providerKinds},
-        bodies: bodies,
-      );
+      final calls = _Calls(stateKinds: <InterfaceElement>{...stateKinds, ...providerKinds}, bodies: bodies);
       for (final declaration in node.declarations) {
         final element = _elementOf(declaration);
         if (element == null || !_kindsOf(providerElement).contains(element)) {
@@ -138,19 +132,13 @@ final class _Visitor extends SimpleAstVisitor<void> {
           for (final variable in member.fields.variables) {
             final type = variable.declaredFragment?.element.type;
             final name = variable.name.lexeme;
-            final isDisposed =
-                type is InterfaceType &&
-                    FlutterElement.isController(type.element)
+            final isDisposed = type is InterfaceType && FlutterElement.isController(type.element)
                 ? calls.disposed.contains(name)
                 : calls.disposedInside.contains(name);
             if (type == null || !_holdsController(type) || isDisposed) continue;
             rule.reportAtToken(
               variable.name,
-              arguments: <Object>[
-                name,
-                provider.name,
-                if (isState) 'state.$name' else name,
-              ],
+              arguments: <Object>[name, provider.name, if (isState) 'state.$name' else name],
             );
           }
         }
@@ -159,25 +147,22 @@ final class _Visitor extends SimpleAstVisitor<void> {
   }
 
   /// [element] and the classes and mixins it is built from.
-  static Set<InterfaceElement> _kindsOf(InterfaceElement element) =>
-      <InterfaceElement>{
-        element,
-        for (final type in element.allSupertypes) type.element,
-      };
+  static Set<InterfaceElement> _kindsOf(InterfaceElement element) => <InterfaceElement>{
+    element,
+    for (final type in element.allSupertypes) type.element,
+  };
 
-  static InterfaceElement? _elementOf(CompilationUnitMember declaration) =>
-      switch (declaration) {
-        ClassDeclaration() => declaration.declaredFragment?.element,
-        MixinDeclaration() => declaration.declaredFragment?.element,
-        _ => null,
-      };
+  static InterfaceElement? _elementOf(CompilationUnitMember declaration) => switch (declaration) {
+    ClassDeclaration() => declaration.declaredFragment?.element,
+    MixinDeclaration() => declaration.declaredFragment?.element,
+    _ => null,
+  };
 
-  static List<ClassMember> _membersOf(CompilationUnitMember declaration) =>
-      switch (declaration) {
-        ClassDeclaration() => declaration.body.members,
-        MixinDeclaration() => declaration.body.members,
-        _ => const <ClassMember>[],
-      };
+  static List<ClassMember> _membersOf(CompilationUnitMember declaration) => switch (declaration) {
+    ClassDeclaration() => declaration.body.members,
+    MixinDeclaration() => declaration.body.members,
+    _ => const <ClassMember>[],
+  };
 
   /// The bodies of the methods and functions of [unit], by their element,
   /// so that a `dispose` that calls a helper reads the helper too.
@@ -213,9 +198,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// Whether [type] is a controller, or holds one: a list, a map or a
   /// record of controllers.
   static bool _holdsController(DartType type) => switch (type) {
-    InterfaceType() =>
-      FlutterElement.isController(type.element) ||
-          type.typeArguments.any(_holdsController),
+    InterfaceType() => FlutterElement.isController(type.element) || type.typeArguments.any(_holdsController),
     RecordType() => <RecordTypeField>[
       ...type.positionalFields,
       ...type.namedFields,
@@ -291,9 +274,7 @@ final class _Calls extends RecursiveAstVisitor<void> {
       PropertyAccess() => expression.propertyName.element,
       _ => null,
     };
-    final field = element is PropertyAccessorElement
-        ? element.variable
-        : element;
+    final field = element is PropertyAccessorElement ? element.variable : element;
     if (field is FieldElement && stateKinds.contains(field.enclosingElement)) {
       return field.name;
     }

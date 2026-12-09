@@ -123,9 +123,6 @@ final class CounterProvider extends ProviderNotifier<CounterState> {
       code: code,
       at: <String>['ProviderNotifier<^CounterState^>'],
     );
-    expect(
-      result.diagnostics.single.message,
-      "'Tally' is in counter_provider.dart, so it is named 'CounterState'.",
-    );
+    expect(result.diagnostics.single.message, "'Tally' is in counter_provider.dart, so it is named 'CounterState'.");
   }
 }

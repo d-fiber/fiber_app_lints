@@ -58,18 +58,12 @@ final class AppOnlyRule extends AnalysisRule {
   final AnalysisRule rule;
 
   /// [rule], silent outside an app.
-  AppOnlyRule(this.rule)
-    : super(name: rule.name, description: rule.description, state: rule.state);
+  AppOnlyRule(this.rule) : super(name: rule.name, description: rule.description, state: rule.state);
 
   /// Each of [lints], with its rule checked only in an app and the same
   /// quick fixes.
   static List<Lint> all(List<Lint> lints) => <Lint>[
-    for (final lint in lints)
-      Lint(
-        rule: AppOnlyRule(lint.rule),
-        fixes: lint.fixes,
-        isOptIn: lint.isOptIn,
-      ),
+    for (final lint in lints) Lint(rule: AppOnlyRule(lint.rule), fixes: lint.fixes, isOptIn: lint.isOptIn),
   ];
 
   @override
@@ -88,10 +82,7 @@ final class AppOnlyRule extends AnalysisRule {
   }
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (FiberAppProject.isApp(context)) {
       rule.registerNodeProcessors(registry, context);
     }

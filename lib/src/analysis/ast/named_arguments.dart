@@ -31,17 +31,12 @@ import 'package:analyzer/dart/ast/ast.dart';
 
 /// The value of the named argument [name] of [node], or null when it is not
 /// given.
-Expression? namedArgumentValue({
-  required InstanceCreationExpression node,
-  required String name,
-}) => namedArgument(node: node, name: name)?.argumentExpression;
+Expression? namedArgumentValue({required InstanceCreationExpression node, required String name}) =>
+    namedArgument(node: node, name: name)?.argumentExpression;
 
 /// The named argument [name] of [node] (name and value), or null when it is
 /// not given.
-NamedArgument? namedArgument({
-  required InstanceCreationExpression node,
-  required String name,
-}) {
+NamedArgument? namedArgument({required InstanceCreationExpression node, required String name}) {
   for (final argument in node.argumentList.arguments) {
     if (argument is NamedArgument && argument.name.lexeme == name) {
       return argument;

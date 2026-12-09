@@ -29,8 +29,7 @@
 
 // `ExpectedDiagnostic` is not exported by the public library.
 // ignore: implementation_imports
-import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart'
-    show ExpectedDiagnostic;
+import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart' show ExpectedDiagnostic;
 import 'package:fiber_app_lints/src/rules/view/unused_provider.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
@@ -135,14 +134,8 @@ final class CounterView extends StatelessWidget {
   }
 
   Future<void> test_theViewOfTheFileInTheCorrection() {
-    final code = _provider.replaceAll(
-      'CounterProvider',
-      'HTTPSettingsProvider',
-    );
-    final written = newFile(
-      '$testPackageLibPath/http_settings/http_settings_provider.dart',
-      code,
-    );
+    final code = _provider.replaceAll('CounterProvider', 'HTTPSettingsProvider');
+    final written = newFile('$testPackageLibPath/http_settings/http_settings_provider.dart', code);
     return assertDiagnosticsInFile(written.path, <ExpectedDiagnostic>[
       lint(
         code.indexOf('HTTPSettingsProvider extends'),
@@ -153,10 +146,7 @@ final class CounterView extends StatelessWidget {
   }
 
   Future<void> test_anotherProviderOfTheSameStart() {
-    newFile(
-      '$testPackageLibPath/counter/counter_view.dart',
-      'final class CounterProviderView {}\n',
-    );
+    newFile('$testPackageLibPath/counter/counter_view.dart', 'final class CounterProviderView {}\n');
     return assertInFile(
       file: 'counter/counter_provider.dart',
       code: _provider,

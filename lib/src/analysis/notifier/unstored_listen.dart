@@ -52,11 +52,7 @@ final class UnstoredListen {
 
   /// The unstored [listen], whose value is [subscription], followed by
   /// [voidCall].
-  const UnstoredListen._({
-    required this.listen,
-    required this.subscription,
-    required this.voidCall,
-  });
+  const UnstoredListen._({required this.listen, required this.subscription, required this.voidCall});
 
   /// [node] as an unstored `listen(...)` of a `ProviderNotifier`, or null.
   ///
@@ -76,13 +72,8 @@ final class UnstoredListen {
           current = parent;
         case MethodInvocation(:final methodName) when parent.target == current:
           if (methodName.name == 'store') return null;
-          if (_voidSubscriptionMethods.contains(methodName.name) &&
-              _isDiscarded(parent)) {
-            return UnstoredListen._(
-              listen: node,
-              subscription: current,
-              voidCall: parent,
-            );
+          if (_voidSubscriptionMethods.contains(methodName.name) && _isDiscarded(parent)) {
+            return UnstoredListen._(listen: node, subscription: current, voidCall: parent);
           }
           // `.cancel()`, `.asFuture()`, an extension method: the subscription
           // is used.
@@ -92,48 +83,28 @@ final class UnstoredListen {
           current = parent;
         case CascadeExpression():
           // `stream..listen(f)`: the value of a cascade section is dropped.
-          return UnstoredListen._(
-            listen: node,
-            subscription: current,
-            voidCall: null,
-          );
+          return UnstoredListen._(listen: node, subscription: current, voidCall: null);
         default:
-          return _isDiscarded(current)
-              ? UnstoredListen._(
-                  listen: node,
-                  subscription: current,
-                  voidCall: null,
-                )
-              : null;
+          return _isDiscarded(current) ? UnstoredListen._(listen: node, subscription: current, voidCall: null) : null;
       }
     }
   }
 }
 
 /// Methods of `StreamSubscription` that return `void`.
-const _voidSubscriptionMethods = {
-  'onData',
-  'onError',
-  'onDone',
-  'pause',
-  'resume',
-};
+const _voidSubscriptionMethods = {'onData', 'onError', 'onDone', 'pause', 'resume'};
 
 /// Whether [node] is a `listen(...)` on a `Stream` that returns a
 /// `StreamSubscription`.
 bool _isListenOnStream(MethodInvocation node) {
   if (node.methodName.name != 'listen') return false;
   final target = node.realTarget;
-  return target != null &&
-      _isStream(target.staticType) &&
-      _isSubscription(node.staticType);
+  return target != null && _isStream(target.staticType) && _isSubscription(node.staticType);
 }
 
 /// Whether a section of [cascade] calls `store`.
-bool _storesInCascade(CascadeExpression cascade) => cascade.cascadeSections.any(
-  (section) =>
-      section is MethodInvocation && section.methodName.name == 'store',
-);
+bool _storesInCascade(CascadeExpression cascade) =>
+    cascade.cascadeSections.any((section) => section is MethodInvocation && section.methodName.name == 'store');
 
 /// Whether the value of [expression] is thrown away: it is an expression
 /// statement, or the body of an arrow function returning `void`.
@@ -173,23 +144,18 @@ bool _returnsVoid(AstNode? function) {
 /// Whether [type], or the bound of a type parameter, is a `Stream`.
 bool _isStream(DartType? type) {
   final resolved = type is TypeParameterType ? type.bound : type;
-  return resolved is InterfaceType &&
-      _hasDartAsyncType(type: resolved, name: 'Stream');
+  return resolved is InterfaceType && _hasDartAsyncType(type: resolved, name: 'Stream');
 }
 
 /// Whether [type] is a `StreamSubscription`.
 bool _isSubscription(DartType? type) =>
-    type is InterfaceType &&
-    _hasDartAsyncType(type: type, name: 'StreamSubscription');
+    type is InterfaceType && _hasDartAsyncType(type: type, name: 'StreamSubscription');
 
 /// Whether [type] is, or is a subtype of, the `dart:async` class [name].
-bool _hasDartAsyncType({required InterfaceType type, required String name}) =>
-    typeOrSupertypeMatches(
-      type: type,
-      test: (supertype) =>
-          supertype.element.name == name &&
-          supertype.element.library.isDartAsync,
-    );
+bool _hasDartAsyncType({required InterfaceType type, required String name}) => typeOrSupertypeMatches(
+  type: type,
+  test: (supertype) => supertype.element.name == name && supertype.element.library.isDartAsync,
+);
 
 /// Whether the local variable [declaration] is never used after it is set:
 /// `final subscription = stream.listen(f);` and nothing else, so the

@@ -84,10 +84,7 @@ final class LogMessagesInProvider extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -103,9 +100,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitCompilationUnit(CompilationUnit node) {
     final file = context.currentUnit?.file;
-    if (file == null ||
-        file.path.endsWith('.g.dart') ||
-        ProviderFile.providersOf(node).isNotEmpty) {
+    if (file == null || file.path.endsWith('.g.dart') || ProviderFile.providersOf(node).isNotEmpty) {
       return;
     }
     final groups = LogGroups.of(node);
@@ -120,13 +115,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// The name of the only provider file of the feature of [file], its own
   /// folder or, for a widget, the folder above `widgets/`, or `null`.
   static String? _providerFileNear(File file) {
-    final folder = file.parent.shortName == FeatureFolder.widgets
-        ? file.parent.parent
-        : file.parent;
+    final folder = file.parent.shortName == FeatureFolder.widgets ? file.parent.parent : file.parent;
     final providers = <String>[
       for (final child in FeatureFolder.childrenOf(folder))
-        if (child is File && child.shortName.endsWith(ProviderFile.suffix))
-          child.shortName,
+        if (child is File && child.shortName.endsWith(ProviderFile.suffix)) child.shortName,
     ];
     return providers.length == 1 ? providers.single : null;
   }

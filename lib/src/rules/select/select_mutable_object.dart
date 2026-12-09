@@ -86,10 +86,7 @@ final class SelectMutableObject extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addInstanceCreationExpression(this, _Visitor(this));
   }
 }
@@ -150,9 +147,6 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   /// Reports that the selected [value] has [issue].
   void _report({required Expression value, required SelectIssue issue}) {
-    rule.reportAtNode(
-      value,
-      arguments: [value.toSource(), issue.reason, issue.correctionFor(value)],
-    );
+    rule.reportAtNode(value, arguments: [value.toSource(), issue.reason, issue.correctionFor(value)]);
   }
 }

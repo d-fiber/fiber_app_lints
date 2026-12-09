@@ -68,10 +68,7 @@ final class ViewNaming extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
   }
@@ -92,12 +89,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (element == null ||
         name.lexeme.startsWith('_') ||
         path.endsWith('.g.dart') ||
-        !element.allSupertypes.any(
-          (type) => FlutterElement.isFlutterClass(
-            element: type.element,
-            name: 'Widget',
-          ),
-        )) {
+        !element.allSupertypes.any((type) => FlutterElement.isFlutterClass(element: type.element, name: 'Widget'))) {
       return;
     }
     final expected = ViewFile.viewNameOf(path);
@@ -110,15 +102,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
           "Rename it to '$expected', or move it to the widgets/ folder of the feature when it is a part of the view.",
         ],
       );
-    } else if (expected == null &&
-        name.lexeme.endsWith('View') &&
-        !ViewFile.isWidget(path)) {
+    } else if (expected == null && name.lexeme.endsWith('View') && !ViewFile.isWidget(path)) {
       rule.reportAtToken(
         name,
-        arguments: <Object>[
-          "'${name.lexeme}' is a view, so its file ends with _view.dart.",
-          _renameTo(name.lexeme),
-        ],
+        arguments: <Object>["'${name.lexeme}' is a view, so its file ends with _view.dart.", _renameTo(name.lexeme)],
       );
     }
   }
@@ -130,9 +117,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final file = ViewFile.fileNameOf(name);
     final view = ViewFile.viewNameOf(file);
     final part = name.substring(0, name.length - 'View'.length);
-    final screen = view == name
-        ? 'Rename the file to $file'
-        : "Rename the file to $file and the view to '$view'";
+    final screen = view == name ? 'Rename the file to $file' : "Rename the file to $file and the view to '$view'";
     return part.isEmpty
         ? '$screen.'
         : '$screen when it is a screen; when it is a part of one, rename it '

@@ -41,10 +41,7 @@ final class StateWrites extends RecursiveAstVisitor<void> {
 
   /// The names of the fields of [state] that [units] change: the units of
   /// a library, its parts included.
-  static Set<String> of({
-    required Iterable<CompilationUnit> units,
-    required InterfaceElement state,
-  }) {
+  static Set<String> of({required Iterable<CompilationUnit> units, required InterfaceElement state}) {
     final writes = StateWrites._(state);
     for (final unit in units) {
       unit.accept(writes);
@@ -71,8 +68,7 @@ final class StateWrites extends RecursiveAstVisitor<void> {
   }
 
   void _record(Element? written) {
-    if (written is PropertyAccessorElement &&
-        written.variable.enclosingElement == _state) {
+    if (written is PropertyAccessorElement && written.variable.enclosingElement == _state) {
       final name = written.variable.name;
       if (name != null) {
         _fields.add(name);

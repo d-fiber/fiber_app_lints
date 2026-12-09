@@ -117,9 +117,7 @@ final class ProviderMembers {
         _ => const <ClassMember>[],
       };
       for (final member in members) {
-        final element = member is MethodDeclaration
-            ? member.declaredFragment?.element.baseElement
-            : null;
+        final element = member is MethodDeclaration ? member.declaredFragment?.element.baseElement : null;
         if (element != null && member is MethodDeclaration) {
           bodies[element] = member.body;
         }
@@ -139,8 +137,7 @@ final class _NotifyFinder extends RecursiveAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     final callee = members.calleeOf(node);
-    if (ProviderMembers.isNotify(node) ||
-        (callee != null && members.notifies(callee))) {
+    if (ProviderMembers.isNotify(node) || (callee != null && members.notifies(callee))) {
       found = true;
     }
     super.visitMethodInvocation(node);
@@ -159,9 +156,7 @@ final class _TearOffFinder extends RecursiveAstVisitor<void> {
     final element = node.element?.baseElement;
     final parent = node.parent;
     final isCalled = parent is MethodInvocation && parent.methodName == node;
-    if (element is MethodElement &&
-        !isCalled &&
-        members.bodies.containsKey(element)) {
+    if (element is MethodElement && !isCalled && members.bodies.containsKey(element)) {
       found.add(element);
     }
     super.visitSimpleIdentifier(node);

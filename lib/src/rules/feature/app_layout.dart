@@ -88,8 +88,7 @@ final class AppLayout extends AnalysisRule {
 
   /// Where the CSV file at [formerStrings] goes, with the command that
   /// moves it.
-  static const String formerStringsPlace =
-      '$strings, from the app folder: ${StringsLocation.move}';
+  static const String formerStringsPlace = '$strings, from the app folder: ${StringsLocation.move}';
 
   /// The folders of a package where a CSV file is looked for.
   static const List<String> _searched = <String>['lib', 'assets'];
@@ -108,10 +107,7 @@ final class AppLayout extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -122,9 +118,7 @@ final class AppLayout extends AnalysisRule {
     final isFeature = FeatureFolder.isFeatureFile(relative);
     if (relative == main || p.posix.isWithin(generated, relative)) return null;
     if (p.posix.isWithin(features, relative)) {
-      return isFeature && p.posix.dirname(relative) == features
-          ? '$features/<feature>/'
-          : null;
+      return isFeature && p.posix.dirname(relative) == features ? '$features/<feature>/' : null;
     }
     if (p.posix.isWithin(common, relative) && !isFeature) return null;
     return isFeature ? '$features/<feature>/' : '$common/ or $features/';
@@ -140,15 +134,11 @@ final class AppLayout extends AnalysisRule {
     return <String>[
       for (final folder in _searched)
         for (final file in _csvIn(
-          folder: package.provider.getFolder(
-            context.join(package.path, folder),
-          ),
+          folder: package.provider.getFolder(context.join(package.path, folder)),
           seen: <String>{},
         ))
           if (folder == 'lib' || _isTableOfTexts(file))
-            context
-                .split(context.relative(file.path, from: package.path))
-                .join('/'),
+            context.split(context.relative(file.path, from: package.path)).join('/'),
     ].where((path) => path != strings).toList();
   }
 
@@ -161,19 +151,11 @@ final class AppLayout extends AnalysisRule {
     } on FileSystemException {
       return false;
     }
-    final first = text
-        .replaceFirst('\uFEFF', '')
-        .split('\n')
-        .first
-        .trim()
-        .toLowerCase();
+    final first = text.replaceFirst('\uFEFF', '').split('\n').first.trim().toLowerCase();
     return first == 'group;id' || first.startsWith('group;id;');
   }
 
-  static List<File> _csvIn({
-    required Folder folder,
-    required Set<String> seen,
-  }) {
+  static List<File> _csvIn({required Folder folder, required Set<String> seen}) {
     if (!folder.exists || !seen.add(FeatureFolder.realPathOf(folder))) {
       return const <File>[];
     }
@@ -202,11 +184,8 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (package == null || relative == null || !_isApp(package)) return;
     final first = node.beginToken;
     final isEmpty = first.isEof;
-    void report(List<Object> arguments) => rule.reportAtOffset(
-      isEmpty ? 0 : first.offset,
-      isEmpty ? 0 : first.length,
-      arguments: arguments,
-    );
+    void report(List<Object> arguments) =>
+        rule.reportAtOffset(isEmpty ? 0 : first.offset, isEmpty ? 0 : first.length, arguments: arguments);
     final place = AppLayout.placeOf(relative);
     if (place != null) {
       report(<Object>[relative, place]);
@@ -218,25 +197,14 @@ final class _Visitor extends SimpleAstVisitor<void> {
       report(<Object>['The CSV file of the texts', AppLayout.strings]);
     }
     for (final csv in misplaced) {
-      report(<Object>[
-        csv,
-        csv == AppLayout.formerStrings
-            ? AppLayout.formerStringsPlace
-            : AppLayout.strings,
-      ]);
+      report(<Object>[csv, csv == AppLayout.formerStrings ? AppLayout.formerStringsPlace : AppLayout.strings]);
     }
   }
 
   /// Whether [package] is an app: it starts from `lib/main.dart`. A package
   /// of Dart code shared by apps has a layout of its own.
-  static bool _isApp(Folder package) =>
-      _fileOf(package: package, relative: AppLayout.main).exists;
+  static bool _isApp(Folder package) => _fileOf(package: package, relative: AppLayout.main).exists;
 
   static File _fileOf({required Folder package, required String relative}) =>
-      package.provider.getFile(
-        package.provider.pathContext.joinAll(<String>[
-          package.path,
-          ...relative.split('/'),
-        ]),
-      );
+      package.provider.getFile(package.provider.pathContext.joinAll(<String>[package.path, ...relative.split('/')]));
 }

@@ -58,8 +58,7 @@ final class RemoveUnusedString extends ResolvedCorrectionProducer {
   RemoveUnusedString({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   List<String> get fixArguments => <String>[_chainText];
@@ -74,10 +73,7 @@ final class RemoveUnusedString extends ResolvedCorrectionProducer {
     final match = message == null ? null : _chain.firstMatch(message);
     final strings = AppStrings.of(resourceProvider.getFile(file));
     if (match == null || strings == null) return;
-    final key = StringKey(
-      group: GroupName(match.group(1)!),
-      id: StringId(match.group(2)!),
-    );
+    final key = StringKey(group: GroupName(match.group(1)!), id: StringId(match.group(2)!));
     final row = strings.table.rows[key];
     if (row == null) return;
     _chainText = key.chain;

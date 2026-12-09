@@ -30,8 +30,7 @@
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
 // `ExpectedDiagnostic` is not exported by the public library.
 // ignore: implementation_imports
-import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart'
-    show ExpectedDiagnostic;
+import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart' show ExpectedDiagnostic;
 import 'package:analyzer_testing/utilities/utilities.dart';
 
 /// The few classes of Flutter the rules of app_lints read, at the paths
@@ -380,15 +379,11 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
   /// in its dependencies when [isApp] is true, as an app of a Fiber project.
   void dependOnFiberApp(bool isApp) => newPubspecYamlFile(
     testPackageRootPath,
-    pubspecYamlContent(
-      name: 'test',
-      dependencies: <String>[if (isApp) 'fiber_app'],
-    ),
+    pubspecYamlContent(name: 'test', dependencies: <String>[if (isApp) 'fiber_app']),
   );
 
   /// [body] after the import of `package:flutter/material.dart`.
-  String source(String body) =>
-      "import 'package:flutter/material.dart';\n\n$body";
+  String source(String body) => "import 'package:flutter/material.dart';\n\n$body";
 
   /// Asserts the diagnostics of [code], written in `lib/[file]`, on the
   /// first occurrence of each of [at].
@@ -396,11 +391,7 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
   /// A `^` in a snippet of [at] starts the diagnostic inside it: `'int ^step'`
   /// expects it on the `step` of the first `int step`. A second `^` ends
   /// it: `'=> ^Counter^()'` expects it on the `Counter` of `=> Counter()`.
-  Future<void> assertInFile({
-    required String file,
-    required String code,
-    List<String> at = const <String>[],
-  }) {
+  Future<void> assertInFile({required String file, required String code, List<String> at = const <String>[]}) {
     final written = newFile('$testPackageLibPath/$file', code);
     return assertDiagnosticsInFile(written.path, <ExpectedDiagnostic>[
       for (final snippet in at) _inside(code: code, snippet: snippet),
@@ -412,12 +403,9 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
     final text = snippet.replaceAll('^', '');
     final offset = code.indexOf(text);
     final end = snippet.indexOf('^', start + 1) - 1;
-    return start < 0
-        ? lint(offset, text.length)
-        : lint(offset + start, (end < 0 ? text.length : end) - start);
+    return start < 0 ? lint(offset, text.length) : lint(offset + start, (end < 0 ? text.length : end) - start);
   }
 
   /// The diagnostic on the first [literal] of [code].
-  ExpectedDiagnostic at({required String code, required String literal}) =>
-      lint(code.indexOf(literal), literal.length);
+  ExpectedDiagnostic at({required String code, required String literal}) => lint(code.indexOf(literal), literal.length);
 }

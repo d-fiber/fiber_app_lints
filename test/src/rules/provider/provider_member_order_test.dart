@@ -130,11 +130,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   int get hashCode => 0;
 }
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_provider.dart',
-      code: code,
-      at: <String>['int get ^hashCode^'],
-    );
+    return assertInFile(file: 'tasks/tasks_provider.dart', code: code, at: <String>['int get ^hashCode^']);
   }
 
   Future<void> test_constructorsOutOfOrder() async {
@@ -160,10 +156,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
       code: code,
       at: <String>['^TasksProvider.empty^()', '^TasksProvider.create^()'],
     );
-    expect(
-      result.diagnostics.first.message,
-      "'TasksProvider.empty' is a constructor, written after a public method.",
-    );
+    expect(result.diagnostics.first.message, "'TasksProvider.empty' is a constructor, written after a public method.");
   }
 
   Future<void> test_anAbstractProvider() => assertInFile(
@@ -202,9 +195,6 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 ''',
       at: <String>['set ^limit^('],
     );
-    expect(
-      result.diagnostics.single.message,
-      "'limit' is a public getter or setter, written after a public method.",
-    );
+    expect(result.diagnostics.single.message, "'limit' is a public getter or setter, written after a public method.");
   }
 }

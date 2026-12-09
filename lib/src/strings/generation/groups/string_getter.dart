@@ -45,16 +45,11 @@ sealed class StringGetter {
   const StringGetter._(this.string);
 
   /// The getter of [string], whose texts follow [languages].
-  factory StringGetter.of({
-    required TranslatedString string,
-    required List<LanguageTag> languages,
-  }) {
+  factory StringGetter.of({required TranslatedString string, required List<LanguageTag> languages}) {
     final fallback = string.fallback;
     final translations = {
       for (var index = 0; index < languages.length; index++)
-        if (string.texts[index] case final text
-            when text.isNotEmpty && text != fallback)
-          languages[index]: text,
+        if (string.texts[index] case final text when text.isNotEmpty && text != fallback) languages[index]: text,
     };
     return translations.isEmpty
         ? SameTextGetter(string)
@@ -96,10 +91,7 @@ final class LanguageSwitchGetter extends StringGetter {
 
   /// The getter of [string], with [translations] that differ from its
   /// fallback.
-  const LanguageSwitchGetter({
-    required TranslatedString string,
-    required this.translations,
-  }) : super._(string);
+  const LanguageSwitchGetter({required TranslatedString string, required this.translations}) : super._(string);
 
   @override
   String get expression {

@@ -38,9 +38,7 @@ final class UntypedProviderBuilderDemo extends StatelessWidget {
     return Column(
       children: [
         ProviderBuilder(builder: (counter) => const Text('Counter')),
-        ProviderBuilder<ProviderCounter>(
-          builder: (counter) => const Text('Counter'),
-        ),
+        ProviderBuilder<ProviderCounter>(builder: (counter) => const Text('Counter')),
       ],
     );
   }

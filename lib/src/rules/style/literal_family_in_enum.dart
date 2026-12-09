@@ -100,10 +100,7 @@ final class LiteralFamilyInEnum extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -133,20 +130,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
       });
     }
     final where = screen.isEmpty ? 'this file' : 'this screen';
-    for (final MapEntry(key: element, value: creations)
-        in found.byClass.entries) {
-      final total =
-          creations.length + _countOf(element: element, elsewhere: elsewhere);
+    for (final MapEntry(key: element, value: creations) in found.byClass.entries) {
+      final total = creations.length + _countOf(element: element, elsewhere: elsewhere);
       if (total < 2) continue;
       for (final creation in creations) {
-        rule.reportAtNode(
-          creation,
-          arguments: <Object>[
-            creation.constructorName.type.name.lexeme,
-            total,
-            where,
-          ],
-        );
+        rule.reportAtNode(creation, arguments: <Object>[creation.constructorName.type.name.lexeme, total, where]);
       }
     }
   }
@@ -154,10 +142,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// How many values of [element] the other files of the screen write,
   /// from [elsewhere]: `Id('a')` and `Id.named('a')` count, `Id.parse('a')`
   /// does not, since `parse` is not a constructor of `Id`.
-  static int _countOf({
-    required InterfaceElement element,
-    required Map<String, int> elsewhere,
-  }) {
+  static int _countOf({required InterfaceElement element, required Map<String, int> elsewhere}) {
     final name = element.name;
     if (name == null) return 0;
     var count = elsewhere[name] ?? 0;
@@ -195,11 +180,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// when [file] is in none: a `widgets` folder above `lib/` is not the
   /// one of a screen.
   static Folder? _widgetsFolderOf(File file) {
-    for (
-      var folder = file.parent;
-      !folder.isRoot && folder.shortName != 'lib';
-      folder = folder.parent
-    ) {
+    for (var folder = file.parent; !folder.isRoot && folder.shortName != 'lib'; folder = folder.parent) {
       if (folder.shortName == FeatureFolder.widgets) return folder;
     }
     return null;
@@ -208,16 +189,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// The Dart files of [folder] and its subfolders written by hand, the
   /// generated `*.g.dart` files left out. A folder reached again through a
   /// link, kept in [seen], is read once.
-  static List<File> _dartFilesIn({
-    required Folder folder,
-    required Set<String> seen,
-  }) {
+  static List<File> _dartFilesIn({required Folder folder, required Set<String> seen}) {
     if (!seen.add(FeatureFolder.realPathOf(folder))) return const <File>[];
     return <File>[
       for (final child in FeatureFolder.childrenOf(folder))
-        if (child is File &&
-            child.path.endsWith('.dart') &&
-            !child.path.endsWith('.g.dart'))
+        if (child is File && child.path.endsWith('.dart') && !child.path.endsWith('.g.dart'))
           child
         else if (child is Folder)
           ..._dartFilesIn(folder: child, seen: seen),
@@ -228,10 +204,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// cannot be read.
   static CompilationUnit? _parse(File file) {
     try {
-      return parseString(
-        content: file.readAsStringSync(),
-        throwIfDiagnostics: false,
-      ).unit;
+      return parseString(content: file.readAsStringSync(), throwIfDiagnostics: false).unit;
     } on FileSystemException {
       return null;
     }
@@ -251,10 +224,7 @@ final class _Named extends RecursiveAstVisitor<void> {
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final type = node.constructorName.type.name.lexeme;
     final constructor = node.constructorName.name?.name;
-    _count(
-      name: constructor == null ? type : '$type.$constructor',
-      arguments: node.argumentList,
-    );
+    _count(name: constructor == null ? type : '$type.$constructor', arguments: node.argumentList);
     super.visitInstanceCreationExpression(node);
   }
 
@@ -278,15 +248,12 @@ final class _Named extends RecursiveAstVisitor<void> {
       null => method,
       SimpleIdentifier(:final name) when _isClassName(name) => '$name.$method',
       SimpleIdentifier() when _isClassName(method) => method,
-      PrefixedIdentifier(:final identifier)
-          when _isClassName(identifier.name) =>
-        '${identifier.name}.$method',
+      PrefixedIdentifier(:final identifier) when _isClassName(identifier.name) => '${identifier.name}.$method',
       _ => null,
     };
   }
 
-  static bool _isClassName(String name) =>
-      name.isNotEmpty && name[0] == name[0].toUpperCase() && name[0] != '_';
+  static bool _isClassName(String name) => name.isNotEmpty && name[0] == name[0].toUpperCase() && name[0] != '_';
 
   void _count({required String name, required ArgumentList arguments}) {
     if (!_isWrittenByHand(arguments)) return;
@@ -306,12 +273,8 @@ final class _Creations extends RecursiveAstVisitor<void> {
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final element = node.constructorName.type.element;
-    if (element is InterfaceElement &&
-        _isOwn(element) &&
-        _isWrittenByHand(node.argumentList)) {
-      byClass
-          .putIfAbsent(element, () => <InstanceCreationExpression>[])
-          .add(node);
+    if (element is InterfaceElement && _isOwn(element) && _isWrittenByHand(node.argumentList)) {
+      byClass.putIfAbsent(element, () => <InstanceCreationExpression>[]).add(node);
     }
     super.visitInstanceCreationExpression(node);
   }
@@ -320,31 +283,24 @@ final class _Creations extends RecursiveAstVisitor<void> {
   /// not of Dart or Flutter.
   static bool _isOwn(InterfaceElement element) {
     final uri = element.library.uri;
-    return !uri.isScheme('dart') &&
-        !uri.toString().startsWith('package:flutter/');
+    return !uri.isScheme('dart') && !uri.toString().startsWith('package:flutter/');
   }
 }
 
 /// Whether every value of [arguments], at least one, is written by hand:
 /// a literal such as `'save'`, `-1` or `true`, or a collection of them.
 bool _isWrittenByHand(ArgumentList arguments) =>
-    arguments.arguments.isNotEmpty &&
-    arguments.arguments.every(
-      (argument) => _isLiteral(argument.argumentExpression),
-    );
+    arguments.arguments.isNotEmpty && arguments.arguments.every((argument) => _isLiteral(argument.argumentExpression));
 
 bool _isLiteral(Expression expression) => switch (expression) {
   PrefixExpression(:final operator, :final operand) =>
-    operator.lexeme == '-' &&
-        (operand is IntegerLiteral || operand is DoubleLiteral),
+    operator.lexeme == '-' && (operand is IntegerLiteral || operand is DoubleLiteral),
   ParenthesizedExpression(:final expression) => _isLiteral(expression),
   StringInterpolation() => false,
-  ListLiteral(:final elements) ||
-  SetOrMapLiteral(:final elements) => elements.every(
+  ListLiteral(:final elements) || SetOrMapLiteral(:final elements) => elements.every(
     (element) => switch (element) {
       Expression() => _isLiteral(element),
-      MapLiteralEntry(:final key, :final value) =>
-        _isLiteral(key) && _isLiteral(value),
+      MapLiteralEntry(:final key, :final value) => _isLiteral(key) && _isLiteral(value),
       _ => false,
     },
   ),

@@ -63,9 +63,5 @@ final class AssetJsonModel {
   final String library;
 
   /// Creates the mapping of [asset] to [model], declared in [library].
-  const AssetJsonModel({
-    required this.asset,
-    required this.model,
-    required this.library,
-  });
+  const AssetJsonModel({required this.asset, required this.model, required this.library});
 }

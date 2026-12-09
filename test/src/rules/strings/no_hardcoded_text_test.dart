@@ -57,9 +57,7 @@ final class NoHardcodedTextTest extends AppRuleTest {
 
   Future<void> test_namedTextParameter() async {
     // Arrange
-    final code = source(
-      "const field = InputDecoration(hintText: 'Search a task');",
-    );
+    final code = source("const field = InputDecoration(hintText: 'Search a task');");
 
     // Assert
     await assertDiagnostics(code, [at(code: code, literal: "'Search a task'")]);
@@ -78,22 +76,15 @@ final class NoHardcodedTextTest extends AppRuleTest {
     final code = source(r"Text total(int count) => Text('Total: $count');");
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: r"'Total: $count'"),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: r"'Total: $count'")]);
   }
 
   Future<void> test_bothBranchesOfAConditional() async {
     // Arrange
-    final code = source(
-      "Text state(bool isDone) => Text(isDone ? 'Done' : 'Open');",
-    );
+    final code = source("Text state(bool isDone) => Text(isDone ? 'Done' : 'Open');");
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: "'Done'"),
-      at(code: code, literal: "'Open'"),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: "'Done'"), at(code: code, literal: "'Open'")]);
   }
 
   Future<void> test_adjacentStringsOnce() async {
@@ -191,11 +182,7 @@ Text total(int count) => Text('Total: ${count}');
 
     // Assert
     await assertDiagnostics(code, [
-      lint(
-        code.indexOf("r'Raw"),
-        "r'Raw tasks'".length,
-        messageContainsAll: [_startingWith("'Raw tasks' is shown")],
-      ),
+      lint(code.indexOf("r'Raw"), "r'Raw tasks'".length, messageContainsAll: [_startingWith("'Raw tasks' is shown")]),
       lint(
         code.indexOf("'''Long"),
         "'''Long tasks'''".length,
@@ -225,10 +212,7 @@ const icon = Text('', semanticsLabel: 'Close');
 """);
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: "'Hello'"),
-      at(code: code, literal: "'Close'"),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: "'Hello'"), at(code: code, literal: "'Close'")]);
   }
 
   Future<void> test_keysAndTagsAreNotText() async {
@@ -247,9 +231,7 @@ const hero = Hero(tag: 'task', child: Text(''));
 
   Future<void> test_textBuiltWithPlus() async {
     // Arrange
-    final code = source(
-      "Text hello(String name) => Text('Hello ' + name + '!');",
-    );
+    final code = source("Text hello(String name) => Text('Hello ' + name + '!');");
 
     // Assert
     await assertDiagnostics(code, [at(code: code, literal: "'Hello '")]);
@@ -265,10 +247,7 @@ Text state(bool isDone) => Text(switch (isDone) {
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: "'Done'"),
-      at(code: code, literal: "'Open'"),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: "'Done'"), at(code: code, literal: "'Open'")]);
   }
 
   Future<void> test_unresolvedCode() async {
@@ -276,17 +255,10 @@ Text state(bool isDone) => Text(switch (isDone) {
     final code = source("final title = Missing(label: 'Tasks');\n");
 
     // Act
-    final unit = await resolveFile(
-      newFile('$testPackageLibPath/missing.dart', code).path,
-    );
+    final unit = await resolveFile(newFile('$testPackageLibPath/missing.dart', code).path);
 
     // Assert
-    expect(
-      unit.diagnostics.where(
-        (diagnostic) => diagnostic.diagnosticCode == NoHardcodedText.code,
-      ),
-      isEmpty,
-    );
+    expect(unit.diagnostics.where((diagnostic) => diagnostic.diagnosticCode == NoHardcodedText.code), isEmpty);
   }
 
   void _addPainting() => newFile('/package/flutter/lib/painting.dart', '''
@@ -333,10 +305,7 @@ final other = Field(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: "'Enter a title'"),
-      at(code: code, literal: "'Too short'"),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: "'Enter a title'"), at(code: code, literal: "'Too short'")]);
   }
 
   Future<void> test_callbacksThatGiveNoText() async {
@@ -398,10 +367,7 @@ final field = Field(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: "'Enter a title'"),
-      at(code: code, literal: "'Task'"),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: "'Enter a title'"), at(code: code, literal: "'Task'")]);
   }
 
   /// A message that starts with [text].
@@ -428,10 +394,7 @@ final b = Field(validator: (v) => v ?? 'Missing');
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, literal: "'Required'"),
-      at(code: code, literal: "'Missing'"),
-    ]);
+    await assertDiagnostics(code, [at(code: code, literal: "'Required'"), at(code: code, literal: "'Missing'")]);
   }
 
   Future<void> test_generatedFileIsNotReported() async {

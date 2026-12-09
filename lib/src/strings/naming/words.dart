@@ -51,8 +51,7 @@ List<String> _wordsOf(String text) => text
     .toList();
 
 /// [word] with its first letter in capital.
-String _capitalized(String word) =>
-    word.isEmpty ? word : word[0].toUpperCase() + word.substring(1);
+String _capitalized(String word) => word.isEmpty ? word : word[0].toUpperCase() + word.substring(1);
 
 /// A lower case letter or a digit followed by a capital, where camelCase
 /// starts a new word.

@@ -32,8 +32,7 @@ import 'package:path/path.dart' as p;
 /// Whether [path] is a folder of resolution variants (`images/2.0x`):
 /// Flutter picks its files by itself for the density of the screen, so
 /// they get no getter and no line in `pubspec.yaml`.
-bool isVariantFolder(String path) =>
-    _variantFolderName.hasMatch(p.basename(path));
+bool isVariantFolder(String path) => _variantFolderName.hasMatch(p.basename(path));
 
 /// The name of a folder of resolution variants (`2.0x`, `3.0x`).
 final RegExp _variantFolderName = RegExp(r'^\d+(\.\d+)?x$');

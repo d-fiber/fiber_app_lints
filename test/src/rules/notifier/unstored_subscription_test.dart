@@ -452,15 +452,8 @@ mixin Ticking on ProviderNotifier<int> {
     final fixed = await applyAssist(producer: AddStore.new, snippet: 'listen');
 
     // Assert
-    expect(
-      result.diagnostics.single.diagnosticCode.lowerCaseName,
-      'unstored_subscription',
-    );
-    expect(
-      fixed,
-      isNull,
-      reason: '`this` cannot be used in a constructor initializer',
-    );
+    expect(result.diagnostics.single.diagnosticCode.lowerCaseName, 'unstored_subscription');
+    expect(fixed, isNull, reason: '`this` cannot be used in a constructor initializer');
   }
 
   Future<void> test_stored() async {
@@ -621,15 +614,10 @@ extension on ProviderNotifier<int> {
 ''');
 
     // Act
-    await assertDiagnostics(code, [
-      lint(code.indexOf('listen(onTick);'), 'listen'.length),
-    ]);
+    await assertDiagnostics(code, [lint(code.indexOf('listen(onTick);'), 'listen'.length)]);
     final fixed = await applyFix(AddStore.new);
 
     // Assert
-    expect(
-      fixed,
-      contains('  void follow() {\n    ticks.listen(onTick).store(this);\n  }'),
-    );
+    expect(fixed, contains('  void follow() {\n    ticks.listen(onTick).store(this);\n  }'));
   }
 }

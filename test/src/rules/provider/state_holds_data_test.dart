@@ -154,11 +154,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
   FormProvider() : super(FormState());
 }
 ''';
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: code,
-      at: <String>['Future<void>? ^saving^;'],
-    );
+    return assertInFile(file: 'form/form_provider.dart', code: code, at: <String>['Future<void>? ^saving^;']);
   }
 
   Future<void> test_typeParameterThatRefersToItself() => assertInFile(

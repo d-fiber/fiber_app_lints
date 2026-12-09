@@ -48,8 +48,7 @@ abstract final class StringsLocation {
 
   /// The command, run from the app folder, that moves the CSV file from
   /// [formerPath] to [path] and keeps its history in git.
-  static const String move =
-      'mkdir -p lib/src/common/strings && git mv $formerPath $path';
+  static const String move = 'mkdir -p lib/src/common/strings && git mv $formerPath $path';
 
   /// What a tool says when the CSV file is still at [formerPath].
   static const String formerMessage =

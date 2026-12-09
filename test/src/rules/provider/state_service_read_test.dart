@@ -177,11 +177,7 @@ ${_counter}extension CounterStateExtension on CounterState {
   bool get isReachable => Services.network.isReachable.value;
 }
 ''',
-    at: <String>[
-      '=> ^Services.tasks^;',
-      '=> ^Services.network^;',
-      '=> ^Services.network.isReachable^;',
-    ],
+    at: <String>['=> ^Services.tasks^;', '=> ^Services.network^;', '=> ^Services.network.isReachable^;'],
   );
 
   Future<void> test_aWholeServiceGivenByTheProvider() => assertInFile(

@@ -70,10 +70,7 @@ final class SettingsView extends StatelessWidget {
 
   Future<void> test_alreadyPrivate() => assertInFile(
     file: _view,
-    code: view(
-      constants: "const String _title = 'Settings';\n",
-      read: '_title',
-    ),
+    code: view(constants: "const String _title = 'Settings';\n", read: '_title'),
   );
 
   Future<void> test_unusedIsLeftToUnusedConstant() => assertInFile(
@@ -94,10 +91,7 @@ final class SettingsView extends StatelessWidget {
   }
 
   Future<void> test_exported() {
-    newFile(
-      '$testPackageLibPath/src/features/screens.dart',
-      "export 'package:test/$_view';\n",
-    );
+    newFile('$testPackageLibPath/src/features/screens.dart', "export 'package:test/$_view';\n");
     return assertInFile(
       file: _view,
       code: view(constants: "const String title = 'Settings';\n"),
@@ -127,33 +121,24 @@ final class SettingsView extends StatelessWidget {
     code: 'const double gap = 8;\n\ndouble get space => gap;\n',
   );
 
-  Future<void> test_outsideTheScreens() => assertInFile(
-    file: 'src/common/spacing.dart',
-    code: 'const double gap = 8;\n\ndouble get space => gap;\n',
-  );
+  Future<void> test_outsideTheScreens() =>
+      assertInFile(file: 'src/common/spacing.dart', code: 'const double gap = 8;\n\ndouble get space => gap;\n');
 
   Future<void> test_fixRenamesTheConstantAndItsUses() async {
     // Arrange
     await assertInFile(
       file: _view,
-      code: view(
-        constants: "const String title = 'Settings';\n",
-        read: r"'$title ${title.length}'",
-      ),
+      code: view(constants: "const String title = 'Settings';\n", read: r"'$title ${title.length}'"),
       at: <String>['const String ^title^ ='],
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MakeConstantPrivate.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MakeConstantPrivate.new, provider: resourceProvider);
 
     // Assert
     expect(
       files[result.path],
-      view(
-        constants: "const String _title = 'Settings';\n",
-        read: r"'$_title ${_title.length}'",
-      ),
+      view(constants: "const String _title = 'Settings';\n", read: r"'$_title ${_title.length}'"),
     );
   }
 
@@ -178,15 +163,11 @@ final class SettingsView extends StatelessWidget {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MakeConstantPrivate.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MakeConstantPrivate.new, provider: resourceProvider);
 
     // Assert
     expect(files[result.path], contains('const int _count = 2;'));
-    expect(
-      files[part.path],
-      "part of 'settings_view.dart';\n\nint get tabs => _count;\n",
-    );
+    expect(files[part.path], "part of 'settings_view.dart';\n\nint get tabs => _count;\n");
   }
 
   Future<void> test_noFixWhenThePrivateNameIsTaken() async {
@@ -203,8 +184,7 @@ final class SettingsView extends StatelessWidget {
     );
 
     // Act
-    final files = await EditorFix(result)
-        .apply(factory: MakeConstantPrivate.new, provider: resourceProvider);
+    final files = await EditorFix(result).apply(factory: MakeConstantPrivate.new, provider: resourceProvider);
 
     // Assert
     expect(files, isEmpty);

@@ -117,10 +117,7 @@ final class TaskRow extends StatelessWidget {
 '''),
       at: <String>['abstract final class ^TaskLogs^'],
     );
-    expect(
-      result.diagnostics.single.correctionMessage,
-      endsWith("move 'TaskLogs' to tasks_provider.dart."),
-    );
+    expect(result.diagnostics.single.correctionMessage, endsWith("move 'TaskLogs' to tasks_provider.dart."));
   }
 
   Future<void> test_inAStateOfItsOwnFile() async {
@@ -162,18 +159,13 @@ abstract final class SyncLogs {
     at: <String>['abstract final class ^TaskLogs^', 'class ^SyncLogs^'],
   );
 
-  Future<void> test_inAProvider() =>
-      assertInFile(file: '$_tasks/tasks_provider.dart', code: _provider);
+  Future<void> test_inAProvider() => assertInFile(file: '$_tasks/tasks_provider.dart', code: _provider);
 
-  Future<void> test_aClassWithoutTheAnnotation() => assertInFile(
-    file: '$_tasks/tasks_view.dart',
-    code: 'abstract final class TaskLogs {}\n',
-  );
+  Future<void> test_aClassWithoutTheAnnotation() =>
+      assertInFile(file: '$_tasks/tasks_view.dart', code: 'abstract final class TaskLogs {}\n');
 
-  Future<void> test_aGeneratedFile() => assertInFile(
-    file: '$_tasks/tasks_view.g.dart',
-    code: "import 'package:fiber_app/fiber_app.dart';\n\n$_taskLogs",
-  );
+  Future<void> test_aGeneratedFile() =>
+      assertInFile(file: '$_tasks/tasks_view.g.dart', code: "import 'package:fiber_app/fiber_app.dart';\n\n$_taskLogs");
 
   Future<void> test_aTest() async {
     // Arrange

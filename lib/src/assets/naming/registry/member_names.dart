@@ -50,10 +50,7 @@ final class MemberNames {
   /// names.
   String claim({required String name, required String path}) {
     if (_owners[name] case final owner?) {
-      throw AssetNameCollision(
-        chain: _chain.member(name),
-        paths: [owner, path],
-      );
+      throw AssetNameCollision(chain: _chain.member(name), paths: [owner, path]);
     }
     _owners[name] = path;
     return name;

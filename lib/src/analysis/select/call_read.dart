@@ -69,12 +69,7 @@ final class CallRead {
 }
 
 /// The methods that act on the notifier or follow it: they read no value.
-const Set<String> _actions = <String>{
-  'addListener',
-  'dispose',
-  'notifyListeners',
-  'removeListener',
-};
+const Set<String> _actions = <String>{'addListener', 'dispose', 'notifyListeners', 'removeListener'};
 
 /// The calls of [scan] whose result is a value of the app that the widget
 /// shows: the methods called on the notifier, and those called on a chain
@@ -82,17 +77,13 @@ const Set<String> _actions = <String>{
 ///
 /// A call that takes a value declared in [closure], such as the `index` of
 /// an `itemBuilder`, cannot be written in a `select` and is left out.
-List<CallRead> callReads({
-  required ReadScan scan,
-  required FunctionExpression closure,
-}) {
+List<CallRead> callReads({required ReadScan scan, required FunctionExpression closure}) {
   final locals = _Declared();
   closure.accept(locals);
   final calls = <CallRead>[];
   for (final call in scan.calls) {
     final root = call.target;
-    if (root is SimpleIdentifier &&
-        _isRead(call: call, locals: locals.elements)) {
+    if (root is SimpleIdentifier && _isRead(call: call, locals: locals.elements)) {
       calls.add(CallRead(root: root, node: call));
     }
   }
@@ -113,12 +104,9 @@ MethodInvocation? _callOn(Expression target) {
   AstNode carrier = target;
   while (true) {
     final parent = carrier.parent;
-    if ((parent is PostfixExpression && parent.operator.lexeme == '!') ||
-        parent is ParenthesizedExpression) {
+    if ((parent is PostfixExpression && parent.operator.lexeme == '!') || parent is ParenthesizedExpression) {
       carrier = parent!;
-    } else if (parent is MethodInvocation &&
-        parent.target == carrier &&
-        !parent.isCascaded) {
+    } else if (parent is MethodInvocation && parent.target == carrier && !parent.isCascaded) {
       return parent;
     } else {
       return null;
@@ -157,8 +145,7 @@ final class _Declared extends RecursiveAstVisitor<void> {
 
   @override
   void visitFunctionExpression(FunctionExpression node) {
-    for (final parameter
-        in node.parameters?.parameters ?? const <FormalParameter>[]) {
+    for (final parameter in node.parameters?.parameters ?? const <FormalParameter>[]) {
       _add(parameter.declaredFragment?.element);
     }
     super.visitFunctionExpression(node);

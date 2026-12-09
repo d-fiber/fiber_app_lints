@@ -59,18 +59,13 @@ import 'package:fiber_app_lints/src/fixes/provider/move_to_hook.dart';
 /// differently, or when the statement reads a variable of `initState`.
 final class MoveToReady extends ResolvedCorrectionProducer {
   /// The fix kind.
-  static const kind = FixKind(
-    'fiber.fix.moveToReady',
-    DartFixKindPriority.standard,
-    'Move it to ready',
-  );
+  static const kind = FixKind('fiber.fix.moveToReady', DartFixKindPriority.standard, 'Move it to ready');
 
   /// The fix for the diagnostic of [context].
   MoveToReady({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   FixKind get fixKind => kind;
@@ -102,19 +97,14 @@ final class MoveToReady extends ResolvedCorrectionProducer {
     final edits = move.edits(
       member: method,
       moved: moved,
-      removesMember:
-          body is ExpressionFunctionBody ||
-          (body is BlockFunctionBody && body.block.statements.length == 1),
+      removesMember: body is ExpressionFunctionBody || (body is BlockFunctionBody && body.block.statements.length == 1),
       removal: move.removeLines(moved),
       after: method,
     );
     if (edits == null) return;
     await builder.addDartFileEdit(file, (builder) {
       for (final edit in edits) {
-        builder.addSimpleReplacement(
-          SourceRange(edit.offset, edit.length),
-          edit.text,
-        );
+        builder.addSimpleReplacement(SourceRange(edit.offset, edit.length), edit.text);
       }
     });
   }

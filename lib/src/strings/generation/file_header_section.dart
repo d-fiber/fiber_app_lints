@@ -63,7 +63,6 @@ import 'package:flutter/widgets.dart';
   /// The import of `TaggedLanguage`, `Format` and `Currency`, before the
   /// ones of Flutter in the order of their names, or nothing when the
   /// package sees no `format`.
-  String _formatImport() => format == FormatLibrary.none
-      ? ''
-      : "import '${format.uri}' show Currency, Format, TaggedLanguage;\n";
+  String _formatImport() =>
+      format == FormatLibrary.none ? '' : "import '${format.uri}' show Currency, Format, TaggedLanguage;\n";
 }

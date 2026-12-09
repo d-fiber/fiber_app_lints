@@ -43,18 +43,10 @@ import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
 /// rule stays silent, so you can add one whenever you choose.
 final class AddSelect extends ResolvedCorrectionProducer {
   /// The fix kind: `{0}` is the inserted select.
-  static const kind = FixKind(
-    'provider.fix.addSelect',
-    DartFixKindPriority.standard,
-    "Add 'select: {0}'",
-  );
+  static const kind = FixKind('provider.fix.addSelect', DartFixKindPriority.standard, "Add 'select: {0}'");
 
   /// The assist kind: `{0}` is the inserted select.
-  static const assist = AssistKind(
-    'provider.assist.addSelect',
-    30,
-    "Add 'select: {0}'",
-  );
+  static const assist = AssistKind('provider.assist.addSelect', 30, "Add 'select: {0}'");
 
   /// The inserted code, shown in the label of the fix once computed.
   String _label = '';
@@ -63,8 +55,7 @@ final class AddSelect extends ResolvedCorrectionProducer {
   AddSelect({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   FixKind get fixKind => kind;
@@ -88,10 +79,7 @@ final class AddSelect extends ResolvedCorrectionProducer {
 
     final code = '(${select.parameterName}) => ${select.expression}';
     _label = code;
-    final indent = leadingIndent(
-      content: unitResult.content,
-      offset: callbackArgument.offset,
-    );
+    final indent = leadingIndent(content: unitResult.content, offset: callbackArgument.offset);
     final text = indent == null ? 'select: $code, ' : 'select: $code,\n$indent';
     await builder.addDartFileEdit(file, (builder) {
       builder.addSimpleInsertion(callbackArgument.offset, text);

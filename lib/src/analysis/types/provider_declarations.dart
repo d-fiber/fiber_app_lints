@@ -46,10 +46,8 @@ const providerLibraryPrefix = 'package:fiber_app/src/state/';
 ///
 /// Declarations are matched by name and library URI: the plugin cannot
 /// depend on Flutter, so it cannot depend on `provider` either.
-bool isProviderClass({
-  required InterfaceElement element,
-  required ProviderClass providerClass,
-}) => element.name == providerClass.className && _isFromProvider(element);
+bool isProviderClass({required InterfaceElement element, required ProviderClass providerClass}) =>
+    element.name == providerClass.className && _isFromProvider(element);
 
 /// The class of provider that [node] creates, with any of its
 /// constructors, or null when it creates another class.
@@ -77,13 +75,9 @@ InterfaceType? scopeTypeArgument(InstanceCreationExpression node) {
 ///
 /// `ProviderNotifier` itself does not count: only its subclasses hold the
 /// code of an application.
-bool isProviderNotifierSubclass(InterfaceElement element) =>
-    element.allSupertypes.any(
-      (supertype) => isProviderClass(
-        element: supertype.element,
-        providerClass: ProviderClass.providerNotifier,
-      ),
-    );
+bool isProviderNotifierSubclass(InterfaceElement element) => element.allSupertypes.any(
+  (supertype) => isProviderClass(element: supertype.element, providerClass: ProviderClass.providerNotifier),
+);
 
 /// Whether [type] implements `Versioned` of `provider` (a class of the
 /// application).
@@ -94,12 +88,8 @@ bool isVersioned(DartType? type) =>
     type is InterfaceType &&
     typeOrSupertypeMatches(
       type: type,
-      test: (supertype) => isProviderClass(
-        element: supertype.element,
-        providerClass: ProviderClass.versioned,
-      ),
+      test: (supertype) => isProviderClass(element: supertype.element, providerClass: ProviderClass.versioned),
     );
 
 /// Whether [element] is declared by a library of provider.
-bool _isFromProvider(InterfaceElement element) =>
-    element.library.uri.toString().startsWith(providerLibraryPrefix);
+bool _isFromProvider(InterfaceElement element) => element.library.uri.toString().startsWith(providerLibraryPrefix);

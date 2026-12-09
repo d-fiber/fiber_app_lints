@@ -79,17 +79,12 @@ final class FiberImportsOnlyTest extends AppRuleTest {
   void setUp() {
     rule = FiberImportsOnly();
     super.setUp();
-    newPackage('fiber_app').addFile(
-      'lib/fiber_app.dart',
-      "export 'src/state/provider.dart';\n\nfinal class FiberApp {}\n",
-    );
+    newPackage('fiber_app')
+        .addFile('lib/fiber_app.dart', "export 'src/state/provider.dart';\n\nfinal class FiberApp {}\n");
   }
 
   Future<void> test_throughTheDoor() {
-    newFile(
-      '$testPackageLibPath/tasks/tasks_provider.dart',
-      'final class TasksProvider {}\n',
-    );
+    newFile('$testPackageLibPath/tasks/tasks_provider.dart', 'final class TasksProvider {}\n');
     return assertInFile(
       file: 'tasks/tasks_view.dart',
       code: '''
@@ -122,10 +117,8 @@ Widget? view;
     at: <String>["'package:flutter/material.dart'"],
   );
 
-  Future<void> test_aGeneratedFile() => assertInFile(
-    file: 'gen/strings.g.dart',
-    code: "import 'package:flutter/material.dart';\n\nWidget? view;\n",
-  );
+  Future<void> test_aGeneratedFile() =>
+      assertInFile(file: 'gen/strings.g.dart', code: "import 'package:flutter/material.dart';\n\nWidget? view;\n");
 
   Future<void> test_prefixesAndCombinators() => assertInFile(
     file: 'tasks/tasks_view.dart',

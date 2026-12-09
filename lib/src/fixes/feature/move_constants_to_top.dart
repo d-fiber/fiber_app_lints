@@ -59,8 +59,7 @@ final class MoveConstantsToTop extends ResolvedCorrectionProducer {
   MoveConstantsToTop({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   FixKind get fixKind => kind;
@@ -72,20 +71,14 @@ final class MoveConstantsToTop extends ResolvedCorrectionProducer {
     final misplaced = ConstantsAtTop.misplacedIn(unit);
     if (misplaced.isEmpty) return;
     final declarations = unit.declarations;
-    final inPlace = declarations
-        .takeWhile((declaration) => declaration is TopLevelVariableDeclaration)
-        .lastOrNull;
+    final inPlace = declarations.takeWhile((declaration) => declaration is TopLevelVariableDeclaration).lastOrNull;
     final anchor = inPlace?.end ?? unit.directives.lastOrNull?.end;
     final eol = defaultEol;
     final moved = <String>[];
     await builder.addDartFileEdit(file, (builder) {
       for (final declaration in misplaced) {
         final previous = declarations[declarations.indexOf(declaration) - 1];
-        final start = _startAfter(
-          content: content,
-          end: previous.end,
-          next: declaration.offset,
-        );
+        final start = _startAfter(content: content, end: previous.end, next: declaration.offset);
         final end = _endOf(content: content, declaration: declaration);
         moved.add(content.substring(start, end).trim());
         builder.addDeletion(SourceRange(start, end - start));
@@ -102,28 +95,17 @@ final class MoveConstantsToTop extends ResolvedCorrectionProducer {
   /// Where the text of the declaration at [next], after a node ending at
   /// [end], starts: the end of the line of that node, so that a comment
   /// closing that line stays with it.
-  static int _startAfter({
-    required String content,
-    required int end,
-    required int next,
-  }) {
+  static int _startAfter({required String content, required int end, required int next}) {
     final newline = content.indexOf('\n', end);
     if (newline == -1 || newline > next) return end;
-    return newline > end && content[newline - 1] == '\r'
-        ? newline - 1
-        : newline;
+    return newline > end && content[newline - 1] == '\r' ? newline - 1 : newline;
   }
 
   /// The end of [declaration], a comment closing its line included.
-  static int _endOf({
-    required String content,
-    required TopLevelVariableDeclaration declaration,
-  }) {
+  static int _endOf({required String content, required TopLevelVariableDeclaration declaration}) {
     final newline = content.indexOf('\n', declaration.end);
     final lineEnd = newline == -1 ? content.length : newline;
     final rest = content.substring(declaration.end, lineEnd).trimRight();
-    return rest.trimLeft().startsWith('//')
-        ? declaration.end + rest.length
-        : declaration.end;
+    return rest.trimLeft().startsWith('//') ? declaration.end + rest.length : declaration.end;
   }
 }

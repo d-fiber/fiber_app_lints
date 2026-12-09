@@ -88,8 +88,7 @@ final class AssetSourceVisitor extends RecursiveAstVisitor<void> {
         when elements.length > 1 && start.value.contains('/')) {
       pathStarts.add(start.value);
     }
-    if (elements.lastOrNull case final InterpolationString end
-        when elements.length > 1 && end.value.contains('/')) {
+    if (elements.lastOrNull case final InterpolationString end when elements.length > 1 && end.value.contains('/')) {
       pathEnds.add(end.value.substring(end.value.lastIndexOf('/')));
     }
     super.visitStringInterpolation(node);
@@ -106,9 +105,7 @@ final class AssetSourceVisitor extends RecursiveAstVisitor<void> {
     if (!isLongest) return;
     final source = node.toSource().replaceAll(_space, '');
     if (_chainStart.firstMatch(source) case final match?) {
-      chains.add(
-        AssetChain(source.substring(match.end - '${AssetChain.root}.'.length)),
-      );
+      chains.add(AssetChain(source.substring(match.end - '${AssetChain.root}.'.length)));
     }
   }
 }

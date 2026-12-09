@@ -92,18 +92,14 @@ final class ViewWithoutMethods extends AnalysisRule {
   ViewWithoutMethods()
     : super(
         name: 'view_without_methods',
-        description:
-            'A view declares only build: its methods belong to the provider.',
+        description: 'A view declares only build: its methods belong to the provider.',
       );
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     final visitor = _Visitor(rule: this, context: context);
     registry
@@ -152,20 +148,16 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   /// Whether the unit visited is a view, or a part of one.
   bool _isView() =>
-      ViewFile.isView(context.currentUnit?.file.path ?? '') ||
-      ViewFile.isView(context.definingUnit.file.path);
+      ViewFile.isView(context.currentUnit?.file.path ?? '') || ViewFile.isView(context.definingUnit.file.path);
 
-  void _report(Token name) =>
-      rule.reportAtToken(name, arguments: <Object>[name.lexeme]);
+  void _report(Token name) => rule.reportAtToken(name, arguments: <Object>[name.lexeme]);
 
   /// Whether [method] is marked `@override` and a supertype of its class
   /// declares a member of its name, which Flutter or Dart asks for.
   static bool _overrides(MethodDeclaration method) {
     final owner = method.declaredFragment?.element.enclosingElement;
     if (owner is! InterfaceElement ||
-        !method.metadata.any(
-          (annotation) => annotation.elementAnnotation?.isOverride ?? false,
-        )) {
+        !method.metadata.any((annotation) => annotation.elementAnnotation?.isOverride ?? false)) {
       return false;
     }
     final name = method.name.lexeme;

@@ -34,9 +34,8 @@
 /// withoutThisPrefix('this._title'); // '_title'
 /// withoutThisPrefix('_title'); // '_title'
 /// ```
-String withoutThisPrefix(String source) => source.startsWith(_thisPrefix)
-    ? source.substring(_thisPrefix.length)
-    : source;
+String withoutThisPrefix(String source) =>
+    source.startsWith(_thisPrefix) ? source.substring(_thisPrefix.length) : source;
 
 /// The prefix of a member accessed through `this`.
 const _thisPrefix = 'this.';

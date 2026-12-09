@@ -65,8 +65,7 @@ final class UnstoredSubscription extends AnalysisRule {
     'unstored_subscription',
     'This stream subscription is never cancelled: the notifier keeps '
         'listening (and leaks) after its page is closed.',
-    correctionMessage:
-        "Add '.store(this)' to cancel it when the notifier is disposed.",
+    correctionMessage: "Add '.store(this)' to cancel it when the notifier is disposed.",
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -83,10 +82,7 @@ final class UnstoredSubscription extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }

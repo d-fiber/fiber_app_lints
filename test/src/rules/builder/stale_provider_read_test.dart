@@ -57,11 +57,7 @@ Widget f() => Provider(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'provider.state.title',
-        messageContainsAll: ["'provider.state.title'"],
-      ),
+      at(code: code, snippet: 'provider.state.title', messageContainsAll: ["'provider.state.title'"]),
     ]);
   }
 
@@ -92,9 +88,7 @@ Widget f() => Provider(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'provider.isLoading'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'provider.isLoading')]);
   }
 
   Future<void> test_explicitGetter() async {
@@ -120,9 +114,7 @@ Widget f() => Provider(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'provider.format()'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'provider.format()')]);
   }
 
   Future<void> test_widgetBuildingClosure_itemBuilderRunsAtBuild() async {
@@ -154,9 +146,7 @@ Widget f(ProviderCounter vm) => Provider.value(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'provider.state.title'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'provider.state.title')]);
   }
 
   Future<void> test_insideProviderBuilder() async {
@@ -209,9 +199,7 @@ Widget f() => Provider(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'provider.state.title'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'provider.state.title')]);
   }
 
   Future<void> test_renderWidgets_callbacksAreReactive() async {
@@ -246,11 +234,7 @@ Widget f(ProviderCounter existing) => Provider.value(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'provider.state.title',
-        messageContainsAll: ['Provider.builder'],
-      ),
+      at(code: code, snippet: 'provider.state.title', messageContainsAll: ['Provider.builder']),
     ]);
   }
 
@@ -278,10 +262,7 @@ Widget f() => ProviderMulti2(
       at(
         code: code,
         snippet: 'provider1.state.name',
-        messageContainsAll: [
-          "'provider1.state.name'",
-          'ProviderMulti2.builder',
-        ],
+        messageContainsAll: ["'provider1.state.name'", 'ProviderMulti2.builder'],
       ),
       at(code: code, snippet: 'provider2.value'),
     ]);
@@ -406,11 +387,7 @@ Widget f() => Provider(
 
     // Assert
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'provider.profile?.name',
-        messageContainsAll: ["'provider.profile?.name'"],
-      ),
+      at(code: code, snippet: 'provider.profile?.name', messageContainsAll: ["'provider.profile?.name'"]),
     ]);
   }
 
@@ -532,9 +509,7 @@ Widget g() => Provider(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'provider.state.title', occurrence: 1),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'provider.state.title', occurrence: 1)]);
   }
 
   Future<void> test_versionedReadWhole_changesInPlace() async {
@@ -547,9 +522,7 @@ Widget f() => Provider(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'provider.state.user'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'provider.state.user')]);
   }
 
   Future<void> test_closureOfACollectionMethod() async {
@@ -586,9 +559,7 @@ Widget f() => Provider(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'counter.state.title'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'counter.state.title')]);
   }
 
   Future<void> test_finalListChangedInPlace() async {
@@ -606,8 +577,6 @@ Widget f() => Provider(
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'provider.state.logs'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'provider.state.logs')]);
   }
 }

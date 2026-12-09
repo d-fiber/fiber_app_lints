@@ -35,9 +35,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/strings/app_strings.dart';
-import 'package:fiber_app_lints/src/strings/sharing/repeated_string.dart'
-    as fiber
-    show RepeatedString;
+import 'package:fiber_app_lints/src/strings/sharing/repeated_string.dart' as fiber show RepeatedString;
 import 'package:fiber_app_lints/src/strings/sharing/string_chains.dart';
 import 'package:fiber_app_lints/src/strings/table/keys/string_key.dart';
 import 'package:fiber_app_lints/src/strings/usage/string_usage.dart';
@@ -75,20 +73,13 @@ final class RepeatedString extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  RepeatedString()
-    : super(
-        name: 'repeated_string',
-        description: 'A text of the app is written on one row only.',
-      );
+  RepeatedString() : super(name: 'repeated_string', description: 'A text of the app is written on one row only.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -113,9 +104,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
         for (final key in family.moved) key: family,
     };
     if (families.isEmpty) return;
-    for (final chain in StringChains.of(
-      unit.content,
-    ).reading(families.keys.toSet())) {
+    for (final chain in StringChains.of(unit.content).reading(families.keys.toSet())) {
       final usage = chain.usage;
       if (usage is! SingleStringUsage) continue;
       final family = families[usage.key]!;
@@ -124,10 +113,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
         chain.length,
         arguments: <Object>[
           usage.key.chain,
-          family.keys
-              .where((key) => key != usage.key)
-              .map((key) => key.chain)
-              .join(', '),
+          family.keys.where((key) => key != usage.key).map((key) => key.chain).join(', '),
           family.target.chain,
         ],
       );

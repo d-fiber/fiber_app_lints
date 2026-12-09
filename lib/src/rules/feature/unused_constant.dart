@@ -67,20 +67,13 @@ final class UnusedConstant extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   UnusedConstant()
-    : super(
-        name: 'unused_constant',
-        description:
-            'Every public constant of a view, a widget or a provider is used.',
-      );
+    : super(name: 'unused_constant', description: 'Every public constant of a view, a widget or a provider is used.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -110,10 +103,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (uses.isExported) return;
     for (final variable in unread) {
       if (uses.names(variable.name.lexeme)) continue;
-      rule.reportAtToken(
-        variable.name,
-        arguments: <Object>[variable.name.lexeme],
-      );
+      rule.reportAtToken(variable.name, arguments: <Object>[variable.name.lexeme]);
     }
   }
 }

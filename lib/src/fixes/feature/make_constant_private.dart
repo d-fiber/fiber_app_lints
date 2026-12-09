@@ -47,19 +47,14 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 /// It is not offered when the file already has a `_gap`.
 final class MakeConstantPrivate extends ResolvedCorrectionProducer {
   /// The fix kind.
-  static const kind = FixKind(
-    'fiber.fix.makeConstantPrivate',
-    DartFixKindPriority.standard,
-    "Rename to '{0}'",
-  );
+  static const kind = FixKind('fiber.fix.makeConstantPrivate', DartFixKindPriority.standard, "Rename to '{0}'");
   String _private = '';
 
   /// The fix for the diagnostic of [context].
   MakeConstantPrivate({required super.context});
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
+  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
 
   @override
   List<String> get fixArguments => <String>[_private];
@@ -80,17 +75,11 @@ final class MakeConstantPrivate extends ResolvedCorrectionProducer {
     for (final unit in units) {
       final uses = _Uses(element);
       unit.unit.accept(uses);
-      final offsets = <int>[
-        if (unit.path == file) variable.name.offset,
-        ...uses.offsets,
-      ];
+      final offsets = <int>[if (unit.path == file) variable.name.offset, ...uses.offsets];
       if (offsets.isEmpty) continue;
       await builder.addDartFileEdit(unit.path, (builder) {
         for (final offset in offsets) {
-          builder.addSimpleReplacement(
-            SourceRange(offset, name.length),
-            private,
-          );
+          builder.addSimpleReplacement(SourceRange(offset, name.length), private);
         }
       });
     }
@@ -98,11 +87,7 @@ final class MakeConstantPrivate extends ResolvedCorrectionProducer {
 
   /// Whether [unit] writes the identifier [name] anywhere.
   static bool _names({required CompilationUnit unit, required String name}) {
-    for (
-      var token = unit.beginToken;
-      !token.isEof;
-      token = token.next ?? unit.endToken
-    ) {
+    for (var token = unit.beginToken; !token.isEof; token = token.next ?? unit.endToken) {
       if (token.isIdentifier && token.lexeme == name) return true;
     }
     return false;
@@ -119,8 +104,7 @@ final class _Uses extends RecursiveAstVisitor<void> {
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
     final read = node.element;
-    if (read == element ||
-        (read is PropertyAccessorElement && read.variable == element)) {
+    if (read == element || (read is PropertyAccessorElement && read.variable == element)) {
       offsets.add(node.offset);
     }
     super.visitSimpleIdentifier(node);

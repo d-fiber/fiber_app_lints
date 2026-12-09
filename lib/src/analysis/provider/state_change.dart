@@ -94,22 +94,11 @@ final class StateChange {
   /// The field is the first one after `state`: `items` for
   /// `state.items[0].done = true`.
   FieldElement? fieldChangedBy(AstNode node) => switch (node) {
-    AssignmentExpression(:final leftHandSide) => _written(
-      leftHandSide,
-      element: node.writeElement,
-    ),
-    PrefixExpression(:final operand) => _written(
-      operand,
-      element: node.writeElement,
-    ),
-    PostfixExpression(:final operand) => _written(
-      operand,
-      element: node.writeElement,
-    ),
+    AssignmentExpression(:final leftHandSide) => _written(leftHandSide, element: node.writeElement),
+    PrefixExpression(:final operand) => _written(operand, element: node.writeElement),
+    PostfixExpression(:final operand) => _written(operand, element: node.writeElement),
     MethodInvocation(:final realTarget?) =>
-      mutations.contains(node.methodName.name)
-          ? _written(realTarget, element: null)
-          : null,
+      mutations.contains(node.methodName.name) ? _written(realTarget, element: null) : null,
     _ => null,
   };
 
@@ -118,13 +107,10 @@ final class StateChange {
   static bool isState(Expression expression) {
     final element = switch (expression) {
       SimpleIdentifier() => expression.element,
-      PropertyAccess(:final target) when target is ThisExpression =>
-        expression.propertyName.element,
+      PropertyAccess(:final target) when target is ThisExpression => expression.propertyName.element,
       _ => null,
     };
-    final getter = element is PropertyAccessorElement
-        ? element.baseElement
-        : null;
+    final getter = element is PropertyAccessorElement ? element.baseElement : null;
     final owner = getter?.enclosingElement;
     return getter != null &&
         getter.variable.name == 'state' &&
@@ -158,8 +144,7 @@ final class StateChange {
   bool _isInsideState(AstNode node) {
     for (var parent = node.parent; parent != null; parent = parent.parent) {
       final element = switch (parent) {
-        ExtensionDeclaration() =>
-          parent.declaredFragment?.element.extendedType.element,
+        ExtensionDeclaration() => parent.declaredFragment?.element.extendedType.element,
         ClassDeclaration() => parent.declaredFragment?.element,
         MixinDeclaration() => parent.declaredFragment?.element,
         _ => null,
@@ -174,9 +159,7 @@ final class StateChange {
   /// The field of the state behind [element], a field or its getter or
   /// setter, or `null` when [element] is not one of the state.
   FieldElement? fieldOf(Element? element) {
-    final field = element is PropertyAccessorElement
-        ? element.variable
-        : element;
+    final field = element is PropertyAccessorElement ? element.variable : element;
     if (field is! FieldElement || field.isStatic) return null;
     return states.contains(field.enclosingElement) ? field.baseElement : null;
   }
@@ -205,8 +188,7 @@ final class StateChange {
         PrefixedIdentifier() => current.identifier.name,
         _ => null,
       };
-      if ((name == 'state' && isState(current)) ||
-          fieldOf(_elementOf(current)) != null) {
+      if ((name == 'state' && isState(current)) || fieldOf(_elementOf(current)) != null) {
         return true;
       }
       current = _targetOf(current);

@@ -96,10 +96,7 @@ final class SimpleProviderState extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -122,9 +119,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
           state: state,
           name: provider.stateName,
           written: StateWrites.of(
-            units: <CompilationUnit>[
-              for (final unit in context.allUnits) unit.unit,
-            ],
+            units: <CompilationUnit>[for (final unit in context.allUnits) unit.unit],
             state: provider.state.element,
           ),
         );
@@ -132,11 +127,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
   }
 
-  void _checkState({
-    required ClassDeclaration state,
-    required String name,
-    required Set<String> written,
-  }) {
+  void _checkState({required ClassDeclaration state, required String name, required Set<String> written}) {
     final members = state.body.members;
     final fromConstructor = <String>{
       for (final member in members)
@@ -219,17 +210,14 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// changes it in place, with `add` or `[]=`, so it stays `final`.
   static bool _isCollection(VariableDeclaration variable) {
     final type = variable.declaredFragment?.element.type;
-    return type != null &&
-        (type.isDartCoreList || type.isDartCoreSet || type.isDartCoreMap);
+    return type != null && (type.isDartCoreList || type.isDartCoreSet || type.isDartCoreMap);
   }
 
   /// The fields [constructor] sets, through `this.x` or its initializers.
-  static List<String> _fieldsSetBy(ConstructorDeclaration constructor) =>
-      <String>[
-        for (final parameter in constructor.parameters.parameters)
-          if (parameter case FieldFormalParameter(:final name)) name.lexeme,
-        for (final initializer in constructor.initializers)
-          if (initializer case ConstructorFieldInitializer(:final fieldName))
-            fieldName.name,
-      ];
+  static List<String> _fieldsSetBy(ConstructorDeclaration constructor) => <String>[
+    for (final parameter in constructor.parameters.parameters)
+      if (parameter case FieldFormalParameter(:final name)) name.lexeme,
+    for (final initializer in constructor.initializers)
+      if (initializer case ConstructorFieldInitializer(:final fieldName)) fieldName.name,
+  ];
 }

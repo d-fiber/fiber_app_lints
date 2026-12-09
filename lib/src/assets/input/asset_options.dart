@@ -95,9 +95,7 @@ final class AssetOptions {
     final remaining = arguments.iterator;
     while (remaining.moveNext()) {
       final option = remaining.current;
-      String valueOf() => remaining.moveNext()
-          ? remaining.current
-          : throw FormatException('$option needs a value.');
+      String valueOf() => remaining.moveNext() ? remaining.current : throw FormatException('$option needs a value.');
       switch (option) {
         case '--root':
           root = valueOf();
@@ -139,10 +137,7 @@ final class AssetOptions {
   /// Throws a [FormatException] when it is not.
   static String _libraryOf(String uri) {
     final parsed = Uri.tryParse(uri);
-    if (parsed != null &&
-        parsed.isScheme('package') &&
-        parsed.pathSegments.length > 1 &&
-        uri.endsWith('.dart')) {
+    if (parsed != null && parsed.isScheme('package') && parsed.pathSegments.length > 1 && uri.endsWith('.dart')) {
       return uri;
     }
     throw FormatException(

@@ -65,9 +65,7 @@ AssetFolder readAssetTree({required String project, required String root}) {
     throw AssetsRootNotFound(root: root, project: project);
   }
   final pubspec = pubspecFileOf(project);
-  final settings = pubspec.existsSync()
-      ? AssetSettings.ofPubspec(pubspec.readAsStringSync())
-      : AssetSettings.none;
+  final settings = pubspec.existsSync() ? AssetSettings.ofPubspec(pubspec.readAsStringSync()) : AssetSettings.none;
   final tree = FolderReader.root(
     directory: directory,
     root: AssetPath(p.posix.normalize(root)),

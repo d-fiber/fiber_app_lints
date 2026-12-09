@@ -27,8 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart'
-    show ExpectedDiagnostic;
+import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart' show ExpectedDiagnostic;
 import 'package:fiber_app_lints/src/rules/view/controller_in_view.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
@@ -52,11 +51,7 @@ final class ControllerInViewTest extends AppRuleTest {
     final code = source('''
 Object build() => TextEditingController();
 ''');
-    return assertInFile(
-      file: 'add_task/add_task_view.dart',
-      code: code,
-      at: <String>['=> ^TextEditingController^('],
-    );
+    return assertInFile(file: 'add_task/add_task_view.dart', code: code, at: <String>['=> ^TextEditingController^(']);
   }
 
   Future<void> test_theMessageNamesTheController() async {
@@ -64,17 +59,14 @@ Object build() => TextEditingController();
 Object build() => TextEditingController();
 ''');
     newFile('$testPackageLibPath/add_task/add_task_view.dart', code);
-    await assertDiagnosticsInFile(
-      '$testPackageLibPath/add_task/add_task_view.dart',
-      <ExpectedDiagnostic>[
-        lint(
-          code.indexOf('TextEditingController('),
-          'TextEditingController'.length,
-          messageContainsAll: <Pattern>['creates a TextEditingController.'],
-          correctionContains: 'state of the provider, dispose',
-        ),
-      ],
-    );
+    await assertDiagnosticsInFile('$testPackageLibPath/add_task/add_task_view.dart', <ExpectedDiagnostic>[
+      lint(
+        code.indexOf('TextEditingController('),
+        'TextEditingController'.length,
+        messageContainsAll: <Pattern>['creates a TextEditingController.'],
+        correctionContains: 'state of the provider, dispose',
+      ),
+    ]);
   }
 
   Future<void> test_aControllerThatTicksNamesTheMixin() async {
@@ -82,28 +74,21 @@ Object build() => TextEditingController();
 Object build(TickerProvider vsync) => AnimationController(vsync: vsync);
 ''');
     newFile('$testPackageLibPath/add_task/add_task_view.dart', code);
-    await assertDiagnosticsInFile(
-      '$testPackageLibPath/add_task/add_task_view.dart',
-      <ExpectedDiagnostic>[
-        lint(
-          code.indexOf('AnimationController('),
-          'AnimationController'.length,
-          messageContainsAll: <Pattern>['creates an AnimationController.'],
-          correctionContains: 'with ProviderTickerMixin<State>',
-        ),
-      ],
-    );
+    await assertDiagnosticsInFile('$testPackageLibPath/add_task/add_task_view.dart', <ExpectedDiagnostic>[
+      lint(
+        code.indexOf('AnimationController('),
+        'AnimationController'.length,
+        messageContainsAll: <Pattern>['creates an AnimationController.'],
+        correctionContains: 'with ProviderTickerMixin<State>',
+      ),
+    ]);
   }
 
   Future<void> test_focusNodeInAWidget() {
     final code = source('''
 Object build() => FocusNode();
 ''');
-    return assertInFile(
-      file: 'add_task/widgets/title_field.dart',
-      code: code,
-      at: <String>['=> ^FocusNode^('],
-    );
+    return assertInFile(file: 'add_task/widgets/title_field.dart', code: code, at: <String>['=> ^FocusNode^(']);
   }
 
   Future<void> test_throughATypedef() {
@@ -112,33 +97,21 @@ typedef Field = TextEditingController;
 
 Object build() => Field();
 ''');
-    return assertInFile(
-      file: 'add_task/add_task_view.dart',
-      code: code,
-      at: <String>['=> ^Field^('],
-    );
+    return assertInFile(file: 'add_task/add_task_view.dart', code: code, at: <String>['=> ^Field^(']);
   }
 
   Future<void> test_throughADotShorthand() {
     final code = source('''
 TextEditingController build() => .new();
 ''');
-    return assertInFile(
-      file: 'add_task/add_task_view.dart',
-      code: code,
-      at: <String>['=> ^.new^('],
-    );
+    return assertInFile(file: 'add_task/add_task_view.dart', code: code, at: <String>['=> ^.new^(']);
   }
 
   Future<void> test_throughATearOff() {
     final code = source('''
 Object build() => ScrollController.new;
 ''');
-    return assertInFile(
-      file: 'add_task/add_task_view.dart',
-      code: code,
-      at: <String>['=> ^ScrollController^.new'],
-    );
+    return assertInFile(file: 'add_task/add_task_view.dart', code: code, at: <String>['=> ^ScrollController^.new']);
   }
 
   Future<void> test_aSubclass() {
@@ -147,22 +120,14 @@ final class TitleController extends TextEditingController {}
 
 Object build() => TitleController();
 ''');
-    return assertInFile(
-      file: 'add_task/widgets/title_field.dart',
-      code: code,
-      at: <String>['=> ^TitleController^('],
-    );
+    return assertInFile(file: 'add_task/widgets/title_field.dart', code: code, at: <String>['=> ^TitleController^(']);
   }
 
   Future<void> test_aWidgetOfANestedFolder() {
     final code = source('''
 Object build() => FocusNode();
 ''');
-    return assertInFile(
-      file: 'add_task/widgets/fields/title_field.dart',
-      code: code,
-      at: <String>['=> ^FocusNode^('],
-    );
+    return assertInFile(file: 'add_task/widgets/fields/title_field.dart', code: code, at: <String>['=> ^FocusNode^(']);
   }
 
   Future<void> test_aTypeWithoutCreation() => assertInFile(
@@ -193,10 +158,6 @@ part of 'add_task_view.dart';
 
 Object build() => TextEditingController();
 ''';
-    return assertInFile(
-      file: 'add_task/add_task_body.dart',
-      code: code,
-      at: <String>['=> ^TextEditingController^('],
-    );
+    return assertInFile(file: 'add_task/add_task_body.dart', code: code, at: <String>['=> ^TextEditingController^(']);
   }
 }

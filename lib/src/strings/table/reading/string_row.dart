@@ -50,11 +50,7 @@ final class StringRow {
   /// The string, with its text in each language of the header.
   final TranslatedString string;
 
-  const StringRow._({
-    required this.source,
-    required this.key,
-    required this.string,
-  });
+  const StringRow._({required this.source, required this.key, required this.string});
 
   /// The string [row] holds, under [header].
   ///
@@ -90,10 +86,7 @@ final class StringRow {
   ///
   /// Throws a [MissingKeyCell] when the cell is empty, and an
   /// [InvalidKeyName] when it cannot name a Dart member.
-  static String _memberNameIn({
-    required CsvRow row,
-    required KeyColumn column,
-  }) {
+  static String _memberNameIn({required CsvRow row, required KeyColumn column}) {
     final cell = column.cellOf(row);
     if (cell.isEmpty) {
       throw MissingKeyCell(row: row, column: column);
@@ -107,17 +100,10 @@ final class StringRow {
 
   /// The cells of [row] under the languages of [header], an empty text for
   /// each cell the row stops before.
-  static List<String> _textsIn({
-    required CsvRow row,
-    required TableHeader header,
-  }) {
+  static List<String> _textsIn({required CsvRow row, required TableHeader header}) {
     final cells = row.cells;
     return [
-      for (
-        var column = KeyColumn.values.length;
-        column < header.width;
-        column++
-      )
+      for (var column = KeyColumn.values.length; column < header.width; column++)
         if (column < cells.length) cells[column] else '',
     ];
   }

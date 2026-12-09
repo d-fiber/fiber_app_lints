@@ -65,27 +65,19 @@ FontFace fontFaceOf({required List<int> bytes, required String fileName}) {
 /// fontFaceOfName('Roboto_Mono-Light.otf'); // Roboto Mono 300
 /// ```
 FontFace fontFaceOfName(String fileName) {
-  final stem = p
-      .basenameWithoutExtension(fileName)
-      .replaceAll(RegExp(r'\[[^\]]*\]'), '')
-      .trim();
+  final stem = p.basenameWithoutExtension(fileName).replaceAll(RegExp(r'\[[^\]]*\]'), '').trim();
   final dash = stem.lastIndexOf('-');
   if (dash > 0) {
     final style = _styleOf(stem.substring(dash + 1));
     if (style != null) {
-      return FontFace(
-        family: _familyOf(stem.substring(0, dash)),
-        weight: style.weight,
-        isItalic: style.isItalic,
-      );
+      return FontFace(family: _familyOf(stem.substring(0, dash)), weight: style.weight, isItalic: style.isItalic);
     }
   }
   return FontFace(family: _familyOf(stem));
 }
 
 /// [text] as a family name: `Roboto_Mono` gives `Roboto Mono`.
-String _familyOf(String text) =>
-    text.replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+String _familyOf(String text) => text.replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
 
 /// The weight and the style that [text] names (`SemiBoldItalic`), or
 /// `null` when it names something else.
@@ -102,9 +94,7 @@ _NamedStyle? _styleOf(String text) {
     return isItalic ? const _NamedStyle(weight: 400, isItalic: true) : null;
   }
   final weight = _weightWords[word];
-  return weight == null
-      ? null
-      : _NamedStyle(weight: weight, isItalic: isItalic);
+  return weight == null ? null : _NamedStyle(weight: weight, isItalic: isItalic);
 }
 
 /// The weight each usual word of a font file name stands for.
@@ -168,10 +158,7 @@ final class _FontTables {
     for (var index = 0; index < count; index++) {
       final record = 12 + index * 16;
       if (record + 16 > bytes.length) return null;
-      final tag = ascii.decode(
-        bytes.sublist(record, record + 4),
-        allowInvalid: true,
-      );
+      final tag = ascii.decode(bytes.sublist(record, record + 4), allowInvalid: true);
       final offset = data.getUint32(record + 8);
       final length = data.getUint32(record + 12);
       if (offset + length > bytes.length) continue;
@@ -181,25 +168,18 @@ final class _FontTables {
     final head = tables['head'];
     return _FontTables(
       family: switch (tables['name']) {
-        final ByteData name =>
-          _nameOf(table: name, id: _typographicFamily) ??
-              _nameOf(table: name, id: _legacyFamily),
+        final ByteData name => _nameOf(table: name, id: _typographicFamily) ?? _nameOf(table: name, id: _legacyFamily),
         null => null,
       },
-      weight: os2 != null && os2.lengthInBytes >= 6
-          ? _roundedWeight(os2.getUint16(4))
-          : null,
+      weight: os2 != null && os2.lengthInBytes >= 6 ? _roundedWeight(os2.getUint16(4)) : null,
       isItalic: os2 != null && os2.lengthInBytes >= 64
           ? (os2.getUint16(62) & 0x201) != 0
-          : (head != null && head.lengthInBytes >= 46
-                ? (head.getUint16(44) & 0x2) != 0
-                : null),
+          : (head != null && head.lengthInBytes >= 46 ? (head.getUint16(44) & 0x2) != 0 : null),
     );
   }
 
   /// [weight] as Flutter takes it: the nearest hundred from 100 to 900.
-  static int _roundedWeight(int weight) =>
-      ((weight / 100).round() * 100).clamp(100, 900);
+  static int _roundedWeight(int weight) => ((weight / 100).round() * 100).clamp(100, 900);
 
   /// The text of the record [id] of the `name` [table], in English when
   /// the font has it in several languages, or `null` when it has none.
@@ -221,14 +201,8 @@ final class _FontTables {
       final start = strings + table.getUint16(record + 10);
       if (start + length > table.lengthInBytes) continue;
       final text = platform == 1
-          ? latin1.decode([
-              for (var byte = 0; byte < length; byte++)
-                table.getUint8(start + byte),
-            ])
-          : String.fromCharCodes([
-              for (var unit = 0; unit + 1 < length; unit += 2)
-                table.getUint16(start + unit),
-            ]);
+          ? latin1.decode([for (var byte = 0; byte < length; byte++) table.getUint8(start + byte)])
+          : String.fromCharCodes([for (var unit = 0; unit + 1 < length; unit += 2) table.getUint16(start + unit)]);
       if (text.trim().isEmpty) continue;
       if (platform == 3 && language == 0x409) return text.trim();
       fallback ??= text.trim();

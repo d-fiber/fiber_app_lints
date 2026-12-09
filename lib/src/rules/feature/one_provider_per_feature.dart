@@ -57,26 +57,19 @@ final class OneProviderPerFeature extends AnalysisRule {
   static const LintCode code = LintCode(
     'one_provider_per_feature',
     "'{0}' shares its folder with {1}.",
-    correctionMessage:
-        'Move it with its view and its widgets to a folder of their own.',
+    correctionMessage: 'Move it with its view and its widgets to a folder of their own.',
     severity: DiagnosticSeverity.WARNING,
   );
 
   /// The rule, as the plugin registers it.
   OneProviderPerFeature()
-    : super(
-        name: 'one_provider_per_feature',
-        description: 'A folder holds one provider, next to its view.',
-      );
+    : super(name: 'one_provider_per_feature', description: 'A folder holds one provider, next to its view.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -95,14 +88,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (file == null || file.path.endsWith('.g.dart')) return;
     final providers = ProviderFile.providersOf(node);
     if (providers.isEmpty) return;
-    final ownUnits = <String>{
-      for (final unit in context.allUnits) unit.file.path,
-    };
+    final ownUnits = <String>{for (final unit in context.allUnits) unit.file.path};
     final files = <String>[
       for (final child in file.parent.getChildren())
-        if (child is File &&
-            !ownUnits.contains(child.path) &&
-            child.shortName.endsWith(ProviderFile.suffix))
+        if (child is File && !ownUnits.contains(child.path) && child.shortName.endsWith(ProviderFile.suffix))
           child.shortName,
     ]..sort();
     for (final provider in providers) {
@@ -112,10 +101,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
         ...files,
       ];
       if (others.isEmpty) continue;
-      rule.reportAtToken(
-        provider.declaration.namePart.typeName,
-        arguments: <Object>[provider.name, others.join(', ')],
-      );
+      rule.reportAtToken(provider.declaration.namePart.typeName, arguments: <Object>[provider.name, others.join(', ')]);
     }
   }
 }

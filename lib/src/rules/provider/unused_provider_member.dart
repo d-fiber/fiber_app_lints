@@ -97,10 +97,7 @@ final class UnusedProviderMember extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -120,17 +117,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final providers = ProviderFile.providersOf(node);
     if (providers.isEmpty) return;
     final types = <String>{
-      for (final provider in providers) ...<String>[
-        provider.name,
-        provider.stateName,
-      ],
+      for (final provider in providers) ...<String>[provider.name, provider.stateName],
     };
     final views = _ViewReads(types);
     for (final content in _viewsNextTo(file)) {
-      parseString(
-        content: content,
-        throwIfDiagnostics: false,
-      ).unit.accept(views);
+      parseString(content: content, throwIfDiagnostics: false).unit.accept(views);
       views.clearLocals();
     }
     final references = _References();
@@ -139,18 +130,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
     for (final provider in providers) {
       final state = provider.stateIn(node);
-      final members = <ClassMember>[
-        ...provider.declaration.body.members,
-        ...?state?.body.members,
-      ];
+      final members = <ClassMember>[...provider.declaration.body.members, ...?state?.body.members];
       for (final member in members) {
         for (final declared in _namesOf(member)) {
-          _check(
-            member: declared,
-            views: views.names,
-            references: references.found,
-            scoped: false,
-          );
+          _check(member: declared, views: views.names, references: references.found, scoped: false);
         }
       }
       for (final declaration in node.declarations) {
@@ -159,19 +142,13 @@ final class _Visitor extends SimpleAstVisitor<void> {
             : null;
         if (declaration is! ExtensionDeclaration ||
             extended == null ||
-            (extended != provider.state.element &&
-                extended != provider.declaration.declaredFragment?.element)) {
+            (extended != provider.state.element && extended != provider.declaration.declaredFragment?.element)) {
           continue;
         }
         final scoped = declaration.name == null;
         for (final member in declaration.body.members) {
           for (final declared in _namesOf(member)) {
-            _check(
-              member: declared,
-              views: views.names,
-              references: references.found,
-              scoped: scoped,
-            );
+            _check(member: declared, views: views.names, references: references.found, scoped: scoped);
           }
         }
       }
@@ -188,14 +165,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (text.startsWith('_') || scoped) {
       final element = member.element;
       if (element != null && !references.contains(_normalized(element))) {
-        rule.reportAtToken(
-          member.name,
-          arguments: <Object>[
-            text,
-            'never read in this file',
-            "Remove '$text'.",
-          ],
-        );
+        rule.reportAtToken(member.name, arguments: <Object>[text, 'never read in this file', "Remove '$text'."]);
       }
       return;
     }
@@ -213,19 +183,14 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// The names [member] declares, or none for a constructor or an
   /// override.
   static List<_Member> _namesOf(ClassMember member) {
-    if (member is ConstructorDeclaration ||
-        member.metadata.any((note) => note.name.name == 'override')) {
+    if (member is ConstructorDeclaration || member.metadata.any((note) => note.name.name == 'override')) {
       return const <_Member>[];
     }
     final declared = <_Member>[
-      if (member is MethodDeclaration)
-        _Member(name: member.name, element: member.declaredFragment?.element),
+      if (member is MethodDeclaration) _Member(name: member.name, element: member.declaredFragment?.element),
       if (member is FieldDeclaration)
         for (final variable in member.fields.variables)
-          _Member(
-            name: variable.name,
-            element: variable.declaredFragment?.element,
-          ),
+          _Member(name: variable.name, element: variable.declaredFragment?.element),
     ];
     return <_Member>[
       for (final candidate in declared)
@@ -237,9 +202,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// implements or mixes in, written with `@override` or not.
   static bool _overrides(Element? element) {
     final owner = element?.enclosingElement;
-    final name = element is PropertyAccessorElement
-        ? element.variable.name
-        : element?.name;
+    final name = element is PropertyAccessorElement ? element.variable.name : element?.name;
     if (owner is! InterfaceElement || name == null || name.startsWith('_')) {
       return false;
     }
@@ -256,8 +219,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     try {
       return <String>[
         for (final child in file.parent.getChildren())
-          if (child is File && ViewFile.isView(child.path))
-            child.readAsStringSync(),
+          if (child is File && ViewFile.isView(child.path)) child.readAsStringSync(),
       ];
     } on FileSystemException {
       return const <String>[];
@@ -377,9 +339,7 @@ final class _ViewReads extends RecursiveAstVisitor<void> {
   void visitPatternField(PatternField node) {
     final pattern = node.parent;
     final name = node.effectiveName;
-    if (pattern is ObjectPattern &&
-        types.contains(pattern.type.name.lexeme) &&
-        name != null) {
+    if (pattern is ObjectPattern && types.contains(pattern.type.name.lexeme) && name != null) {
       names.add(name);
     }
     super.visitPatternField(node);
@@ -435,11 +395,7 @@ final class _ViewReads extends RecursiveAstVisitor<void> {
   /// The arguments of `Provider` and `ProviderBuilder` whose callback
   /// gets the provider: first, or second after the context in
   /// `builder: (context, provider, child)`.
-  static const Set<String> _callbacks = <String>{
-    'builder',
-    'childBuilder',
-    'select',
-  };
+  static const Set<String> _callbacks = <String>{'builder', 'childBuilder', 'select'};
 
   /// Whether [parameter] is declared with the type of the provider or of
   /// its state, as `(TasksProvider tasks) => ...`.
@@ -452,30 +408,24 @@ final class _ViewReads extends RecursiveAstVisitor<void> {
   /// the provider in its type arguments, as `ProviderBuilder<TasksProvider>`.
   bool _isOfProvider(AstNode? call) {
     final name = switch (call) {
-      InstanceCreationExpression(:final constructorName) =>
-        constructorName.type.name.lexeme,
+      InstanceCreationExpression(:final constructorName) => constructorName.type.name.lexeme,
       MethodInvocation(:final Identifier target) => target.name,
       MethodInvocation(:final methodName) => methodName.name,
       _ => null,
     };
     final arguments = switch (call) {
-      InstanceCreationExpression(:final constructorName) =>
-        constructorName.type.typeArguments,
+      InstanceCreationExpression(:final constructorName) => constructorName.type.typeArguments,
       MethodInvocation(:final typeArguments) => typeArguments,
       _ => null,
     };
     return (name?.startsWith('Provider') ?? false) ||
-        (arguments?.arguments.any(
-              (type) => type is NamedType && types.contains(type.name.lexeme),
-            ) ??
-            false);
+        (arguments?.arguments.any((type) => type is NamedType && types.contains(type.name.lexeme)) ?? false);
   }
 
   /// Whether a member read on [target] is a member of the provider, of its
   /// state, or a static member of their classes.
   bool _isRead(Expression target) =>
-      _holdsProvider(target) ||
-      (target is SimpleIdentifier && types.contains(target.name));
+      _holdsProvider(target) || (target is SimpleIdentifier && types.contains(target.name));
 
   /// Whether [expression] is the provider or its state.
   bool _holdsProvider(Expression expression) => switch (expression) {
@@ -483,8 +433,7 @@ final class _ViewReads extends RecursiveAstVisitor<void> {
     PostfixExpression(:final operand) => _holdsProvider(operand),
     AsExpression(:final expression) => _holdsProvider(expression),
     SimpleIdentifier(:final name) => _roots.contains(name),
-    PrefixedIdentifier(:final prefix, :final identifier) =>
-      identifier.name == 'state' && _holdsProvider(prefix),
+    PrefixedIdentifier(:final prefix, :final identifier) => identifier.name == 'state' && _holdsProvider(prefix),
     PropertyAccess(:final realTarget, :final propertyName) =>
       propertyName.name == 'state' && _holdsProvider(realTarget),
     MethodInvocation(:final typeArguments?) => typeArguments.arguments.any(

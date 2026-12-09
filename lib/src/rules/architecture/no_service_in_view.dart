@@ -71,20 +71,13 @@ final class NoServiceInView extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  NoServiceInView()
-    : super(
-        name: 'no_service_in_view',
-        description: 'A view reads the services through its provider.',
-      );
+  NoServiceInView() : super(name: 'no_service_in_view', description: 'A view reads the services through its provider.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addSimpleIdentifier(this, _Visitor(rule: this, context: context));
   }
@@ -103,9 +96,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       TypeAliasElement(:final aliasedType) => aliasedType.element,
       final other => other,
     };
-    if (element == null ||
-        !FlutterElement.isGeneratedServices(element) ||
-        _isGivenToAProvider(node)) {
+    if (element == null || !FlutterElement.isGeneratedServices(element) || _isGivenToAProvider(node)) {
       return;
     }
     final view = _viewAround(node)?.name ?? _screenFile();
@@ -119,8 +110,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// `widgets/`, or a part of one, for the code outside a widget.
   String? _screenFile() {
     final file = context.currentUnit?.file ?? context.definingUnit.file;
-    return ViewFile.isViewOrWidget(file.path) ||
-            ViewFile.isViewOrWidget(context.definingUnit.file.path)
+    return ViewFile.isViewOrWidget(file.path) || ViewFile.isViewOrWidget(context.definingUnit.file.path)
         ? file.shortName
         : null;
   }
@@ -130,11 +120,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
       final element = switch (parent) {
         ClassDeclaration(:final declaredFragment) => declaredFragment?.element,
         MixinDeclaration(:final declaredFragment) => declaredFragment?.element,
-        ExtensionDeclaration(:final declaredFragment) =>
-          switch (declaredFragment?.element.extendedType) {
-            InterfaceType(:final element) => element,
-            _ => null,
-          },
+        ExtensionDeclaration(:final declaredFragment) => switch (declaredFragment?.element.extendedType) {
+          InterfaceType(:final element) => element,
+          _ => null,
+        },
         _ => null,
       };
       if (element != null) {
@@ -157,8 +146,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
     final argument = read.parent is NamedArgument ? read.parent! : read;
     final creation = argument.parent?.parent;
-    if (argument.parent is! ArgumentList ||
-        creation is! InstanceCreationExpression) {
+    if (argument.parent is! ArgumentList || creation is! InstanceCreationExpression) {
       return false;
     }
     final created = creation.constructorName.type.element;

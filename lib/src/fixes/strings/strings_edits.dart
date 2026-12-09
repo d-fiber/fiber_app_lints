@@ -48,10 +48,7 @@ final class StringsEdits {
 
   /// Replaces the CSV file with [csv], and the generated getters with the
   /// ones of its table.
-  Future<void> write({
-    required ChangeBuilder builder,
-    required String csv,
-  }) async {
+  Future<void> write({required ChangeBuilder builder, required String csv}) async {
     await _replaceWhole(builder: builder, file: strings.csvFile, text: csv);
     await _replaceWhole(
       builder: builder,
@@ -61,11 +58,7 @@ final class StringsEdits {
   }
 
   /// Replaces the whole text of [file], created when missing, with [text].
-  static Future<void> _replaceWhole({
-    required ChangeBuilder builder,
-    required File file,
-    required String text,
-  }) async {
+  static Future<void> _replaceWhole({required ChangeBuilder builder, required File file, required String text}) async {
     final old = file.exists ? file.readAsStringSync() : '';
     if (old == text) return;
     await builder.addGenericFileEdit(file.path, (builder) {

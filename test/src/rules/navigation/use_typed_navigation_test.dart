@@ -48,8 +48,7 @@ final class UseTypedNavigationTest extends AppRuleTest {
 
   Future<void> test_pushWithAPageRoute() async {
     // Arrange
-    const call =
-        'Navigator.push(context, MaterialPageRoute(builder: (_) => view))';
+    const call = 'Navigator.push(context, MaterialPageRoute(builder: (_) => view))';
     final code = source('''
 void open(BuildContext context, Widget view) {
   $call;
@@ -80,9 +79,7 @@ void open(BuildContext context, Widget view) {
 
   Future<void> test_lookupAlone() async {
     // Arrange
-    final code = source(
-      'NavigatorState find(BuildContext context) => Navigator.of(context);\n',
-    );
+    final code = source('NavigatorState find(BuildContext context) => Navigator.of(context);\n');
 
     // Assert
     await assertNoDiagnostics(code);
@@ -114,11 +111,7 @@ NavigatorState find(BuildContext context) => Navigator.of(context);
 
     // Assert
     await assertDiagnostics(code, [
-      lint(
-        code.indexOf(onState),
-        onState.length,
-        messageContainsAll: ['Navigator.pop '],
-      ),
+      lint(code.indexOf(onState), onState.length, messageContainsAll: ['Navigator.pop ']),
       lint(code.indexOf('$onClass;'), onClass.length),
     ]);
   }

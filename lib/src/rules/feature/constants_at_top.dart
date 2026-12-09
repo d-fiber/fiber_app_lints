@@ -72,20 +72,13 @@ final class ConstantsAtTop extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ConstantsAtTop()
-    : super(
-        name: 'constants_at_top',
-        description:
-            'The constants of a view, a widget or a provider come first.',
-      );
+    : super(name: 'constants_at_top', description: 'The constants of a view, a widget or a provider come first.');
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }

@@ -46,13 +46,9 @@ extension type const GroupName(String value) implements String {
   /// The names of the Dart core library that the generated class `S` reads
   /// in its own code: a field of the same name would hide them inside `S`,
   /// and the generated file would not compile.
-  static const List<GroupName> namesReadByS = [
-    GroupName('int'),
-    GroupName('identical'),
-  ];
+  static const List<GroupName> namesReadByS = [GroupName('int'), GroupName('identical')];
 
   /// Whether `S` already has a member of this name, or reads this name in
   /// its own code, so that the group cannot become a field of `S`.
-  bool get isTakenByS =>
-      membersOfS.contains(this) || namesReadByS.contains(this);
+  bool get isTakenByS => membersOfS.contains(this) || namesReadByS.contains(this);
 }

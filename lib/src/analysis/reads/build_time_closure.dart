@@ -89,8 +89,7 @@ const _deferredFunctions = {
 /// collection, such as `where`, `map` or `any`, which calls it while the
 /// widget builds.
 bool runsAtBuildTime(FunctionExpression node) {
-  if (node.parent is FunctionExpressionInvocation ||
-      _isGivenToACollection(node)) {
+  if (node.parent is FunctionExpressionInvocation || _isGivenToACollection(node)) {
     return true;
   }
   final type = node.staticType;
@@ -107,9 +106,7 @@ bool _isGivenToACollection(FunctionExpression closure) {
   var argument = closure.parent;
   if (argument is NamedArgument) argument = argument.parent;
   final call = argument?.parent;
-  return argument is ArgumentList &&
-      call is MethodInvocation &&
-      isCollectionType(call.realTarget?.staticType);
+  return argument is ArgumentList && call is MethodInvocation && isCollectionType(call.realTarget?.staticType);
 }
 
 /// The name of the class or function that [closure] is passed to as an
@@ -119,8 +116,7 @@ String? _calleeOf(FunctionExpression closure) {
   if (argument is NamedArgument) argument = argument.parent;
   if (argument is! ArgumentList) return null;
   return switch (argument.parent) {
-    InstanceCreationExpression(:final constructorName) =>
-      constructorName.type.name.lexeme,
+    InstanceCreationExpression(:final constructorName) => constructorName.type.name.lexeme,
     MethodInvocation(:final methodName) => methodName.name,
     _ => null,
   };

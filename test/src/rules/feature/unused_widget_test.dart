@@ -72,11 +72,7 @@ $more''');
     return assertInFile(file: _tile, code: tile());
   }
 
-  Future<void> test_unused() => assertInFile(
-    file: _tile,
-    code: tile(),
-    at: <String>['final class ^TaskTile^ extends'],
-  );
+  Future<void> test_unused() => assertInFile(file: _tile, code: tile(), at: <String>['final class ^TaskTile^ extends']);
 
   Future<void> test_usedOnlyInItsOwnFile() => assertInFile(
     file: _tile,
@@ -89,11 +85,7 @@ $more''');
       '$testPackageLibPath/src/features/tasks/tasks_view.dart',
       "// TaskTile is gone.\nconst String name = 'TaskTile';\n",
     );
-    return assertInFile(
-      file: _tile,
-      code: tile(),
-      at: <String>['final class ^TaskTile^ extends'],
-    );
+    return assertInFile(file: _tile, code: tile(), at: <String>['final class ^TaskTile^ extends']);
   }
 
   Future<void> test_usedOnlyInTests() {
@@ -101,18 +93,11 @@ $more''');
       '$testPackageRootPath/test/task_tile_test.dart',
       "import 'package:test/$_tile';\n\nObject build() => const TaskTile();\n",
     );
-    return assertInFile(
-      file: _tile,
-      code: tile(),
-      at: <String>['final class ^TaskTile^ extends'],
-    );
+    return assertInFile(file: _tile, code: tile(), at: <String>['final class ^TaskTile^ extends']);
   }
 
   Future<void> test_exported() {
-    newFile(
-      '$testPackageLibPath/src/features/tasks/widgets.dart',
-      "export 'widgets/task_tile.dart';\n",
-    );
+    newFile('$testPackageLibPath/src/features/tasks/widgets.dart', "export 'widgets/task_tile.dart';\n");
     return assertInFile(file: _tile, code: tile());
   }
 
@@ -129,13 +114,9 @@ const Object badge = _Badge();
 '''),
   );
 
-  Future<void> test_outsideAWidgetsFolder() =>
-      assertInFile(file: 'src/features/tasks/task_tile.dart', code: tile());
+  Future<void> test_outsideAWidgetsFolder() => assertInFile(file: 'src/features/tasks/task_tile.dart', code: tile());
 
-  Future<void> test_generatedFile() => assertInFile(
-    file: 'src/features/tasks/widgets/task_tile.g.dart',
-    code: tile(),
-  );
+  Future<void> test_generatedFile() => assertInFile(file: 'src/features/tasks/widgets/task_tile.g.dart', code: tile());
 
   Future<void> test_usedThroughATypedefOrATearOff() {
     newFile(
@@ -156,18 +137,11 @@ const Object badge = _Badge();
   }
 
   Future<void> test_anExportOfAnotherFileOfTheSameName() {
-    newFile(
-      '$testPackageLibPath/src/features/other/widgets/widgets.dart',
-      "export 'task_tile.dart';\n",
-    );
+    newFile('$testPackageLibPath/src/features/other/widgets/widgets.dart', "export 'task_tile.dart';\n");
     newFile(
       '$testPackageLibPath/src/common/widgets.dart',
       "export 'package:test/src/features/other/widgets/task_tile.dart';\n",
     );
-    return assertInFile(
-      file: _tile,
-      code: tile(),
-      at: <String>['final class ^TaskTile^ extends'],
-    );
+    return assertInFile(file: _tile, code: tile(), at: <String>['final class ^TaskTile^ extends']);
   }
 }

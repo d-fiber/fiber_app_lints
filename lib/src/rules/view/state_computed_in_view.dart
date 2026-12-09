@@ -105,10 +105,7 @@ final class StateComputedInView extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     final visitor = _Visitor(rule: this, context: context);
     registry
@@ -153,15 +150,13 @@ final class _Visitor extends SimpleAstVisitor<void> {
   }
 
   @override
-  void visitFunctionExpressionInvocation(FunctionExpressionInvocation node) =>
-      _check(node);
+  void visitFunctionExpressionInvocation(FunctionExpressionInvocation node) => _check(node);
 
   void _check(Expression node) {
     final path = context.currentUnit?.file.path ?? '';
     if (path.endsWith('.g.dart') ||
         path.endsWith(ProviderFile.suffix) ||
-        (!ViewFile.isViewOrWidget(path) &&
-            !ViewFile.isViewOrWidget(context.definingUnit.file.path))) {
+        (!ViewFile.isViewOrWidget(path) && !ViewFile.isViewOrWidget(context.definingUnit.file.path))) {
       return;
     }
     final state = _StateRead.firstIn(node);
@@ -184,8 +179,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// Whether [node] only tests whether a value is there, as
   /// `provider.state.error != null`: the view picks what to show with it.
   static bool _isNullTest(BinaryExpression node) =>
-      (node.operator.type == TokenType.EQ_EQ ||
-          node.operator.type == TokenType.BANG_EQ) &&
+      (node.operator.type == TokenType.EQ_EQ || node.operator.type == TokenType.BANG_EQ) &&
       (node.leftOperand is NullLiteral || node.rightOperand is NullLiteral);
 
   /// Whether [node] picks what to show rather than computing a value: a
@@ -196,8 +190,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   static bool _isChoice(Expression node) => switch (node) {
     BinaryExpression() => _isNullTest(node) || _isFallback(node),
     PrefixExpression(:final operator, :final operand) =>
-      operator.type == TokenType.BANG &&
-          _isValueOfState(operand.unParenthesized),
+      operator.type == TokenType.BANG && _isValueOfState(operand.unParenthesized),
     _ => false,
   };
 
@@ -226,11 +219,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
     TypedLiteral(:final constKeyword) => constKeyword != null,
     Literal() => true,
     InstanceCreationExpression() => value.isConst,
-    PrefixExpression(:final operator, :final operand) =>
-      operator.type == TokenType.MINUS && _isWrittenOnce(operand),
+    PrefixExpression(:final operator, :final operand) => operator.type == TokenType.MINUS && _isWrittenOnce(operand),
     Identifier() => _isConstant(value.element) || _isText(value),
-    PropertyAccess(:final propertyName) =>
-      _isConstant(propertyName.element) || _isText(value),
+    PropertyAccess(:final propertyName) => _isConstant(propertyName.element) || _isText(value),
     _ => false,
   };
 
@@ -254,9 +245,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       }
     }
     final element = root is SimpleIdentifier ? root.element : null;
-    return element is InterfaceElement &&
-        element.name == 'S' &&
-        element.library.uri.path.endsWith('strings.g.dart');
+    return element is InterfaceElement && element.name == 'S' && element.library.uri.path.endsWith('strings.g.dart');
   }
 
   static bool _isComputation(AstNode node) =>
@@ -329,24 +318,20 @@ final class _StateRead extends RecursiveAstVisitor<void> {
     return _states[element] ??= _declaresState(element);
   }
 
-  static bool _declaresState(InterfaceElement element) =>
-      element.library.classes.any(
-        (candidate) =>
-            ProviderFile.isProvider(candidate) &&
-            candidate.allSupertypes.any(
-              (type) =>
-                  type.element.name == 'ProviderNotifier' &&
-                  ProviderFile.isFramework(type.element) &&
-                  type.typeArguments.isNotEmpty &&
-                  type.typeArguments.first.element == element,
-            ),
-      );
+  static bool _declaresState(InterfaceElement element) => element.library.classes.any(
+    (candidate) =>
+        ProviderFile.isProvider(candidate) &&
+        candidate.allSupertypes.any(
+          (type) =>
+              type.element.name == 'ProviderNotifier' &&
+              ProviderFile.isFramework(type.element) &&
+              type.typeArguments.isNotEmpty &&
+              type.typeArguments.first.element == element,
+        ),
+  );
 
   void _read({required SimpleIdentifier name, required DartType? target}) {
-    if (state != null ||
-        name.name != 'state' ||
-        target is! InterfaceType ||
-        !ProviderFile.isProvider(target.element)) {
+    if (state != null || name.name != 'state' || target is! InterfaceType || !ProviderFile.isProvider(target.element)) {
       return;
     }
     state = name.staticType?.element?.name;

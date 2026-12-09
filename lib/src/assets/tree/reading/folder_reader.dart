@@ -160,18 +160,9 @@ final class FolderReader {
         if (!fontFiles.contains(file)) file,
     ]).entries) {
       if (sameStem.length == 1) {
-        loneFiles.add(
-          _loneFile(
-            file: sameStem.single,
-            stem: stem,
-            names: names,
-            folders: folders,
-          ),
-        );
+        loneFiles.add(_loneFile(file: sameStem.single, stem: stem, names: names, folders: folders));
       } else {
-        groups.add(
-          _group(files: sameStem, stem: stem, names: names, folders: folders),
-        );
+        groups.add(_group(files: sameStem, stem: stem, names: names, folders: folders));
       }
     }
     return AssetFolder(
@@ -223,20 +214,14 @@ final class FolderReader {
   ///
   /// Throws an [AssetSymlinkLoop] when [subdirectory] is a link to this
   /// folder or to one that holds it.
-  FolderReader _readerOf({
-    required Directory subdirectory,
-    required MemberNames names,
-  }) {
+  FolderReader _readerOf({required Directory subdirectory, required MemberNames names}) {
     final path = _path.child(p.basename(subdirectory.path));
     final realPath = subdirectory.resolveSymbolicLinksSync();
     if (_ancestors.contains(realPath)) {
       throw AssetSymlinkLoop(path);
     }
     final name = names.claim(
-      name: memberNameOf(
-        text: p.basename(subdirectory.path),
-        reserved: _reservedNames,
-      ),
+      name: memberNameOf(text: p.basename(subdirectory.path), reserved: _reservedNames),
       path: path.asFolderEntry,
     );
     final chain = _chain.member(name);
@@ -250,8 +235,7 @@ final class FolderReader {
       classNames: _classNames,
       reservedNames: const {},
       ancestors: {..._ancestors, realPath},
-      isBehindLink:
-          _isBehindLink || FileSystemEntity.isLinkSync(subdirectory.path),
+      isBehindLink: _isBehindLink || FileSystemEntity.isLinkSync(subdirectory.path),
       settings: _settings,
     );
   }
@@ -261,33 +245,21 @@ final class FolderReader {
   ///
   /// A file declared by hand under `flutter: fonts:` keeps the family
   /// written for it; any other file has the family it says, or its name.
-  List<AssetFontFamily> _readFontFamilies({
-    required List<File> files,
-    required MemberNames names,
-  }) {
+  List<AssetFontFamily> _readFontFamilies({required List<File> files, required MemberNames names}) {
     final byFamily = <String, List<_FontFileFace>>{};
     for (final file in files) {
       final path = _pathOf(file);
-      final read = fontFaceOf(
-        bytes: file.readAsBytesSync(),
-        fileName: p.basename(file.path),
-      );
+      final read = fontFaceOf(bytes: file.readAsBytesSync(), fileName: p.basename(file.path));
       final face = FontFace(
         family: _settings.declaredFontFamilies[path] ?? read.family,
         weight: read.weight,
         isItalic: read.isItalic,
       );
-      byFamily
-          .putIfAbsent(face.family, () => [])
-          .add(_FontFileFace(path: path, face: face));
+      byFamily.putIfAbsent(face.family, () => []).add(_FontFileFace(path: path, face: face));
     }
     return [
       for (final family in byFamily.keys.toList()..sort())
-        _fontFamily(
-          family: family,
-          faces: byFamily[family] ?? [],
-          names: names,
-        ),
+        _fontFamily(family: family, faces: byFamily[family] ?? [], names: names),
     ];
   }
 
@@ -308,13 +280,7 @@ final class FolderReader {
       family: family,
       files: [
         for (final font in faces)
-          AssetFontFile(
-            name: name,
-            chain: chain,
-            path: font.path,
-            face: font.face,
-            isBehindLink: _isBehindLink,
-          ),
+          AssetFontFile(name: name, chain: chain, path: font.path, face: font.face, isBehindLink: _isBehindLink),
       ],
     );
   }
@@ -324,10 +290,7 @@ final class FolderReader {
   Map<String, List<File>> _byStem(List<File> files) {
     final byStem = <String, List<File>>{};
     for (final file in files) {
-      final stem = memberNameOf(
-        text: p.basenameWithoutExtension(file.path),
-        reserved: _reservedNames,
-      );
+      final stem = memberNameOf(text: p.basenameWithoutExtension(file.path), reserved: _reservedNames);
       byStem.putIfAbsent(stem, () => []).add(file);
     }
     return byStem;
@@ -342,9 +305,7 @@ final class FolderReader {
     required MemberNames names,
     required List<AssetFolder> folders,
   }) {
-    final wanted = folders.any((folder) => folder.name == stem)
-        ? '$stem${pascalCase(_extensionOf(file))}'
-        : stem;
+    final wanted = folders.any((folder) => folder.name == stem) ? '$stem${pascalCase(_extensionOf(file))}' : stem;
     final name = names.claim(name: wanted, path: _pathOf(file));
     return _assetFile(file: file, name: name, chain: _chain.member(name));
   }
@@ -363,11 +324,7 @@ final class FolderReader {
     final paths = [for (final file in files) _pathOf(file)];
     for (final folder in folders) {
       if (folder.name == stem) {
-        throw AssetNameConflict(
-          chain: folder.chain,
-          folder: folder.path,
-          files: paths,
-        );
+        throw AssetNameConflict(chain: folder.chain, folder: folder.path, files: paths);
       }
     }
     final chain = _chain.member(names.claim(name: stem, path: paths.first));
@@ -376,21 +333,14 @@ final class FolderReader {
       name: stem,
       chain: chain,
       className: _classNames.claim(privateClassNameOf(chain)),
-      files: [
-        for (final file in files)
-          _groupFile(file: file, groupChain: chain, extensions: extensions),
-      ],
+      files: [for (final file in files) _groupFile(file: file, groupChain: chain, extensions: extensions)],
     );
   }
 
   /// [file] in the group reached through [groupChain], named after its
   /// extension apart from [extensions], the names already taken in the
   /// group: `png` for `logo.png`, `asset` for a file without extension.
-  AssetFile _groupFile({
-    required File file,
-    required AssetChain groupChain,
-    required MemberNames extensions,
-  }) {
+  AssetFile _groupFile({required File file, required AssetChain groupChain, required MemberNames extensions}) {
     final name = extensions.claim(
       name: memberNameOf(text: _extensionOf(file)),
       path: _pathOf(file),
@@ -403,11 +353,7 @@ final class FolderReader {
   ///
   /// Throws an [InvalidJsonModelAsset] when a JSON file mapped to a model
   /// holds neither an object nor an array.
-  AssetFile _assetFile({
-    required File file,
-    required String name,
-    required AssetChain chain,
-  }) {
+  AssetFile _assetFile({required File file, required String name, required AssetChain chain}) {
     final path = _pathOf(file);
     final kind = AssetKind.of(path);
     if (kind == AssetKind.json) {
@@ -428,8 +374,7 @@ final class FolderReader {
       path: path,
       isBehindLink: _isBehindLink,
       kind: switch (kind) {
-        AssetKind.json when isLottieAnimation(_textOf(file)) =>
-          AssetKind.lottie,
+        AssetKind.json when isLottieAnimation(_textOf(file)) => AssetKind.lottie,
         _ => kind,
       },
     );
@@ -439,26 +384,17 @@ final class FolderReader {
   ///
   /// Throws an [InvalidJsonModelAsset] when it holds something else, or is
   /// not valid JSON.
-  static JsonModelShape _jsonShapeOf({
-    required File file,
-    required AssetPath path,
-  }) {
+  static JsonModelShape _jsonShapeOf({required File file, required AssetPath path}) {
     final Object? json;
     try {
       json = jsonDecode(_textOf(file));
     } on FormatException catch (error) {
-      throw InvalidJsonModelAsset(
-        path: path,
-        problem: 'is not valid JSON (${error.message})',
-      );
+      throw InvalidJsonModelAsset(path: path, problem: 'is not valid JSON (${error.message})');
     }
     return switch (json) {
       Map<String, Object?>() => JsonModelShape.object,
       List<Object?>() => JsonModelShape.list,
-      _ => throw InvalidJsonModelAsset(
-        path: path,
-        problem: 'holds neither an object nor an array',
-      ),
+      _ => throw InvalidJsonModelAsset(path: path, problem: 'holds neither an object nor an array'),
     };
   }
 
@@ -483,8 +419,7 @@ final class FolderReader {
 
   /// The extension of [file] without its dot, after the last dot only:
   /// `gz` for `archive.tar.gz`, empty for a file without one.
-  static String _extensionOf(File file) =>
-      p.extension(file.path).replaceFirst('.', '');
+  static String _extensionOf(File file) => p.extension(file.path).replaceFirst('.', '');
 }
 
 /// A font file of a folder and the face it holds, before its family has a

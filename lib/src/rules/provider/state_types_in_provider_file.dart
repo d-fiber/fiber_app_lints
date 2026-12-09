@@ -65,8 +65,7 @@ final class StateTypesInProviderFile extends AnalysisRule {
   static const LintCode code = LintCode(
     'state_types_in_provider_file',
     "'{0}' is used by '{1}' but declared {2}.",
-    correctionMessage:
-        "Declare '{0}' in the file of the provider, above '{1}'.",
+    correctionMessage: "Declare '{0}' in the file of the provider, above '{1}'.",
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -83,10 +82,7 @@ final class StateTypesInProviderFile extends AnalysisRule {
   LintCode get diagnosticCode => code;
 
   @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
@@ -108,12 +104,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       if (state == null) continue;
       for (final member in state.body.members) {
         if (member is FieldDeclaration) {
-          _checkField(
-            field: member,
-            state: state,
-            unit: node,
-            library: library,
-          );
+          _checkField(field: member, state: state, unit: node, library: library);
         }
       }
     }
@@ -146,11 +137,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   /// Where [element] is declared when that place is wrong, or `null` when
   /// it is above [state] in [unit] or in the file of another provider.
-  String? _misplaced({
-    required Element element,
-    required ClassDeclaration state,
-    required CompilationUnit unit,
-  }) {
+  String? _misplaced({required Element element, required ClassDeclaration state, required CompilationUnit unit}) {
     for (final member in unit.declarations) {
       final declared = switch (member) {
         ClassDeclaration() => member.declaredFragment?.element,
@@ -172,15 +159,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   /// The enums and classes of the app's own package that [type] names,
   /// its type arguments included.
-  static Iterable<Element> _appTypesOf({
-    required DartType type,
-    required LibraryElement library,
-  }) sync* {
+  static Iterable<Element> _appTypesOf({required DartType type, required LibraryElement library}) sync* {
     if (type is RecordType) {
-      for (final field in <RecordTypeField>[
-        ...type.positionalFields,
-        ...type.namedFields,
-      ]) {
+      for (final field in <RecordTypeField>[...type.positionalFields, ...type.namedFields]) {
         yield* _appTypesOf(type: field.type, library: library);
       }
       return;

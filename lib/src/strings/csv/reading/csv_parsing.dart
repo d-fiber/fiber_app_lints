@@ -48,9 +48,7 @@ import 'package:fiber_app_lints/src/strings/csv/rows/csv_row.dart';
 /// ```dart
 /// parseCsv('a;"b;c"\nd;e'); // [[a, b;c], [d, e]]
 /// ```
-List<List<String>> parseCsv(String csv) => [
-  for (final row in parseCsvRows(csv)) row.cells,
-];
+List<List<String>> parseCsv(String csv) => [for (final row in parseCsvRows(csv)) row.cells];
 
 /// The rows of [csv] like [parseCsv], each with its place in the text, so
 /// that `withoutRows` can remove some of them.

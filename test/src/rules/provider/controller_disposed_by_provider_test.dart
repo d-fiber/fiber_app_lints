@@ -71,18 +71,12 @@ $dispose  }
 
   Future<void> test_oneForgotten() {
     final code = _provider('    state.title.dispose();\n');
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: code,
-      at: <String>['FocusNode ^focus^ ='],
-    );
+    return assertInFile(file: 'form/form_provider.dart', code: code, at: <String>['FocusNode ^focus^ =']);
   }
 
   Future<void> test_disposedThroughThis() => assertInFile(
     file: 'form/form_provider.dart',
-    code: _provider(
-      '    this.state.title.dispose();\n    (state.focus).dispose();\n',
-    ),
+    code: _provider('    this.state.title.dispose();\n    (state.focus).dispose();\n'),
   );
 
   Future<void> test_disposedByAHelper() => assertInFile(
@@ -137,11 +131,7 @@ extension on TextEditingController {
   void clear() {}
 }
 """;
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: code,
-      at: <String>['TextEditingController ^title^ ='],
-    );
+    return assertInFile(file: 'form/form_provider.dart', code: code, at: <String>['TextEditingController ^title^ =']);
   }
 
   Future<void> test_nullableAndLate() => assertInFile(
@@ -191,11 +181,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
   }
 }
 """;
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: code,
-      at: <String>['> ^forgotten^ ='],
-    );
+    return assertInFile(file: 'form/form_provider.dart', code: code, at: <String>['> ^forgotten^ =']);
   }
 
   Future<void> test_controllerOfAMixinOfTheState() {
@@ -215,11 +201,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
   FormProvider() : super(FormState());
 }
 """;
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: code,
-      at: <String>['TextEditingController ^title^ ='],
-    );
+    return assertInFile(file: 'form/form_provider.dart', code: code, at: <String>['TextEditingController ^title^ =']);
   }
 
   Future<void> test_aControllerOfTheProvider() {
@@ -243,10 +225,6 @@ final class FormProvider extends ProviderNotifier<FormState> {
   }
 }
 ''';
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: code,
-      at: <String>['ScrollController ^_scroll^'],
-    );
+    return assertInFile(file: 'form/form_provider.dart', code: code, at: <String>['ScrollController ^_scroll^']);
   }
 }

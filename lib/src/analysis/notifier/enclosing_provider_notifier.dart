@@ -38,24 +38,17 @@ import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
 /// count: they have no notifier whose lifetime a subscription or a listener
 /// could follow.
 Declaration? enclosingProviderNotifier(AstNode node) {
-  for (
-    var ancestor = node.parent;
-    ancestor != null;
-    ancestor = ancestor.parent
-  ) {
+  for (var ancestor = node.parent; ancestor != null; ancestor = ancestor.parent) {
     switch (ancestor) {
       case MethodDeclaration(:final isStatic) when isStatic:
         return null;
       case FieldDeclaration(:final isStatic) when isStatic:
         return null;
-      case ConstructorDeclaration(:final factoryKeyword)
-          when factoryKeyword != null:
+      case ConstructorDeclaration(:final factoryKeyword) when factoryKeyword != null:
         return null;
       case FunctionDeclaration() when ancestor.parent is CompilationUnit:
         return null;
-      case Declaration(
-        declaredFragment: Fragment(element: final InterfaceElement element),
-      ):
+      case Declaration(declaredFragment: Fragment(element: final InterfaceElement element)):
         return isProviderNotifierSubclass(element) ? ancestor : null;
       case CompilationUnit():
         return null;

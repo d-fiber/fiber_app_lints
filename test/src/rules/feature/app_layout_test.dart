@@ -71,42 +71,27 @@ final class AppLayoutTest extends AppRuleTest {
     _strings('lib/src/common/strings/strings.csv');
   }
 
-  void _strings(String path) =>
-      newFile('$testPackageRootPath/$path', 'group;id;en\n');
+  void _strings(String path) => newFile('$testPackageRootPath/$path', 'group;id;en\n');
 
-  Future<void> test_aFeatureInFeatures() =>
-      assertInFile(file: 'src/features/tasks/tasks_view.dart', code: _code);
+  Future<void> test_aFeatureInFeatures() => assertInFile(file: 'src/features/tasks/tasks_view.dart', code: _code);
 
-  Future<void> test_aSharedFileInCommon() =>
-      assertInFile(file: 'src/common/money_text.dart', code: _code);
+  Future<void> test_aSharedFileInCommon() => assertInFile(file: 'src/common/money_text.dart', code: _code);
 
-  Future<void> test_aGeneratedFile() =>
-      assertInFile(file: 'gen/app_routes.g.dart', code: _code);
+  Future<void> test_aGeneratedFile() => assertInFile(file: 'gen/app_routes.g.dart', code: _code);
 
-  Future<void> test_aFeatureOutOfFeatures() => assertInFile(
-    file: 'tasks/tasks_view.dart',
-    code: _code,
-    at: <String>['^final^ class'],
-  );
+  Future<void> test_aFeatureOutOfFeatures() =>
+      assertInFile(file: 'tasks/tasks_view.dart', code: _code, at: <String>['^final^ class']);
 
   Future<void> test_aFeatureOutOfAFolderOfFeatures() async {
     // Arrange
-    final file = newFile(
-      '$testPackageLibPath/src/features/tasks_provider.dart',
-      _code,
-    );
+    final file = newFile('$testPackageLibPath/src/features/tasks_provider.dart', _code);
 
     // Assert
-    await assertDiagnosticsInFile(file.path, [
-      lint(0, 5, correctionContains: 'lib/src/features/<feature>/'),
-    ]);
+    await assertDiagnosticsInFile(file.path, [lint(0, 5, correctionContains: 'lib/src/features/<feature>/')]);
   }
 
-  Future<void> test_aProviderInCommon() => assertInFile(
-    file: 'src/common/tasks_provider.dart',
-    code: _code,
-    at: <String>['^final^ class'],
-  );
+  Future<void> test_aProviderInCommon() =>
+      assertInFile(file: 'src/common/tasks_provider.dart', code: _code, at: <String>['^final^ class']);
 
   Future<void> test_aFileAtTheRootOfLib() async {
     // Arrange
@@ -118,28 +103,19 @@ final class AppLayoutTest extends AppRuleTest {
     ]);
   }
 
-  Future<void> test_anEmptyFileOutOfPlace() =>
-      assertInFile(file: 'app.dart', code: '', at: <String>['^^']);
+  Future<void> test_anEmptyFileOutOfPlace() => assertInFile(file: 'app.dart', code: '', at: <String>['^^']);
 
-  Future<void> test_aFileOfCommentsOutOfPlace() => assertInFile(
-    file: 'app.dart',
-    code: '// The app.\n',
-    at: <String>['^^// The app.'],
-  );
+  Future<void> test_aFileOfCommentsOutOfPlace() =>
+      assertInFile(file: 'app.dart', code: '// The app.\n', at: <String>['^^// The app.']);
 
-  Future<void> test_mainWithItsStrings() =>
-      assertInFile(file: 'main.dart', code: _code);
+  Future<void> test_mainWithItsStrings() => assertInFile(file: 'main.dart', code: _code);
 
   Future<void> test_mainWithoutStrings() {
     // Arrange
     deleteFile('$testPackageRootPath/lib/src/common/strings/strings.csv');
 
     // Assert
-    return assertInFile(
-      file: 'main.dart',
-      code: _code,
-      at: <String>['^final^ class'],
-    );
+    return assertInFile(file: 'main.dart', code: _code, at: <String>['^final^ class']);
   }
 
   Future<void> test_stringsAtTheFormerPlace() async {
@@ -183,11 +159,7 @@ final class AppLayoutTest extends AppRuleTest {
     _strings('assets/strings.csv');
 
     // Assert
-    return assertInFile(
-      file: 'main.dart',
-      code: _code,
-      at: <String>['^final^ class'],
-    );
+    return assertInFile(file: 'main.dart', code: _code, at: <String>['^final^ class']);
   }
 
   Future<void> test_stringsWithAnUppercaseExtension() {
@@ -195,21 +167,14 @@ final class AppLayoutTest extends AppRuleTest {
     _strings('assets/Strings.CSV');
 
     // Assert
-    return assertInFile(
-      file: 'main.dart',
-      code: _code,
-      at: <String>['^final^ class'],
-    );
+    return assertInFile(file: 'main.dart', code: _code, at: <String>['^final^ class']);
   }
 
   Future<void> test_aPackageInsideTheApp() async {
     // Arrange
     const package = 'packages/widgets';
     newFile('$testPackageRootPath/$package/pubspec.yaml', 'name: widgets\n');
-    final file = newFile(
-      '$testPackageRootPath/$package/lib/widgets.dart',
-      _code,
-    );
+    final file = newFile('$testPackageRootPath/$package/lib/widgets.dart', _code);
 
     // Assert
     await assertDiagnosticsInFile(file.path, []);
@@ -237,19 +202,12 @@ final class AppLayoutTest extends AppRuleTest {
   }
 
   Future<void> test_aCsvFileOfDataInAssets() {
-    newFile(
-      '$testPackageRootPath/assets/data/products.csv',
-      'name,price\nA,1\n',
-    );
+    newFile('$testPackageRootPath/assets/data/products.csv', 'name,price\nA,1\n');
     return assertInFile(file: 'main.dart', code: _code);
   }
 
   Future<void> test_aTableOfTextsAfterAByteOrderMarkInAssets() {
     newFile('$testPackageRootPath/assets/l10n/texts.csv', '﻿group;id;en\r\n');
-    return assertInFile(
-      file: 'main.dart',
-      code: _code,
-      at: <String>['^final^ class'],
-    );
+    return assertInFile(file: 'main.dart', code: _code, at: <String>['^final^ class']);
   }
 }

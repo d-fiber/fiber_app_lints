@@ -96,9 +96,7 @@ Object? read(FormProvider provider) => $expression;
 ''';
 
   Future<void> test_conditional() {
-    final code = _view(
-      "provider.state.error == FormError.empty ? 'Empty' : null",
-    );
+    final code = _view("provider.state.error == FormError.empty ? 'Empty' : null");
     return assertInFile(
       file: 'form/form_view.dart',
       code: code,
@@ -108,9 +106,7 @@ Object? read(FormProvider provider) => $expression;
 
   Future<void> test_choosingWhatToShow() => assertInFile(
     file: 'form/form_view.dart',
-    code: _view(
-      "provider.state.error != null ? provider.state.error! : 'Ready'",
-    ),
+    code: _view("provider.state.error != null ? provider.state.error! : 'Ready'"),
   );
 
   Future<void> test_testAgainstNullInAnIf() => assertInFile(
@@ -185,29 +181,17 @@ String countLabel(FormState state) => '\${state.count}';
 
   Future<void> test_comparison() {
     final code = _view('provider.state.count > 2');
-    return assertInFile(
-      file: 'form/form_view.dart',
-      code: code,
-      at: <String>['provider.state.count > 2'],
-    );
+    return assertInFile(file: 'form/form_view.dart', code: code, at: <String>['provider.state.count > 2']);
   }
 
   Future<void> test_not() {
     final code = _view('!provider.state.title.isEmpty');
-    return assertInFile(
-      file: 'form/form_view.dart',
-      code: code,
-      at: <String>['!provider.state.title.isEmpty'],
-    );
+    return assertInFile(file: 'form/form_view.dart', code: code, at: <String>['!provider.state.title.isEmpty']);
   }
 
   Future<void> test_interpolation() {
     final code = _view(r"'${provider.state.count}'");
-    return assertInFile(
-      file: 'form/form_view.dart',
-      code: code,
-      at: <String>[r"'${provider.state.count}'"],
-    );
+    return assertInFile(file: 'form/form_view.dart', code: code, at: <String>[r"'${provider.state.count}'"]);
   }
 
   Future<void> test_callOfTheView() {
@@ -218,17 +202,10 @@ String label(int count) => count.toString();
 
 Object read(FormProvider provider) => label(provider.state.count);
 ''';
-    return assertInFile(
-      file: 'form/form_view.dart',
-      code: code,
-      at: <String>['label(provider.state.count)'],
-    );
+    return assertInFile(file: 'form/form_view.dart', code: code, at: <String>['label(provider.state.count)']);
   }
 
-  Future<void> test_valueAsItIs() => assertInFile(
-    file: 'form/form_view.dart',
-    code: _view('provider.state.errorText'),
-  );
+  Future<void> test_valueAsItIs() => assertInFile(file: 'form/form_view.dart', code: _view('provider.state.errorText'));
 
   Future<void> test_callOfTheProvider() => assertInFile(
     file: 'form/form_view.dart',
@@ -257,11 +234,7 @@ Object read(FormProvider provider) {
   return state.count > 2;
 }
 ''';
-    return assertInFile(
-      file: 'form/form_view.dart',
-      code: code,
-      at: <String>['state.count > 2'],
-    );
+    return assertInFile(file: 'form/form_view.dart', code: code, at: <String>['state.count > 2']);
   }
 
   Future<void> test_aWidgetGivenTheState() {
@@ -276,17 +249,11 @@ final class CountTile {
   Object build() => state.count > 2;
 }
 ''';
-    return assertInFile(
-      file: 'form/widgets/count_tile.dart',
-      code: code,
-      at: <String>['state.count > 2'],
-    );
+    return assertInFile(file: 'form/widgets/count_tile.dart', code: code, at: <String>['state.count > 2']);
   }
 
-  Future<void> test_aMethodOfTheStateExtension() => assertInFile(
-    file: 'form/form_view.dart',
-    code: _view('provider.state.lineAt(0)'),
-  );
+  Future<void> test_aMethodOfTheStateExtension() =>
+      assertInFile(file: 'form/form_view.dart', code: _view('provider.state.lineAt(0)'));
 
   Future<void> test_aMethodOfAMixinOfTheProvider() {
     newFile('$testPackageLibPath/common/saving.dart', '''
@@ -317,20 +284,13 @@ void read(ListProvider provider) => provider.save(provider.state.title);
     );
   }
 
-  Future<void> test_aCallbackOfTheView() => assertInFile(
-    file: 'form/form_view.dart',
-    code: _view('() => provider.setTitle(provider.state.title)'),
-  );
+  Future<void> test_aCallbackOfTheView() =>
+      assertInFile(file: 'form/form_view.dart', code: _view('() => provider.setTitle(provider.state.title)'));
 
   Future<void> test_insideACallbackOfTheView() {
     final code = _view('() => provider.setTitle(\'\${provider.state.count}\')');
-    return assertInFile(
-      file: 'form/form_view.dart',
-      code: code,
-      at: <String>[r"'${provider.state.count}'"],
-    );
+    return assertInFile(file: 'form/form_view.dart', code: code, at: <String>[r"'${provider.state.count}'"]);
   }
 
-  Future<void> test_providerFile() =>
-      assertInFile(file: 'form/form_provider.dart', code: _provider);
+  Future<void> test_providerFile() => assertInFile(file: 'form/form_provider.dart', code: _provider);
 }

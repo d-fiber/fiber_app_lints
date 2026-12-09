@@ -44,8 +44,7 @@ final class FormattedValue {
   /// A date or a time.
   static const FormattedValue date = FormattedValue._(
     kind: 'date',
-    formatter:
-        'Format.date: short(date), medium, long, time, dateTime or dayMonth',
+    formatter: 'Format.date: short(date), medium, long, time, dateTime or dayMonth',
   );
 
   /// A duration.
@@ -69,19 +68,14 @@ final class FormattedValue {
   const FormattedValue._({required this.kind, required this.formatter});
 
   /// The methods that write a number or a value as a string by hand.
-  static const Set<String> writers = <String>{
-    'toString',
-    'toStringAsFixed',
-    'toStringAsPrecision',
-  };
+  static const Set<String> writers = <String>{'toString', 'toStringAsFixed', 'toStringAsPrecision'};
 
   /// The value [expression] holds, or `null` when `Format` has nothing to
   /// write for it: `date`, `date.day` and `date.day.toString().padLeft(2)`
   /// all hold a date.
   static FormattedValue? of(Expression expression) {
     if (expression is MethodInvocation &&
-        (expression.methodName.name == 'toStringAsFixed' ||
-            expression.methodName.name == 'toStringAsPrecision')) {
+        (expression.methodName.name == 'toStringAsFixed' || expression.methodName.name == 'toStringAsPrecision')) {
       return decimal;
     }
     return _ofType(expression.staticType) ??
@@ -105,9 +99,6 @@ final class FormattedValue {
         _ => null,
       };
     }
-    return element.name == 'Money' &&
-            library.startsWith('package:fiber_app/src/values/money/')
-        ? money
-        : null;
+    return element.name == 'Money' && library.startsWith('package:fiber_app/src/values/money/') ? money : null;
   }
 }

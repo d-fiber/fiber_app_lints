@@ -50,22 +50,14 @@ final class ViewWithoutAsyncBuilderTest extends AppRuleTest {
     final code = source('''
 Widget build(Stream<int> counts) => StreamBuilder<int>(stream: counts);
 ''');
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['=> ^StreamBuilder<int>^('],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['=> ^StreamBuilder<int>^(']);
   }
 
   Future<void> test_futureBuilderInAWidget() {
     final code = source('''
 Widget build(Future<int> count) => FutureBuilder<int>(future: count);
 ''');
-    return assertInFile(
-      file: 'tasks/widgets/task_tile.dart',
-      code: code,
-      at: <String>['=> ^FutureBuilder<int>^('],
-    );
+    return assertInFile(file: 'tasks/widgets/task_tile.dart', code: code, at: <String>['=> ^FutureBuilder<int>^(']);
   }
 
   Future<void> test_outsideTheScreens() => assertInFile(
@@ -101,22 +93,14 @@ import 'package:flutter/widgets.dart' as flutter;
 flutter.Widget build(Stream<int> counts) =>
     flutter.StreamBuilder<int>(stream: counts);
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['^flutter.StreamBuilder<int>^('],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['^flutter.StreamBuilder<int>^(']);
   }
 
   Future<void> test_aTearOff() {
     final code = source('''
 final Object create = StreamBuilder<int>.new;
 ''');
-    return assertInFile(
-      file: 'tasks/tasks_view.dart',
-      code: code,
-      at: <String>['= ^StreamBuilder<int>^.new'],
-    );
+    return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['= ^StreamBuilder<int>^.new']);
   }
 
   Future<void> test_aPartOfAView() {
@@ -130,10 +114,6 @@ part of 'tasks_view.dart';
 
 Widget build(Stream<int> counts) => StreamBuilder<int>(stream: counts);
 ''';
-    return assertInFile(
-      file: 'tasks/tasks_view_body.dart',
-      code: code,
-      at: <String>['=> ^StreamBuilder<int>^('],
-    );
+    return assertInFile(file: 'tasks/tasks_view_body.dart', code: code, at: <String>['=> ^StreamBuilder<int>^(']);
   }
 }

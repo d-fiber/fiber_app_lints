@@ -134,11 +134,7 @@ final List<Lint> providerLints = <Lint>[
   Lint(rule: SelectMutableObject(), fixes: <FixFactory>[UseListInSelect.new]),
   Lint(rule: UntypedProviderBuilder()),
   Lint(rule: UnstoredSubscription(), fixes: <FixFactory>[AddStore.new]),
-  Lint(
-    rule: UnguardedNotify(),
-    fixes: <FixFactory>[AddEqualityGuard.new],
-    isOptIn: true,
-  ),
+  Lint(rule: UnguardedNotify(), fixes: <FixFactory>[AddEqualityGuard.new], isOptIn: true),
   Lint(rule: UnremovedListener(), isOptIn: true),
 ];
 
@@ -200,10 +196,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ViewNaming()),
   Lint(rule: StatelessView()),
   Lint(rule: FiberImportsOnly()),
-  Lint(
-    rule: WidgetBuilderBlockBody(),
-    fixes: <FixFactory>[ConvertToBlockBody.new],
-  ),
+  Lint(rule: WidgetBuilderBlockBody(), fixes: <FixFactory>[ConvertToBlockBody.new]),
   Lint(rule: OneClassPerView()),
   Lint(rule: OneViewPerFeature()),
   Lint(rule: OneProviderPerFeature()),
@@ -217,8 +210,5 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: CallbackNaming()),
   Lint(rule: ConstantsAtTop(), fixes: <FixFactory>[MoveConstantsToTop.new]),
   Lint(rule: UnusedConstant(), fixes: <FixFactory>[RemoveUnusedConstant.new]),
-  Lint(
-    rule: PublicConstantUsedLocally(),
-    fixes: <FixFactory>[MakeConstantPrivate.new],
-  ),
+  Lint(rule: PublicConstantUsedLocally(), fixes: <FixFactory>[MakeConstantPrivate.new]),
 ];

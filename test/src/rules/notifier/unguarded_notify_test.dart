@@ -68,11 +68,7 @@ $members
   }
 ''');
     await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'notifyListeners()',
-        correctionContains: "'if (_title == value) return;'",
-      ),
+      at(code: code, snippet: 'notifyListeners()', correctionContains: "'if (_title == value) return;'"),
     ]);
 
     // Act
@@ -99,9 +95,7 @@ $members
   int _n = 0;
   set n(int v) { this._n = v; this.notifyListeners(); }
 ''');
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'this.notifyListeners()'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'this.notifyListeners()')]);
 
     // Act
     final fixed = await applyFix(AddEqualityGuard.new);
@@ -128,9 +122,7 @@ $members
 ''');
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'notifyListeners()'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'notifyListeners()')]);
   }
 
   Future<void> test_mixin() async {
@@ -149,9 +141,7 @@ class SearchViewModel extends Base with ChangeNotifier {
 ''';
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'notifyListeners()'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'notifyListeners()')]);
   }
 
   Future<void> test_guards() async {
@@ -253,9 +243,7 @@ class SearchViewModel extends Base with ChangeNotifier {
         'class Box {\n  int value = 0;\n  int other = 0;\n}\n';
 
     // Assert
-    await assertDiagnostics(code, [
-      at(code: code, snippet: 'notifyListeners()'),
-    ]);
+    await assertDiagnostics(code, [at(code: code, snippet: 'notifyListeners()')]);
   }
 
   Future<void> test_notApplicable() async {

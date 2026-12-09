@@ -35,7 +35,6 @@ import 'package:fiber_app_lints/src/strings/languages/language_tag.dart';
 String localeLiteral(LanguageTag tag) => [
   'Locale.fromSubtags(languageCode: ${dartLiteral(tag.languageCode)}',
   if (tag.scriptCode case final script?) ', scriptCode: ${dartLiteral(script)}',
-  if (tag.countryCode case final country?)
-    ', countryCode: ${dartLiteral(country)}',
+  if (tag.countryCode case final country?) ', countryCode: ${dartLiteral(country)}',
   ')',
 ].join();

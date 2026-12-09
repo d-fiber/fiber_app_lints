@@ -57,10 +57,7 @@ final class $name extends StatelessWidget {
   Future<void> test_aWidgetAtTheRootOfAFeature() async {
     // Arrange
     final code = _widget('TaskTile');
-    final file = newFile(
-      '$testPackageLibPath/$_features/tasks/task_tile.dart',
-      code,
-    );
+    final file = newFile('$testPackageLibPath/$_features/tasks/task_tile.dart', code);
 
     // Assert
     await assertDiagnosticsInFile(file.path, [
@@ -87,29 +84,18 @@ final class $name extends StatelessWidget {
     ]);
   }
 
-  Future<void> test_aWidgetInTheWidgetsFolder() => assertInFile(
-    file: '$_features/tasks/widgets/task_tile.dart',
-    code: _widget('TaskTile'),
-  );
+  Future<void> test_aWidgetInTheWidgetsFolder() =>
+      assertInFile(file: '$_features/tasks/widgets/task_tile.dart', code: _widget('TaskTile'));
 
-  Future<void> test_theView() => assertInFile(
-    file: '$_features/tasks/tasks_view.dart',
-    code: _widget('TasksView'),
-  );
+  Future<void> test_theView() => assertInFile(file: '$_features/tasks/tasks_view.dart', code: _widget('TasksView'));
 
-  Future<void> test_theShellOfTheApp() =>
-      assertInFile(file: 'main.dart', code: _widget('App'));
+  Future<void> test_theShellOfTheApp() => assertInFile(file: 'main.dart', code: _widget('App'));
 
-  Future<void> test_aWidgetSharedInCommon() => assertInFile(
-    file: 'src/common/money_text.dart',
-    code: _widget('MoneyText'),
-  );
+  Future<void> test_aWidgetSharedInCommon() =>
+      assertInFile(file: 'src/common/money_text.dart', code: _widget('MoneyText'));
 
-  Future<void> test_aWidgetOutOfTheLayout() =>
-      assertInFile(file: 'tasks/task_tile.dart', code: _widget('TaskTile'));
+  Future<void> test_aWidgetOutOfTheLayout() => assertInFile(file: 'tasks/task_tile.dart', code: _widget('TaskTile'));
 
-  Future<void> test_notAWidget() => assertInFile(
-    file: '$_features/tasks/task_filter.dart',
-    code: 'final class TaskFilter {}\n',
-  );
+  Future<void> test_notAWidget() =>
+      assertInFile(file: '$_features/tasks/task_filter.dart', code: 'final class TaskFilter {}\n');
 }
