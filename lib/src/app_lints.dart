@@ -58,6 +58,7 @@ import 'package:fiber_app_lints/src/rules/feature/one_provider_per_feature.dart'
 import 'package:fiber_app_lints/src/rules/feature/one_view_per_feature.dart';
 import 'package:fiber_app_lints/src/rules/feature/one_widget_per_file.dart';
 import 'package:fiber_app_lints/src/rules/feature/public_constant_used_locally.dart';
+import 'package:fiber_app_lints/src/rules/feature/theme_files_in_common_theme.dart';
 import 'package:fiber_app_lints/src/rules/feature/unused_constant.dart';
 import 'package:fiber_app_lints/src/rules/feature/unused_route.dart';
 import 'package:fiber_app_lints/src/rules/feature/unused_widget.dart';
@@ -186,6 +187,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: LoadInConstructor(), fixes: <FixFactory>[MoveToInitState.new]),
   Lint(rule: LiteralFamilyInEnum()),
   Lint(rule: AppLayout()),
+  Lint(rule: ThemeFilesInCommonTheme()),
   Lint(rule: UnusedString(), fixes: <FixFactory>[RemoveUnusedString.new]),
   Lint(rule: RepeatedString(), fixes: <FixFactory>[MoveToCommon.new]),
   Lint(rule: OneWidgetPerFile()),

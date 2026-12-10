@@ -48,6 +48,7 @@ import 'package:path/path.dart' as p;
 ///     common/                     what the screens share
 ///       extensions/               the extensions the screens share
 ///       strings/strings.csv       the texts
+///       theme/                    the theme, one file for each part
 ///     features/                   one folder for each screen
 ///   main.dart                     the start, and the app on its router
 /// ```
