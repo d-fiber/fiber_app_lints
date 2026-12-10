@@ -53,11 +53,15 @@ import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
 /// EdgeInsets.all(16)                  // Theme.layout.page, when the layout gives the same padding
 /// const EdgeInsets.all(12)            // EdgeInsets.all(Theme.spacing.small)
 /// duration: const Duration(milliseconds: 300) // duration: Theme.durations.normal
+/// curve: const Cubic(0.2, 0, 0, 1)    // curve: Theme.easings.standard
+/// BorderSide(color: line, width: 1)   // BorderSide(color: line, width: Theme.borders.thin)
+/// color.withValues(alpha: 0.38)       // color.withValues(alpha: Theme.opacities.disabled)
+/// Icon.heart(size: 32)                // Icon.heart(size: Theme.sizes.icon.large)
 /// ```
 ///
 /// A file that imports `theme.dart` with a prefix gets it, `th.Theme`. It is
-/// not offered for a color, a style of text or a change of mode, whose
-/// value cannot be matched, for a number no value of the theme gives, inside a constant,
+/// not offered for a color, a style of text, a change of mode or a shadow,
+/// whose value cannot be matched, for a number no value of the theme gives, inside a constant,
 /// where a value of `Theme` cannot be read, or for a `Gap` whose
 /// constructor `fiber build` has not generated yet.
 final class UseThemeValue extends ResolvedCorrectionProducer {
@@ -82,8 +86,7 @@ final class UseThemeValue extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final creation = node.thisOrAncestorOfType<InstanceCreationExpression>();
-    final value = creation == null ? null : _valueAt(creation);
+    final value = _valueAt(node);
     final current = resourceProvider.getFile(file);
     final package = FeatureFolder.packageOf(current);
     if (value == null || package == null) return;
@@ -112,13 +115,23 @@ final class UseThemeValue extends ResolvedCorrectionProducer {
         target = _theme(package);
         range = SourceRange(written.offset, written.length);
         _written = '${imports.prefixOf(target)}Theme.layout.${value.layoutNameIn(package)}';
-      case HardcodedKind.radius || HardcodedKind.padding:
+      case HardcodedKind.easing:
+        final name = value.easingNameIn(package);
+        if (name == null || insideConstant(written)) return;
+        target = _theme(package);
+        range = SourceRange(written.offset, written.length);
+        _written = '${imports.prefixOf(target)}Theme.easings.$name';
+      case HardcodedKind.radius ||
+          HardcodedKind.padding ||
+          HardcodedKind.border ||
+          HardcodedKind.opacity ||
+          HardcodedKind.iconSize:
         final names = value.namesIn(package);
         if (insideConstant(written) || !_givesEveryNumber(value: value, names: names)) return;
         target = _theme(package);
         range = SourceRange(written.offset, written.length);
         _written = value.writtenWith(names: names, prefix: imports.prefixOf(target), content: content);
-      case HardcodedKind.color || HardcodedKind.textStyle || HardcodedKind.transition:
+      case HardcodedKind.color || HardcodedKind.textStyle || HardcodedKind.transition || HardcodedKind.shadow:
         return;
     }
     await builder.addDartFileEdit(file, (builder) {
@@ -127,13 +140,18 @@ final class UseThemeValue extends ResolvedCorrectionProducer {
     });
   }
 
-  /// The value reported at [creation], or at the `BorderRadius.all` it is
-  /// the radius of.
-  HardcodedThemeValue? _valueAt(InstanceCreationExpression creation) {
-    final value = HardcodedThemeValue.of(creation);
-    if (value != null) return value;
-    final outer = creation.parent?.parent;
-    return outer is InstanceCreationExpression ? HardcodedThemeValue.of(outer) : null;
+  /// The value reported at [node]: the nearest expression that holds it,
+  /// such as the `BorderRadius.all` a `Radius.circular` is the radius of,
+  /// within the statement or the member of [node].
+  static HardcodedThemeValue? _valueAt(AstNode node) {
+    for (AstNode? current = node; current != null; current = current.parent) {
+      if (current is Statement || current is ClassMember || current is CompilationUnitMember) return null;
+      if (current is Expression) {
+        final value = HardcodedThemeValue.of(current);
+        if (value != null) return value;
+      }
+    }
+    return null;
   }
 
   File _theme(Folder package) => package.provider.getFile(

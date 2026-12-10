@@ -31,7 +31,9 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/ast/named_arguments.dart';
+import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_easings.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_insets.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_numbers.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
@@ -65,11 +67,32 @@ enum HardcodedKind {
   /// A `ThemeChangeAnimation` of `fiber_app`, which belongs in the
   /// transitions of the theme.
   transition,
+
+  /// A `BoxShadow`, which belongs in the shadows of the theme.
+  shadow,
+
+  /// A `Cubic` of numbers, or a curve of `Curves` given to a `curve:` of a
+  /// widget, such as `curve: Curves.easeIn`, which belongs in the easings
+  /// of the theme.
+  easing,
+
+  /// The `width:` of a `BorderSide` or of a `Border.all`, a number.
+  border,
+
+  /// An opacity between 0 and 1, both left out: the `opacity:` of an
+  /// `Opacity`, the `alpha:` of `withValues` or the opacity of
+  /// `withOpacity`.
+  opacity,
+
+  /// The `size:` of an icon, the generated `Icon` or a `FiberIcon`, a
+  /// number.
+  iconSize,
 }
 
 /// A value a screen writes by hand where the theme has one: a color, a
-/// style of text, a duration, a radius, a space, a padding or a change of
-/// mode.
+/// style of text, a duration, a radius, a space, a padding, a change of
+/// mode, a shadow, an easing, a width of border, an opacity or the size of
+/// an icon.
 ///
 /// The rule `no_hardcoded_theme_value` and its quick fix share it, so the
 /// fix replaces what the rule reports:
@@ -86,8 +109,9 @@ final class HardcodedThemeValue {
   final Expression node;
 
   /// The numbers written, which the quick fix replaces with values of the
-  /// theme: the number of a radius or of a padding. None for a color, a
-  /// style, a duration or a gap, which are replaced whole.
+  /// theme: the number of a radius, a padding, a width of border, an
+  /// opacity or the size of an icon. None for a color, a style, a duration,
+  /// an easing or a gap, which are replaced whole.
   final List<Expression> literals;
 
   /// The number written, in microseconds for a duration, or `null` when
@@ -114,11 +138,39 @@ final class HardcodedThemeValue {
     InstanceCreationExpression() => _ofCreation(node),
     PrefixedIdentifier(:final prefix) when _isFlutterColors(prefix.element) && !_isInsideAStyle(node) =>
       HardcodedThemeValue._(kind: HardcodedKind.color, node: node),
+    PrefixedIdentifier(:final prefix) when _isFlutterCurves(prefix.element) && _isGivenToACurve(node) =>
+      HardcodedThemeValue._(kind: HardcodedKind.easing, node: node),
     PropertyAccess(:final realTarget)
         when realTarget is Identifier && _isFlutterColors(realTarget.element) && !_isInsideAStyle(node) =>
       HardcodedThemeValue._(kind: HardcodedKind.color, node: node),
+    MethodInvocation() => _ofInvocation(node),
     _ => null,
   };
+
+  /// The opacity [node] gives a color by hand: `withValues(alpha: 0.5)` or
+  /// `withOpacity(0.5)` on a `Color`.
+  static HardcodedThemeValue? _ofInvocation(MethodInvocation node) {
+    final target = node.realTarget;
+    if (target == null || !ThemeValues.isFlutterType(type: target.staticType, name: 'Color')) return null;
+    final opacity = switch (node.methodName.name) {
+      'withValues' => <Expression>[
+        for (final argument in node.argumentList.arguments)
+          if (argument is NamedArgument && argument.name.lexeme == 'alpha') argument.argumentExpression,
+      ].firstOrNull,
+      'withOpacity' when node.argumentList.arguments.length == 1 =>
+        node.argumentList.arguments.single.argumentExpression,
+      _ => null,
+    };
+    return opacity == null ? null : _ofOpacity(node: node, opacity: opacity);
+  }
+
+  /// The opacity [opacity] written in [node], when it is a number between
+  /// 0 and 1: 0 hides and 1 shows, which no theme value stands for.
+  static HardcodedThemeValue? _ofOpacity({required Expression node, required Expression opacity}) {
+    final number = ThemeValues.numberIn(opacity);
+    if (number == null || number <= 0 || number >= 1) return null;
+    return HardcodedThemeValue._(kind: HardcodedKind.opacity, node: node, literals: <Expression>[opacity]);
+  }
 
   static HardcodedThemeValue? _ofCreation(InstanceCreationExpression node) {
     final element = node.constructorName.type.element;
@@ -131,6 +183,26 @@ final class HardcodedThemeValue {
     }
     if (_isFiberClass(element: element, name: 'ThemeChangeAnimation')) {
       return HardcodedThemeValue._(kind: HardcodedKind.transition, node: node);
+    }
+    if (ThemeValues.isFlutterClass(element: element, name: 'BoxShadow')) {
+      return HardcodedThemeValue._(kind: HardcodedKind.shadow, node: node);
+    }
+    if (ThemeValues.isFlutterClass(element: element, name: 'Cubic')) {
+      return ThemeCurve.keyOf(node) == null ? null : HardcodedThemeValue._(kind: HardcodedKind.easing, node: node);
+    }
+    final isBorderSide = constructor == null && ThemeValues.isFlutterClass(element: element, name: 'BorderSide');
+    final isBorderAll = constructor == 'all' && ThemeValues.isFlutterClass(element: element, name: 'Border');
+    if (isBorderSide || isBorderAll) {
+      final width = namedArgumentValue(node: node, name: 'width');
+      return width == null ? null : _withNumbers(kind: HardcodedKind.border, node: node, literals: <Expression>[width]);
+    }
+    if (constructor == null && ThemeValues.isFlutterClass(element: element, name: 'Opacity')) {
+      final opacity = namedArgumentValue(node: node, name: 'opacity');
+      return opacity == null ? null : _ofOpacity(node: node, opacity: opacity);
+    }
+    if (_isIcon(element: element, constructor: constructor)) {
+      final size = namedArgumentValue(node: node, name: 'size');
+      return size == null ? null : _withNumbers(kind: HardcodedKind.iconSize, node: node, literals: <Expression>[size]);
     }
     if (element is InterfaceElement && element.name == 'Duration' && element.library.uri.toString() == 'dart:core') {
       return _isGivenToADuration(node)
@@ -192,7 +264,7 @@ final class HardcodedThemeValue {
   /// them not zero, or `null`.
   static HardcodedThemeValue? _withNumbers({
     required HardcodedKind kind,
-    required InstanceCreationExpression node,
+    required Expression node,
     required List<Expression> literals,
   }) {
     var isZero = true;
@@ -231,13 +303,17 @@ final class HardcodedThemeValue {
         ThemeValues.isFlutterClass(element: creation.constructorName.type.element, name: 'BorderRadius');
   }
 
-  /// Whether [node], a color, is written inside a `TextStyle` or a
-  /// `ThemeFont`, which is reported whole.
+  /// Whether [node], a color, is written inside a `TextStyle`, a
+  /// `ThemeFont` or a `BoxShadow`, which is reported whole.
   static bool _isInsideAStyle(Expression node) {
     for (AstNode? parent = node.parent; parent != null; parent = parent.parent) {
       if (parent is InstanceCreationExpression) {
         final element = parent.constructorName.type.element;
-        if (ThemeValues.isFlutterClass(element: element, name: 'TextStyle') || _isThemeFont(element)) return true;
+        if (ThemeValues.isFlutterClass(element: element, name: 'TextStyle') ||
+            ThemeValues.isFlutterClass(element: element, name: 'BoxShadow') ||
+            _isThemeFont(element)) {
+          return true;
+        }
       }
       if (parent is Statement || parent is ClassMember || parent is CompilationUnitMember) return false;
     }
@@ -245,6 +321,31 @@ final class HardcodedThemeValue {
   }
 
   static bool _isThemeFont(Element? element) => _isFiberClass(element: element, name: 'ThemeFont');
+
+  /// Whether [element], created with [constructor], is an icon: a
+  /// `FiberIcon`, or a named constructor of the `Icon` the build generates
+  /// in `lib/gen/`.
+  static bool _isIcon({required Element? element, required String? constructor}) {
+    if (_isFiberClass(element: element, name: 'FiberIcon')) return true;
+    if (element is! InterfaceElement || element.name != 'Icon' || constructor == null) return false;
+    final uri = element.library.uri;
+    return uri.isScheme('package') && isGeneratedPath('lib/${uri.pathSegments.skip(1).join('/')}');
+  }
+
+  /// Whether [node], a curve of `Curves`, is given to a parameter named
+  /// after a curve, such as `curve:` or `reverseCurve:`.
+  static bool _isGivenToACurve(Expression node) {
+    var parent = node.parent;
+    while (parent is ParenthesizedExpression) {
+      parent = parent.parent;
+    }
+    if (parent is! NamedArgument) return false;
+    final name = parent.name.lexeme;
+    return name == 'curve' || name.endsWith('Curve');
+  }
+
+  static bool _isFlutterCurves(Element? element) =>
+      element is InterfaceElement && element.name == 'Curves' && FlutterElement.isFlutter(element);
 
   static bool _isFiberClass({required Element? element, required String name}) =>
       element is InterfaceElement &&
@@ -264,7 +365,25 @@ final class HardcodedThemeValue {
     HardcodedKind.radius => ThemePart.radii,
     HardcodedKind.gap || HardcodedKind.padding => ThemePart.spacing,
     HardcodedKind.transition => ThemePart.transitions,
+    HardcodedKind.shadow => ThemePart.shadows,
+    HardcodedKind.easing => ThemePart.easings,
+    HardcodedKind.border => ThemePart.borders,
+    HardcodedKind.opacity => ThemePart.opacities,
+    HardcodedKind.iconSize => ThemePart.sizes,
   };
+
+  /// The name of the easing of the theme of [package] that gives the same
+  /// curve, or `null` when none does or the value is no easing.
+  String? easingNameIn(Folder package) {
+    final curve = kind == HardcodedKind.easing ? ThemeCurve.keyOf(node) : null;
+    return curve == null ? null : ThemeEasings.of(package).nameOf(curve);
+  }
+
+  /// The numbers of the part of the theme of [package] the [literals] are
+  /// read from: the group of icon sizes for the size of an icon.
+  ThemeNumbers _numbersIn(Folder package) => kind == HardcodedKind.iconSize
+      ? ThemeNumbers.ofIconSizes(package)
+      : ThemeNumbers.of(package: package, part: part);
 
   /// The name of the padding of the layout of [package] that gives the
   /// same sides as a padding, or `null` when none does or the value is no
@@ -286,7 +405,7 @@ final class HardcodedThemeValue {
   /// [literals], in their order: `null` for a number no value gives, and
   /// for a zero, which stays.
   List<String?> namesIn(Folder package) {
-    final numbers = ThemeNumbers.of(package: package, part: part);
+    final numbers = _numbersIn(package);
     return <String?>[
       for (final literal in literals)
         switch (ThemeValues.numberIn(literal)) {
@@ -307,16 +426,28 @@ final class HardcodedThemeValue {
     ];
     final name = package == null ? null : nameIn(package);
     final layout = package == null ? null : layoutNameIn(package);
+    final easing = package == null ? null : easingNameIn(package);
     return switch (kind) {
       HardcodedKind.padding when layout != null => 'Use Theme.layout.$layout',
+      HardcodedKind.shadow => 'Use Theme.shadows.<shadow>, or a shadow added to Shadows',
+      HardcodedKind.easing when easing != null => 'Use Theme.easings.$easing',
+      HardcodedKind.easing => _noValue(),
       HardcodedKind.transition => 'Use Theme.transitions.themeChange, or a transition added to Transitions',
       HardcodedKind.color => 'Use Theme.colors.<group>.<color>',
       HardcodedKind.textStyle => 'Use Text.<style>(...) or Theme.fonts.<style>',
       HardcodedKind.duration || HardcodedKind.gap when name == null => _noValue(),
       HardcodedKind.duration => 'Use Theme.durations.$name',
       HardcodedKind.gap => 'Use ${gapOf(name: name ?? '', content: content)}',
-      HardcodedKind.radius || HardcodedKind.padding when missing.isNotEmpty => _noValue(missing.join(', ')),
-      HardcodedKind.radius || HardcodedKind.padding => 'Use ${writtenWith(names: names, prefix: '', content: content)}',
+      HardcodedKind.radius ||
+      HardcodedKind.padding ||
+      HardcodedKind.border ||
+      HardcodedKind.opacity ||
+      HardcodedKind.iconSize when missing.isNotEmpty => _noValue(missing.join(', ')),
+      HardcodedKind.radius ||
+      HardcodedKind.padding ||
+      HardcodedKind.border ||
+      HardcodedKind.opacity ||
+      HardcodedKind.iconSize => 'Use ${writtenWith(names: names, prefix: '', content: content)}',
     };
   }
 
@@ -328,7 +459,8 @@ final class HardcodedThemeValue {
           HardcodedKind.duration when value != null => '${value / 1000} ms',
           _ => '${value ?? node.toSource()}',
         };
-    return 'No value of Theme.${part.name} gives $shown: add one to the theme, or use the nearest';
+    final read = kind == HardcodedKind.iconSize ? 'Theme.sizes.<icon sizes>' : 'Theme.${part.name}';
+    return 'No value of $read gives $shown: add one to the theme, or use the nearest';
   }
 
   /// The `Gap` named [name] that replaces a gap, read with [prefix], with

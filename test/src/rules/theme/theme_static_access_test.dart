@@ -93,7 +93,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
     expect(result.diagnostics.single.correctionMessage, 'Read it as Theme.colors.feedback.');
   }
 
-  Future<void> test_aPartCreatedInAnotherPart() => assertInFile(
+  Future<void> test_aPartCreatedInAnotherPartToAvoidACycle() => assertInFile(
     file: themeFile('radii.dart'),
     code: (themeFiles['radii.dart'] ?? '')
         .replaceFirst('double get medium => 8;', 'double get medium => const Spacing().small;')
@@ -101,7 +101,6 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
           "import 'package:fiber_app/theme/mobile.dart';",
           "import 'package:fiber_app/theme/mobile.dart';\n\nimport 'spacing.dart';",
         ),
-    at: <String>['^const Spacing()^'],
   );
 
   Future<void> test_theThemeGivenToTheApp() => assertInFile(

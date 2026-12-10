@@ -51,7 +51,13 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// Fonts          TextStyle
 /// Spacing        double
 /// Radii          double
+/// Borders        double
+/// Shadows        List<BoxShadow>
+/// Opacities      double
+/// Sizes          a group of sizes of sizes.dart, such as ControlSizes
+/// a group        double
 /// Durations      Duration
+/// Easings        Curve
 /// Interaction    double or Color
 /// Layout         EdgeInsets
 /// Transitions    ThemeChangeAnimation
@@ -61,6 +67,8 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// int get small => 4;               // double get small => 4;
 /// Color get cardRadius => ...;      // in radii.dart: double get card => 12;
 /// double get page => 16;            // in layout.dart: EdgeInsets get page => const EdgeInsets.all(16);
+/// BoxShadow get card => ...;        // in shadows.dart: List<BoxShadow> get card => <BoxShadow>[...];
+/// Cubic get standard => ...;        // in easings.dart: Curve get standard => const Cubic(0.2, 0, 0, 1);
 /// ```
 ///
 /// A nullable type, such as `double?`, is reported too: the generated
@@ -116,7 +124,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     for (final declaration in classes) {
       final extended = ThemePart.extendedBy(declaration);
       final name = declaration.namePart.typeName.lexeme;
-      final isGroup = extended == null && part == ThemePart.colors && name != part.className;
+      final isGroup = extended == null && part.hasGroups && name != part.className;
       if (extended != part && !isGroup) continue;
       for (final getter in ThemeValues.addedOf(declaration)) {
         final type = getter.declaredFragment?.element.returnType;
@@ -137,18 +145,33 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// is not one of them, or `null` when it is.
   String? _expected({required DartType? type, required bool isGroup, required List<String> groups}) {
     bool isFlutter(String name) => ThemeValues.isFlutterType(type: type, name: name);
+    final isDouble = type != null && type.isDartCoreDouble;
+    if (isGroup && part == ThemePart.sizes) return isDouble ? null : 'double';
     if (isGroup) return isFlutter('Color') ? null : 'Color';
     return switch (part) {
       ThemePart.colors =>
         type is InterfaceType && groups.contains(type.element.name) ? null : 'the groups of colors of colors.dart',
+      ThemePart.sizes =>
+        type is InterfaceType && groups.contains(type.element.name) ? null : 'the groups of sizes of sizes.dart',
       ThemePart.fonts => isFlutter('TextStyle') ? null : 'TextStyle',
-      ThemePart.spacing || ThemePart.radii => type != null && type.isDartCoreDouble ? null : 'double',
+      ThemePart.spacing || ThemePart.radii || ThemePart.borders || ThemePart.opacities => isDouble ? null : 'double',
+      ThemePart.shadows => _isBoxShadows(type) ? null : 'List<BoxShadow>',
+      ThemePart.easings => isFlutter('Curve') ? null : 'Curve',
       ThemePart.durations => ThemeValues.isCoreType(type: type, name: 'Duration') ? null : 'Duration',
-      ThemePart.interaction => (type != null && type.isDartCoreDouble) || isFlutter('Color') ? null : 'double or Color',
+      ThemePart.interaction => isDouble || isFlutter('Color') ? null : 'double or Color',
       ThemePart.layout => isFlutter('EdgeInsets') ? null : 'EdgeInsets',
       ThemePart.transitions =>
         ThemeValues.isFiberType(type: type, name: 'ThemeChangeAnimation') ? null : 'ThemeChangeAnimation',
       ThemePart.theme => null,
     };
   }
+
+  /// Whether [type] is a `List` of the `BoxShadow` of Flutter, as a
+  /// `BoxDecoration` takes it.
+  static bool _isBoxShadows(DartType? type) =>
+      type is InterfaceType &&
+      type.isDartCoreList &&
+      type.typeArguments.length == 1 &&
+      ThemeValues.isFlutterType(type: type.typeArguments.single, name: 'BoxShadow') &&
+      type.typeArguments.single.nullabilitySuffix == NullabilitySuffix.none;
 }

@@ -266,4 +266,22 @@ void main() {
     // Assert
     expect(radii.readAsStringSync(), isNot(contains('smallest')));
   });
+
+  test('a group of sizes read by no file is unused whole, a width of border by itself', () async {
+    // Arrange
+    final app = _app(
+      screens: <String, String>{
+        'src/features/home/home_view.dart': _screen(<String>['Theme.sizes.icon.small', 'Theme.borders.thin']),
+      },
+    );
+
+    // Act
+    final unused = await _unusedOf(app);
+
+    // Assert
+    expect(unused, contains('Theme.sizes.control'));
+    expect(unused, contains('Theme.borders.thick'));
+    expect(unused, isNot(contains('Theme.sizes.icon')));
+    expect(unused, isNot(contains('Theme.borders.thin')));
+  });
 }

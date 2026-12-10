@@ -196,6 +196,12 @@ class StreamBuilder<T> extends Widget {
   const StreamBuilder({required Stream<T>? stream});
 }
 
+class Opacity extends Widget {
+  const Opacity({required this.opacity, this.child});
+  final double opacity;
+  final Widget? child;
+}
+
 class ChangeNotifier {
   void dispose() {}
 }
@@ -283,6 +289,36 @@ class Color {
   final int value;
   Color withAlpha(int alpha) => Color(alpha);
   Color withValues({double? alpha}) => Color(value);
+  Color withOpacity(double opacity) => Color(value);
+}
+
+class Offset {
+  const Offset(double dx, double dy);
+}
+
+class BoxShadow {
+  const BoxShadow({Color color = const Color(0), Offset offset = const Offset(0, 0), double blurRadius = 0});
+}
+
+class BorderSide {
+  const BorderSide({Color color = const Color(0), double width = 1});
+}
+
+class Border {
+  const Border.all({Color color = const Color(0), double width = 1});
+}
+
+abstract class Curve {
+  const Curve();
+}
+
+class Cubic extends Curve {
+  const Cubic(double a, double b, double c, double d);
+}
+
+abstract final class Curves {
+  static const Cubic easeIn = Cubic(0.42, 0, 1, 1);
+  static const Cubic easeOut = Cubic(0, 0, 0.58, 1);
 }
 
 class MaterialColor extends Color {

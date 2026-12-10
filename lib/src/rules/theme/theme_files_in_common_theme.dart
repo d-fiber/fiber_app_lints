@@ -45,12 +45,17 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 ///
 /// ```text
 /// lib/src/common/theme/
+///   borders.dart       the widths of the borders
 ///   colors.dart        the colors, those the app adds included
 ///   durations.dart     the durations of the animations
+///   easings.dart       the curves of the animations
 ///   fonts.dart         the styles of text of the family
 ///   interaction.dart   the targets, and the colors of a press, a hover, a focus
 ///   layout.dart        the paddings of a page and of its content
+///   opacities.dart     the opacities, such as that of a disabled control
 ///   radii.dart         the radii of the corners
+///   shadows.dart       the shadows of the cards, the raised controls, the overlays
+///   sizes.dart         the sizes of the icons, the controls, the avatars
 ///   spacing.dart       the spaces
 ///   theme.dart         the Theme that holds every part
 ///   transitions.dart   the change of mode, and the other transitions
@@ -78,20 +83,26 @@ final class ThemeFilesInCommonTheme extends AnalysisRule {
     'The theme of the app has no {0} in $folder/.',
     correctionMessage:
         'Write the theme in $folder/ as fiber create does, one file for each '
-        'part: colors.dart, durations.dart, fonts.dart, interaction.dart, '
-        'layout.dart, radii.dart, spacing.dart, theme.dart and transitions.dart.',
+        'part: borders.dart, colors.dart, durations.dart, easings.dart, '
+        'fonts.dart, interaction.dart, layout.dart, opacities.dart, radii.dart, '
+        'shadows.dart, sizes.dart, spacing.dart, theme.dart and transitions.dart.',
     severity: DiagnosticSeverity.ERROR,
   );
 
   /// The files of [folder], one for each part of the theme and
   /// `theme.dart`, which holds them all.
   static const List<String> files = <String>[
+    'borders.dart',
     'colors.dart',
     'durations.dart',
+    'easings.dart',
     'fonts.dart',
     'interaction.dart',
     'layout.dart',
+    'opacities.dart',
     'radii.dart',
+    'shadows.dart',
+    'sizes.dart',
     'spacing.dart',
     'theme.dart',
     'transitions.dart',
@@ -105,9 +116,11 @@ final class ThemeFilesInCommonTheme extends AnalysisRule {
     : super(
         name: 'theme_files_in_common_theme',
         description:
-            'An app keeps its theme in lib/src/common/theme/: colors.dart, '
-            'durations.dart, fonts.dart, interaction.dart, layout.dart, '
-            'radii.dart, spacing.dart, theme.dart and transitions.dart.',
+            'An app keeps its theme in lib/src/common/theme/: borders.dart, '
+            'colors.dart, durations.dart, easings.dart, fonts.dart, '
+            'interaction.dart, layout.dart, opacities.dart, radii.dart, '
+            'shadows.dart, sizes.dart, spacing.dart, theme.dart and '
+            'transitions.dart.',
       );
 
   @override

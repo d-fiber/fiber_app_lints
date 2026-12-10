@@ -72,8 +72,9 @@ final class ThemeFilesInCommonThemeTest extends AppRuleTest {
         0,
         4,
         messageContainsAll: <String>[
-          'colors.dart, durations.dart, fonts.dart, interaction.dart, layout.dart, radii.dart, spacing.dart, '
-              'theme.dart and transitions.dart in lib/src/common/theme/',
+          'borders.dart, colors.dart, durations.dart, easings.dart, fonts.dart, interaction.dart, layout.dart, '
+              'opacities.dart, radii.dart, shadows.dart, sizes.dart, spacing.dart, theme.dart and transitions.dart in '
+              'lib/src/common/theme/',
         ],
         correctionContains: 'as fiber create does',
       ),

@@ -44,11 +44,17 @@ import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 /// part?.base; // FiberSpacing
 /// ```
 enum ThemePart {
+  /// `borders.dart`: `Borders`, the widths of the borders.
+  borders(className: 'Borders', base: 'FiberBorders'),
+
   /// `colors.dart`: `Colors`, and its groups of colors.
   colors(className: 'Colors', base: 'FiberColors'),
 
   /// `durations.dart`: `Durations`, the durations of the animations.
   durations(className: 'Durations', base: 'FiberDurations'),
+
+  /// `easings.dart`: `Easings`, the curves of the animations.
+  easings(className: 'Easings', base: 'FiberEasings'),
 
   /// `fonts.dart`: `Fonts`, the styles of text.
   fonts(className: 'Fonts', base: 'FiberFonts'),
@@ -61,8 +67,18 @@ enum ThemePart {
   /// place the content on a screen.
   layout(className: 'Layout', base: 'FiberLayout'),
 
+  /// `opacities.dart`: `Opacities`, the opacities, from 0 to 1.
+  opacities(className: 'Opacities', base: 'FiberOpacities'),
+
   /// `radii.dart`: `Radii`, the radii of the corners.
   radii(className: 'Radii', base: 'FiberRadii'),
+
+  /// `shadows.dart`: `Shadows`, the shadows, each a list of `BoxShadow`.
+  shadows(className: 'Shadows', base: 'FiberShadows'),
+
+  /// `sizes.dart`: `Sizes`, and its groups of sizes, such as the sizes of
+  /// the icons.
+  sizes(className: 'Sizes', base: 'FiberSizes'),
 
   /// `spacing.dart`: `Spacing`, the spaces.
   spacing(className: 'Spacing', base: 'FiberSpacing'),
@@ -99,14 +115,44 @@ enum ThemePart {
     interaction,
     spacing,
     radii,
+    borders,
+    shadows,
+    opacities,
+    sizes,
     durations,
+    easings,
     layout,
     transitions,
   ];
 
   /// Whether the values of the part are a scale, smallest first: the
-  /// spaces, the radii and the durations.
-  bool get isScale => this == durations || this == radii || this == spacing;
+  /// spaces, the radii, the widths of the borders and the durations.
+  bool get isScale => this == durations || this == radii || this == spacing || this == borders;
+
+  /// Whether the part gives its values in groups, each a class of the app
+  /// given by a getter of the part: the groups of colors and the groups of
+  /// sizes.
+  bool get hasGroups => this == colors || this == sizes;
+
+  /// Whether the file of the part holds scales, smallest first: the class
+  /// of a scale part, or each group of sizes, such as the sizes of the
+  /// icons from `small` to `large`.
+  bool get hasScales => isScale || this == sizes;
+
+  /// The classes of [unit] that hold a scale of the part: the class of the
+  /// part when it [isScale], the groups of the sizes, none for any other
+  /// part.
+  List<ClassDeclaration> scalesIn(CompilationUnit unit) {
+    if (isScale) return <ClassDeclaration>[?classIn(unit)];
+    if (this != sizes) return const <ClassDeclaration>[];
+    return <ClassDeclaration>[
+      for (final declaration in unit.declarations)
+        if (declaration is ClassDeclaration &&
+            extendedBy(declaration) == null &&
+            declaration.namePart.typeName.lexeme != className)
+          declaration,
+    ];
+  }
 
   /// The part whose file is at [path], from the package, or `null` for
   /// any other file.

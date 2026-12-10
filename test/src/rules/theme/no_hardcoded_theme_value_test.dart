@@ -45,7 +45,7 @@ void main() {
 const String _view = 'src/features/home/home_view.dart';
 
 /// A view whose getter `look` gives [value], after [imports], with an
-/// animation that takes a `duration:`.
+/// animation that takes a `duration:` and a `curve:`.
 String _viewGiving(String value, {String imports = ''}) =>
     '''
 import 'package:flutter/material.dart';
@@ -55,9 +55,28 @@ final class HomeView extends StatelessWidget {
 
   Object get look => $value;
 
-  Object animate({Duration? duration, Duration? reverseDuration}) => 0;
+  Object animate({Duration? duration, Duration? reverseDuration, Curve? curve}) => 0;
 }
 ''';
+
+/// A view that fades [color] by [alpha], written as given.
+String _viewFading(String alpha, {String imports = ''}) =>
+    '''
+import 'package:flutter/material.dart';
+$imports
+final class HomeView extends StatelessWidget {
+  const HomeView();
+
+  Color fade(Color color) => color.withValues(alpha: $alpha);
+}
+''';
+
+/// The generated `Icon`, with a `heart` that takes a `size:`.
+const String _icon =
+    "import 'package:flutter/widgets.dart';\n\n"
+    'final class Icon extends Widget {\n'
+    '  const Icon.heart({double? size});\n'
+    '}\n';
 
 /// The generated `Gap`, with a constructor for each of [names].
 String _gap(List<String> names) =>
@@ -481,5 +500,172 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
 
     // Assert
     expect(files, isEmpty);
+  }
+
+  Future<void> test_aShadow() async {
+    // Act
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('const BoxShadow(color: Color(0xFF000000), blurRadius: 8)'),
+      at: <String>['^const BoxShadow(color: Color(0xFF000000), blurRadius: 8)^'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.correctionMessage, 'Use Theme.shadows.<shadow>, or a shadow added to Shadows.');
+  }
+
+  Future<void> test_fixIsNotOfferedForAShadow() async {
+    // Arrange
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('const BoxShadow(blurRadius: 8)'),
+      at: <String>['^const BoxShadow(blurRadius: 8)^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
+
+  Future<void> test_fixWritesAnEasingOfTheTheme() async {
+    // Arrange
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('animate(curve: const Cubic(0.2, 0.0, 0, 1.0))'),
+      at: <String>['^const Cubic(0.2, 0.0, 0, 1.0)^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewGiving('animate(curve: Theme.easings.standard)', imports: "\nimport '../../common/theme/theme.dart';\n"),
+    );
+  }
+
+  Future<void> test_aCurveOfFlutterNoEasingGives() async {
+    // Act
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('animate(curve: Curves.easeIn)'),
+      at: <String>['^Curves.easeIn^'],
+    );
+
+    // Assert
+    expect(
+      result.diagnostics.single.correctionMessage,
+      'No value of Theme.easings gives Curves.easeIn: add one to the theme, or use the nearest.',
+    );
+  }
+
+  Future<void> test_aCurveOfFlutterNotGivenToACurve() => assertInFile(file: _view, code: _viewGiving('Curves.easeIn'));
+
+  Future<void> test_fixWritesABorderWidthOfTheTheme() async {
+    // Arrange
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('const BorderSide(width: 2)'),
+      at: <String>['^const BorderSide(width: 2)^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewGiving('BorderSide(width: Theme.borders.thick)', imports: "\nimport '../../common/theme/theme.dart';\n"),
+    );
+  }
+
+  Future<void> test_aBorderOfNoValue() async {
+    // Act
+    await assertInFile(file: _view, code: _viewGiving('Border.all(width: 5)'), at: <String>['^Border.all(width: 5)^']);
+
+    // Assert
+    expect(
+      result.diagnostics.single.correctionMessage,
+      'No value of Theme.borders gives 5: add one to the theme, or use the nearest.',
+    );
+  }
+
+  Future<void> test_fixWritesAnOpacityOfTheTheme() async {
+    // Arrange
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('const Opacity(opacity: 0.38)'),
+      at: <String>['^const Opacity(opacity: 0.38)^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewGiving('Opacity(opacity: Theme.opacities.disabled)', imports: "\nimport '../../common/theme/theme.dart';\n"),
+    );
+  }
+
+  Future<void> test_fixWritesTheAlphaOfAColor() async {
+    // Arrange
+    await assertInFile(file: _view, code: _viewFading('0.32'), at: <String>['^color.withValues(alpha: 0.32)^']);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewFading('Theme.opacities.scrim', imports: "\nimport '../../common/theme/theme.dart';\n"),
+    );
+  }
+
+  Future<void> test_anOpacityThatHides() => assertInFile(file: _view, code: _viewGiving('const Opacity(opacity: 0)'));
+
+  Future<void> test_anAlphaThatShows() => assertInFile(file: _view, code: _viewFading('1'));
+
+  Future<void> test_fixWritesAnIconSizeOfTheTheme() async {
+    // Arrange
+    newFile('$testPackageLibPath/gen/widgets/icon.g.dart', _icon);
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('const Icon.heart(size: 32)', imports: "import '../../../gen/widgets/icon.g.dart';\n"),
+      at: <String>['^const Icon.heart(size: 32)^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewGiving(
+        'Icon.heart(size: Theme.sizes.icon.large)',
+        imports: "import '../../../gen/widgets/icon.g.dart';\nimport '../../common/theme/theme.dart';\n",
+      ),
+    );
+  }
+
+  Future<void> test_anIconSizeOfNoValue() async {
+    // Arrange
+    newFile('$testPackageLibPath/gen/widgets/icon.g.dart', _icon);
+
+    // Act
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('const Icon.heart(size: 20)', imports: "import '../../../gen/widgets/icon.g.dart';\n"),
+      at: <String>['^const Icon.heart(size: 20)^'],
+    );
+
+    // Assert
+    expect(
+      result.diagnostics.single.correctionMessage,
+      'No value of Theme.sizes.<icon sizes> gives 20: add one to the theme, or use the nearest.',
+    );
   }
 }

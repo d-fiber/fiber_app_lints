@@ -54,7 +54,12 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 ///   static const Interaction interaction = Interaction();
 ///   static const Spacing spacing = Spacing();
 ///   static const Radii radii = Radii();
+///   static const Borders borders = Borders();
+///   static const Shadows shadows = Shadows();
+///   static const Opacities opacities = Opacities();
+///   static const Sizes sizes = Sizes();
 ///   static const Durations durations = Durations();
+///   static const Easings easings = Easings();
 ///   static const Layout layout = Layout();
 ///   static const Transitions transitions = Transitions();
 ///
@@ -65,7 +70,12 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 ///         interaction: interaction,
 ///         spacing: spacing,
 ///         radii: radii,
+///         borders: borders,
+///         shadows: shadows,
+///         opacities: opacities,
+///         sizes: sizes,
 ///         durations: durations,
+///         easings: easings,
 ///         layout: layout,
 ///         transitions: transitions,
 ///       );

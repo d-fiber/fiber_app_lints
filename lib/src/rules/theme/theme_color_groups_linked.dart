@@ -38,11 +38,13 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 
 /// A warning on a group of colors of `colors.dart` that no getter of
-/// `Colors` gives.
+/// `Colors` gives, or a group of sizes of `sizes.dart` that no getter of
+/// `Sizes` gives.
 ///
 /// A screen reads a color through `Theme.colors`, such as
-/// `Theme.colors.feedback.error`. A group `Colors` does not give cannot be
-/// read that way, so its colors are kept up to date for nothing:
+/// `Theme.colors.feedback.error`, and a size through `Theme.sizes`, such as
+/// `Theme.sizes.control.medium`. A group the part does not give cannot be
+/// read that way, so its values are kept up to date for nothing:
 ///
 /// ```dart
 /// final class Colors extends FiberColors {
@@ -50,13 +52,16 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// }
 ///
 /// final class ChartColors { ... } // given by no getter of Colors
+///
+/// final class BadgeSizes { ... }  // in sizes.dart, given by no getter of Sizes
 /// ```
 ///
 /// A group created by a getter declared with another type, such as
 /// `FiberActionColors get action => const ActionColors();`, is reported
 /// too: `Theme.colors.action` then reads the colors of `FiberActionColors`
 /// only, and the colors the group adds are out of reach. A getter of
-/// `Colors` that gives anything but a group of the file is reported by
+/// `Colors` or `Sizes` that gives anything but a group of the file is
+/// reported by
 /// `theme_value_type`. The quick fix removes a group nothing names, in
 /// the file or in `lib/` and `test/`; a group still named somewhere, such
 /// as one another group extends, is left to the author.
@@ -64,16 +69,19 @@ final class ThemeColorGroupsLinked extends AnalysisRule {
   /// The diagnostic: `{0}` is the group, `{1}` how it is given.
   static const LintCode code = LintCode(
     'theme_color_groups_linked',
-    "The group of colors '{0}' is {1}.",
+    "The group '{0}' is {1}.",
     correctionMessage:
-        'Give it with a getter of Colors declared with its type, such as ChartColors get chart => const '
-        'ChartColors();, or remove it.',
+        'Give it with a getter of its part declared with its type, such as ChartColors get chart => const '
+        'ChartColors(); in Colors, or remove it.',
     severity: DiagnosticSeverity.WARNING,
   );
 
   /// The rule, as the plugin registers it.
   ThemeColorGroupsLinked()
-    : super(name: 'theme_color_groups_linked', description: 'Each group of colors is given by a getter of Colors.');
+    : super(
+        name: 'theme_color_groups_linked',
+        description: 'Each group of colors or of sizes is given by a getter of Colors or of Sizes.',
+      );
 
   @override
   LintCode get diagnosticCode => code;
@@ -82,7 +90,10 @@ final class ThemeColorGroupsLinked extends AnalysisRule {
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addCompilationUnit(
       this,
-      ThemeUnitVisitor(context: context, visitorFor: (part) => part == ThemePart.colors ? _Visitor(this) : null),
+      ThemeUnitVisitor(
+        context: context,
+        visitorFor: (part) => part.hasGroups ? _Visitor(rule: this, part: part) : null,
+      ),
     );
   }
 }
@@ -90,23 +101,22 @@ final class ThemeColorGroupsLinked extends AnalysisRule {
 /// Reports the groups that break [ThemeColorGroupsLinked].
 final class _Visitor extends SimpleAstVisitor<void> {
   final ThemeColorGroupsLinked rule;
+  final ThemePart part;
 
-  _Visitor(this.rule);
+  _Visitor({required this.rule, required this.part});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    final colors = ThemePart.colors.classIn(node);
-    if (colors == null) return;
-    final getters = ThemeValues.gettersOf(colors);
+    final holder = part.classIn(node);
+    if (holder == null) return;
+    final getters = ThemeValues.gettersOf(holder);
     final given = <String>[
       for (final getter in getters)
         if (getter.declaredFragment?.element.returnType case final InterfaceType type) type.element.name ?? '',
     ];
     for (final declaration in node.declarations.whereType<ClassDeclaration>()) {
       final name = declaration.namePart.typeName;
-      if (ThemePart.extendedBy(declaration) != null ||
-          given.contains(name.lexeme) ||
-          name.lexeme == ThemePart.colors.className) {
+      if (ThemePart.extendedBy(declaration) != null || given.contains(name.lexeme) || name.lexeme == part.className) {
         continue;
       }
       final creator = getters.where((getter) => _creates(getter: getter, group: name.lexeme)).firstOrNull;
@@ -116,8 +126,8 @@ final class _Visitor extends SimpleAstVisitor<void> {
         arguments: <Object>[
           name.lexeme,
           creator == null
-              ? 'given by no getter of Colors'
-              : "given by '${creator.name.lexeme}' as $declared, so its own colors are out of reach: declare "
+              ? 'given by no getter of ${part.className}'
+              : "given by '${creator.name.lexeme}' as $declared, so its own ${part.name} are out of reach: declare "
                     "'${creator.name.lexeme}' as ${name.lexeme}",
         ],
       );

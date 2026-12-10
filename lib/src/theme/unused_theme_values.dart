@@ -70,15 +70,17 @@ final class UnusedThemeValue {
 ///
 /// A value is read when the code reaches its getter, through `Theme`, a
 /// variable, or another value of the theme, such as
-/// `primary.withAlpha(125)`. A part or a group read whole, as in
+/// `primary.withValues(alpha: const Opacities().highlight)`. A part or a
+/// group read whole, as in
 /// `final spacing = Theme.spacing;`, reads all its values. A space is also
 /// read by its generated `Gap.huge()` or `Separator.huge()`, and a style by
 /// its `Text.title1(...)`, `RichText.title1(...)` or `LinkText.title1(...)`.
 /// The generated widgets read every space and every style to build these
 /// constructors, so those reads do not count; their other reads do, such
-/// as the `Theme.colors.action.link` of `LinkText` or the
-/// `Theme.colors.outline.separator` of `Separator`, since removing these
-/// colors would break the widgets. The values that override a getter of
+/// as the `Theme.colors.action.link` of `LinkText`, the
+/// `Theme.colors.outline.separator` and the first width of the borders of
+/// `Separator`, or the group of icon sizes of `Icon`, since removing these
+/// values would break the widgets. The values that override a getter of
 /// Fiber are always read, by Fiber itself: those it requires, written with
 /// `@override`, and those it gives a default for, such as the `pressed`
 /// color of the interaction, written without. A name in a comment or a string is not a read, and the
@@ -183,7 +185,7 @@ final class UnusedThemeValues {
     for (final getter in ThemeValues.gettersOf(main)) {
       final name = getter.name.lexeme;
       final returned = getter.declaredFragment?.element.returnType;
-      final group = part == ThemePart.colors && returned is InterfaceType ? groups[returned.element] : null;
+      final group = part.hasGroups && returned is InterfaceType ? groups[returned.element] : null;
       final read = 'Theme.${part.name}.$name';
       if (group != null) {
         final groupElement = group.declaredFragment?.element;

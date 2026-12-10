@@ -219,4 +219,42 @@ final class ThemeValueTypeTest extends ThemeRuleTest {
     // Assert
     expect(unit.diagnostics.where((diagnostic) => diagnostic.diagnosticCode == ThemeValueType.code), isEmpty);
   }
+
+  Future<void> test_aShadowThatIsNoList() => assertInFile(
+    file: themeFile('shadows.dart'),
+    code: _with(
+      name: 'shadows.dart',
+      after: 'const Shadows();',
+      member: 'BoxShadow get flat => const BoxShadow(blurRadius: 1);',
+    ),
+    at: <String>['BoxShadow get ^flat^'],
+  );
+
+  Future<void> test_aNumberInTheEasings() => assertInFile(
+    file: themeFile('easings.dart'),
+    code: _with(name: 'easings.dart', after: 'const Easings();', member: 'double get linear => 1;'),
+    at: <String>['double get ^linear^'],
+  );
+
+  Future<void> test_aDurationInTheOpacities() => assertInFile(
+    file: themeFile('opacities.dart'),
+    code: _with(
+      name: 'opacities.dart',
+      after: 'const Opacities();',
+      member: 'Duration get fade => const Duration(milliseconds: 1);',
+    ),
+    at: <String>['Duration get ^fade^'],
+  );
+
+  Future<void> test_aNumberInTheSizes() => assertInFile(
+    file: themeFile('sizes.dart'),
+    code: _with(name: 'sizes.dart', after: 'const Sizes();', member: 'double get tap => 48;'),
+    at: <String>['double get ^tap^'],
+  );
+
+  Future<void> test_aColorInAGroupOfSizes() => assertInFile(
+    file: themeFile('sizes.dart'),
+    code: _with(name: 'sizes.dart', after: 'const ControlSizes();', member: 'Color get tint => const Color(0);'),
+    at: <String>['Color get ^tint^'],
+  );
 }

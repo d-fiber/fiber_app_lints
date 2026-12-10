@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/code/code_names.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
@@ -68,29 +69,67 @@ final class ThemeNumbers {
   /// The values of [part] in the theme of [package], none when its file
   /// cannot be read. The file is read again only when it changes, so a
   /// screen with many numbers reads it once.
-  factory ThemeNumbers.of({required Folder package, required ThemePart part}) {
+  factory ThemeNumbers.of({required Folder package, required ThemePart part}) =>
+      _of(package: package, part: part, isIconSizes: false);
+
+  /// The sizes of the group of icon sizes of the theme of [package], the
+  /// class of `sizes.dart` that extends `FiberIconSizes`, each named as a
+  /// screen reads it after `Theme.sizes`, such as `icon.small`; none when
+  /// `Sizes` gives no such group.
+  factory ThemeNumbers.ofIconSizes(Folder package) => _of(package: package, part: ThemePart.sizes, isIconSizes: true);
+
+  static ThemeNumbers _of({required Folder package, required ThemePart part, required bool isIconSizes}) {
     final context = package.provider.pathContext;
     final file = package.provider.getFile(context.joinAll(<String>[package.path, ...part.path.split('/')]));
     final stamp = _stampOf(file);
-    final key = '${identityHashCode(package.provider)}:${file.path}';
+    final key = '${identityHashCode(package.provider)}:${file.path}:$isIconSizes';
     final cached = _cache[key];
     if (cached != null && cached.stamp == stamp) return cached.numbers;
-    final numbers = _read(file: file, part: part);
+    final numbers = _read(file: file, part: part, isIconSizes: isIconSizes);
     _cache[key] = _Read(stamp: stamp, numbers: numbers);
     return numbers;
   }
 
-  static ThemeNumbers _read({required File file, required ThemePart part}) {
+  static ThemeNumbers _read({required File file, required ThemePart part, required bool isIconSizes}) {
     final code = CodeNames.read(file);
     if (code == null) return const ThemeNumbers(<ThemeNumber>[]);
     final unit = parseString(content: code, throwIfDiagnostics: false).unit;
     final declaration = part.classIn(unit);
     if (declaration == null) return const ThemeNumbers(<ThemeNumber>[]);
+    if (isIconSizes) return _iconSizesIn(unit: unit, sizes: declaration);
     return ThemeNumbers(<ThemeNumber>[
       for (final getter in ThemeValues.gettersOf(declaration))
         if (ThemeValues.numberOf(getter) case final num value)
           ThemeNumber(name: getter.name.lexeme, value: value, isOverride: ThemeValues.isOverride(getter)),
     ]);
+  }
+
+  /// The sizes of the group of [unit] that extends `FiberIconSizes`, each
+  /// named after the getter of [sizes] that creates the group.
+  static ThemeNumbers _iconSizesIn({required CompilationUnit unit, required ClassDeclaration sizes}) {
+    for (final declaration in unit.declarations.whereType<ClassDeclaration>()) {
+      if (declaration.extendsClause?.superclass.name.lexeme != 'FiberIconSizes') continue;
+      final group = declaration.namePart.typeName.lexeme;
+      for (final getter in ThemeValues.gettersOf(sizes)) {
+        final value = ThemeValues.valueOf(getter)?.unParenthesized;
+        final created = switch (value) {
+          InstanceCreationExpression(:final constructorName) => constructorName.type.name.lexeme,
+          MethodInvocation(:final target, :final methodName) when target == null => methodName.name,
+          _ => null,
+        };
+        if (created != group) continue;
+        return ThemeNumbers(<ThemeNumber>[
+          for (final size in ThemeValues.gettersOf(declaration))
+            if (ThemeValues.numberOf(size) case final num number)
+              ThemeNumber(
+                name: '${getter.name.lexeme}.${size.name.lexeme}',
+                value: number,
+                isOverride: ThemeValues.isOverride(size),
+              ),
+        ]);
+      }
+    }
+    return const ThemeNumbers(<ThemeNumber>[]);
   }
 
   static int _stampOf(File file) {

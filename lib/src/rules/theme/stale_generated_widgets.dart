@@ -44,7 +44,9 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 ///
 /// `Gap` and `Separator` have a constructor for each space of the theme,
 /// `Text`, `RichText` and `LinkText` one for each style of the fonts, and
-/// they read their colors from it. A value added to the theme has no
+/// they read their colors from it. `Separator` draws its line in the first
+/// width of the borders, and `Icon` draws at the `standard` size of the
+/// group of icon sizes, when the theme has them. A value added to the theme has no
 /// widget until the next build, and a value renamed or removed leaves a
 /// generated file that reads it and no longer compiles:
 ///
@@ -58,8 +60,9 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// `TextStyle`, those Fiber declares included, and none marked
 /// `@internal`, `@protected` or `@visibleForTesting`. Every chain the
 /// generated files read from `Theme`, such as `Theme.colors.action.link`,
-/// must still exist. An app whose widgets are not generated yet is left
-/// to `fiber doctor`.
+/// must still exist, and a `Separator` or an `Icon` generated before the
+/// theme had borders or icon sizes is stale too. An app whose widgets are
+/// not generated yet is left to `fiber doctor`.
 ///
 /// In the editor, the warning is computed when `theme.dart` is analyzed:
 /// after `fiber build`, it stays until `theme.dart` is edited or the
@@ -109,7 +112,16 @@ final class StaleGeneratedWidgets extends AnalysisRule {
     }
     final name = theme.name;
     if (name == null) return differences;
-    for (final chain in widgets.readsFrom(name)) {
+    final reads = widgets.readsFrom(name);
+    final thickness = _thinnestBorderOf(theme);
+    if (thickness != null && widgets.declares('Separator') && !_reads(reads: reads, chain: thickness)) {
+      differences.add('Separator does not draw its line in $name.${thickness.join('.')}');
+    }
+    final iconSize = _iconSizeOf(theme);
+    if (iconSize != null && widgets.declares('Icon') && !_reads(reads: reads, chain: iconSize)) {
+      differences.add('Icon does not draw at $name.${iconSize.join('.')}');
+    }
+    for (final chain in reads) {
       if (!_resolves(theme: theme, chain: chain)) {
         final line = '$name.${chain.join('.')}, read by a generated widget, does not exist';
         if (!differences.contains(line)) differences.add(line);
@@ -132,6 +144,40 @@ final class StaleGeneratedWidgets extends AnalysisRule {
         if (!values.contains(constructor)) '$widget.$constructor has no value in the theme',
     ];
   }
+
+  /// The chain of the first width of the borders of [theme], such as
+  /// `[borders, thin]`, or `null` when it has none.
+  static List<String>? _thinnestBorderOf(ClassElement theme) {
+    final borders = _partOf(theme: theme, part: ThemePart.borders);
+    final name = borders?.name;
+    if (borders == null || name == null) return null;
+    final widths = _valuesOf(type: borders.type, isWanted: (type) => type.isDartCoreDouble);
+    return widths.isEmpty ? null : <String>[name, widths.first];
+  }
+
+  /// The chain of the `standard` size of the group of icon sizes of
+  /// [theme], such as `[sizes, icon, standard]`, or `null` when it has
+  /// none.
+  static List<String>? _iconSizeOf(ClassElement theme) {
+    final sizes = _partOf(theme: theme, part: ThemePart.sizes);
+    final name = sizes?.name;
+    final type = sizes?.type;
+    if (name == null || type is! InterfaceType) return null;
+    for (InterfaceElement? element = type.element; element != null; element = element.supertype?.element) {
+      for (final getter in element.getters) {
+        final returned = getter.returnType;
+        final group = getter.name;
+        if (getter.isStatic || group == null || returned is! InterfaceType) continue;
+        final isIconSizes = returned.allSupertypes.any((supertype) => supertype.element.name == 'FamilyIconSizes');
+        if (isIconSizes) return <String>[name, group, 'standard'];
+      }
+    }
+    return null;
+  }
+
+  /// Whether [reads] hold [chain].
+  static bool _reads({required List<List<String>> reads, required List<String> chain}) =>
+      reads.any((read) => read.join('.') == chain.join('.'));
 
   /// The static field of [theme] that holds [part].
   static FieldElement? _partOf({required ClassElement theme, required ThemePart part}) {

@@ -207,4 +207,16 @@ final class ThemeClassNamingTest extends ThemeRuleTest {
     expect(files.containsKey(legacyPath), isFalse);
     expect(files.containsKey(localPath), isFalse);
   }
+
+  Future<void> test_aGroupOfSizesWithoutSizes() async {
+    // Act
+    await assertInFile(
+      file: themeFile('sizes.dart'),
+      code: (themeFiles['sizes.dart'] ?? '').replaceAll('ControlSizes', 'Control'),
+      at: <String>['class ^Control^ {'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.message, contains("should be named 'ControlSizes'"));
+  }
 }

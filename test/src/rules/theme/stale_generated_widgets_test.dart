@@ -116,4 +116,52 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
       ),
     );
   }
+
+  Future<void> test_aSeparatorAndAnIconThatReadTheTheme() {
+    // Arrange
+    _generate(spaces: _spaces, styles: _styles);
+    newFile(
+      '$testPackageLibPath/gen/widgets/layout/separator.g.dart',
+      _widget(widget: 'Separator', names: _spaces, reads: 'double get thickness => Theme.borders.thin;\n'),
+    );
+    newFile(
+      '$testPackageLibPath/gen/widgets/icon/icon.g.dart',
+      _widget(widget: 'Icon', names: <String>['heart'], reads: 'double get size => Theme.sizes.icon.standard;\n'),
+    );
+
+    // Assert
+    return assertInFile(file: themeFile('theme.dart'), code: themeFiles['theme.dart'] ?? '');
+  }
+
+  Future<void> test_aSeparatorGeneratedBeforeTheBorders() async {
+    // Arrange
+    _generate(spaces: _spaces, styles: _styles);
+    newFile('$testPackageLibPath/gen/widgets/layout/separator.g.dart', _widget(widget: 'Separator', names: _spaces));
+
+    // Act
+    await assertInFile(
+      file: themeFile('theme.dart'),
+      code: themeFiles['theme.dart'] ?? '',
+      at: <String>['final class ^Theme^ extends'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.message, contains('Separator does not draw its line in Theme.borders.thin'));
+  }
+
+  Future<void> test_anIconGeneratedBeforeTheIconSizes() async {
+    // Arrange
+    _generate(spaces: _spaces, styles: _styles);
+    newFile('$testPackageLibPath/gen/widgets/icon/icon.g.dart', _widget(widget: 'Icon', names: <String>['heart']));
+
+    // Act
+    await assertInFile(
+      file: themeFile('theme.dart'),
+      code: themeFiles['theme.dart'] ?? '',
+      at: <String>['final class ^Theme^ extends'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.message, contains('Icon does not draw at Theme.sizes.icon.standard'));
+  }
 }

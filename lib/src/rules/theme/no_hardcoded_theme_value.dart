@@ -39,8 +39,9 @@ import 'package:fiber_app_lints/src/analysis/theme/hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 
 /// A warning on a color, a style of text, a duration, a radius, a space, a
-/// padding or a change of mode a view or a widget writes by hand, where the
-/// theme has a value.
+/// padding, a change of mode, a shadow, an easing, a width of border, an
+/// opacity or the size of an icon a view or a widget writes by hand, where
+/// the theme has a value.
 ///
 /// A screen reads the look of the app from the theme, so a change of the
 /// design is one line of `lib/src/common/theme/`, the dark mode follows,
@@ -58,6 +59,13 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// EdgeInsets.all(16)                     // Theme.layout.page, the padding of the layout that is the same
 /// EdgeInsets.symmetric(horizontal: 12)   // EdgeInsets.symmetric(horizontal: Theme.spacing.small)
 /// ThemeChangeAnimation.fade(duration: ...) // Theme.transitions.themeChange
+/// BoxShadow(color: ..., blurRadius: 8)   // Theme.shadows.raised
+/// curve: Cubic(0.2, 0, 0, 1)             // curve: Theme.easings.standard
+/// curve: Curves.easeIn                   // curve: Theme.easings.enter, or the easing added for it
+/// BorderSide(width: 2)                   // BorderSide(width: Theme.borders.thick)
+/// Opacity(opacity: 0.38, ...)            // Opacity(opacity: Theme.opacities.disabled, ...)
+/// color.withValues(alpha: 0.5)           // color.withValues(alpha: Theme.opacities.highlight)
+/// Icon.heart(size: 32)                   // Icon.heart(size: Theme.sizes.icon.large)
 /// ```
 ///
 /// Only the views and the widgets of their `widgets/` folders are read:
@@ -68,19 +76,26 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// with a child, or with both a height and a width, sizes a widget and is
 /// not a space; its `key:` does not count. A zero, as in
 /// `EdgeInsets.only(left: 0, top: 8)`, stays. A color written inside a
-/// reported `TextStyle` is not reported again. The tests and the generated
+/// reported `TextStyle` or `BoxShadow` is not reported again. A curve of
+/// `Curves` is read only when it is given to a parameter named after a
+/// curve, such as `curve:`, and an opacity only between 0 and 1, both left
+/// out: they hide and show, which no value stands for. The tests and the generated
 /// files are left out.
 ///
 /// A padding is first matched whole against the paddings of `layout.dart`,
 /// whatever its constructor: `EdgeInsets.symmetric(horizontal: 16,
 /// vertical: 16)` is the `EdgeInsets.all(16)` of `page`. Only when none
 /// gives the same sides is each number read from the spaces. The duration
-/// of a `ThemeChangeAnimation` is not reported apart from it.
+/// of a `ThemeChangeAnimation` is not reported apart from it. An easing
+/// is matched by its curve: a `Cubic` by its four numbers, a curve of
+/// `Curves` by its name. The size of an icon is read from the group of icon
+/// sizes, the class of `sizes.dart` that extends `FiberIconSizes`.
 ///
 /// The message names the value of the theme that gives the same number,
 /// or says that none does. The quick fix writes it, and imports what it
 /// reads; for a space, it writes a `Gap` only once `fiber build` has
-/// generated its constructor.
+/// generated its constructor. A shadow, whose color cannot be matched, has
+/// no quick fix.
 final class NoHardcodedThemeValue extends AnalysisRule {
   /// The diagnostic: `{0}` is the value written, `{1}` what to write.
   static const LintCode code = LintCode(
@@ -98,8 +113,8 @@ final class NoHardcodedThemeValue extends AnalysisRule {
     : super(
         name: 'no_hardcoded_theme_value',
         description:
-            'A view or a widget reads its colors, styles, durations, radii, spaces, paddings and transitions from '
-            'the theme.',
+            'A view or a widget reads its colors, styles, durations, radii, spaces, paddings, transitions, shadows, '
+            'easings, borders, opacities and icon sizes from the theme.',
       );
 
   @override
@@ -112,7 +127,8 @@ final class NoHardcodedThemeValue extends AnalysisRule {
     registry
       ..addInstanceCreationExpression(this, visitor)
       ..addPrefixedIdentifier(this, visitor)
-      ..addPropertyAccess(this, visitor);
+      ..addPropertyAccess(this, visitor)
+      ..addMethodInvocation(this, visitor);
   }
 
   /// [source], cut when it is longer than the message repeats.
@@ -135,6 +151,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitPropertyAccess(PropertyAccess node) => _check(node);
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) => _check(node);
 
   void _check(Expression node) {
     final unit = context.currentUnit;

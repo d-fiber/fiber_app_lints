@@ -38,7 +38,8 @@ import 'app_rule_test_base.dart';
 const String themeLibrary = '''
 import 'package:flutter/widgets.dart';
 
-export 'package:flutter/widgets.dart' show Color, EdgeInsets, FontWeight, TextDecoration, TextStyle, Widget;
+export 'package:flutter/widgets.dart'
+    show BoxShadow, Color, Cubic, Curve, EdgeInsets, FontWeight, Offset, TextDecoration, TextStyle, Widget;
 
 abstract interface class ThemeFontFamily {}
 
@@ -109,8 +110,37 @@ abstract base class FiberRadii {
   const FiberRadii();
 }
 
+abstract base class FiberBorders {
+  const FiberBorders();
+}
+
+abstract base class FiberShadows {
+  const FiberShadows();
+}
+
+abstract base class FiberOpacities {
+  const FiberOpacities();
+}
+
+abstract base class FiberSizes {
+  const FiberSizes();
+}
+
+abstract base class FamilyIconSizes {
+  const FamilyIconSizes();
+  double get standard => 24;
+}
+
+abstract base class FiberIconSizes extends FamilyIconSizes {
+  const FiberIconSizes();
+}
+
 abstract base class FiberDurations {
   const FiberDurations();
+}
+
+abstract base class FiberEasings {
+  const FiberEasings();
 }
 
 abstract base class FiberLayout {
@@ -141,16 +171,34 @@ abstract base class FiberTheme {
     required FiberInteraction interaction,
     required FiberSpacing spacing,
     required FiberRadii radii,
+    required FiberBorders borders,
+    required FiberShadows shadows,
+    required FiberOpacities opacities,
+    required FiberSizes sizes,
     required FiberDurations durations,
+    required FiberEasings easings,
     required FiberLayout layout,
     required FiberTransitions transitions,
   });
 }
 ''';
 
-/// The theme of an app, its nine files as `fiber create --families mobile`
+/// The theme of an app, its fourteen files as `fiber create --families mobile`
 /// writes them, each value cut to a few, by file name.
 const Map<String, String> themeFiles = <String, String>{
+  'borders.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Borders extends FiberBorders {
+  const Borders();
+
+  double get thin => 1;
+
+  double get thick => 2;
+
+  double get focus => 3;
+}
+''',
   'colors.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
@@ -175,7 +223,7 @@ final class ActionColors extends FiberActionColors {
   @override
   Color get primary => const ThemeColor(light: Color(0xFFFA062B), dark: Color(0xFFFA062B)).color;
 
-  Color get highlight => primary.withAlpha(125);
+  Color get highlight => primary.withValues(alpha: 0.5);
 }
 
 final class BackgroundColors extends FiberBackgroundColors {
@@ -209,6 +257,19 @@ final class Durations extends FiberDurations {
   Duration get normal => const Duration(milliseconds: 300);
 
   Duration get slow => const Duration(milliseconds: 500);
+}
+''',
+  'easings.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Easings extends FiberEasings {
+  const Easings();
+
+  Curve get standard => const Cubic(0.2, 0, 0, 1);
+
+  Curve get enter => const Cubic(0, 0, 0, 1);
+
+  Curve get exit => const Cubic(0.3, 0, 1, 1);
 }
 ''',
   'fonts.dart': '''
@@ -254,6 +315,19 @@ final class Layout extends FiberLayout {
   EdgeInsets get content => const EdgeInsets.all(10);
 }
 ''',
+  'opacities.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Opacities extends FiberOpacities {
+  const Opacities();
+
+  double get disabled => 0.38;
+
+  double get scrim => 0.32;
+
+  double get highlight => 0.5;
+}
+''',
   'radii.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
@@ -265,6 +339,58 @@ final class Radii extends FiberRadii {
   double get medium => 8;
 
   double get full => 999;
+}
+''',
+  'shadows.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Shadows extends FiberShadows {
+  const Shadows();
+
+  List<BoxShadow> get card => <BoxShadow>[
+    BoxShadow(
+      color: const ThemeColor(light: Color(0x1F000000), dark: Color(0x52000000)).color,
+      offset: const Offset(0, 1),
+      blurRadius: 3,
+    ),
+  ];
+
+  List<BoxShadow> get raised => <BoxShadow>[
+    BoxShadow(
+      color: const ThemeColor(light: Color(0x1F000000), dark: Color(0x52000000)).color,
+      offset: const Offset(0, 2),
+      blurRadius: 6,
+    ),
+  ];
+}
+''',
+  'sizes.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Sizes extends FiberSizes {
+  const Sizes();
+
+  IconSizes get icon => const IconSizes();
+
+  ControlSizes get control => const ControlSizes();
+}
+
+final class IconSizes extends FiberIconSizes {
+  const IconSizes();
+
+  double get small => 16;
+
+  double get medium => 24;
+
+  double get large => 32;
+}
+
+final class ControlSizes {
+  const ControlSizes();
+
+  double get small => 36;
+
+  double get medium => 48;
 }
 ''',
   'spacing.dart': '''
@@ -285,12 +411,17 @@ final class Spacing extends FiberSpacing {
   'theme.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
+import 'borders.dart';
 import 'colors.dart';
 import 'durations.dart';
+import 'easings.dart';
 import 'fonts.dart';
 import 'interaction.dart';
 import 'layout.dart';
+import 'opacities.dart';
 import 'radii.dart';
+import 'shadows.dart';
+import 'sizes.dart';
 import 'spacing.dart';
 import 'transitions.dart';
 
@@ -300,7 +431,12 @@ final class Theme extends FiberTheme {
   static const Interaction interaction = Interaction();
   static const Spacing spacing = Spacing();
   static const Radii radii = Radii();
+  static const Borders borders = Borders();
+  static const Shadows shadows = Shadows();
+  static const Opacities opacities = Opacities();
+  static const Sizes sizes = Sizes();
   static const Durations durations = Durations();
+  static const Easings easings = Easings();
   static const Layout layout = Layout();
   static const Transitions transitions = Transitions();
 
@@ -311,7 +447,12 @@ final class Theme extends FiberTheme {
         interaction: interaction,
         spacing: spacing,
         radii: radii,
+        borders: borders,
+        shadows: shadows,
+        opacities: opacities,
+        sizes: sizes,
         durations: durations,
+        easings: easings,
         layout: layout,
         transitions: transitions,
       );

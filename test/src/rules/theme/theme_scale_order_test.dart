@@ -162,4 +162,22 @@ final class ThemeScaleOrderTest extends ThemeRuleTest {
     // Assert
     expect(files[result.path], _spacing(to));
   }
+
+  Future<void> test_aBorderThinnerThanTheOneBefore() async {
+    // Act
+    await assertInFile(
+      file: themeFile('borders.dart'),
+      code: (themeFiles['borders.dart'] ?? '').replaceFirst('double get thick => 2;', 'double get thick => 0.5;'),
+      at: <String>['get ^thick^'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.message, contains("'thick' of the scale is smaller than 'thin'"));
+  }
+
+  Future<void> test_aGroupOfSizesSmallerThanTheStepBefore() => assertInFile(
+    file: themeFile('sizes.dart'),
+    code: (themeFiles['sizes.dart'] ?? '').replaceFirst('double get large => 32;', 'double get large => 20;'),
+    at: <String>['get ^large^'],
+  );
 }

@@ -39,18 +39,23 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
 /// An error on a declaration of a file of the theme that is not the class
 /// of the file, and on a file of `lib/src/common/theme/` that is not one of
-/// the nine files of the theme.
+/// the fourteen files of the theme.
 ///
 /// Each file of `lib/src/common/theme/` holds the class of its part, and
 /// nothing else, so a value is always found where its name says:
 ///
 /// ```text
+/// borders.dart       Borders extends FiberBorders
 /// colors.dart        Colors extends FiberColors, and its groups of colors
 /// durations.dart     Durations extends FiberDurations
+/// easings.dart       Easings extends FiberEasings
 /// fonts.dart         Fonts extends FiberFonts
 /// interaction.dart   Interaction extends FiberInteraction
 /// layout.dart        Layout extends FiberLayout
+/// opacities.dart     Opacities extends FiberOpacities
 /// radii.dart         Radii extends FiberRadii
+/// shadows.dart       Shadows extends FiberShadows
+/// sizes.dart         Sizes extends FiberSizes, and its groups of sizes
 /// spacing.dart       Spacing extends FiberSpacing
 /// theme.dart         Theme extends FiberTheme
 /// transitions.dart   Transitions extends FiberTransitions
@@ -100,8 +105,8 @@ final class ThemeFileClasses extends AnalysisRule {
   }
 
   /// What the file of [part] holds, as the message says it.
-  static String expectedIn(ThemePart part) => part == ThemePart.colors
-      ? 'final class Colors extends FiberColors, and the classes of its groups of colors'
+  static String expectedIn(ThemePart part) => part.hasGroups
+      ? 'final class ${part.className} extends ${part.base}, and the classes of its groups of ${part.name}'
       : 'final class ${part.className} extends ${part.base}';
 
   /// The first token of [unit] to highlight: its first directive or
@@ -138,7 +143,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     for (final declaration in node.declarations) {
       if (declaration is ClassDeclaration) {
         final extended = ThemePart.extendedBy(declaration);
-        final isGroup = extended == null && part == ThemePart.colors;
+        final isGroup = extended == null && part.hasGroups;
         if (isGroup || (extended == part && !hasClass)) {
           hasClass = hasClass || extended == part;
           continue;
@@ -181,7 +186,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 }
 
 /// Reports a Dart file of the folder of the theme that is not one of its
-/// nine files.
+/// fourteen files.
 final class _OtherFileVisitor extends SimpleAstVisitor<void> {
   final ThemeFileClasses rule;
   final RuleContext context;
@@ -200,8 +205,9 @@ final class _OtherFileVisitor extends SimpleAstVisitor<void> {
       token?.length ?? 0,
       arguments: <Object>[
         path.substring(ThemePart.folder.length + 1),
-        'is not one of the nine files of the theme: colors.dart, durations.dart, fonts.dart, interaction.dart, '
-            'layout.dart, radii.dart, spacing.dart, theme.dart and transitions.dart',
+        'is not one of the fourteen files of the theme: borders.dart, colors.dart, durations.dart, '
+            'easings.dart, fonts.dart, interaction.dart, layout.dart, opacities.dart, radii.dart, shadows.dart, '
+            'sizes.dart, spacing.dart, theme.dart and transitions.dart',
       ],
     );
   }

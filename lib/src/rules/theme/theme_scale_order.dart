@@ -56,7 +56,9 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// value named after what it is for, such as `gutter` or `cardRadius`, is
 /// not a step: it may come anywhere, with any number. A value Fiber asks
 /// for (`@override`), and one derived from another value, are not compared
-/// either. The layout and the transitions are no scales, and are not
+/// either. The widths of the borders are a scale, and so is each group of
+/// sizes, such as the sizes of the icons. The shadows, the opacities, the
+/// easings, the layout and the transitions are no scales, and are not
 /// read. A scale is
 /// reported once, on its first step out of order, since the quick fix
 /// sorts the whole scale: it moves each step in the places the steps take,
@@ -76,6 +78,7 @@ final class ThemeScaleOrder extends AnalysisRule {
   static final List<String> sizeWords =
       'none zero hairline tiny mini micro little small smaller smallest medium mid middle normal regular default '
               'base standard large larger largest big bigger biggest huge giant massive enormous full max maximum min '
+              'thin thinner thinnest thick thicker thickest '
               'minimum half double round pill instant immediate quick quicker quickest fast faster fastest slow slower '
               'slowest short shorter shortest long longer longest extra very super ultra x xx xxx xs xxs xxxs s sm m md '
               'l lg xl xxl xxxl'
@@ -85,7 +88,8 @@ final class ThemeScaleOrder extends AnalysisRule {
   ThemeScaleOrder()
     : super(
         name: 'theme_scale_order',
-        description: 'The steps of the spaces, radii and durations go from the smallest to the largest.',
+        description:
+            'The steps of the spaces, radii, borders, sizes and durations go from the smallest to the largest.',
       );
 
   @override
@@ -97,7 +101,7 @@ final class ThemeScaleOrder extends AnalysisRule {
       this,
       ThemeUnitVisitor(
         context: context,
-        visitorFor: (part) => part.isScale ? _Visitor(rule: this, part: part) : null,
+        visitorFor: (part) => part.hasScales ? _Visitor(rule: this, part: part) : null,
       ),
     );
   }
@@ -147,8 +151,12 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    final declaration = part.classIn(node);
-    if (declaration == null) return;
+    for (final declaration in part.scalesIn(node)) {
+      _check(declaration);
+    }
+  }
+
+  void _check(ClassDeclaration declaration) {
     MethodDeclaration? previous;
     for (final step in ThemeScaleOrder.stepsOf(declaration)) {
       if (previous != null && (ThemeValues.numberOf(step) ?? 0) < (ThemeValues.numberOf(previous) ?? 0)) {

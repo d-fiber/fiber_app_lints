@@ -37,8 +37,9 @@ import 'package:fiber_app_lints/src/analysis/theme/name_words.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 
-/// An error on a space, a radius or a duration of the theme named after
-/// its number: `size16`, `radius8`, `d300`.
+/// An error on a space, a radius, a width of border, an opacity, a size or
+/// a duration of the theme named after its number: `size16`, `radius8`,
+/// `d300`, `alpha50`, `icon24`.
 ///
 /// A screen reads `Theme.spacing.medium` for what the space is for. Once
 /// the design moves `medium` from 16 to 20, every screen follows; a
@@ -49,8 +50,9 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// double get size16 => 16; // double get medium => 16;
 /// ```
 ///
-/// A name with a digit is reported in `spacing.dart`, `radii.dart` and
-/// `durations.dart`. A single digit that counts the `x` of a size is a
+/// A name with a digit is reported in `spacing.dart`, `radii.dart`,
+/// `borders.dart`, `opacities.dart`, `sizes.dart`, its groups included,
+/// and `durations.dart`. A single digit that counts the `x` of a size is a
 /// rank, as in `x2Large`, `xl2` or `xs3`, and is not reported; any other
 /// digit is, `h1` or `size16`. The fonts are left out: the `1` of `title1`
 /// or `body2` is a rank, not a size.
@@ -72,7 +74,9 @@ final class ThemeScaleNameNotValue extends AnalysisRule {
   ThemeScaleNameNotValue()
     : super(
         name: 'theme_scale_name_not_value',
-        description: 'The spaces, radii and durations of the theme are named after their place in the scale.',
+        description:
+            'The spaces, radii, borders, opacities, sizes and durations of the theme are named after their place in '
+            'the scale.',
       );
 
   @override
@@ -84,7 +88,7 @@ final class ThemeScaleNameNotValue extends AnalysisRule {
       this,
       ThemeUnitVisitor(
         context: context,
-        visitorFor: (part) => part.isScale ? _Visitor(rule: this, part: part) : null,
+        visitorFor: (part) => part.hasScales || part == ThemePart.opacities ? _Visitor(rule: this, part: part) : null,
       ),
     );
   }
@@ -112,9 +116,12 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    final declaration = part.classIn(node);
-    if (declaration == null) return;
-    for (final getter in ThemeValues.gettersOf(declaration)) {
+    final declarations = part.isScale
+        ? part.scalesIn(node)
+        : <ClassDeclaration>[?part.classIn(node), ...part.scalesIn(node)];
+    for (final getter in <MethodDeclaration>[
+      for (final declaration in declarations) ...ThemeValues.gettersOf(declaration),
+    ]) {
       if (ThemeScaleNameNotValue.holdsDigit(getter.name.lexeme)) {
         rule.reportAtToken(getter.name, arguments: <Object>[getter.name.lexeme]);
       }

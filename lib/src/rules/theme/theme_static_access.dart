@@ -55,8 +55,18 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// ```
 ///
 /// A part is created in `theme.dart` only, its own file included, a group
-/// of colors in `colors.dart` only, and `Theme` itself anywhere, such as in
-/// `lib/main.dart`, which gives it to `FiberApp`. A creation through an
+/// of colors in `colors.dart` only, a group of sizes in `sizes.dart` only,
+/// and `Theme` itself anywhere, such as in `lib/main.dart`, which gives it
+/// to `FiberApp`. A file of the theme may also create a part or a group of
+/// another file of the theme, to derive a value from it: it cannot read
+/// `Theme`, since `theme.dart` imports it, and the import would close a
+/// cycle:
+///
+/// ```dart
+/// Color get highlight => primary.withValues(alpha: const Opacities().highlight); // in colors.dart
+/// BoxShadow(color: const ShadowColors().primary, blurRadius: 8)                 // in shadows.dart
+/// ```
+/// A creation through an
 /// alias, `typedef C = Colors;`, and a tear-off, `Colors.new`, are
 /// reported too. Only the theme of the package itself is read: a class of
 /// the theme of another package keeps its own rules. The tests and the
@@ -105,14 +115,14 @@ final class ThemeStaticAccess extends AnalysisRule {
 
   /// How [element], a class of [part], is read through `Theme`, such as
   /// `Theme.colors` or `Theme.colors.feedback`, or `null` when no getter
-  /// of `Colors` gives it.
+  /// of `Colors` or of `Sizes` gives it.
   static String? readOf({required InterfaceElement element, required ThemePart part}) {
     if (isPart(element: element, part: part)) return 'Theme.${part.name}';
-    final colors = element.library.classes
-        .where((candidate) => candidate.supertype?.element.name == ThemePart.colors.base)
+    final holder = element.library.classes
+        .where((candidate) => candidate.supertype?.element.name == part.base)
         .firstOrNull;
-    final getter = colors?.getters.where((getter) => getter.returnType.element == element).firstOrNull;
-    return getter == null ? null : 'Theme.colors.${getter.name}';
+    final getter = holder?.getters.where((getter) => getter.returnType.element == element).firstOrNull;
+    return getter == null ? null : 'Theme.${part.name}.${getter.name}';
   }
 
   /// The class [node] creates or tears off, through an alias included.
@@ -151,12 +161,15 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final part = ThemePart.atPath(path);
     final isPart = ThemeStaticAccess.isPart(element: element, part: declared);
     if (isPart ? part == ThemePart.theme : part == declared) return;
+    if (part != null && part != ThemePart.theme && part != declared) return;
     final read = ThemeStaticAccess.readOf(element: element, part: declared);
     rule.reportAtNode(
       node,
       arguments: <Object>[
         element.name ?? '',
-        read ?? 'Theme.colors.<group>, once a getter of Colors gives it (see theme_color_groups_linked)',
+        read ??
+            'Theme.${declared.name}.<group>, once a getter of ${declared.className} gives it '
+                '(see theme_color_groups_linked)',
       ],
     );
   }

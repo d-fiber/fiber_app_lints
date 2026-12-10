@@ -159,7 +159,7 @@ final class ThemeFileClassesTest extends ThemeRuleTest {
     await assertInFile(file: themeFile('brand.dart'), code: code, at: <String>['^enum^']);
 
     // Assert
-    expect(result.diagnostics.single.message, contains('brand.dart of the theme is not one of the nine files'));
+    expect(result.diagnostics.single.message, contains('brand.dart of the theme is not one of the fourteen files'));
   }
 
   Future<void> test_aFileOfAFolderInsideTheTheme() =>

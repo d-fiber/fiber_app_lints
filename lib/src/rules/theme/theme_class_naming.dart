@@ -40,9 +40,10 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// what it holds.
 ///
 /// The class of each part is named after the part, `Colors`, `Fonts`,
-/// `Spacing`, and so on, and a group of colors after what it colors,
-/// ending with `Colors`. A screen then reads `Theme.colors.feedback.error`
-/// in every app, and the name says nothing of the app, of a family of
+/// `Spacing`, and so on, a group of colors after what it colors, ending
+/// with `Colors`, and a group of sizes after what it sizes, ending with
+/// `Sizes`. A screen then reads `Theme.colors.feedback.error` or
+/// `Theme.sizes.control.medium` in every app, and the name says nothing of the app, of a family of
 /// devices or of a system, which the theme never depends on:
 ///
 /// ```dart
@@ -52,6 +53,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// final class ActionColor { ... }                    // ActionColors
 /// final class IosActionColors { ... }                // ActionColors
 /// final class MobileColors { ... }                   // named after what it colors
+/// final class Avatar { ... }                         // AvatarSizes, in sizes.dart
 /// ```
 ///
 /// A name starting with `App` (but `AppBar`) and a name holding `Mobile`,
@@ -69,13 +71,17 @@ final class ThemeClassNaming extends AnalysisRule {
     'theme_class_naming',
     "The class '{0}' of the theme should be named {1}.",
     correctionMessage:
-        'Name the class of a part after the part, and a group of colors after what it colors, ending with '
-        'Colors, with no app, family or system in the name.',
+        'Name the class of a part after the part, and a group after what it colors or sizes, ending with '
+        'Colors or Sizes, with no app, family or system in the name.',
     severity: DiagnosticSeverity.ERROR,
   );
 
-  /// What the message says when a group has no neutral name left.
+  /// What the message says when a group of colors has no neutral name
+  /// left.
   static const String afterWhatItColors = 'after what it colors, ending with Colors';
+
+  /// What the message says when a group of sizes has no neutral name left.
+  static const String afterWhatItSizes = 'after what it sizes, ending with Sizes';
 
   /// The words a group of colors never holds: the families of devices and
   /// the systems.
@@ -104,13 +110,15 @@ final class ThemeClassNaming extends AnalysisRule {
 
   /// The name [declaration], a class of the file of [part], takes, or
   /// `null` when its name is right or when it is neither the class of the
-  /// part nor a group of colors. A group whose name holds nothing neutral
-  /// takes an [ExpectedName] without a name.
+  /// part nor a group of colors or of sizes. A group whose name holds
+  /// nothing neutral takes an [ExpectedName] without a name.
   static ExpectedName? expectedNameOf({required ClassDeclaration declaration, required ThemePart part}) {
     final written = declaration.namePart.typeName.lexeme;
     final extended = ThemePart.extendedBy(declaration);
     if (extended == part) return written == part.className ? null : ExpectedName(part.className);
-    if (part != ThemePart.colors || extended != null || written == part.className) return null;
+    if (!part.hasGroups || extended != null || written == part.className) return null;
+    final suffix = part.className;
+    final unnamed = ExpectedName(null, unnamed: part == ThemePart.sizes ? afterWhatItSizes : afterWhatItColors);
     final prefix = written.startsWith('_') ? '_' : '';
     final words = NameWords.of(written);
     final kept = <String>[];
@@ -130,10 +138,10 @@ final class ThemeClassNaming extends AnalysisRule {
       }
       kept.add(words[index]);
     }
-    if (kept.isNotEmpty && kept.last == 'Color') kept.removeLast();
+    if (kept.isNotEmpty && kept.last == suffix.substring(0, suffix.length - 1)) kept.removeLast();
     final base = kept.join();
-    if (base.isEmpty || base == ThemePart.colors.className) return const ExpectedName(null);
-    final expected = prefix + (base.endsWith('Colors') ? base : '${base}Colors');
+    if (base.isEmpty || base == suffix) return unnamed;
+    final expected = prefix + (base.endsWith(suffix) ? base : '$base$suffix');
     return expected == written ? null : ExpectedName(expected);
   }
 }
@@ -143,13 +151,16 @@ final class ExpectedName {
   /// The name, or `null` when only the author knows it.
   final String? name;
 
-  /// The name [name].
-  const ExpectedName(this.name);
+  /// What the message says when there is no [name].
+  final String unnamed;
+
+  /// The name [name], or [unnamed] when it is `null`.
+  const ExpectedName(this.name, {this.unnamed = ThemeClassNaming.afterWhatItColors});
 
   /// The name as the message says it.
   String get shown => switch (name) {
     final String name => "'$name'",
-    null => ThemeClassNaming.afterWhatItColors,
+    null => unnamed,
   };
 }
 
