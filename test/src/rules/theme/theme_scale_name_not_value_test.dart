@@ -70,4 +70,13 @@ final class ThemeScaleNameNotValueTest extends ThemeRuleTest {
 
   Future<void> test_theRanksOfTheFonts() =>
       assertInFile(file: themeFile('fonts.dart'), code: themeFiles['fonts.dart'] ?? '');
+
+  Future<void> test_theRanksOfAnX() => assertInFile(
+    file: themeFile('spacing.dart'),
+    code: (themeFiles['spacing.dart'] ?? '').replaceFirst(
+      'const Spacing();',
+      'const Spacing();\n\n  double get x2Large => 80;\n\n  double get xl2 => 96;\n\n  double get h1 => 40;',
+    ),
+    at: <String>['get ^h1^'],
+  );
 }

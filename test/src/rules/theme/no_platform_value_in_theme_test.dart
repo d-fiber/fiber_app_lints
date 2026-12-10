@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:analyzer_testing/utilities/utilities.dart';
 import 'package:fiber_app_lints/src/analysis/theme/name_words.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_platform_value_in_theme.dart';
 import 'package:test/test.dart';
@@ -126,4 +127,51 @@ final class NoPlatformValueInThemeTest extends ThemeRuleTest {
 
   Future<void> test_aFileOutsideTheTheme() =>
       assertInFile(file: 'src/common/extensions/gutter.dart', code: 'const double iosGutter = 8;\n');
+
+  Future<void> test_aReferenceInADocComment() => assertInFile(
+    file: themeFile('interaction.dart'),
+    code: _interactionWith('/// The same on every [TargetPlatform], unlike [Platform].\n  double get gap => 4;'),
+  );
+
+  Future<void> test_windowsAndWebAsOrdinaryWordsOfAMobileApp() {
+    // Arrange
+    _madeFor('mobile');
+
+    // Assert
+    return assertInFile(
+      file: themeFile('interaction.dart'),
+      code: _interactionWith('double get windowsBorder => 1;\n\n  double get webLinkGap => 2;'),
+    );
+  }
+
+  Future<void> test_windowsInADesktopApp() {
+    // Arrange
+    _madeFor('desktop');
+
+    // Assert
+    return assertInFile(
+      file: themeFile('interaction.dart'),
+      code: _interactionWith('double get windowsBorder => 1;\n\n  double get webLinkGap => 2;'),
+      at: <String>['get ^windowsBorder^'],
+    );
+  }
+
+  Future<void> test_aParameterNamedPlatform() => assertInFile(
+    file: themeFile('interaction.dart'),
+    code: _interactionWith(
+      'double get gap => _named(platform: 4);\n\n  double _named({required double platform}) => platform;',
+    ),
+  );
+
+  Future<void> test_namesOfFunctionsParametersAndDevices() => assertInFile(
+    file: themeFile('interaction.dart'),
+    code: '${_interactionWith('double get iPadGap => 4;')}\ndouble androidGap(double ios) => ios;\n',
+    at: <String>['get ^iPadGap^', 'double ^androidGap^(', 'double ^ios^)'],
+  );
+
+  /// Writes a `pubspec.yaml` of an app made for [family].
+  void _madeFor(String family) => newPubspecYamlFile(
+    testPackageRootPath,
+    '${pubspecYamlContent(name: 'test', dependencies: <String>['fiber_app'])}\nfiber:\n  family: $family\n',
+  );
 }

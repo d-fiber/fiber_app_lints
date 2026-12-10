@@ -49,23 +49,33 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// final class AppColors extends FiberColors { ... }  // Colors
 /// final class MobileFonts extends FiberFonts { ... } // Fonts
 /// final class Feedback { ... }                       // FeedbackColors
+/// final class ActionColor { ... }                    // ActionColors
 /// final class IosActionColors { ... }                // ActionColors
+/// final class MobileColors { ... }                   // named after what it colors
 /// ```
 ///
 /// A name starting with `App` (but `AppBar`) and a name holding `Mobile`,
 /// `Desktop`, `Web`, `Android`, `Ios`, `MacOS`, `Windows`, `Linux` or
-/// `Fuchsia` is reported. The quick fix renames the class in `lib/` and
-/// `test/`.
+/// `Fuchsia` as a word is reported; `WebView` is one word, the widget. A
+/// group whose name holds nothing else, such as `AppColors` or
+/// `WebColors`, is reported without a name to take: only the author knows
+/// what it colors. The quick fix renames the class and every reference to
+/// it in `lib/` and `test/`, its doc comments included. It is not offered
+/// when the name is already taken in the file, such as a second
+/// `FeedbackColors`, nor when the rule has no name to give.
 final class ThemeClassNaming extends AnalysisRule {
   /// The diagnostic: `{0}` is the class, `{1}` the name it takes.
   static const LintCode code = LintCode(
     'theme_class_naming',
-    "The class '{0}' of the theme is named '{1}'.",
+    "The class '{0}' of the theme should be named {1}.",
     correctionMessage:
         'Name the class of a part after the part, and a group of colors after what it colors, ending with '
         'Colors, with no app, family or system in the name.',
     severity: DiagnosticSeverity.ERROR,
   );
+
+  /// What the message says when a group has no neutral name left.
+  static const String afterWhatItColors = 'after what it colors, ending with Colors';
 
   /// The words a group of colors never holds: the families of devices and
   /// the systems.
@@ -94,18 +104,25 @@ final class ThemeClassNaming extends AnalysisRule {
 
   /// The name [declaration], a class of the file of [part], takes, or
   /// `null` when its name is right or when it is neither the class of the
-  /// part nor a group of colors.
-  static String? expectedNameOf({required ClassDeclaration declaration, required ThemePart part}) {
-    final name = declaration.namePart.typeName.lexeme;
+  /// part nor a group of colors. A group whose name holds nothing neutral
+  /// takes an [ExpectedName] without a name.
+  static ExpectedName? expectedNameOf({required ClassDeclaration declaration, required ThemePart part}) {
+    final written = declaration.namePart.typeName.lexeme;
     final extended = ThemePart.extendedBy(declaration);
-    if (extended == part) return name == part.className ? null : part.className;
-    if (part != ThemePart.colors || extended != null) return null;
-    final words = NameWords.of(name);
+    if (extended == part) return written == part.className ? null : ExpectedName(part.className);
+    if (part != ThemePart.colors || extended != null || written == part.className) return null;
+    final prefix = written.startsWith('_') ? '_' : '';
+    final words = NameWords.of(written);
     final kept = <String>[];
     for (var index = 0; index < words.length; index++) {
       final word = words[index].toLowerCase();
       final next = index + 1 < words.length ? words[index + 1].toLowerCase() : '';
       if (index == 0 && word == 'app' && next != 'bar') continue;
+      if (word == 'web' && next == 'view') {
+        kept.addAll(<String>[words[index], words[index + 1]]);
+        index++;
+        continue;
+      }
       if (_forbidden.contains(word)) continue;
       if (_forbidden.contains('$word$next')) {
         index++;
@@ -113,10 +130,27 @@ final class ThemeClassNaming extends AnalysisRule {
       }
       kept.add(words[index]);
     }
+    if (kept.isNotEmpty && kept.last == 'Color') kept.removeLast();
     final base = kept.join();
-    final expected = base.endsWith('Colors') ? base : '${base}Colors';
-    return expected == name || expected == ThemePart.colors.className ? null : expected;
+    if (base.isEmpty || base == ThemePart.colors.className) return const ExpectedName(null);
+    final expected = prefix + (base.endsWith('Colors') ? base : '${base}Colors');
+    return expected == written ? null : ExpectedName(expected);
   }
+}
+
+/// The name a class of the theme takes, or none when the rule cannot tell.
+final class ExpectedName {
+  /// The name, or `null` when only the author knows it.
+  final String? name;
+
+  /// The name [name].
+  const ExpectedName(this.name);
+
+  /// The name as the message says it.
+  String get shown => switch (name) {
+    final String name => "'$name'",
+    null => ThemeClassNaming.afterWhatItColors,
+  };
 }
 
 /// Reports the classes that break [ThemeClassNaming].
@@ -132,7 +166,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       final expected = ThemeClassNaming.expectedNameOf(declaration: declaration, part: part);
       if (expected == null) continue;
       final name = declaration.namePart.typeName;
-      rule.reportAtToken(name, arguments: <Object>[name.lexeme, expected]);
+      rule.reportAtToken(name, arguments: <Object>[name.lexeme, expected.shown]);
     }
   }
 }

@@ -35,10 +35,10 @@ import 'app_rule_test_base.dart';
 
 /// The theme library of a family of `fiber_app`, reduced to the classes
 /// the files of the theme extend and build their values with.
-const String _themeLibrary = '''
+const String themeLibrary = '''
 import 'package:flutter/widgets.dart';
 
-export 'package:flutter/widgets.dart' show Color, FontWeight, TextStyle;
+export 'package:flutter/widgets.dart' show Color, FontWeight, TextDecoration, TextStyle;
 
 abstract interface class ThemeFontFamily {}
 
@@ -313,7 +313,7 @@ abstract base class ThemeRuleTest extends AppRuleTest {
   @override
   void setUp() {
     super.setUp();
-    newPackage('fiber_app').addFile('lib/theme/mobile.dart', _themeLibrary);
+    newPackage('fiber_app').addFile('lib/theme/mobile.dart', themeLibrary);
     newFile('$testPackageLibPath/main.dart', 'void main() {}\n');
   }
 

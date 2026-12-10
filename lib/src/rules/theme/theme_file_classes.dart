@@ -34,10 +34,12 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
 /// An error on a declaration of a file of the theme that is not the class
-/// of the file.
+/// of the file, and on a file of `lib/src/common/theme/` that is not one of
+/// the seven files of the theme.
 ///
 /// Each file of `lib/src/common/theme/` holds the class of its part, and
 /// nothing else, so a value is always found where its name says:
@@ -55,13 +57,17 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// An enum, a mixin, an extension, a function or a variable outside the
 /// class is reported, and so is a second class, or a class that extends
 /// the base of another part, such as `FiberRadii` in `spacing.dart`. A
-/// file without the class of its part is reported on its first line. The
-/// names of the classes are checked by `theme_class_naming`.
+/// `part` or an `export` directive is reported too: what it brings would
+/// escape the rules of the file. A file without the class of its part is
+/// reported on its first line. Any other Dart file of the folder or of a
+/// folder inside it, such as `brand.dart`, is reported whole: the theme
+/// has no other file. The names of the classes are checked by
+/// `theme_class_naming`.
 final class ThemeFileClasses extends AnalysisRule {
-  /// The diagnostic: `{0}` is the file, `{1}` what it holds instead.
+  /// The diagnostic: `{0}` is the file, `{1}` what is wrong with it.
   static const LintCode code = LintCode(
     'theme_file_classes',
-    '{0} holds only its class of the theme: {1}.',
+    'The file {0} of the theme {1}.',
     correctionMessage:
         'Keep one class for each file of lib/src/common/theme/, as fiber create writes it, and move anything '
         'else out of the theme.',
@@ -80,19 +86,30 @@ final class ThemeFileClasses extends AnalysisRule {
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addCompilationUnit(
-      this,
-      ThemeUnitVisitor(
-        context: context,
-        visitorFor: (part) => _Visitor(rule: this, part: part),
-      ),
-    );
+    registry
+      ..addCompilationUnit(
+        this,
+        ThemeUnitVisitor(
+          context: context,
+          visitorFor: (part) => _Visitor(rule: this, part: part),
+        ),
+      )
+      ..addCompilationUnit(this, _OtherFileVisitor(rule: this, context: context));
   }
 
   /// What the file of [part] holds, as the message says it.
   static String expectedIn(ThemePart part) => part == ThemePart.colors
       ? 'final class Colors extends FiberColors, and the classes of its groups of colors'
       : 'final class ${part.className} extends ${part.base}';
+
+  /// The first token of [unit] to highlight: its first directive or
+  /// declaration, or its first comment, or `null` when it is empty.
+  static Token? firstTokenOf(CompilationUnit unit) {
+    final first = unit.beginToken;
+    final comment = first.precedingComments;
+    if (comment != null) return comment;
+    return first.isEof ? null : first;
+  }
 }
 
 /// Reports the declarations that break [ThemeFileClasses].
@@ -106,6 +123,16 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitCompilationUnit(CompilationUnit node) {
     var hasClass = false;
     var hasReport = false;
+    for (final directive in node.directives) {
+      final issue = switch (directive) {
+        PartDirective() => 'has a part directive, which brings code the rules of the theme do not read',
+        ExportDirective() => 'exports another file, though it holds only ${ThemeFileClasses.expectedIn(part)}',
+        _ => null,
+      };
+      if (issue == null) continue;
+      hasReport = true;
+      rule.reportAtNode(directive, arguments: <Object>[part.file, issue]);
+    }
     for (final declaration in node.declarations) {
       if (declaration is ClassDeclaration) {
         final extended = ThemePart.extendedBy(declaration);
@@ -117,18 +144,24 @@ final class _Visitor extends SimpleAstVisitor<void> {
       }
       hasReport = true;
       final name = _nameOf(declaration);
+      final shown = name == null ? 'a declaration' : "'${name.lexeme}'";
+      final arguments = <Object>[part.file, 'holds $shown, though it holds only ${ThemeFileClasses.expectedIn(part)}'];
       if (name == null) {
-        rule.reportAtNode(declaration, arguments: _arguments);
+        rule.reportAtNode(declaration, arguments: arguments);
       } else {
-        rule.reportAtToken(name, arguments: _arguments);
+        rule.reportAtToken(name, arguments: arguments);
       }
     }
     if (hasClass || hasReport) return;
+    final arguments = <Object>[part.file, 'misses its class: ${ThemeFileClasses.expectedIn(part)}'];
     final first = node.directives.firstOrNull;
-    rule.reportAtOffset(first?.offset ?? 0, first == null ? 0 : first.end - first.offset, arguments: _arguments);
+    if (first != null) {
+      rule.reportAtNode(first, arguments: arguments);
+      return;
+    }
+    final token = ThemeFileClasses.firstTokenOf(node);
+    rule.reportAtOffset(token?.offset ?? 0, token?.length ?? 0, arguments: arguments);
   }
-
-  List<Object> get _arguments => <Object>[part.file, ThemeFileClasses.expectedIn(part)];
 
   /// The name of [declaration], or `null` when it has none, as an
   /// extension without a name or a list of variables.
@@ -143,4 +176,31 @@ final class _Visitor extends SimpleAstVisitor<void> {
     TopLevelVariableDeclaration(:final variables) => variables.variables.first.name,
     _ => null,
   };
+}
+
+/// Reports a Dart file of the folder of the theme that is not one of its
+/// seven files.
+final class _OtherFileVisitor extends SimpleAstVisitor<void> {
+  final ThemeFileClasses rule;
+  final RuleContext context;
+
+  _OtherFileVisitor({required this.rule, required this.context});
+
+  @override
+  void visitCompilationUnit(CompilationUnit node) {
+    if (context.isInTestDirectory || !context.isInLibDir) return;
+    final file = context.currentUnit?.file;
+    final path = file == null ? null : FeatureFolder.pathInPackage(file);
+    if (path == null || !path.startsWith('${ThemePart.folder}/') || ThemePart.atPath(path) != null) return;
+    final token = ThemeFileClasses.firstTokenOf(node);
+    rule.reportAtOffset(
+      token?.offset ?? 0,
+      token?.length ?? 0,
+      arguments: <Object>[
+        path.substring(ThemePart.folder.length + 1),
+        'is not one of the seven files of the theme: colors.dart, durations.dart, fonts.dart, interaction.dart, '
+            'radii.dart, spacing.dart and theme.dart',
+      ],
+    );
+  }
 }

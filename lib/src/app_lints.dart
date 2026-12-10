@@ -44,9 +44,7 @@ import 'package:fiber_app_lints/src/fixes/strings/remove_unused_string.dart';
 import 'package:fiber_app_lints/src/fixes/style/remove_comment.dart';
 import 'package:fiber_app_lints/src/fixes/theme/add_theme_keyword.dart';
 import 'package:fiber_app_lints/src/fixes/theme/complete_theme_parts.dart';
-import 'package:fiber_app_lints/src/fixes/theme/convert_to_arrow_getter.dart';
 import 'package:fiber_app_lints/src/fixes/theme/remove_color_group.dart';
-import 'package:fiber_app_lints/src/fixes/theme/remove_unused_theme_value.dart';
 import 'package:fiber_app_lints/src/fixes/theme/rename_theme_class.dart';
 import 'package:fiber_app_lints/src/fixes/theme/sort_theme_scale.dart';
 import 'package:fiber_app_lints/src/fixes/theme/use_theme_static.dart';
@@ -113,6 +111,7 @@ import 'package:fiber_app_lints/src/rules/style/no_comment_in_app.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_logic_in_theme.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_platform_value_in_theme.dart';
+import 'package:fiber_app_lints/src/rules/theme/stale_generated_widgets.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_class_naming.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_class_shape.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_color_groups_linked.dart';
@@ -127,7 +126,6 @@ import 'package:fiber_app_lints/src/rules/theme/theme_scale_order.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_static_access.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_value_getter.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_value_type.dart';
-import 'package:fiber_app_lints/src/rules/theme/unused_theme_value.dart';
 import 'package:fiber_app_lints/src/rules/view/callback_naming.dart';
 import 'package:fiber_app_lints/src/rules/view/controller_in_view.dart';
 import 'package:fiber_app_lints/src/rules/view/navigation_in_widget.dart';
@@ -243,7 +241,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ThemeFileClasses()),
   Lint(rule: ThemeClassNaming(), fixes: <FixFactory>[RenameThemeClass.new]),
   Lint(rule: ThemeClassShape(), fixes: <FixFactory>[AddThemeKeyword.new]),
-  Lint(rule: ThemeValueGetter(), fixes: <FixFactory>[ConvertToArrowGetter.new]),
+  Lint(rule: ThemeValueGetter()),
   Lint(rule: ThemeValueType()),
   Lint(rule: ThemeColorGroupsLinked(), fixes: <FixFactory>[RemoveColorGroup.new]),
   Lint(rule: ThemeColorLightDark()),
@@ -255,5 +253,5 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ThemePartsComplete(), fixes: <FixFactory>[CompleteThemeParts.new]),
   Lint(rule: ThemeStaticAccess(), fixes: <FixFactory>[UseThemeStatic.new]),
   Lint(rule: NoHardcodedThemeValue(), fixes: <FixFactory>[UseThemeValue.new]),
-  Lint(rule: UnusedThemeValue(), fixes: <FixFactory>[RemoveUnusedThemeValue.new], isOptIn: true),
+  Lint(rule: StaleGeneratedWidgets()),
 ];

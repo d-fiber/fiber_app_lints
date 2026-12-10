@@ -33,11 +33,13 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
 /// An error on logic in a file of the theme: a condition, a loop, an
-/// `await`, or a read of the services.
+/// `await`, a read of the services, of the time or of chance, or a call to
+/// code of the app outside the theme.
 ///
 /// The theme is a list of values, read the same way on every screen. A
 /// value that depends on a condition, on the data or on the services
@@ -47,11 +49,18 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// ```dart
 /// Color get banner => Services.user.isPremium ? gold : primary; // in the provider of the screen
 /// double get gutter => count > 3 ? 8 : 16;                      // two values: gutter and wideGutter
+/// double get gap => _custom ?? 4;                               // a condition on null
+/// double get large => adaptive(10, 12);                         // a helper of lib/src/common/extensions/
 /// ```
 ///
-/// `if`, `switch`, `? :`, `for`, `while`, `do`, `await` and `Services`
-/// are reported. A value derived from another value of the theme, such as
-/// `primary.withAlpha(125)` or `48 / 2`, is not logic.
+/// `if`, `switch`, `? :`, `??`, `??=`, `?.`, `&&`, `||`, `for`, `while`,
+/// `do`, `await`, `Services`, `DateTime.now`, `Random` and `Stopwatch` are
+/// reported. So is a read of a function, a variable, a getter or a class of
+/// the app declared outside `lib/src/common/theme/` and `lib/gen/`: a
+/// helper elsewhere in `lib/` would hold the logic the theme may not. A
+/// value derived from another value of the theme, such as
+/// `primary.withAlpha(125)` or `48 / 2`, is not logic, and neither is a
+/// reference in a doc comment.
 final class NoLogicInTheme extends AnalysisRule {
   /// The diagnostic: `{0}` is what is written.
   static const LintCode code = LintCode(
@@ -72,15 +81,38 @@ final class NoLogicInTheme extends AnalysisRule {
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addCompilationUnit(this, ThemeUnitVisitor(context: context, visitorFor: (part) => _Visitor(this)));
+    final package = context.libraryElement?.uri;
+    registry.addCompilationUnit(
+      this,
+      ThemeUnitVisitor(
+        context: context,
+        visitorFor: (part) => _Visitor(
+          rule: this,
+          package: package != null && package.isScheme('package') ? package.pathSegments.first : null,
+        ),
+      ),
+    );
+  }
+
+  /// Whether [element], read in the theme of the package [package], is code
+  /// of the app outside the theme and the generated files.
+  static bool isAppCodeOutsideTheTheme({required Element element, required String package}) {
+    final uri = element.library?.uri;
+    if (uri == null || !uri.isScheme('package') || uri.pathSegments.first != package) return false;
+    final path = 'lib/${uri.pathSegments.skip(1).join('/')}';
+    return !path.startsWith('${ThemePart.folder}/') && !path.startsWith('lib/gen/');
   }
 }
 
 /// Reports the logic that breaks [NoLogicInTheme].
 final class _Visitor extends SimpleAstVisitor<void> {
   final NoLogicInTheme rule;
+  final String? package;
 
-  _Visitor(this.rule);
+  _Visitor({required this.rule, required this.package});
+
+  /// The binary operators that choose between values.
+  static const List<String> _choices = <String>['??', '&&', '||', '??='];
 
   @override
   void visitIfStatement(IfStatement node) => _report(node.ifKeyword);
@@ -99,6 +131,34 @@ final class _Visitor extends SimpleAstVisitor<void> {
       rule.reportAtToken(node.question, arguments: <Object>['? :']);
 
   @override
+  void visitBinaryExpression(BinaryExpression node) {
+    if (_choices.contains(node.operator.lexeme)) _report(node.operator);
+  }
+
+  @override
+  void visitAssignmentExpression(AssignmentExpression node) {
+    if (_choices.contains(node.operator.lexeme)) _report(node.operator);
+  }
+
+  @override
+  void visitPropertyAccess(PropertyAccess node) => _reportNullAware(node.operator);
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    final operator = node.operator;
+    if (operator != null) _reportNullAware(operator);
+  }
+
+  @override
+  void visitCascadeExpression(CascadeExpression node) {
+    if (node.isNullAware) _report(node.cascadeSections.first.beginToken);
+  }
+
+  void _reportNullAware(Token operator) {
+    if (operator.lexeme == '?.' || operator.lexeme == '?..') _report(operator);
+  }
+
+  @override
   void visitForStatement(ForStatement node) => _report(node.forKeyword);
 
   @override
@@ -114,9 +174,35 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitAwaitExpression(AwaitExpression node) => _report(node.awaitKeyword);
 
   @override
-  void visitSimpleIdentifier(SimpleIdentifier node) {
-    if (node.name == 'Services') _report(node.token);
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    final element = node.constructorName.type.element;
+    final isNow = _isCore(element, 'DateTime') && node.constructorName.name?.name == 'now';
+    if (element is InterfaceElement && (isNow || _isChance(element) || _isOfTheApp(element))) {
+      rule.reportAtNode(node.constructorName, arguments: <Object>[node.constructorName.toSource()]);
+    }
   }
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    if (node.thisOrAncestorOfType<CommentReference>() != null) return;
+    final element = node.element;
+    if (node.name == 'Services') {
+      _report(node.token);
+    } else if (element != null && element is! InterfaceElement && _isOfTheApp(element)) {
+      _report(node.token);
+    }
+  }
+
+  bool _isOfTheApp(Element element) {
+    final name = package;
+    return name != null && NoLogicInTheme.isAppCodeOutsideTheTheme(element: element, package: name);
+  }
+
+  static bool _isChance(InterfaceElement element) =>
+      (element.name == 'Random' && element.library.uri.toString() == 'dart:math') || _isCore(element, 'Stopwatch');
+
+  static bool _isCore(Element? element, String name) =>
+      element is InterfaceElement && element.name == name && element.library.uri.toString() == 'dart:core';
 
   void _report(Token token) => rule.reportAtToken(token, arguments: <Object>[token.lexeme]);
 }

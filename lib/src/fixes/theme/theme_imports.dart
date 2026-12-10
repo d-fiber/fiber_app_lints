@@ -28,7 +28,10 @@
 // in legal action.
 
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/file_system/file_system.dart';
+import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 
 /// The imports the quick fixes of the theme add, such as
@@ -36,8 +39,13 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dar
 /// them: a path relative to the file, among its other relative imports in
 /// the order of `directives_ordering`.
 ///
+/// A file that imports the target with a prefix, `as th`, keeps its
+/// import, and the fix writes the prefix: `th.Theme.colors`.
+///
 /// ```dart
-/// ThemeImports(unit: unit, file: file).add(builder: builder, target: themeFile);
+/// final imports = ThemeImports(unit: unit, file: file);
+/// imports.prefixOf(themeFile); // 'th.' after import '...theme.dart' as th;
+/// imports.add(builder: builder, target: themeFile);
 /// // import '../../common/theme/theme.dart';
 /// ```
 final class ThemeImports {
@@ -50,19 +58,34 @@ final class ThemeImports {
   /// The imports of [unit], in [file].
   const ThemeImports({required this.unit, required this.file});
 
+  /// The import of [target] by [unit], or `null`.
+  ImportDirective? importOf(File target) => unit.directives
+      .whereType<ImportDirective>()
+      .where((directive) => directive.libraryImport?.importedLibrary?.firstFragment.source.fullName == target.path)
+      .firstOrNull;
+
   /// Whether [unit] is [target] or already imports it.
-  bool hasAccessTo(File target) =>
-      target.path == file.path ||
-      unit.directives.whereType<ImportDirective>().any(
-        (directive) => directive.libraryImport?.importedLibrary?.firstFragment.source.fullName == target.path,
-      );
+  bool hasAccessTo(File target) => target.path == file.path || importOf(target) != null;
+
+  /// What to write before a name of [target]: its prefix and a dot when
+  /// [unit] imports it with one, nothing otherwise.
+  String prefixOf(File target) {
+    if (target.path == file.path) return '';
+    final prefix = importOf(target)?.prefix;
+    return prefix == null ? '' : '${prefix.name}.';
+  }
+
+  /// The relative URI of [target] from [file], as the app writes it.
+  String uriOf(File target) {
+    final context = file.provider.pathContext;
+    return context.split(context.relative(target.path, from: file.parent.path)).join('/');
+  }
 
   /// Adds an import of [target] to [builder], unless [unit] already has
   /// access to it.
   void add({required DartFileEditBuilder builder, required File target}) {
     if (hasAccessTo(target)) return;
-    final context = file.provider.pathContext;
-    final uri = context.split(context.relative(target.path, from: file.parent.path)).join('/');
+    final uri = uriOf(target);
     final imports = unit.directives.whereType<ImportDirective>().toList();
     final relative = <ImportDirective>[
       for (final directive in imports)
@@ -79,5 +102,50 @@ final class ThemeImports {
     } else {
       builder.addSimpleInsertion(unit.declarations.firstOrNull?.offset ?? 0, '$line\n\n');
     }
+  }
+
+  /// Whether [unit] reads a name of the library [directive] imports outside
+  /// [replaced], the code a quick fix writes again.
+  bool isUsedOutside({required ImportDirective directive, required SourceRange replaced}) {
+    final library = directive.libraryImport?.importedLibrary;
+    if (library == null) return true;
+    final finder = _LibraryReads(path: library.firstFragment.source.fullName, replaced: replaced);
+    unit.accept(finder);
+    return finder.isFound;
+  }
+}
+
+/// Finds a name of the code that reads a declaration of a library.
+final class _LibraryReads extends RecursiveAstVisitor<void> {
+  final String path;
+  final SourceRange replaced;
+  bool isFound = false;
+
+  _LibraryReads({required this.path, required this.replaced});
+
+  bool _isOutside(AstNode node) => node.offset < replaced.offset || node.offset >= replaced.end;
+
+  bool _isOfTheLibrary(String? source) => source == path;
+
+  @override
+  void visitNamedType(NamedType node) {
+    if (_isOutside(node) && _isOfTheLibrary(node.element?.library?.firstFragment.source.fullName)) isFound = true;
+    super.visitNamedType(node);
+  }
+
+  /// A name read through the import: a top-level declaration, or a member
+  /// of an extension. A member read on a value, `colors.action`, needs no
+  /// import.
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    final element = node.element;
+    final owner = element?.enclosingElement;
+    if (node.thisOrAncestorOfType<Directive>() == null &&
+        _isOutside(node) &&
+        (owner is LibraryElement || owner is ExtensionElement) &&
+        _isOfTheLibrary(element?.library?.firstFragment.source.fullName)) {
+      isFound = true;
+    }
+    super.visitSimpleIdentifier(node);
   }
 }

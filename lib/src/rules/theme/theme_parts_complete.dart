@@ -33,6 +33,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
@@ -66,10 +68,16 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// }
 /// ```
 ///
-/// A missing part, a part of another type or not `const`, a `super` call
-/// that misses a part, and a part given to the parameter of another one
-/// (`spacing: radii`) are reported. The quick fix adds the missing parts
-/// and writes the `super` call again.
+/// A missing part, a part of another type, not `const` or not created as
+/// `<Part>()`, a `super` call that misses a part, and a part given to the
+/// parameter of another one (`spacing: radii`) are reported. A type left to
+/// inference, `static const fonts = Fonts();`, and a part given as
+/// `Theme.colors` are the same as written in full. The quick fix adds the
+/// missing parts in their places, writes again a part held wrong, and adds
+/// or corrects the arguments of `super(...)` that miss or give the wrong
+/// part, keeping the others and their comments. It is not offered when it
+/// cannot change anything, such as a part declared with another variable on
+/// the same line.
 final class ThemePartsComplete extends AnalysisRule {
   /// The diagnostic: `{0}` is what is missing or wrong.
   static const LintCode code = LintCode(
@@ -135,6 +143,33 @@ final class ThemePartsComplete extends AnalysisRule {
         ThemePart.held.every((part) => issuesOf(declaration: declaration, part: part, invocation: invocation).isEmpty);
   }
 
+  /// Whether [variable], the `static` named after [part], holds it as the
+  /// rule asks: `const`, of the class of the part, created as `<Part>()`.
+  static bool isRightStatic({required VariableDeclaration variable, required ThemePart part}) {
+    final list = variable.parent;
+    if (list is! VariableDeclarationList || !list.isConst) return false;
+    final type = variable.declaredFragment?.element.type;
+    final typeName = type is InterfaceType ? type.element.name : _typeNameOf(list);
+    return typeName == part.className && _createsPart(initializer: variable.initializer, part: part);
+  }
+
+  /// Whether [value], given to the parameter of [part], is the `static` of
+  /// [part] itself, as `colors` or `Theme.colors`.
+  static bool isRightArgument({
+    required Expression? value,
+    required ThemePart part,
+    required VariableDeclaration? held,
+  }) {
+    final element = switch (value) {
+      SimpleIdentifier(:final element) => element,
+      PrefixedIdentifier(:final element) => element,
+      _ => null,
+    };
+    final variable = held?.declaredFragment?.element;
+    if (element is GetterElement && variable != null) return element.variable == variable;
+    return value is SimpleIdentifier && value.name == part.name;
+  }
+
   /// What is wrong with how [declaration] holds [part], and gives it to
   /// [invocation], each at the token it is reported on.
   static List<PartIssue> issuesOf({
@@ -145,22 +180,34 @@ final class ThemePartsComplete extends AnalysisRule {
     final issues = <PartIssue>[];
     final name = declaration.namePart.typeName;
     final variable = staticOf(declaration: declaration, part: part);
-    final list = variable?.parent;
-    if (variable == null || list is! VariableDeclarationList) {
+    if (variable == null) {
       issues.add(PartIssue(text: 'no static const ${part.className} ${part.name}', at: name));
-    } else if (!list.isConst || _typeNameOf(list) != part.className) {
-      issues.add(PartIssue(text: '${part.name} is not a static const ${part.className}', at: variable.name));
+    } else if (!isRightStatic(variable: variable, part: part)) {
+      issues.add(
+        PartIssue(
+          text: '${part.name} is not a static const ${part.className} created as ${part.className}()',
+          at: variable.name,
+        ),
+      );
     }
     if (invocation == null) return issues;
     final argument = argumentOf(invocation: invocation, name: part.name);
     final value = argument?.argumentExpression;
     if (argument == null) {
       issues.add(PartIssue(text: 'super(...) misses ${part.name}', at: invocation.superKeyword));
-    } else if (value is! SimpleIdentifier || value.name != part.name) {
+    } else if (!isRightArgument(value: value, part: part, held: variable)) {
       issues.add(PartIssue(text: '${part.name} is given ${value?.toSource()}', at: argument.name));
     }
     return issues;
   }
+
+  static bool _createsPart({required Expression? initializer, required ThemePart part}) =>
+      switch (initializer?.unParenthesized) {
+        InstanceCreationExpression(:final constructorName) =>
+          constructorName.type.name.lexeme == part.className && constructorName.name == null,
+        DotShorthandConstructorInvocation(:final constructorName) => constructorName.name == 'new',
+        _ => false,
+      };
 
   static String? _typeNameOf(VariableDeclarationList list) => switch (list.type) {
     NamedType(:final name) => name.lexeme,

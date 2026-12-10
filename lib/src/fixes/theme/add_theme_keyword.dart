@@ -30,6 +30,7 @@
 import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
@@ -39,8 +40,12 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 /// ```dart
 /// class Radii extends FiberRadii {  // final class Radii extends FiberRadii {
 ///   Radii();                        //   const Radii();
+/// final class Radii() extends ...   // final class const Radii() extends ...
 /// ```
 ///
+/// The `const` is added only where it compiles: to the one unnamed
+/// constructor of the class, without parameters or body, when the class
+/// has no instance field and gives `super(...)` constant arguments only.
 /// A class with another modifier, such as `base`, and any other mistake
 /// of the shape are left to the author.
 final class AddThemeKeyword extends ResolvedCorrectionProducer {
@@ -62,16 +67,25 @@ final class AddThemeKeyword extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final constructor = node.thisOrAncestorOfType<ConstructorDeclaration>();
     final declaration = node.thisOrAncestorOfType<ClassDeclaration>();
+    if (declaration == null) return;
+    final constructor = node.thisOrAncestorOfType<ConstructorDeclaration>();
+    final primary = node.thisOrAncestorOfType<PrimaryConstructorDeclaration>();
     final int offset;
     if (constructor != null) {
-      final parameters = constructor.parameters.parameters;
-      if (constructor.constKeyword != null || constructor.factoryKeyword != null || parameters.isNotEmpty) return;
+      if (!_canBeConst(constructor: constructor, declaration: declaration)) return;
       _keyword = 'const';
-      offset = (constructor.externalKeyword ?? constructor.firstTokenAfterCommentAndMetadata).offset;
-    } else if (declaration != null &&
-        declaration.namePart.typeName.offset == (diagnosticOffset ?? selectionOffset) &&
+      offset = (constructor.externalKeyword?.next ?? constructor.firstTokenAfterCommentAndMetadata).offset;
+    } else if (primary != null && (diagnosticLength ?? selectionLength) == primary.length) {
+      final isPlain =
+          primary.constKeyword == null &&
+          primary.constructorName == null &&
+          primary.formalParameters.parameters.isEmpty &&
+          !_hasField(declaration);
+      if (!isPlain) return;
+      _keyword = 'const';
+      offset = primary.typeName.offset;
+    } else if (declaration.namePart.typeName.offset == (diagnosticOffset ?? selectionOffset) &&
         declaration.finalKeyword == null &&
         declaration.abstractKeyword == null &&
         declaration.baseKeyword == null &&
@@ -87,4 +101,39 @@ final class AddThemeKeyword extends ResolvedCorrectionProducer {
       builder.addSimpleInsertion(offset, '$_keyword ');
     });
   }
+
+  /// Whether `const` before [constructor] compiles: the only constructor of
+  /// [declaration], unnamed, without parameters or body, in a class without
+  /// an instance field, and whose initializers are constant.
+  static bool _canBeConst({required ConstructorDeclaration constructor, required ClassDeclaration declaration}) {
+    final constructors = declaration.body.members.whereType<ConstructorDeclaration>();
+    return constructors.length == 1 &&
+        constructor.constKeyword == null &&
+        constructor.factoryKeyword == null &&
+        constructor.name == null &&
+        constructor.parameters.parameters.isEmpty &&
+        constructor.body is EmptyFunctionBody &&
+        !_hasField(declaration) &&
+        constructor.initializers.every(
+          (initializer) =>
+              initializer is SuperConstructorInvocation &&
+              initializer.argumentList.arguments.every((argument) => _isConstant(argument.argumentExpression)),
+        );
+  }
+
+  static bool _hasField(ClassDeclaration declaration) =>
+      declaration.body.members.any((member) => member is FieldDeclaration && !member.isStatic);
+
+  /// Whether [expression] is a constant: a literal, a `const` creation, or
+  /// a read of a constant variable.
+  static bool _isConstant(Expression expression) => switch (expression) {
+    Literal() => true,
+    InstanceCreationExpression(:final isConst) => isConst,
+    Identifier(:final element) => switch (element) {
+      GetterElement(:final variable) => variable.isConst,
+      VariableElement(:final isConst) => isConst,
+      _ => false,
+    },
+    _ => false,
+  };
 }

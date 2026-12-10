@@ -33,6 +33,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/theme/name_words.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 
@@ -49,8 +50,10 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// ```
 ///
 /// A name with a digit is reported in `spacing.dart`, `radii.dart` and
-/// `durations.dart`. The fonts are left out: the `1` of `title1` or
-/// `body2` is a rank, not a size.
+/// `durations.dart`. A single digit that counts the `x` of a size is a
+/// rank, as in `x2Large`, `xl2` or `xs3`, and is not reported; any other
+/// digit is, `h1` or `size16`. The fonts are left out: the `1` of `title1`
+/// or `body2` is a rank, not a size.
 final class ThemeScaleNameNotValue extends AnalysisRule {
   /// The diagnostic: `{0}` is the name.
   static const LintCode code = LintCode(
@@ -61,6 +64,9 @@ final class ThemeScaleNameNotValue extends AnalysisRule {
   );
 
   static final RegExp _digit = RegExp('[0-9]');
+
+  /// The words of a size a single digit may count: `x2`, `xl2`, `2xs`.
+  static const List<String> _xs = <String>['x', 'xl', 'xs', 'xx', 'xxl', 'xxs'];
 
   /// The rule, as the plugin registers it.
   ThemeScaleNameNotValue()
@@ -83,8 +89,18 @@ final class ThemeScaleNameNotValue extends AnalysisRule {
     );
   }
 
-  /// Whether [name] holds a digit.
-  static bool holdsDigit(String name) => _digit.hasMatch(name);
+  /// Whether [name] holds a digit that is not the rank of an `x`.
+  static bool holdsDigit(String name) {
+    final words = NameWords.of(name);
+    for (var index = 0; index < words.length; index++) {
+      final word = words[index];
+      if (!_digit.hasMatch(word)) continue;
+      final before = index > 0 ? words[index - 1].toLowerCase() : '';
+      final after = index + 1 < words.length ? words[index + 1].toLowerCase() : '';
+      if (word.length != 1 || (!_xs.contains(before) && !_xs.contains(after))) return true;
+    }
+    return false;
+  }
 }
 
 /// Reports the names that break [ThemeScaleNameNotValue].

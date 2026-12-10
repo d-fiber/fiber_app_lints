@@ -103,6 +103,18 @@ final class ThemeFilesInCommonThemeTest extends AppRuleTest {
     ]);
   }
 
+  Future<void> test_aFileNamedWithAnotherCase() async {
+    // Arrange
+    deleteFile('$testPackageRootPath/${ThemeFilesInCommonTheme.folder}/radii.dart');
+    newFile('$testPackageRootPath/${ThemeFilesInCommonTheme.folder}/Radii.dart', 'final class Part {}\n');
+    final file = newFile('$testPackageLibPath/main.dart', _main);
+
+    // Assert
+    await assertDiagnosticsInFile(file.path, [
+      lint(0, 4, messageContainsAll: <String>['The theme of the app has no radii.dart in lib/src/common/theme/.']),
+    ]);
+  }
+
   Future<void> test_aFileOfTheThemeInAnotherFolder() {
     // Arrange
     deleteFile('$testPackageRootPath/${ThemeFilesInCommonTheme.folder}/fonts.dart');

@@ -106,6 +106,89 @@ final class ThemePartsCompleteTest extends ThemeRuleTest {
     expect(files[result.path], _theme);
   }
 
+  Future<void> test_aTypeLeftToInference() =>
+      assertDiagnosticsOf(_theme.replaceFirst('static const Fonts fonts', 'static const fonts'), <String>[]);
+
+  Future<void> test_aPartGivenThroughTheme() =>
+      assertDiagnosticsOf(_theme.replaceFirst('colors: colors,', 'colors: Theme.colors,'), <String>[]);
+
+  Future<void> test_aPartNotCreatedAsItsClass() => assertDiagnosticsOf(
+    _theme.replaceFirst(
+      'static const Radii radii = Radii();',
+      'static const Radii radii = other;\n  static const Radii other = Radii();',
+    ),
+    <String>['Radii ^radii^ ='],
+  );
+
+  Future<void> test_fixAddsAMissingPartInItsPlace() async {
+    // Arrange
+    await assertDiagnosticsOf(
+      _theme
+          .replaceFirst('  static const Colors colors = Colors();\n', '')
+          .replaceFirst('        colors: colors,\n', ''),
+      <String>['class ^Theme^ ', '^super^('],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: CompleteThemeParts.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _theme
+          .replaceFirst('        colors: colors,\n', '')
+          .replaceFirst('        durations: durations,\n', '        durations: durations,\n        colors: colors,\n'),
+    );
+  }
+
+  Future<void> test_fixKeepsTheCommentsAndTheOtherArguments() async {
+    // Arrange
+    final code = _theme
+        .replaceFirst(': super(\n', ': super(\n        // The colors of the brand.\n')
+        .replaceFirst('spacing: spacing,', 'spacing: radii,');
+    await assertDiagnosticsOf(code, <String>['^spacing^: radii']);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: CompleteThemeParts.new, provider: resourceProvider);
+
+    // Assert
+    expect(files[result.path], code.replaceFirst('spacing: radii,', 'spacing: spacing,'));
+  }
+
+  Future<void> test_fixIsNotOfferedWhenItCannotChangeAnything() async {
+    // Arrange
+    await assertDiagnosticsOf(
+      _theme.replaceFirst(
+        'static const Durations durations = Durations();',
+        'static const FiberDurations durations = Durations(), otherDurations = Durations();',
+      ),
+      <String>['FiberDurations ^durations^ ='],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: CompleteThemeParts.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
+
+  Future<void> test_fixAddsNoStaticWhoseNameAGetterTakes() async {
+    // Arrange
+    await assertDiagnosticsOf(
+      _theme
+          .replaceFirst('  static const Colors colors = Colors();\n', '')
+          .replaceFirst('colors: colors,', 'colors: const Colors(),')
+          .replaceFirst('  @override\n', '  Colors get colors => const Colors();\n\n  @override\n'),
+      <String>['class ^Theme^ ', '^colors^: const Colors()'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: CompleteThemeParts.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
+
   /// Asserts the diagnostics of [code], written in `theme.dart`, on
   /// [at], the compiler's error on the missing parameter left out.
   Future<void> assertDiagnosticsOf(String code, List<String> at) async {

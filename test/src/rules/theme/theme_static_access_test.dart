@@ -62,6 +62,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
   @override
   void setUp() {
     rule = ThemeStaticAccess();
+    newPackage('shared').addFile('lib/src/common/theme/spacing.dart', 'final class Spacing {\n  const Spacing();\n}\n');
     super.setUp();
     writeTheme();
   }
@@ -127,10 +128,143 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
+      _viewReading(value: 'Theme.colors.feedback.error', imports: "import '../../common/theme/theme.dart';\n"),
+    );
+  }
+
+  Future<void> test_aPartCreatedThroughAnAliasOrTornOff() => assertInFile(
+    file: _view,
+    code: _viewReading(
+      value: 'const C().action.primary',
+      imports: "import '../../common/theme/colors.dart';\n\ntypedef C = Colors;\n\nfinal Object make = Colors.new;\n",
+    ),
+    at: <String>['= ^Colors.new^;', '=> ^const C()^.'],
+  );
+
+  Future<void> test_aPartCreatedInItsOwnFile() => assertInFile(
+    file: themeFile('spacing.dart'),
+    code: '${themeFiles['spacing.dart']}\nconst Object spacing = Spacing();\n',
+    at: <String>['= ^Spacing()^;'],
+  );
+
+  Future<void> test_aGroupCreatedInColors() => assertInFile(
+    file: themeFile('colors.dart'),
+    code: '${themeFiles['colors.dart']}\nconst Object feedback = FeedbackColors();\n',
+  );
+
+  Future<void> test_aGroupNoGetterGives() async {
+    // Arrange
+    newFile(
+      '$testPackageLibPath/${themeFile('colors.dart')}',
+      '${themeFiles['colors.dart']}\nfinal class ChartColors {\n  const ChartColors();\n}\n',
+    );
+
+    // Act
+    await assertInFile(
+      file: _view,
+      code: _viewReading(
+        value: 'const ChartColors().hashCode',
+        imports: "import '../../common/theme/colors.dart';\n",
+      ).replaceFirst('Color get tint', 'int get tint'),
+      at: <String>['=> ^const ChartColors()^.'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.correctionMessage, contains('once a getter of Colors gives it'));
+  }
+
+  Future<void> test_aThemeOfAnotherPackage() => assertInFile(
+    file: _view,
+    code: _viewReading(
+      value: 'Color(const Spacing().hashCode)',
+      imports: "import 'package:shared/src/common/theme/spacing.dart';\n",
+    ),
+  );
+
+  Future<void> test_fixReadsAPartInAConstant() async {
+    // Arrange
+    await assertInFile(
+      file: _view,
+      code: _viewReading(
+        value: 'Color(0)',
+        imports: "import '../../common/theme/colors.dart';\n",
+      ).replaceFirst('Color get tint', 'List<Object> get all => const <Object>[Colors()];\n\n  Color get tint'),
+      at: <String>['^Colors()^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeStatic.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
       _viewReading(
-        value: 'Theme.colors.feedback.error',
-        imports: "import '../../common/theme/colors.dart';\nimport '../../common/theme/theme.dart';\n",
+        value: 'Color(0)',
+        imports: "import '../../common/theme/theme.dart';\n",
+      ).replaceFirst('Color get tint', 'List<Object> get all => const <Object>[Theme.colors];\n\n  Color get tint'),
+    );
+  }
+
+  Future<void> test_fixIsNotOfferedForAGroupInAConstant() async {
+    // Arrange
+    await assertInFile(
+      file: _view,
+      code: _viewReading(
+        value: 'Color(0)',
+        imports: "import '../../common/theme/colors.dart';\n",
+      ).replaceFirst('Color get tint', 'List<Object> get all => const <Object>[FeedbackColors()];\n\n  Color get tint'),
+      at: <String>['^FeedbackColors()^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeStatic.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
+
+  Future<void> test_fixReadsThePrefixOfTheTheme() async {
+    // Arrange
+    final written = newFile(
+      '$testPackageLibPath/$_view',
+      _viewReading(
+        value: 'const Colors().action.primary',
+        imports: "import '../../common/theme/colors.dart';\nimport '../../common/theme/theme.dart' as th;\n",
       ),
+    );
+    result = await resolveFile(written.path);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeStatic.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewReading(value: 'th.Theme.colors.action.primary', imports: "import '../../common/theme/theme.dart' as th;\n"),
+    );
+  }
+
+  Future<void> test_fixKeepsTheImportOfAPartStillRead() async {
+    // Arrange
+    await assertInFile(
+      file: _view,
+      code: _viewReading(
+        value: 'const Colors().action.primary',
+        imports: "import '../../common/theme/colors.dart';\n",
+      ).replaceFirst('Color get tint', 'FeedbackColors? get group => null;\n\n  Color get tint'),
+      at: <String>['=> ^const Colors()^.'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeStatic.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewReading(
+        value: 'Theme.colors.action.primary',
+        imports: "import '../../common/theme/colors.dart';\nimport '../../common/theme/theme.dart';\n",
+      ).replaceFirst('Color get tint', 'FeedbackColors? get group => null;\n\n  Color get tint'),
     );
   }
 }

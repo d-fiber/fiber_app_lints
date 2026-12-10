@@ -35,9 +35,10 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
+import 'package:fiber_lint_foundation/lint_foundation.dart';
 
 /// An error on a value of the theme that is not a getter with `=>`: a
-/// field, or a getter with a block body.
+/// field, a getter with a block body, or an `external` getter.
 ///
 /// A value of the theme is read each time a screen draws, so a color
 /// follows the light or dark mode shown at that moment. A field is
@@ -48,8 +49,10 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// Color get link { return const ...; }    // Color get link => const ...;
 /// ```
 ///
-/// The `static const` parts of `Theme` are not values, and stay fields.
-/// The quick fix turns a block body with a single `return` into `=>`.
+/// The `static const` parts of `Theme` are not values, and stay fields. A
+/// block body that only returns a value is left to `prefer_arrow_body`,
+/// which reports it and whose quick fix writes it with `=>`, so one mistake
+/// gets one diagnostic.
 final class ThemeValueGetter extends AnalysisRule {
   /// The diagnostic: `{0}` is the value, `{1}` how it is written.
   static const LintCode code = LintCode(
@@ -68,15 +71,22 @@ final class ThemeValueGetter extends AnalysisRule {
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addCompilationUnit(this, ThemeUnitVisitor(context: context, visitorFor: (part) => _Visitor(this)));
+    registry.addCompilationUnit(
+      this,
+      ThemeUnitVisitor(
+        context: context,
+        visitorFor: (part) => _Visitor(rule: this, context: context),
+      ),
+    );
   }
 }
 
 /// Reports the values that break [ThemeValueGetter].
 final class _Visitor extends SimpleAstVisitor<void> {
   final ThemeValueGetter rule;
+  final RuleContext context;
 
-  _Visitor(this.rule);
+  _Visitor({required this.rule, required this.context});
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
@@ -88,9 +98,18 @@ final class _Visitor extends SimpleAstVisitor<void> {
       }
     }
     for (final getter in ThemeValues.gettersOf(node)) {
-      if (getter.body is BlockFunctionBody) {
-        rule.reportAtToken(getter.name, arguments: <Object>[getter.name.lexeme, 'a getter with a block body']);
+      final body = getter.body;
+      final String? issue;
+      if (body is ExpressionFunctionBody) {
+        issue = null;
+      } else if (getter.externalKeyword != null) {
+        issue = 'an external getter';
+      } else if (body is BlockFunctionBody) {
+        issue = ArrowBody.of(body: body, typeSystem: context.typeSystem) == null ? 'a getter with a block body' : null;
+      } else {
+        issue = 'a getter without a body';
       }
+      if (issue != null) rule.reportAtToken(getter.name, arguments: <Object>[getter.name.lexeme, issue]);
     }
   }
 }

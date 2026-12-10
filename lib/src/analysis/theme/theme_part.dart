@@ -110,9 +110,17 @@ enum ThemePart {
 
   /// The part whose base [declaration] extends, such as [colors] for
   /// `final class Colors extends FiberColors`, or `null` for any other
-  /// class, such as a group of colors.
+  /// class, such as a group of colors. Once the file is resolved, the class
+  /// it extends is read through an alias, `typedef Base = FiberColors;`
+  /// included.
   static ThemePart? extendedBy(ClassDeclaration declaration) {
-    final base = declaration.extendsClause?.superclass.name.lexeme;
+    final written = declaration.extendsClause?.superclass;
+    if (written == null) return null;
+    final resolved = declaration.declaredFragment?.element.supertype?.element.name;
+    return _withBase(resolved) ?? _withBase(written.name.lexeme);
+  }
+
+  static ThemePart? _withBase(String? base) {
     for (final part in values) {
       if (part.base == base) return part;
     }

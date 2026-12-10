@@ -32,6 +32,7 @@ import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_references.dart';
 import 'package:fiber_app_lints/src/fixes/removed_lines.dart';
 
 /// The quick fix of `theme_color_groups_linked`: removes the group of
@@ -41,6 +42,10 @@ import 'package:fiber_app_lints/src/fixes/removed_lines.dart';
 /// ```dart
 /// final class ChartColors { ... } // removed, lines and all
 /// ```
+///
+/// A group still named elsewhere is kept: one another group extends, one a
+/// getter of `Colors` creates under another type, or one a file of `lib/`
+/// or `test/` names. Removing it would leave code that does not compile.
 final class RemoveColorGroup extends ResolvedCorrectionProducer {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.removeColorGroup', DartFixKindPriority.standard, "Remove '{0}'");
@@ -62,6 +67,8 @@ final class RemoveColorGroup extends ResolvedCorrectionProducer {
   Future<void> compute(ChangeBuilder builder) async {
     final declaration = node.thisOrAncestorOfType<ClassDeclaration>();
     if (declaration == null) return;
+    final references = ThemeReferences(unit: unitResult.unit, file: resourceProvider.getFile(file));
+    if (references.namesElsewhere(declaration)) return;
     _name = declaration.namePart.typeName.lexeme;
     final range = removedLines(content: unitResult.content, start: declaration.offset, end: declaration.end);
     await builder.addDartFileEdit(file, (builder) {

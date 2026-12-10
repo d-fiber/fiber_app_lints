@@ -36,7 +36,9 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
+import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 
 /// A warning on values of one kind written out several times in a file,
@@ -74,7 +76,10 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// and a tile is found too. Any other file counts alone.
 ///
 /// Only the classes of Fiber, of the services and of the app count: the
-/// values of Flutter, such as `EdgeInsets.all(8)`, are not a family.
+/// values of Flutter, such as `EdgeInsets.all(8)`, are not a family. The
+/// theme, in `lib/src/common/theme/`, is the list of the values of the app,
+/// such as the `Font` of each system in a `ThemeFont`, and is not read, nor
+/// are the generated files.
 final class LiteralFamilyInEnum extends AnalysisRule {
   /// The diagnostic: `{0}` is the class, `{1}` how many times it is
   /// written, `{2}` where: this file, or this screen.
@@ -116,7 +121,8 @@ final class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitCompilationUnit(CompilationUnit node) {
     final file = context.currentUnit?.file;
-    if (file == null || file.path.endsWith('.g.dart')) return;
+    final path = file == null ? null : FeatureFolder.pathInPackage(file);
+    if (file == null || path == null || isGeneratedPath(path) || path.startsWith('${ThemePart.folder}/')) return;
     final found = _Creations();
     node.accept(found);
     final screen = _screenFilesOf(file);

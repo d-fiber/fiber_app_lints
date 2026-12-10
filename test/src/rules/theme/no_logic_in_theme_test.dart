@@ -91,4 +91,46 @@ final class NoLogicInThemeTest extends ThemeRuleTest {
     file: themeFile('radii.dart'),
     code: _radiiWith(member: 'double get card => medium * 1.5;'),
   );
+
+  Future<void> test_choicesOfNullAndOfBooleans() => assertInFile(
+    file: themeFile('radii.dart'),
+    code: _radiiWith(
+      member:
+          'double get a => _maybe ?? 4;\n\n  bool get b => _flag && small > 2;\n\n  int? get c => _text?.length;\n\n'
+          '  static const double? _maybe = null;\n\n  static const bool _flag = true;\n\n  static const String? _text = null;',
+    ),
+    at: <String>['_maybe ^??^ 4', '_flag ^&&^ small', '_text^?.^length'],
+  );
+
+  Future<void> test_theTimeAndChance() => assertInFile(
+    file: themeFile('radii.dart'),
+    code: _radiiWith(
+      member: 'double get a => math.Random().nextDouble();\n\n  double get b => DateTime.now().hashCode.toDouble();',
+      imports: "import 'dart:math' as math;\n",
+    ),
+    at: <String>['=> ^math.Random^()', '=> ^DateTime.now^()'],
+  );
+
+  Future<void> test_aHelperOfTheAppOutsideTheTheme() {
+    // Arrange
+    newFile(
+      '$testPackageLibPath/src/common/extensions/theme_helper.dart',
+      'double adaptive(double apple, double other) => other;\n\nconst double gutter = 8;\n',
+    );
+
+    // Assert
+    return assertInFile(
+      file: themeFile('radii.dart'),
+      code: _radiiWith(
+        member: 'double get a => adaptive(10, 12);\n\n  double get b => gutter;',
+        imports: "import '../extensions/theme_helper.dart';\n",
+      ),
+      at: <String>['=> ^adaptive^(', '=> ^gutter^;'],
+    );
+  }
+
+  Future<void> test_aReferenceInADocComment() => assertInFile(
+    file: themeFile('radii.dart'),
+    code: _radiiWith(member: '/// Never reads [Services].\n  double get a => 4;'),
+  );
 }

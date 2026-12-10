@@ -37,7 +37,11 @@ import 'package:analyzer_testing/utilities/utilities.dart';
 /// Flutter declares them.
 const String _framework = '''
 abstract class Widget {
-  const Widget();
+  const Widget({Key? key});
+}
+
+class Key {
+  const Key(String value);
 }
 
 abstract class StatelessWidget extends Widget {
@@ -168,7 +172,7 @@ class Text extends Widget {
 enum Axis { horizontal, vertical }
 
 class SizedBox extends Widget {
-  const SizedBox({this.width, this.height, this.child});
+  const SizedBox({super.key, this.width, this.height, this.child});
   final double? width;
   final double? height;
   final Widget? child;
@@ -229,6 +233,8 @@ class InputDecoration {
 
 abstract final class Colors {
   static const Color red = Color(0xFFFF0000);
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color black = Color(0xFF000000);
 }
 
 class DropdownMenuItem<T> {
@@ -276,6 +282,11 @@ class Color {
   const Color.fromARGB(int a, int r, int g, int b) : value = a;
   final int value;
   Color withAlpha(int alpha) => Color(alpha);
+  Color withValues({double? alpha}) => Color(value);
+}
+
+class MaterialColor extends Color {
+  const MaterialColor(super.value, Map<int, Color> swatch);
 }
 
 class FontWeight {
@@ -291,15 +302,28 @@ class IconData {
 }
 
 class TextStyle {
-  const TextStyle({this.color, this.fontSize, this.fontFamily});
+  const TextStyle({this.color, this.fontSize, this.fontFamily, this.decoration});
   final Color? color;
   final double? fontSize;
   final String? fontFamily;
-  TextStyle copyWith({Color? color, double? fontSize, String? fontFamily}) => TextStyle(
+  final TextDecoration? decoration;
+  TextStyle copyWith({
+    Color? color,
+    double? fontSize,
+    String? fontFamily,
+    List<String>? fontFamilyFallback,
+    String? package,
+  }) => TextStyle(
     color: color ?? this.color,
     fontSize: fontSize ?? this.fontSize,
     fontFamily: fontFamily ?? this.fontFamily,
   );
+  TextStyle merge(TextStyle? other) => this;
+}
+
+class TextDecoration {
+  const TextDecoration._();
+  static const TextDecoration underline = TextDecoration._();
 }
 
 abstract class Decoration {
@@ -317,6 +341,15 @@ abstract class EdgeInsetsGeometry {
 
 class EdgeInsets extends EdgeInsetsGeometry {
   const EdgeInsets.all(double value);
+  const EdgeInsets.symmetric({double vertical = 0, double horizontal = 0});
+  const EdgeInsets.only({double left = 0, double top = 0, double right = 0, double bottom = 0});
+  const EdgeInsets.fromLTRB(double left, double top, double right, double bottom);
+  static const EdgeInsets zero = EdgeInsets.all(0);
+}
+
+class EdgeInsetsDirectional extends EdgeInsetsGeometry {
+  const EdgeInsetsDirectional.all(double value);
+  const EdgeInsetsDirectional.only({double start = 0, double top = 0, double end = 0, double bottom = 0});
 }
 
 abstract class BorderRadiusGeometry {
@@ -329,6 +362,7 @@ class Radius {
 
 class BorderRadius extends BorderRadiusGeometry {
   const BorderRadius.circular(double radius);
+  const BorderRadius.all(Radius radius);
 }
 
 abstract class Gradient {

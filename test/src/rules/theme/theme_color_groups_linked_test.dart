@@ -88,4 +88,76 @@ final class ThemeColorGroupsLinkedTest extends ThemeRuleTest {
     // Assert
     expect(files[result.path], colors);
   }
+
+  Future<void> test_aGroupGivenUnderTheTypeOfFiber() async {
+    // Arrange
+    final colors = (themeFiles['colors.dart'] ?? '').replaceFirst(
+      'ActionColors get action => const ActionColors();',
+      'FiberActionColors get action => const ActionColors();',
+    );
+
+    // Act
+    await assertInFile(file: themeFile('colors.dart'), code: colors, at: <String>['class ^ActionColors^ extends']);
+
+    // Assert
+    expect(
+      result.diagnostics.single.message,
+      contains("given by 'action' as FiberActionColors, so its own colors are out of reach"),
+    );
+  }
+
+  Future<void> test_fixKeepsAGroupAnotherGroupExtends() async {
+    // Arrange
+    final colors = (themeFiles['colors.dart'] ?? '').replaceFirst(
+      'FeedbackColors get feedback => const FeedbackColors();',
+      'FeedbackColors get feedback => const FeedbackColors();\n\n  DarkChartColors get chart => const DarkChartColors();',
+    );
+    const dark = '\nbase class DarkChartColors extends ChartColors {\n  const DarkChartColors();\n}\n';
+    final chart = _chart.replaceFirst('final class ChartColors', 'base class ChartColors');
+    await assertInFile(
+      file: themeFile('colors.dart'),
+      code: '$colors$chart$dark',
+      at: <String>['class ^ChartColors^ {'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: RemoveColorGroup.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
+
+  Future<void> test_fixKeepsAGroupAGetterCreates() async {
+    // Arrange
+    final colors = (themeFiles['colors.dart'] ?? '').replaceFirst(
+      'ActionColors get action => const ActionColors();',
+      'FiberActionColors get action => const ActionColors();',
+    );
+    await assertInFile(file: themeFile('colors.dart'), code: colors, at: <String>['class ^ActionColors^ extends']);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: RemoveColorGroup.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
+
+  Future<void> test_fixKeepsAGroupAViewNames() async {
+    // Arrange
+    newFile(
+      '$testPackageLibPath/src/features/chart/chart_view.dart',
+      "import '../../common/theme/colors.dart';\n\nChartColors? chart;\n",
+    );
+    await assertInFile(
+      file: themeFile('colors.dart'),
+      code: '${themeFiles['colors.dart']}$_chart',
+      at: <String>['class ^ChartColors^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: RemoveColorGroup.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
 }

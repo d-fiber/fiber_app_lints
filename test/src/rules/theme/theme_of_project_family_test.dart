@@ -118,6 +118,38 @@ final class ThemeOfProjectFamilyTest extends AppRuleTest {
     code: "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
   );
 
+  Future<void> test_aFileOfLibGenThatIsNotADotGFile() => assertInFile(
+    file: 'gen/widgets/extra/custom.dart',
+    code: "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
+  );
+
+  Future<void> test_aFreezedFile() => assertInFile(
+    file: 'src/features/home/home.freezed.dart',
+    code: "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
+  );
+
+  Future<void> test_aTest() async {
+    // Arrange
+    final test = newFile(
+      '$testPackageRootPath/test/family_test.dart',
+      "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
+    );
+
+    // Assert
+    await assertDiagnosticsInFile(test.path, const []);
+  }
+
+  Future<void> test_aToolOfBin() async {
+    // Arrange
+    final tool = newFile(
+      '$testPackageRootPath/bin/tool.dart',
+      "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
+    );
+
+    // Assert
+    await assertDiagnosticsInFile(tool.path, const []);
+  }
+
   void test_theMessageNamesBothFamilies() {
     // Assert
     expect(ThemeOfProjectFamily.code.problemMessage, contains('{1} apps, and this app is made for {2}'));

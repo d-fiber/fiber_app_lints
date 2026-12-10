@@ -71,6 +71,11 @@ const List<AnalytikaId> ids = <AnalytikaId>[
     );
   }
 
+  Future<void> test_theTheme() => assertInFile(
+    file: 'src/common/theme/fonts.dart',
+    code: '$_id\nconst List<AnalytikaId> ids = <AnalytikaId>[AnalytikaId(\'a\'), AnalytikaId(\'b\')];\n',
+  );
+
   Future<void> test_oneValue() => assertInFile(
     file: 'tasks/add_task/add_task_view.dart',
     code:

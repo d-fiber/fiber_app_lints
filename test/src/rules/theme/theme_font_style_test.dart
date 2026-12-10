@@ -90,4 +90,29 @@ final class ThemeFontStyleTest extends ThemeRuleTest {
 
   Future<void> test_aStyleDerivedFromAnotherOne() =>
       assertInFile(file: themeFile('fonts.dart'), code: _body1As('title1.copyWith(fontSize: 18)'));
+
+  Future<void> test_aFamilyGivenAsAConstant() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code:
+        '${_body1As("const ThemeFont.all(Font(size: 18)).style;\n\n  TextStyle get other => body1.copyWith(fontFamily: _family)")}'
+        "\nconst String _family = 'Inter';\n",
+    at: <String>['^fontFamily: _family^'],
+  );
+
+  Future<void> test_aFallbackAndAPackage() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: _body1As(
+      'const ThemeFont.all(Font(size: 18)).style;\n\n'
+      "  TextStyle get other => body1.copyWith(fontFamilyFallback: <String>['Inter'], package: 'brand')",
+    ),
+    at: <String>["^fontFamilyFallback: <String>['Inter']^", "^package: 'brand'^"],
+  );
+
+  Future<void> test_aStyleMergedIntoAnotherOne() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: _body1As(
+      'const ThemeFont.all(Font(size: 18)).style;\n\n'
+      '  TextStyle get link => body1.merge(const TextStyle(decoration: TextDecoration.underline))',
+    ),
+  );
 }

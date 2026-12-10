@@ -29,20 +29,38 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 
-/// Whether [creation] is inside a constant it does not start, such as the
-/// `BorderRadius.circular(8)` of `const BoxDecoration(borderRadius: ...)`.
+/// Whether [expression] is in a constant context: inside a `const`
+/// creation, list, map, set, record or variable, the default value of a
+/// parameter, an annotation, a pattern or a `case`, the arguments of an
+/// enum value, or an initializer of a `const` constructor.
 ///
-/// A value of `Theme` is a getter, never a constant, so the quick fixes
-/// that write one there are not offered.
+/// A value of `Theme` read through a getter is never a constant, so the
+/// quick fixes that would write one there are not offered.
 ///
 /// ```dart
 /// insideConstant(radius); // true inside const BoxDecoration(...)
+/// insideConstant(duration); // true in {Duration d = const Duration(milliseconds: 300)}
 /// ```
-bool insideConstant(InstanceCreationExpression creation) {
-  for (var parent = creation.parent; parent != null; parent = parent.parent) {
-    if (parent is InstanceCreationExpression && parent.isConst) return true;
-    if (parent is TypedLiteral && parent.isConst) return true;
-    if (parent is VariableDeclarationList && parent.isConst) return true;
+bool insideConstant(Expression expression) {
+  for (AstNode? parent = expression.parent; parent != null; parent = parent.parent) {
+    switch (parent) {
+      case InstanceCreationExpression(:final isConst) when isConst:
+        return true;
+      case DotShorthandConstructorInvocation(:final isConst) when isConst:
+        return true;
+      case TypedLiteral(:final isConst) when isConst:
+        return true;
+      case RecordLiteral(:final isConst) when isConst:
+        return true;
+      case VariableDeclarationList(:final isConst) when isConst:
+        return true;
+      case FormalParameterDefaultClause() || Annotation() || DartPattern() || SwitchCase() || EnumConstantArguments():
+        return true;
+      case ConstructorInitializer(parent: ConstructorDeclaration(constKeyword: _?)):
+        return true;
+      case FunctionBody() || FunctionExpression() || ClassMember() || CompilationUnitMember():
+        return false;
+    }
   }
   return false;
 }

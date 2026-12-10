@@ -29,8 +29,10 @@
 
 import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
+import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/file_system/file_system.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
@@ -41,15 +43,21 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_class_naming.dart';
 
 /// The quick fix of `theme_class_naming`: renames the class of the theme
-/// to the name the rule gives, in every Dart file of `lib/` and `test/`.
+/// to the name the rule gives, and every reference to it in the Dart files
+/// of `lib/` and `test/`.
 ///
 /// ```dart
 /// final class AppColors extends FiberColors { ... } // final class Colors extends FiberColors
 /// static const AppColors colors = AppColors();      // static const Colors colors = Colors();
+/// /// See [AppColors].                              // /// See [Colors].
 /// ```
 ///
-/// A name in a comment or in the text of a string stays. It changes
-/// several files, so `fiber fix` leaves it to the editor.
+/// Each file is resolved, so only what names this class changes: another
+/// class of the same name elsewhere, a variable or a word in a string stay
+/// as they are. The fix is not offered when the rule has no name to give,
+/// or when the name is already taken where the class is declared, such as
+/// a second `FeedbackColors`. It changes several files, so `fiber fix`
+/// leaves it to the editor.
 final class RenameThemeClass extends ResolvedCorrectionProducer {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.renameThemeClass', DartFixKindPriority.standard, "Rename to '{0}'");
@@ -71,12 +79,13 @@ final class RenameThemeClass extends ResolvedCorrectionProducer {
   Future<void> compute(ChangeBuilder builder) async {
     if (applyingBulkFixes) return;
     final declaration = node.thisOrAncestorOfType<ClassDeclaration>();
+    final element = declaration?.declaredFragment?.element;
     final current = resourceProvider.getFile(file);
     final part = ThemePart.atPath(FeatureFolder.pathInPackage(current));
     final package = FeatureFolder.packageOf(current);
-    if (declaration == null || part == null || package == null) return;
-    final expected = ThemeClassNaming.expectedNameOf(declaration: declaration, part: part);
-    if (expected == null) return;
+    if (declaration == null || element == null || part == null || package == null) return;
+    final expected = ThemeClassNaming.expectedNameOf(declaration: declaration, part: part)?.name;
+    if (expected == null || isTaken(library: element.library, name: expected)) return;
     _name = expected;
     final old = declaration.namePart.typeName.lexeme;
     final context = package.provider.pathContext;
@@ -84,21 +93,71 @@ final class RenameThemeClass extends ResolvedCorrectionProducer {
       final root = package.provider.getFolder(context.join(package.path, folder));
       if (!root.exists) continue;
       for (final dart in LibUses.dartFilesOf(root)) {
-        await _rename(builder: builder, dart: dart, old: old);
+        final code = dart.path == file ? unitResult.content : CodeNames.read(dart);
+        if (code == null || !code.contains(old)) continue;
+        final unit = dart.path == file ? unitResult : await unitResult.session.getResolvedUnit(dart.path);
+        if (unit is! ResolvedUnitResult) continue;
+        final offsets = referencesOf(unit: unit.unit, element: element);
+        if (offsets.isEmpty) continue;
+        await builder.addDartFileEdit(dart.path, (builder) {
+          for (final offset in offsets) {
+            builder.addSimpleReplacement(SourceRange(offset, old.length), expected);
+          }
+        });
       }
     }
   }
 
-  /// Renames every identifier [old] of [dart] to [_name].
-  Future<void> _rename({required ChangeBuilder builder, required File dart, required String old}) async {
-    final code = dart.path == file ? unitResult.content : CodeNames.read(dart);
-    if (code == null || !code.contains(old)) return;
-    final offsets = CodeNames.offsetsOf(code: code, name: old);
-    if (offsets.isEmpty) return;
-    await builder.addGenericFileEdit(dart.path, (builder) {
-      for (final offset in offsets) {
-        builder.addSimpleReplacement(SourceRange(offset, old.length), _name);
-      }
-    });
+  /// Whether [name] already names something [library] declares or
+  /// imports, which the renamed class would clash with or hide.
+  static bool isTaken({required LibraryElement library, required String name}) {
+    final found = library.firstFragment.scope.lookup(name);
+    return found.getter != null || found.setter != null;
+  }
+
+  /// The offsets of the names in [unit] that refer to [element]: its
+  /// declaration, its constructors, its types, its static reads and the
+  /// references of the doc comments.
+  static List<int> referencesOf({required CompilationUnit unit, required ClassElement element}) {
+    final finder = _References(element);
+    unit.accept(finder);
+    return finder.offsets;
+  }
+}
+
+/// Finds the names that refer to one class.
+final class _References extends RecursiveAstVisitor<void> {
+  final ClassElement element;
+  final List<int> offsets = <int>[];
+
+  _References(this.element);
+
+  void _add(int offset) {
+    if (!offsets.contains(offset)) offsets.add(offset);
+  }
+
+  @override
+  void visitClassDeclaration(ClassDeclaration node) {
+    if (node.declaredFragment?.element == element) _add(node.namePart.typeName.offset);
+    super.visitClassDeclaration(node);
+  }
+
+  @override
+  void visitConstructorDeclaration(ConstructorDeclaration node) {
+    final typeName = node.typeName;
+    if (typeName != null && node.declaredFragment?.element.enclosingElement == element) _add(typeName.offset);
+    super.visitConstructorDeclaration(node);
+  }
+
+  @override
+  void visitNamedType(NamedType node) {
+    if (node.element == element) _add(node.name.offset);
+    super.visitNamedType(node);
+  }
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    if (node.element == element) _add(node.offset);
+    super.visitSimpleIdentifier(node);
   }
 }

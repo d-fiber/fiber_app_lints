@@ -69,7 +69,7 @@ final class ThemeClassNamingTest extends ThemeRuleTest {
 
     // Assert
     await assertInFile(file: themeFile('radii.dart'), code: code, at: <String>['final class ^MobileRadii^']);
-    expect(result.diagnostics.single.message, contains("is named 'Radii'"));
+    expect(result.diagnostics.single.message, contains("should be named 'Radii'"));
   }
 
   Future<void> test_aGroupWithoutColors() async {
@@ -81,7 +81,7 @@ final class ThemeClassNamingTest extends ThemeRuleTest {
     );
 
     // Assert
-    expect(result.diagnostics.single.message, contains("is named 'FeedbackColors'"));
+    expect(result.diagnostics.single.message, contains("should be named 'FeedbackColors'"));
   }
 
   Future<void> test_aGroupWithASystem() async {
@@ -93,7 +93,7 @@ final class ThemeClassNamingTest extends ThemeRuleTest {
     );
 
     // Assert
-    expect(result.diagnostics.single.message, contains("is named 'FeedbackColors'"));
+    expect(result.diagnostics.single.message, contains("should be named 'FeedbackColors'"));
   }
 
   Future<void> test_aGroupOfTheAppBar() =>
@@ -121,5 +121,90 @@ final class ThemeClassNamingTest extends ThemeRuleTest {
     // Assert
     expect(files[result.path], '${_import}final class Spacing extends FiberSpacing {\n  const Spacing();\n}\n');
     expect(files[theme], themeFiles['theme.dart']);
+  }
+
+  Future<void> test_aGroupNamedOnlyAfterTheAppOrAFamily() async {
+    for (final name in <String>['AppColors', 'MobileColors', 'WebColors', 'IosColors']) {
+      // Act
+      await assertInFile(file: themeFile('colors.dart'), code: _colorsWith(name), at: <String>['class ^$name^ {']);
+
+      // Assert
+      expect(result.diagnostics.single.message, contains('should be named after what it colors'));
+    }
+  }
+
+  Future<void> test_aGroupEndingWithColor() async {
+    // Act
+    await assertInFile(
+      file: themeFile('colors.dart'),
+      code: _colorsWith('FeedbackColor'),
+      at: <String>['class ^FeedbackColor^ {'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.message, contains("should be named 'FeedbackColors'"));
+  }
+
+  Future<void> test_aGroupOfTheWebView() =>
+      assertInFile(file: themeFile('colors.dart'), code: _colorsWith('WebViewColors'));
+
+  Future<void> test_aPrivateGroup() =>
+      assertInFile(file: themeFile('colors.dart'), code: _colorsWith('_FeedbackColors'));
+
+  Future<void> test_fixIsNotOfferedWithoutAName() async {
+    // Arrange
+    await assertInFile(
+      file: themeFile('colors.dart'),
+      code: _colorsWith('MobileColors'),
+      at: <String>['class ^MobileColors^ {'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: RenameThemeClass.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
+
+  Future<void> test_fixIsNotOfferedWhenTheNameIsTaken() async {
+    // Arrange
+    final code = '${_colorsWith('IosFeedbackColors')}\nfinal class FeedbackColors {\n  const FeedbackColors();\n}\n';
+    await assertInFile(file: themeFile('colors.dart'), code: code, at: <String>['class ^IosFeedbackColors^ {']);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: RenameThemeClass.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
+
+  Future<void> test_fixRenamesOnlyTheClassAndItsReferences() async {
+    // Arrange
+    writeTheme(except: <String>['spacing.dart']);
+    final theme = '$testPackageLibPath/${themeFile('theme.dart')}';
+    newFile(theme, (themeFiles['theme.dart'] ?? '').replaceAll('Spacing', 'AppSpacing'));
+    const legacy = 'final class AppSpacing {\n  const AppSpacing();\n}\n';
+    final legacyPath = newFile('$testPackageLibPath/src/features/legacy/legacy.dart', legacy).path;
+    const local = 'void main() {\n  const AppSpacing = 1;\n  print(AppSpacing);\n}\n';
+    final localPath = newFile('$testPackageRootPath/test/legacy_test.dart', local).path;
+    await assertInFile(
+      file: themeFile('spacing.dart'),
+      code:
+          '$_import/// The spaces, see [AppSpacing].\n'
+          'final class AppSpacing extends FiberSpacing {\n  const AppSpacing();\n}\n',
+      at: <String>['final class ^AppSpacing^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: RenameThemeClass.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      '$_import/// The spaces, see [Spacing].\nfinal class Spacing extends FiberSpacing {\n  const Spacing();\n}\n',
+    );
+    expect(files[theme], themeFiles['theme.dart']);
+    expect(files.containsKey(legacyPath), isFalse);
+    expect(files.containsKey(localPath), isFalse);
   }
 }

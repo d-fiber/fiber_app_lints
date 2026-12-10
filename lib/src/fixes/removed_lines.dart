@@ -33,7 +33,8 @@ import 'package:analyzer/source/source_range.dart';
 /// lines when it stands alone on them, and one of the blank lines around
 /// it when it sits between two, so that one blank line is left. The blank
 /// line above the last member of a class goes with it, so no blank line
-/// is left before the closing `}`.
+/// is left before the closing `}`. A comment at the end of its last line
+/// goes with it.
 ///
 /// ```dart
 /// removedLines(content: 'a;\n\nb;\n\nc;\n', start: 4, end: 6); // 'b;\n\n'
@@ -41,7 +42,8 @@ import 'package:analyzer/source/source_range.dart';
 SourceRange removedLines({required String content, required int start, required int end}) {
   final lineStart = _lineStartOf(content: content, offset: start);
   final lineEnd = _lineEndOf(content: content, offset: end);
-  if (content.substring(lineStart, start).trim().isNotEmpty || content.substring(end, lineEnd).trim().isNotEmpty) {
+  final tail = content.substring(end, lineEnd).trim();
+  if (content.substring(lineStart, start).trim().isNotEmpty || (tail.isNotEmpty && !tail.startsWith('//'))) {
     return SourceRange(start, end - start);
   }
   var from = lineStart;

@@ -36,15 +36,19 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_scale_order.dart';
 
 /// The quick fix of `theme_scale_order`: sorts the steps of the scale from
-/// the smallest to the largest, each with its comments, in the places the
-/// steps take. The values that are not steps, such as `padding`, stay
-/// where they are.
+/// the smallest to the largest, in the places the steps take. The values
+/// that are not steps, such as `padding`, stay where they are.
 ///
 /// ```dart
 /// double get small => 12;   // double get tiny => 4;
 /// double get tiny => 4;     // double get small => 12;
 /// double get padding => 10; // double get padding => 10;
 /// ```
+///
+/// Each step moves with its whole lines: the comments right above it, a
+/// `// TODO` above its doc comment included, and the comment at the end of
+/// its last line. A comment set apart from the step by a blank line, such
+/// as the title of a section, stays in its place.
 final class SortThemeScale extends ResolvedCorrectionProducer {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.sortThemeScale', DartFixKindPriority.standard, 'Sort the scale');
@@ -65,19 +69,36 @@ final class SortThemeScale extends ResolvedCorrectionProducer {
     final steps = ThemeScaleOrder.stepsOf(declaration);
     final sorted = ThemeScaleOrder.sorted(steps);
     final content = unitResult.content;
+    final ranges = <MethodDeclaration, SourceRange>{
+      for (final step in steps) step: rangeOf(content: content, step: step),
+    };
     await builder.addDartFileEdit(file, (builder) {
       for (var index = 0; index < steps.length; index++) {
         if (steps[index] == sorted[index]) continue;
-        final place = _rangeOf(steps[index]);
-        final moved = _rangeOf(sorted[index]);
+        final place = ranges[steps[index]];
+        final moved = ranges[sorted[index]];
+        if (place == null || moved == null) continue;
         builder.addSimpleReplacement(place, content.substring(moved.offset, moved.end));
       }
     });
   }
 
-  /// The code of [step], from its first comment to its end.
-  static SourceRange _rangeOf(MethodDeclaration step) {
-    final first = step.beginToken.precedingComments ?? step.beginToken;
-    return SourceRange(first.offset, step.end - first.offset);
+  /// The lines of [step] in [content]: from the first line of the comments
+  /// right above it, with no blank line between, to the end of its last
+  /// line, the line break left out.
+  static SourceRange rangeOf({required String content, required MethodDeclaration step}) {
+    var start = _lineStartOf(content: content, offset: step.offset);
+    while (start > 0) {
+      final above = _lineStartOf(content: content, offset: start - 1);
+      final line = content.substring(above, start).trim();
+      if (!line.startsWith('//') && !line.startsWith('/*') && !line.startsWith('*')) break;
+      start = above;
+    }
+    final newline = content.indexOf('\n', step.end);
+    final end = newline == -1 ? content.length : newline;
+    return SourceRange(start, end - start);
   }
+
+  static int _lineStartOf({required String content, required int offset}) =>
+      offset <= 0 ? 0 : content.lastIndexOf('\n', offset - 1) + 1;
 }

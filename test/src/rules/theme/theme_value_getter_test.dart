@@ -27,12 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app_lints/src/fixes/theme/convert_to_arrow_getter.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_value_getter.dart';
-import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import '../../../support/editor_fix.dart';
 import '../../../support/theme_rule_test_base.dart';
 
 void main() {
@@ -61,44 +58,23 @@ final class ThemeValueGetterTest extends ThemeRuleTest {
     at: <String>['double ^small^ ='],
   );
 
-  Future<void> test_aBlockBody() => assertInFile(
+  Future<void> test_aBlockBodyWithSeveralStatements() => assertInFile(
     file: themeFile('radii.dart'),
-    code: _radii('  double get small {\n    return 4;\n  }\n'),
+    code: _radii('  double get small {\n    const base = 2;\n    return base * 2;\n  }\n'),
     at: <String>['get ^small^ {'],
+  );
+
+  Future<void> test_aSingleReturnIsLeftToPreferArrowBody() =>
+      assertInFile(file: themeFile('radii.dart'), code: _radii('  double get small {\n    return 4;\n  }\n'));
+
+  Future<void> test_anExternalGetter() => assertInFile(
+    file: themeFile('radii.dart'),
+    code: _radii('  external double get small;\n'),
+    at: <String>['get ^small^;'],
   );
 
   Future<void> test_aFileOutsideTheTheme() => assertInFile(
     file: 'src/common/extensions/corner.dart',
     code: 'final class Corner {\n  const Corner();\n\n  final double small = 4;\n}\n',
   );
-
-  Future<void> test_fixConvertsASingleReturn() async {
-    // Arrange
-    await assertInFile(
-      file: themeFile('radii.dart'),
-      code: _radii('  double get small {\n    return 4;\n  }\n'),
-      at: <String>['get ^small^ {'],
-    );
-
-    // Act
-    final files = await EditorFix(result).apply(factory: ConvertToArrowGetter.new, provider: resourceProvider);
-
-    // Assert
-    expect(files[result.path], _radii('  double get small => 4;\n'));
-  }
-
-  Future<void> test_fixLeavesSeveralStatements() async {
-    // Arrange
-    await assertInFile(
-      file: themeFile('radii.dart'),
-      code: _radii('  double get small {\n    const base = 2;\n    return base * 2;\n  }\n'),
-      at: <String>['get ^small^ {'],
-    );
-
-    // Act
-    final files = await EditorFix(result).apply(factory: ConvertToArrowGetter.new, provider: resourceProvider);
-
-    // Assert
-    expect(files, isEmpty);
-  }
 }

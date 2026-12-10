@@ -1,0 +1,225 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
+import 'package:fiber_app_lints/src/analysis/theme/generated_widgets.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
+
+/// A warning on `Theme`, in `theme.dart`, when the widgets `fiber build`
+/// generated from it in `lib/gen/widgets/` no longer match it.
+///
+/// `Gap` and `Separator` have a constructor for each space of the theme,
+/// `Text`, `RichText` and `LinkText` one for each style of the fonts, and
+/// they read their colors from it. A value added to the theme has no
+/// widget until the next build, and a value renamed or removed leaves a
+/// generated file that reads it and no longer compiles:
+///
+/// ```dart
+/// double get gutter => 20; // added: Gap.gutter() does not exist yet
+/// // double get huge => 40; removed: gap.g.dart still reads Theme.spacing.huge
+/// ```
+///
+/// The values are read as the generator reads them: the public getters of
+/// the spacing that give a `double` and of the fonts that give a
+/// `TextStyle`, those Fiber declares included, and none marked
+/// `@internal`, `@protected` or `@visibleForTesting`. Every chain the
+/// generated files read from `Theme`, such as `Theme.colors.action.link`,
+/// must still exist. An app whose widgets are not generated yet is left
+/// to `fiber doctor`.
+///
+/// In the editor, the warning is computed when `theme.dart` is analyzed:
+/// after `fiber build`, it stays until `theme.dart` is edited or the
+/// analysis restarts. `dart analyze` always reads the current files.
+final class StaleGeneratedWidgets extends AnalysisRule {
+  /// The diagnostic: `{0}` is what no longer matches.
+  static const LintCode code = LintCode(
+    'stale_generated_widgets',
+    'The generated widgets no longer match the theme: {0}.',
+    correctionMessage: 'Run fiber build.',
+    severity: DiagnosticSeverity.WARNING,
+  );
+
+  /// The most differences the message names.
+  static const int _shown = 3;
+
+  /// The rule, as the plugin registers it.
+  StaleGeneratedWidgets()
+    : super(name: 'stale_generated_widgets', description: 'The generated widgets match the theme they are built from.');
+
+  @override
+  LintCode get diagnosticCode => code;
+
+  @override
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+    if (context.isInTestDirectory || !context.isInLibDir) return;
+    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
+  }
+
+  /// What the generated [widgets] miss or still hold, compared with
+  /// [theme], the class `Theme`: one line for each difference.
+  static List<String> differencesOf({required ClassElement theme, required GeneratedWidgets widgets}) {
+    final differences = <String>[];
+    final spacing = _partOf(theme: theme, part: ThemePart.spacing);
+    final fonts = _partOf(theme: theme, part: ThemePart.fonts);
+    if (spacing != null) {
+      final spaces = _valuesOf(type: spacing.type, isWanted: (type) => type.isDartCoreDouble);
+      for (final widget in const <String>['Gap', 'Separator']) {
+        differences.addAll(_compare(widget: widget, values: spaces, widgets: widgets));
+      }
+    }
+    if (fonts != null) {
+      final styles = _valuesOf(type: fonts.type, isWanted: _isTextStyle);
+      for (final widget in const <String>['Text', 'RichText', 'LinkText']) {
+        differences.addAll(_compare(widget: widget, values: styles, widgets: widgets));
+      }
+    }
+    final name = theme.name;
+    if (name == null) return differences;
+    for (final chain in widgets.readsFrom(name)) {
+      if (!_resolves(theme: theme, chain: chain)) {
+        final line = '$name.${chain.join('.')}, read by a generated widget, does not exist';
+        if (!differences.contains(line)) differences.add(line);
+      }
+    }
+    return differences;
+  }
+
+  static List<String> _compare({
+    required String widget,
+    required List<String> values,
+    required GeneratedWidgets widgets,
+  }) {
+    if (!widgets.declares(widget)) return const <String>[];
+    final constructors = widgets.constructorsOf(widget);
+    return <String>[
+      for (final value in values)
+        if (!constructors.contains(value)) '$widget has no constructor $widget.$value',
+      for (final constructor in constructors)
+        if (!values.contains(constructor)) '$widget.$constructor has no value in the theme',
+    ];
+  }
+
+  /// The static field of [theme] that holds [part].
+  static FieldElement? _partOf({required ClassElement theme, required ThemePart part}) {
+    for (final field in theme.fields) {
+      final type = field.type;
+      if (!field.isStatic || type is! InterfaceType) continue;
+      final names = <String?>[type.element.name, for (final supertype in type.allSupertypes) supertype.element.name];
+      if (names.contains(part.base)) return field;
+    }
+    return null;
+  }
+
+  /// The names of the public getters of [type] and of the classes it
+  /// extends whose type [isWanted] accepts, as the generator reads them.
+  static List<String> _valuesOf({required DartType type, required bool Function(DartType type) isWanted}) {
+    final names = <String>[];
+    if (type is! InterfaceType) return names;
+    for (InterfaceElement? element = type.element; element != null; element = element.supertype?.element) {
+      for (final getter in element.getters) {
+        final name = getter.name;
+        final metadata = getter.metadata;
+        if (name == null || getter.isStatic || getter.isPrivate || names.contains(name)) continue;
+        if (metadata.hasInternal || metadata.hasProtected || metadata.hasVisibleForTesting) continue;
+        if (isWanted(getter.returnType)) names.add(name);
+      }
+    }
+    return names;
+  }
+
+  /// Whether [chain], read from [theme], leads to a getter or a method at
+  /// each step, until a step leaves the types it can follow.
+  static bool _resolves({required ClassElement theme, required List<String> chain}) {
+    final first = theme.getField(chain.first);
+    if (first == null) return theme.getMethod(chain.first) != null || theme.getGetter(chain.first) != null;
+    var type = first.type;
+    for (final name in chain.skip(1)) {
+      if (type is! InterfaceType) return true;
+      final getter = _getterOf(type: type, name: name);
+      if (getter == null) return _hasMethod(type: type, name: name);
+      type = getter.returnType;
+    }
+    return true;
+  }
+
+  static GetterElement? _getterOf({required InterfaceType type, required String name}) {
+    final own = type.getGetter(name);
+    if (own != null) return own;
+    for (final supertype in type.allSupertypes) {
+      final getter = supertype.getGetter(name);
+      if (getter != null) return getter;
+    }
+    return null;
+  }
+
+  static bool _hasMethod({required InterfaceType type, required String name}) =>
+      type.getMethod(name) != null || type.allSupertypes.any((supertype) => supertype.getMethod(name) != null);
+
+  static bool _isTextStyle(DartType type) =>
+      type is InterfaceType &&
+      type.element.name == 'TextStyle' &&
+      type.element.library.uri.toString().startsWith('package:flutter/');
+
+  /// The first few [differences], and how many more there are.
+  static String shown(List<String> differences) {
+    final first = differences.take(_shown).join('; ');
+    final more = differences.length - _shown;
+    return more > 0 ? '$first; and $more more' : first;
+  }
+}
+
+/// Reports the class `Theme` when the generated widgets do not match it.
+final class _Visitor extends SimpleAstVisitor<void> {
+  final StaleGeneratedWidgets rule;
+  final RuleContext context;
+
+  _Visitor({required this.rule, required this.context});
+
+  @override
+  void visitClassDeclaration(ClassDeclaration node) {
+    final element = node.declaredFragment?.element;
+    final file = context.currentUnit?.file;
+    if (element is! ClassElement || file == null || ThemePart.extendedBy(node) != ThemePart.theme) return;
+    final package = FeatureFolder.packageOf(file);
+    if (package == null || FeatureFolder.pathInPackage(file) != ThemePart.theme.path) return;
+    final widgets = GeneratedWidgets.of(package);
+    if (!widgets.exists) return;
+    final differences = StaleGeneratedWidgets.differencesOf(theme: element, widgets: widgets);
+    if (differences.isEmpty) return;
+    rule.reportAtToken(node.namePart.typeName, arguments: <Object>[StaleGeneratedWidgets.shown(differences)]);
+  }
+}

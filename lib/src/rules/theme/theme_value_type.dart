@@ -32,6 +32,7 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
@@ -59,8 +60,13 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// Color get cardRadius => ...;      // in radii.dart: double get card => 12;
 /// ```
 ///
-/// A value Fiber asks for, marked `@override`, has the type Fiber gives
-/// it, which the compiler checks.
+/// A nullable type, such as `double?`, is reported too: the generated
+/// widgets read every value, and a screen never checks for `null`. A value
+/// Fiber asks for, one that overrides a getter of the class it extends,
+/// has the type Fiber gives it, which the compiler checks; an `@override`
+/// on a getter Fiber does not declare does not exempt it. A value whose
+/// type does not resolve, while the file is being written, is left to the
+/// compiler.
 final class ThemeValueType extends AnalysisRule {
   /// The diagnostic: `{0}` is the value, `{1}` its type, `{2}` the class,
   /// `{3}` the type the class holds.
@@ -106,16 +112,19 @@ final class _Visitor extends SimpleAstVisitor<void> {
     ];
     for (final declaration in classes) {
       final extended = ThemePart.extendedBy(declaration);
-      final isGroup = extended == null && part == ThemePart.colors;
-      if (extended != part && !isGroup) continue;
       final name = declaration.namePart.typeName.lexeme;
+      final isGroup = extended == null && part == ThemePart.colors && name != part.className;
+      if (extended != part && !isGroup) continue;
       for (final getter in ThemeValues.addedOf(declaration)) {
         final type = getter.declaredFragment?.element.returnType;
-        final expected = _expected(type: type, isGroup: isGroup, groups: groups);
+        if (type == null || type is InvalidType) continue;
+        final expected = type.nullabilitySuffix == NullabilitySuffix.none
+            ? _expected(type: type, isGroup: isGroup, groups: groups)
+            : _expected(type: null, isGroup: isGroup, groups: groups);
         if (expected == null) continue;
         rule.reportAtToken(
           getter.name,
-          arguments: <Object>[getter.name.lexeme, type?.getDisplayString() ?? 'dynamic', name, expected],
+          arguments: <Object>[getter.name.lexeme, type.getDisplayString(), name, expected],
         );
       }
     }

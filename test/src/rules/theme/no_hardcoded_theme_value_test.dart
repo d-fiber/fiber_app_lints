@@ -44,7 +44,8 @@ void main() {
 /// The file of a view.
 const String _view = 'src/features/home/home_view.dart';
 
-/// A view whose getter `look` gives [value], after [imports].
+/// A view whose getter `look` gives [value], after [imports], with an
+/// animation that takes a `duration:`.
 String _viewGiving(String value, {String imports = ''}) =>
     '''
 import 'package:flutter/material.dart';
@@ -53,8 +54,17 @@ final class HomeView extends StatelessWidget {
   const HomeView();
 
   Object get look => $value;
+
+  Object animate({Duration? duration, Duration? reverseDuration}) => 0;
 }
 ''';
+
+/// The generated `Gap`, with a constructor for each of [names].
+String _gap(List<String> names) =>
+    "import 'package:flutter/widgets.dart';\n\n"
+    'final class Gap extends Widget {\n'
+    '${names.map((name) => '  const Gap.$name({super.key, Axis axis = Axis.vertical});\n').join()}'
+    '}\n';
 
 @reflectiveTest
 final class NoHardcodedThemeValueTest extends ThemeRuleTest {
@@ -63,6 +73,12 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     rule = NoHardcodedThemeValue();
     super.setUp();
     writeTheme();
+  }
+
+  /// Writes the generated widgets, with a `Gap` for each of [names].
+  void _generate(List<String> names) {
+    newFile('$testPackageLibPath/gen/widgets/layout/gap.g.dart', _gap(names));
+    newFile('$testPackageLibPath/gen/widgets/widgets.g.dart', "export 'layout/gap.g.dart';\n");
   }
 
   Future<void> test_aColor() => assertInFile(
@@ -80,6 +96,12 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     at: <String>['^const TextStyle(fontSize: 13)^'],
   );
 
+  Future<void> test_aColorInsideATextStyleIsReportedOnce() => assertInFile(
+    file: _view,
+    code: _viewGiving('TextStyle(color: Colors.red, fontSize: 13)'),
+    at: <String>['^TextStyle(color: Colors.red, fontSize: 13)^'],
+  );
+
   Future<void> test_aThemeFont() => assertInFile(
     file: _view,
     code: _viewGiving(
@@ -93,13 +115,33 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewGiving('const Duration(milliseconds: 300)'),
+      code: _viewGiving('animate(duration: const Duration(milliseconds: 300))'),
       at: <String>['^const Duration(milliseconds: 300)^'],
     );
 
     // Assert
     expect(result.diagnostics.single.correctionMessage, 'Use Theme.durations.normal.');
   }
+
+  Future<void> test_aReverseDurationOfNoValue() async {
+    // Act
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('animate(reverseDuration: const Duration(milliseconds: 120))'),
+      at: <String>['^const Duration(milliseconds: 120)^'],
+    );
+
+    // Assert
+    expect(
+      result.diagnostics.single.correctionMessage,
+      'No value of Theme.durations gives 120.0 ms: add one to the theme, or use the nearest.',
+    );
+  }
+
+  Future<void> test_aWaitIsNotALook() => assertInFile(
+    file: _view,
+    code: _viewGiving('<Object>[Future<void>.delayed(const Duration(seconds: 1)), const Duration(milliseconds: 300)]'),
+  );
 
   Future<void> test_aRadius() async {
     // Act
@@ -110,7 +152,42 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     );
 
     // Assert
-    expect(result.diagnostics.single.correctionMessage, 'Use Theme.radii.medium.');
+    expect(result.diagnostics.single.correctionMessage, 'Use BorderRadius.circular(Theme.radii.medium).');
+  }
+
+  Future<void> test_aRadiusOfEveryCorner() async {
+    // Act
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('const BorderRadius.all(Radius.circular(8))'),
+      at: <String>['^const BorderRadius.all(Radius.circular(8))^'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.correctionMessage, 'Use BorderRadius.all(Radius.circular(Theme.radii.medium)).');
+  }
+
+  Future<void> test_aPadding() async {
+    // Act
+    await assertInFile(
+      file: _view,
+      code: _viewGiving(
+        '<Object>[const EdgeInsets.all(16), EdgeInsets.only(left: 0, top: 12), '
+        'const EdgeInsetsDirectional.only(start: 7), EdgeInsets.zero, EdgeInsets.all(0)]',
+      ),
+      at: <String>[
+        '^const EdgeInsets.all(16)^',
+        '^EdgeInsets.only(left: 0, top: 12)^',
+        '^const EdgeInsetsDirectional.only(start: 7)^',
+      ],
+    );
+
+    // Assert
+    expect(result.diagnostics.map((diagnostic) => diagnostic.correctionMessage), <String>[
+      'Use EdgeInsets.all(Theme.spacing.medium).',
+      'Use EdgeInsets.only(left: 0, top: Theme.spacing.small).',
+      'No value of Theme.spacing gives 7: add one to the theme, or use the nearest.',
+    ]);
   }
 
   Future<void> test_aSpace() async {
@@ -123,6 +200,18 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
 
     // Assert
     expect(result.diagnostics.single.correctionMessage, 'Use Gap.medium(axis: Axis.horizontal).');
+  }
+
+  Future<void> test_aSpaceWithAKey() async {
+    // Act
+    await assertInFile(
+      file: _view,
+      code: _viewGiving("SizedBox(key: const Key('gap'), height: 16)"),
+      at: <String>["^SizedBox(key: const Key('gap'), height: 16)^"],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.correctionMessage, "Use Gap.medium(key: const Key('gap')).");
   }
 
   Future<void> test_aSizedBoxThatSizesAWidget() => assertInFile(
@@ -141,8 +230,14 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     at: <String>['^SizedBox(height: 12)^'],
   );
 
+  Future<void> test_aGeneratedFile() => assertInFile(
+    file: 'gen/widgets/extra/custom.dart',
+    code: "import 'package:flutter/material.dart';\n\nconst Object gap = SizedBox(height: 12);\n",
+  );
+
   Future<void> test_fixWritesAGap() async {
     // Arrange
+    _generate(<String>['small', 'medium']);
     await assertInFile(
       file: _view,
       code: _viewGiving('const SizedBox(height: 16)'),
@@ -157,6 +252,44 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
       files[result.path],
       _viewGiving('const Gap.medium()', imports: "\nimport '../../../gen/widgets/widgets.g.dart';\n"),
     );
+  }
+
+  Future<void> test_fixKeepsTheKeyOfAGap() async {
+    // Arrange
+    _generate(<String>['medium']);
+    await assertInFile(
+      file: _view,
+      code: _viewGiving("SizedBox(key: const Key('gap'), width: 16)"),
+      at: <String>["^SizedBox(key: const Key('gap'), width: 16)^"],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewGiving(
+        "Gap.medium(key: const Key('gap'), axis: Axis.horizontal)",
+        imports: "\nimport '../../../gen/widgets/widgets.g.dart';\n",
+      ),
+    );
+  }
+
+  Future<void> test_fixWritesNoGapBeforeTheBuild() async {
+    // Arrange
+    _generate(<String>['small']);
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('const SizedBox(height: 16)'),
+      at: <String>['^const SizedBox(height: 16)^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
   }
 
   Future<void> test_fixWritesARadiusOfTheTheme() async {
@@ -177,11 +310,53 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     );
   }
 
+  Future<void> test_fixWritesARadiusOfEveryCorner() async {
+    // Arrange
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('const BorderRadius.all(Radius.circular(8))'),
+      at: <String>['^const BorderRadius.all(Radius.circular(8))^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewGiving(
+        'BorderRadius.all(Radius.circular(Theme.radii.medium))',
+        imports: "\nimport '../../common/theme/theme.dart';\n",
+      ),
+    );
+  }
+
+  Future<void> test_fixWritesAPaddingOfTheTheme() async {
+    // Arrange
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('const EdgeInsets.symmetric(vertical: 12, horizontal: 16)'),
+      at: <String>['^const EdgeInsets.symmetric(vertical: 12, horizontal: 16)^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewGiving(
+        'EdgeInsets.symmetric(vertical: Theme.spacing.small, horizontal: Theme.spacing.medium)',
+        imports: "\nimport '../../common/theme/theme.dart';\n",
+      ),
+    );
+  }
+
   Future<void> test_fixWritesADurationOfTheTheme() async {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewGiving('const Duration(milliseconds: 300)'),
+      code: _viewGiving('animate(duration: const Duration(milliseconds: 300))'),
       at: <String>['^const Duration(milliseconds: 300)^'],
     );
 
@@ -191,8 +366,47 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewGiving('Theme.durations.normal', imports: "\nimport '../../common/theme/theme.dart';\n"),
+      _viewGiving('animate(duration: Theme.durations.normal)', imports: "\nimport '../../common/theme/theme.dart';\n"),
     );
+  }
+
+  Future<void> test_fixReadsThePrefixOfTheTheme() async {
+    // Arrange
+    final written = newFile(
+      '$testPackageLibPath/$_view',
+      _viewGiving('BorderRadius.circular(8)', imports: "import '../../common/theme/theme.dart' as th;\n"),
+    );
+    result = await resolveFile(written.path);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewGiving(
+        'BorderRadius.circular(th.Theme.radii.medium)',
+        imports: "import '../../common/theme/theme.dart' as th;\n",
+      ),
+    );
+  }
+
+  Future<void> test_fixIsNotOfferedInADefaultValue() async {
+    // Arrange
+    final written = newFile(
+      '$testPackageLibPath/$_view',
+      _viewGiving('0').replaceFirst(
+        'Object animate({',
+        'Object other({Object radius = const BorderRadius.circular(8)}) => radius;\n\n  Object animate({',
+      ),
+    );
+    result = await resolveFile(written.path);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
   }
 
   Future<void> test_fixIsNotOfferedForANumberOfNoValue() async {

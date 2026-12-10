@@ -33,6 +33,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
@@ -59,7 +60,12 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// `body1.copyWith(decoration: TextDecoration.underline)`, since it keeps
 /// what its `ThemeFont` gave; only a `fontFamily` written as a `String` in
 /// it is. The family is `FontFamily.inter`, `FontFamily.system` or a font
-/// of the assets, `Assets.fonts.brand`.
+/// of the assets, `Assets.fonts.brand`: a `fontFamily`, `family`,
+/// `fontFamilyFallback` or `package` given any `String`, a constant or a
+/// variable as well as a literal, is reported. A `TextStyle` given to
+/// `merge` or `apply` of a style of the fonts, such as
+/// `body1.merge(const TextStyle(decoration: TextDecoration.underline))`,
+/// is derived, as with `copyWith`.
 final class ThemeFontStyle extends AnalysisRule {
   /// The diagnostic: `{0}` is what is written instead.
   static const LintCode code = LintCode(
@@ -97,20 +103,41 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitDotShorthandConstructorInvocation(DotShorthandConstructorInvocation node) => _checkCreation(node);
 
   void _checkCreation(Expression node) {
-    if (!_createsTextStyle(node)) return;
+    if (!_createsTextStyle(node) || _isMerged(node)) return;
     rule.reportAtNode(node, arguments: <Object>['a TextStyle']);
   }
 
   @override
   void visitNamedArgument(NamedArgument node) {
-    final name = node.name.lexeme;
     final creation = node.parent?.parent;
-    if ((name != 'fontFamily' && name != 'family') ||
-        node.argumentExpression is! StringLiteral ||
-        (creation is Expression && _createsTextStyle(creation))) {
+    if (!_familyArguments.contains(node.name.lexeme) ||
+        !_isText(node.argumentExpression) ||
+        (creation is Expression && _createsTextStyle(creation) && !_isMerged(creation))) {
       return;
     }
     rule.reportAtNode(node, arguments: <Object>['a family of fonts written as a String']);
+  }
+
+  /// The arguments of a style that name a family of fonts.
+  static const List<String> _familyArguments = <String>['fontFamily', 'family', 'fontFamilyFallback', 'package'];
+
+  /// Whether [value] is a `String`, or a list of them, whatever its form.
+  static bool _isText(Expression value) {
+    if (value is StringLiteral) return true;
+    final type = value.staticType;
+    if (type is! InterfaceType) return false;
+    if (type.isDartCoreString) return true;
+    return type.isDartCoreList && type.typeArguments.length == 1 && type.typeArguments.single.isDartCoreString;
+  }
+
+  /// Whether [node] is the argument of a `merge` or an `apply`, which
+  /// derives a style from the one it is called on.
+  static bool _isMerged(Expression node) {
+    final list = node.parent;
+    final call = list is ArgumentList ? list.parent : null;
+    return call is MethodInvocation &&
+        (call.methodName.name == 'merge' || call.methodName.name == 'apply') &&
+        call.realTarget != null;
   }
 
   @override

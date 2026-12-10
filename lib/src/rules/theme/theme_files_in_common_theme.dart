@@ -59,7 +59,13 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// ends up inside another one. A missing folder reports every file. The
 /// error shows on `lib/main.dart`, which gives the theme to `FiberApp`,
 /// since a file that does not exist cannot be highlighted. A package
-/// without `lib/main.dart` is not an app, and is not read.
+/// without `lib/main.dart` is not an app, and is not read. A file whose
+/// name differs only by its case, such as `Radii.dart`, is missing.
+///
+/// In the editor, the error is computed when `lib/main.dart` is analyzed:
+/// a file added to the folder that nothing imports yet clears it once
+/// `lib/main.dart` is analyzed again, at its next edit or at the next
+/// `dart analyze`.
 final class ThemeFilesInCommonTheme extends AnalysisRule {
   /// The folder of the theme, from the package.
   static const String folder = ThemePart.folder;
@@ -109,12 +115,18 @@ final class ThemeFilesInCommonTheme extends AnalysisRule {
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
 
-  /// The files of [files] that [package] misses in [folder].
+  /// The files of [files] that [package] misses in [folder]. The names
+  /// are compared with their case, so a `Radii.dart` does not stand for
+  /// `radii.dart`, even on a file system that ignores the case.
   static List<String> missingIn(Folder package) {
     final context = package.provider.pathContext;
+    final theme = package.provider.getFolder(context.joinAll(<String>[package.path, ...folder.split('/')]));
+    final present = theme.exists
+        ? <String>[for (final child in theme.getChildren()) child.shortName]
+        : const <String>[];
     return <String>[
       for (final name in files)
-        if (!package.provider.getFile(context.joinAll(<String>[package.path, ...folder.split('/'), name])).exists) name,
+        if (!present.contains(name)) name,
     ];
   }
 

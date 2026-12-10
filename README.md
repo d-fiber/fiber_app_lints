@@ -16,6 +16,6 @@ Then restart the analysis server once after the first `flutter pub get`, so it l
 
 ## Documentation
 
-The [fiber_app_lints documentation](https://docs.page/d-fiber/fiber_flutter/tooling/app-lints) covers the opt-in rules, silencing a line and applying the fixes, and the [lints guide](https://docs.page/d-fiber/fiber_flutter/app/lints) lists every rule, with what it reports and what to write instead.
+The [fiber_app_lints documentation](https://docs.page/d-fiber/fiber_flutter/tooling/app-lints) covers the opt-in rules, why a rule is never silenced and applying the fixes, and the [lints guide](https://docs.page/d-fiber/fiber_flutter/app/lints) lists every rule, with what it reports and what to write instead.
 
 For maintainers, [fiber_app_lints internals](https://docs.page/d-fiber/fiber_flutter/contributing/tooling/app-lints) describes how the plugin is built. The changes are in [CHANGELOG.md](CHANGELOG.md).

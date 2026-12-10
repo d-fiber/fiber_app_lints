@@ -32,22 +32,28 @@ import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
+import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_parts_complete.dart';
 
 /// The quick fix of `theme_parts_complete`: writes each part `Theme` misses
-/// as a `static const`, rewrites a part held with another type or without
-/// `const`, and writes the `super(...)` that gives every part to its own
-/// parameter, as `fiber create` writes them.
+/// as a `static const`, in its place among the others, writes again a part
+/// held with another type, without `const` or not created as `<Part>()`,
+/// and gives each part to its own parameter of `super(...)`, as `fiber
+/// create` writes them.
 ///
 /// ```dart
-/// static const Colors colors = Colors();     // added after the last part
-///   : super(colors: colors, spacing: radii)  // every part, each to its own name
+/// static const Colors colors = Colors();     // added before the other parts
+///   : super(colors: colors, spacing: radii)  // spacing: spacing, the missing parts added
 /// ```
 ///
-/// A constructor that already has another initializer, such as an
-/// `assert`, keeps its `super(...)` to the author.
+/// Only what is wrong changes: the other arguments of `super(...)`, the
+/// comments and the parts already right stay as they are. A part the fix
+/// cannot write without breaking the class is left to the author: one
+/// declared with another variable on the same line, or one whose name a
+/// getter or a field of `Theme` already takes. When nothing is left that
+/// it can change, the fix is not offered, so `fiber fix` never loops on it.
 final class CompleteThemeParts extends ResolvedCorrectionProducer {
   /// The fix kind.
   static const kind = FixKind(
@@ -70,61 +76,166 @@ final class CompleteThemeParts extends ResolvedCorrectionProducer {
     final declaration = node.thisOrAncestorOfType<ClassDeclaration>();
     final body = declaration?.body;
     if (declaration == null || body is! BlockClassBody) return;
-    final missing = <String>[];
-    final rewritten = <SourceRange, String>{};
-    for (final part in ThemePart.held) {
-      final variable = ThemePartsComplete.staticOf(declaration: declaration, part: part);
-      final field = variable?.parent?.parent;
-      if (variable == null) {
-        missing.add(_staticOf(part));
-      } else if (field is FieldDeclaration &&
-          field.fields.variables.length == 1 &&
-          !_isRight(field: field, part: part)) {
-        rewritten[SourceRange(field.offset, field.length)] = _staticOf(part);
-      }
-    }
-    final statics = body.members.whereType<FieldDeclaration>().where((field) => field.isStatic).toList();
-    final invocation = ThemePartsComplete.superOf(declaration);
-    final constructor = body.members.whereType<ConstructorDeclaration>().firstOrNull;
+    final edits = <_Edit>[..._staticEdits(declaration: declaration, body: body), ..._superEdits(declaration)];
+    if (edits.isEmpty) return;
     await builder.addDartFileEdit(file, (builder) {
-      if (missing.isNotEmpty) {
-        final lines = <String>[for (final line in missing) '  $line'].join('\n');
-        if (statics.isEmpty) {
-          builder.addSimpleInsertion(body.leftBracket.end, '\n$lines\n');
-        } else {
-          builder.addSimpleInsertion(statics.last.end, '\n$lines');
-        }
-      }
-      for (final MapEntry(key: range, value: code) in rewritten.entries) {
-        builder.addSimpleReplacement(range, code);
-      }
-      if (invocation != null) {
-        final column = _columnOf(invocation.superKeyword.offset);
-        final arguments = invocation.argumentList;
-        builder.addSimpleReplacement(SourceRange(arguments.offset, arguments.length), _argumentsAt(column));
-      } else if (constructor != null && constructor.initializers.isEmpty && constructor.body is EmptyFunctionBody) {
-        final column = _columnOf(constructor.firstTokenAfterCommentAndMetadata.offset) + 4;
-        builder.addSimpleInsertion(constructor.parameters.end, '\n${' ' * (column - 2)}: super${_argumentsAt(column)}');
+      for (final edit in edits) {
+        edit.applyTo(builder);
       }
     });
   }
 
-  /// The column of [offset] in the file.
-  int _columnOf(int offset) => offset - (unitResult.content.lastIndexOf('\n', offset - 1) + 1);
+  /// The edits that add or write again the `static const` of each part.
+  List<_Edit> _staticEdits({required ClassDeclaration declaration, required BlockClassBody body}) {
+    final edits = <_Edit>[];
+    final pending = <ThemePart>[];
+    int? anchor;
+    for (final part in ThemePart.held) {
+      final variable = ThemePartsComplete.staticOf(declaration: declaration, part: part);
+      final field = variable?.parent?.parent;
+      if (variable == null) {
+        if (!_isNameTaken(declaration: declaration, name: part.name)) pending.add(part);
+        continue;
+      }
+      if (field is! FieldDeclaration) continue;
+      if (pending.isNotEmpty) {
+        edits.add(_Edit.insert(offset: _lineStartOf(field.offset), text: _linesOf(pending, after: false)));
+        pending.clear();
+      }
+      anchor = field.end;
+      if (field.fields.variables.length != 1 || ThemePartsComplete.isRightStatic(variable: variable, part: part)) {
+        continue;
+      }
+      final start = field.firstTokenAfterCommentAndMetadata.offset;
+      edits.add(_Edit.replace(range: SourceRange(start, field.end - start), text: _staticOf(part)));
+    }
+    if (pending.isNotEmpty) {
+      final last = anchor;
+      edits.add(
+        last == null
+            ? _Edit.insert(offset: body.leftBracket.end, text: '\n${_linesOf(pending, after: false)}')
+            : _Edit.insert(offset: last, text: _linesOf(pending, after: true)),
+      );
+    }
+    return edits;
+  }
 
-  /// The arguments of `super`, written at [column], as `dart format`
-  /// writes them.
-  static String _argumentsAt(int column) {
+  /// The edits that add or correct the arguments of `super(...)`, or add
+  /// the whole call to a constructor without initializers.
+  List<_Edit> _superEdits(ClassDeclaration declaration) {
+    final invocation = ThemePartsComplete.superOf(declaration);
+    if (invocation == null) {
+      final constructor = declaration.body.members.whereType<ConstructorDeclaration>().firstOrNull;
+      if (constructor == null || constructor.initializers.isNotEmpty || constructor.factoryKeyword != null) {
+        return const <_Edit>[];
+      }
+      final column = _columnOf(constructor.firstTokenAfterCommentAndMetadata.offset) + 4;
+      return <_Edit>[
+        _Edit.insert(
+          offset: constructor.parameters.end,
+          text: '\n${' ' * (column - 2)}: super${_argumentsAt(column: column, parts: _givable(declaration))}',
+        ),
+      ];
+    }
+    final edits = <_Edit>[];
+    final missing = <ThemePart>[];
+    for (final part in ThemePart.held) {
+      final held = ThemePartsComplete.staticOf(declaration: declaration, part: part);
+      if (held == null && _isNameTaken(declaration: declaration, name: part.name)) continue;
+      final argument = ThemePartsComplete.argumentOf(invocation: invocation, name: part.name);
+      if (argument == null) {
+        missing.add(part);
+        continue;
+      }
+      final value = argument.argumentExpression;
+      if (!ThemePartsComplete.isRightArgument(value: value, part: part, held: held)) {
+        edits.add(_Edit.replace(range: SourceRange(value.offset, value.length), text: part.name));
+      }
+    }
+    if (missing.isEmpty) return edits;
+    final arguments = invocation.argumentList;
+    final last = arguments.arguments.lastOrNull;
+    if (last == null) {
+      final column = _columnOf(invocation.superKeyword.offset);
+      edits.add(
+        _Edit.replace(
+          range: SourceRange(arguments.offset, arguments.length),
+          text: _argumentsAt(column: column, parts: missing),
+        ),
+      );
+      return edits;
+    }
+    final indent = ' ' * _columnOf(last.offset);
+    final comma = last.endToken.next;
+    final hasComma = comma != null && comma.lexeme == ',';
+    final added = <String>[for (final part in missing) '${part.name}: ${part.name},'].join('\n$indent');
+    edits.add(
+      hasComma
+          ? _Edit.insert(offset: comma.end, text: '\n$indent$added')
+          : _Edit.insert(offset: last.end, text: ',\n$indent$added'),
+    );
+    return edits;
+  }
+
+  /// The parts [declaration] can give to `super(...)`: all but those whose
+  /// `static` is missing and whose name a member already takes.
+  static List<ThemePart> _givable(ClassDeclaration declaration) => <ThemePart>[
+    for (final part in ThemePart.held)
+      if (ThemePartsComplete.staticOf(declaration: declaration, part: part) != null ||
+          !_isNameTaken(declaration: declaration, name: part.name))
+        part,
+  ];
+
+  /// Whether a member of [declaration] other than a `static` already takes
+  /// [name], such as a getter `colors`.
+  static bool _isNameTaken({required ClassDeclaration declaration, required String name}) =>
+      declaration.body.members.any(
+        (member) => switch (member) {
+          MethodDeclaration(name: final taken) => taken.lexeme == name,
+          FieldDeclaration(:final fields) => fields.variables.any((variable) => variable.name.lexeme == name),
+          _ => false,
+        },
+      );
+
+  /// The column of [offset] in the file.
+  int _columnOf(int offset) => offset - _lineStartOf(offset);
+
+  /// The start of the line of [offset] in the file.
+  int _lineStartOf(int offset) => unitResult.content.lastIndexOf('\n', offset - 1) + 1;
+
+  /// The arguments of `super` for [parts], written at [column], as `dart
+  /// format` writes them.
+  static String _argumentsAt({required int column, required List<ThemePart> parts}) {
     final indent = ' ' * (column + 2);
-    return '(\n${[for (final part in ThemePart.held) '$indent${part.name}: ${part.name},\n'].join()}${' ' * column})';
+    return '(\n${[for (final part in parts) '$indent${part.name}: ${part.name},\n'].join()}${' ' * column})';
+  }
+
+  /// The `static const` of [parts], one per line, written to stand after
+  /// a member when [after], before one otherwise.
+  static String _linesOf(List<ThemePart> parts, {required bool after}) {
+    final lines = <String>[for (final part in parts) '  ${_staticOf(part)}'];
+    return after ? '\n${lines.join('\n')}' : '${lines.join('\n')}\n';
   }
 
   /// The `static const` that holds [part].
   static String _staticOf(ThemePart part) => 'static const ${part.className} ${part.name} = ${part.className}();';
+}
 
-  /// Whether [field] holds [part] as a `static const` of its type.
-  static bool _isRight({required FieldDeclaration field, required ThemePart part}) {
-    final type = field.fields.type;
-    return field.fields.isConst && type is NamedType && type.name.lexeme == part.className;
+/// One change of the file: text inserted at an offset, or a range written
+/// again.
+final class _Edit {
+  final SourceRange range;
+  final String text;
+
+  const _Edit.replace({required this.range, required this.text});
+
+  _Edit.insert({required int offset, required this.text}) : range = SourceRange(offset, 0);
+
+  void applyTo(DartFileEditBuilder builder) {
+    if (range.length == 0) {
+      builder.addSimpleInsertion(range.offset, text);
+    } else {
+      builder.addSimpleReplacement(range, text);
+    }
   }
 }

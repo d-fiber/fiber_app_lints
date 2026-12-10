@@ -33,7 +33,9 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
@@ -52,9 +54,12 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// const FeedbackColors().error    // Theme.colors.feedback.error
 /// ```
 ///
-/// A part is created in `theme.dart` only, a group of colors in
-/// `colors.dart` only, and `Theme` itself anywhere, such as in
-/// `lib/main.dart`, which gives it to `FiberApp`. The tests and the
+/// A part is created in `theme.dart` only, its own file included, a group
+/// of colors in `colors.dart` only, and `Theme` itself anywhere, such as in
+/// `lib/main.dart`, which gives it to `FiberApp`. A creation through an
+/// alias, `typedef C = Colors;`, and a tear-off, `Colors.new`, are
+/// reported too. Only the theme of the package itself is read: a class of
+/// the theme of another package keeps its own rules. The tests and the
 /// generated files are not read. The quick fix reads the value through
 /// `Theme`, and imports `theme.dart` when the file does not.
 final class ThemeStaticAccess extends AnalysisRule {
@@ -76,27 +81,48 @@ final class ThemeStaticAccess extends AnalysisRule {
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
+    final visitor = _Visitor(rule: this, context: context);
+    registry
+      ..addInstanceCreationExpression(this, visitor)
+      ..addConstructorReference(this, visitor);
   }
 
-  /// The part of the theme that declares [element], or `null` when it is
-  /// not a class of the theme.
-  static ThemePart? partOf(InterfaceElement element) {
-    final segments = element.library.uri.pathSegments;
-    if (!element.library.uri.isScheme('package') || segments.length < 2) return null;
+  /// The part of the theme of the package [package] that declares
+  /// [element], or `null` when it is not a class of that theme. The file
+  /// that declares it counts, a `part` of `theme.dart` included.
+  static ThemePart? partOf({required InterfaceElement element, String? package}) {
+    final uri = element.firstFragment.libraryFragment.source.uri;
+    final segments = uri.pathSegments;
+    if (!uri.isScheme('package') || segments.length < 2) return null;
+    if (package != null && segments.first != package) return null;
     return ThemePart.atPath('lib/${segments.skip(1).join('/')}');
   }
+
+  /// Whether [element], declared in the file of [part], is the class of a
+  /// part rather than a group of colors.
+  static bool isPart({required InterfaceElement element, required ThemePart part}) =>
+      element.supertype?.element.name == part.base;
 
   /// How [element], a class of [part], is read through `Theme`, such as
   /// `Theme.colors` or `Theme.colors.feedback`, or `null` when no getter
   /// of `Colors` gives it.
   static String? readOf({required InterfaceElement element, required ThemePart part}) {
-    if (element.supertype?.element.name == part.base) return 'Theme.${part.name}';
+    if (isPart(element: element, part: part)) return 'Theme.${part.name}';
     final colors = element.library.classes
         .where((candidate) => candidate.supertype?.element.name == ThemePart.colors.base)
         .firstOrNull;
     final getter = colors?.getters.where((getter) => getter.returnType.element == element).firstOrNull;
     return getter == null ? null : 'Theme.colors.${getter.name}';
+  }
+
+  /// The class [node] creates or tears off, through an alias included.
+  static InterfaceElement? createdBy(Expression node) {
+    final type = switch (node) {
+      InstanceCreationExpression() => node.staticType,
+      ConstructorReference(:final constructorName) => constructorName.element?.enclosingElement.thisType,
+      _ => null,
+    };
+    return type is InterfaceType ? type.element : null;
   }
 }
 
@@ -108,19 +134,30 @@ final class _Visitor extends SimpleAstVisitor<void> {
   _Visitor({required this.rule, required this.context});
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    final element = node.constructorName.type.element;
+  void visitInstanceCreationExpression(InstanceCreationExpression node) => _check(node);
+
+  @override
+  void visitConstructorReference(ConstructorReference node) => _check(node);
+
+  void _check(Expression node) {
+    final element = ThemeStaticAccess.createdBy(node);
     final file = context.currentUnit?.file;
     final path = file == null ? null : FeatureFolder.pathInPackage(file);
-    if (element is! InterfaceElement || path == null || !path.startsWith('lib/') || path.startsWith('lib/gen/')) {
-      return;
-    }
+    if (element == null || path == null || !path.startsWith('lib/') || isGeneratedPath(path)) return;
+    final library = context.libraryElement?.uri;
+    final package = library != null && library.isScheme('package') ? library.pathSegments.first : null;
+    final declared = ThemeStaticAccess.partOf(element: element, package: package);
+    if (declared == null || declared == ThemePart.theme) return;
     final part = ThemePart.atPath(path);
-    final declared = ThemeStaticAccess.partOf(element);
-    if (declared == null || declared == ThemePart.theme || declared == part) return;
-    final isPart = element.supertype?.element.name == declared.base;
-    if (isPart && part == ThemePart.theme) return;
+    final isPart = ThemeStaticAccess.isPart(element: element, part: declared);
+    if (isPart ? part == ThemePart.theme : part == declared) return;
     final read = ThemeStaticAccess.readOf(element: element, part: declared);
-    rule.reportAtNode(node, arguments: <Object>[element.name ?? '', read ?? 'a value of Theme']);
+    rule.reportAtNode(
+      node,
+      arguments: <Object>[
+        element.name ?? '',
+        read ?? 'Theme.colors.<group>, once a getter of Colors gives it (see theme_color_groups_linked)',
+      ],
+    );
   }
 }

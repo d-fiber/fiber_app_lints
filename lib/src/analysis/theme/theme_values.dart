@@ -49,8 +49,21 @@ final class ThemeValues {
       if (member is MethodDeclaration && member.isGetter && !member.isStatic) member,
   ];
 
-  /// Whether [node] is marked `@override`: a value Fiber asks for.
-  static bool isOverride(AnnotatedNode node) => node.metadata.any((annotation) => annotation.name.name == 'override');
+  /// Whether [node] is a value Fiber asks for: a getter that overrides one
+  /// of a class it extends. Once the file is resolved, the classes above it
+  /// tell, so an `@override` on a getter Fiber does not declare does not
+  /// count; a file only parsed is read from its `@override`.
+  static bool isOverride(AnnotatedNode node) {
+    final element = node is MethodDeclaration ? node.declaredFragment?.element : null;
+    final owner = element?.enclosingElement;
+    final name = element?.name;
+    if (element == null || owner is! InterfaceElement || name == null) {
+      return node.metadata.any((annotation) => annotation.name.name == 'override');
+    }
+    return owner.allSupertypes.any(
+      (type) => type.element.getGetter(name) != null || type.element.getField(name) != null,
+    );
+  }
 
   /// The getters of [declaration] the app adds, those Fiber asks for left
   /// out.
@@ -74,7 +87,9 @@ final class ThemeValues {
     return value == null ? null : numberIn(value);
   }
 
-  /// The number [expression] is written with, as [numberOf] reads it.
+  /// The number [expression] is written with, as [numberOf] reads it: a
+  /// literal, a sum, a difference or a product of literals, `double.infinity`,
+  /// or a `Duration` of literals, `Duration.zero` and `.zero` included.
   static num? numberIn(Expression expression) => switch (expression) {
     IntegerLiteral(:final value) => value,
     DoubleLiteral(:final value) => value,
@@ -83,26 +98,64 @@ final class ThemeValues {
       null => null,
     },
     ParenthesizedExpression(:final expression) => numberIn(expression),
-    final InstanceCreationExpression creation => microsecondsOf(creation),
+    BinaryExpression(:final leftOperand, :final operator, :final rightOperand) => _fold(
+      left: numberIn(leftOperand),
+      operator: operator.lexeme,
+      right: numberIn(rightOperand),
+    ),
+    PrefixedIdentifier(:final prefix, :final identifier) => _constantOf(type: prefix.name, name: identifier.name),
+    DotShorthandPropertyAccess(:final propertyName) when propertyName.name == 'zero' => 0,
+    InstanceCreationExpression() ||
+    DotShorthandConstructorInvocation() ||
+    DotShorthandInvocation() => microsecondsOf(expression),
     _ => null,
   };
 
-  /// The microseconds of a `Duration` written with literals only, such as
-  /// `Duration(milliseconds: 300)`, or `null` for any other expression.
-  static int? microsecondsOf(InstanceCreationExpression creation) {
-    if (creation.constructorName.type.name.lexeme != 'Duration' || creation.constructorName.name != null) {
-      return null;
-    }
+  /// The microseconds of a `Duration` written with numbers only, such as
+  /// `Duration(milliseconds: 300)` or `.new(milliseconds: 300)`, or `null`
+  /// for any other expression.
+  static int? microsecondsOf(Expression creation) {
+    final arguments = switch (creation) {
+      InstanceCreationExpression(:final constructorName, :final argumentList)
+          when constructorName.type.name.lexeme == 'Duration' && constructorName.name == null =>
+        argumentList,
+      DotShorthandConstructorInvocation(:final constructorName, :final argumentList)
+          when constructorName.name == 'new' && _isDurationOrUnknown(creation.staticType) =>
+        argumentList,
+      DotShorthandInvocation(:final memberName, :final argumentList)
+          when memberName.name == 'new' && _isDurationOrUnknown(creation.staticType) =>
+        argumentList,
+      _ => null,
+    };
+    if (arguments == null) return null;
     var total = 0;
-    for (final argument in creation.argumentList.arguments) {
+    for (final argument in arguments.arguments) {
       if (argument is! NamedArgument) return null;
       final unit = _microsecondsPer[argument.name.lexeme];
-      final value = argument.argumentExpression;
-      if (unit == null || value is! IntegerLiteral) return null;
-      total += (value.value ?? 0) * unit;
+      final value = numberIn(argument.argumentExpression);
+      if (unit == null || value is! int) return null;
+      total += value * unit;
     }
     return total;
   }
+
+  static bool _isDurationOrUnknown(DartType? type) => type == null || isCoreType(type: type, name: 'Duration');
+
+  static num? _fold({required num? left, required String operator, required num? right}) {
+    if (left == null || right == null) return null;
+    return switch (operator) {
+      '+' => left + right,
+      '-' => left - right,
+      '*' => left * right,
+      _ => null,
+    };
+  }
+
+  static num? _constantOf({required String type, required String name}) => switch ('$type.$name') {
+    'Duration.zero' => 0,
+    'double.infinity' => double.infinity,
+    _ => null,
+  };
 
   /// The microseconds in one of each unit of a `Duration`.
   static const Map<String, int> _microsecondsPer = <String, int>{

@@ -33,6 +33,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
+import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 
 /// An error on an import of the theme library of another family of devices
@@ -55,8 +57,11 @@ import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 /// import 'package:fiber_app/theme/mobile.dart';
 /// ```
 ///
-/// An app whose `pubspec.yaml` names no family is not reported: `fiber
-/// doctor` asks for it. The generated files, `*.g.dart`, are not reported.
+/// An app whose `pubspec.yaml` names no family, or a family Fiber does not
+/// know, such as `Mobile`, is not reported: `fiber doctor` reports it, with
+/// the families to pick from. Only `lib/` is read: the tests, `bin/`,
+/// `tool/` and the generated files, those of `lib/gen/` included, are not
+/// reported.
 final class ThemeOfProjectFamily extends AnalysisRule {
   /// The families of devices a Fiber app is made for, each with its theme
   /// library.
@@ -85,6 +90,7 @@ final class ThemeOfProjectFamily extends AnalysisRule {
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+    if (context.isInTestDirectory || !context.isInLibDir) return;
     final family = FiberAppProject.familyOf(context);
     if (family == null || !families.contains(family)) return;
     final visitor = _Visitor(rule: this, context: context, family: family);
@@ -119,7 +125,8 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitExportDirective(ExportDirective node) => _check(node);
 
   void _check(NamespaceDirective node) {
-    if ((context.currentUnit?.file.path ?? '').endsWith('.g.dart')) return;
+    final file = context.currentUnit?.file;
+    if (file == null || isGeneratedPath(FeatureFolder.pathInPackage(file) ?? file.path)) return;
     for (final written in <StringLiteral>[
       node.uri,
       for (final configuration in node.configurations) configuration.uri,

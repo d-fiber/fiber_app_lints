@@ -34,6 +34,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 
 /// An error on a class of the theme that is not a plain holder of values:
 /// a `final class` with one `const` constructor without parameters, and
@@ -53,10 +54,15 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 ///
 /// A class that is not `final`, a missing, second, named, `factory` or
 /// non-`const` constructor, a constructor with parameters, a setter, a
-/// method, an operator and a static member are reported. Only `Theme`
-/// holds `static const` members: its parts. An instance field is reported
-/// by `theme_value_getter`. The quick fix adds the missing `final` or
-/// `const`.
+/// method, an operator, a static member, a mixin (`with`) and an interface
+/// (`implements`) are reported: a mixin would bring methods and state the
+/// rules of the theme never read. Only `Theme` holds `static const`
+/// members, its parts, each named after its part; its only getters are
+/// those Fiber asks for, such as `themeChangeAnimation`, since a value
+/// belongs to a part. An instance field is reported by
+/// `theme_value_getter`. The quick fix adds the missing `final`, or the
+/// `const` of a constructor that can take it: no body, no field in the
+/// class, and constant arguments to `super(...)`.
 final class ThemeClassShape extends AnalysisRule {
   /// The diagnostic: `{0}` is the class, `{1}` what is wrong with it.
   static const LintCode code = LintCode(
@@ -99,15 +105,26 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (node.finalKeyword == null || node.abstractKeyword != null || node.sealedKeyword != null) {
       report(offset: name.offset, length: name.length, issue: 'is not a final class');
     }
+    final mixins = node.withClause;
+    if (mixins != null) report(offset: mixins.offset, length: mixins.length, issue: 'has a mixin');
+    final interfaces = node.implementsClause;
+    if (interfaces != null) report(offset: interfaces.offset, length: interfaces.length, issue: 'has an interface');
     _checkConstructors(node: node, report: report);
     for (final member in node.body.members) {
       switch (member) {
         case MethodDeclaration(:final name):
-          final issue = _issueOf(member);
+          final issue = _issueOf(method: member, isTheme: isTheme);
           if (issue != null) report(offset: name.offset, length: name.length, issue: issue);
-        case FieldDeclaration(:final isStatic, :final fields) when isStatic && (!isTheme || !fields.isConst):
-          final first = fields.variables.first.name;
-          report(offset: first.offset, length: first.length, issue: 'has a static member');
+        case FieldDeclaration(:final isStatic, :final fields) when isStatic:
+          for (final variable in fields.variables) {
+            final isPart = isTheme && fields.isConst && ThemePart.held.any((part) => part.name == variable.name.lexeme);
+            if (isPart) continue;
+            report(
+              offset: variable.name.offset,
+              length: variable.name.length,
+              issue: isTheme ? 'has a static member that is not one of its parts' : 'has a static member',
+            );
+          }
         default:
       }
     }
@@ -149,13 +166,15 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
   }
 
-  /// What is wrong with [method], or `null` for a getter.
-  static String? _issueOf(MethodDeclaration method) {
+  /// What is wrong with [method], or `null` for a getter, which `Theme`
+  /// only has when Fiber asks for it.
+  static String? _issueOf({required MethodDeclaration method, required bool isTheme}) {
     if (method.isStatic) return 'has a static member';
     if (method.isSetter) return 'has a setter';
     if (method.isOperator) return 'has an operator';
-    if (method.isGetter) return null;
-    return 'has a method';
+    if (!method.isGetter) return 'has a method';
+    if (isTheme && !ThemeValues.isOverride(method)) return 'has a value of its own, which belongs to a part';
+    return null;
   }
 
   /// What is wrong with [constructor], or `null` when it is `const` and

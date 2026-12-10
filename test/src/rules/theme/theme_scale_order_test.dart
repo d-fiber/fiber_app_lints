@@ -110,4 +110,56 @@ final class ThemeScaleOrderTest extends ThemeRuleTest {
       ),
     );
   }
+
+  Future<void> test_aReversedScaleIsReportedOnce() => assertInFile(
+    file: themeFile('spacing.dart'),
+    code: _spacing('\n  double get large => 24;\n\n  double get medium => 16;\n\n  double get small => 12;\n'),
+    at: <String>['get ^medium^'],
+  );
+
+  Future<void> test_durationsWrittenAsShorthands() => assertInFile(
+    file: themeFile('durations.dart'),
+    code: (themeFiles['durations.dart'] ?? '')
+        .replaceFirst('const Duration(milliseconds: 250)', 'const .new(milliseconds: 600)')
+        .replaceFirst('Duration get fast', 'Duration get instant => .zero;\n\n  Duration get fast'),
+    at: <String>['get ^normal^'],
+  );
+
+  Future<void> test_aStepWrittenAsASum() => assertInFile(
+    file: themeFile('spacing.dart'),
+    code: _spacing('\n  double get large => 20 + 4;\n\n  double get medium => 16;\n'),
+    at: <String>['get ^medium^'],
+  );
+
+  Future<void> test_fixKeepsTheCommentAtTheEndOfALine() => _assertSorted(
+    from: '\n  double get small => 12; // twelve\n  double get tiny => 4; // four\n  double get medium => 16;\n',
+    to: '\n  double get tiny => 4; // four\n  double get small => 12; // twelve\n  double get medium => 16;\n',
+  );
+
+  Future<void> test_fixKeepsABlockComment() => _assertSorted(
+    from: '\n  double get large => 24; /* big */\n  /* tiny */ double get tiny => 4;\n',
+    to: '\n  /* tiny */ double get tiny => 4;\n  double get large => 24; /* big */\n',
+  );
+
+  Future<void> test_fixMovesATodoAboveADocComment() => _assertSorted(
+    from: '\n  double get small => 12;\n\n  // TODO(team): check.\n  /// The tiny one.\n  double get tiny => 4;\n',
+    to: '\n  // TODO(team): check.\n  /// The tiny one.\n  double get tiny => 4;\n\n  double get small => 12;\n',
+  );
+
+  Future<void> test_fixLeavesASectionCommentInItsPlace() => _assertSorted(
+    from: '\n  // The scale.\n\n  double get large => 24;\n\n  double get tiny => 4;\n',
+    to: '\n  // The scale.\n\n  double get tiny => 4;\n\n  double get large => 24;\n',
+  );
+
+  Future<void> _assertSorted({required String from, required String to}) async {
+    // Arrange
+    final written = newFile('$testPackageLibPath/${themeFile('spacing.dart')}', _spacing(from));
+    result = await resolveFile(written.path);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: SortThemeScale.new, provider: resourceProvider);
+
+    // Assert
+    expect(files[result.path], _spacing(to));
+  }
 }

@@ -33,6 +33,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
@@ -52,7 +53,13 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// A color derived from another color of the theme follows its mode, and
 /// is not reported: `primary.withAlpha(125)`, or `brandAt(0.16)` in
 /// `Interaction`. `ThemeColor.both(...)` says on purpose that a color is
-/// the same in both modes.
+/// the same in both modes. Any color written as an argument of a
+/// `ThemeColor` is its light or its dark value, so it is not reported
+/// either, however it is written: `Colors.white`, `(Color(0xFF000000))` or
+/// `Color(0xFF000000).withValues(alpha: .5)`. A `Color` written as a
+/// shorthand, `.new(0xFF000000)` or `.fromARGB(...)`, and a subclass of
+/// `Color` count as a `Color`. Reading `.light` or `.dark` of a
+/// `ThemeColor` keeps one value only, and is reported.
 final class ThemeColorLightDark extends AnalysisRule {
   /// The diagnostic: `{0}` is the color as written.
   static const LintCode code = LintCode(
@@ -93,9 +100,48 @@ final class ThemeColorLightDark extends AnalysisRule {
     return target is InterfaceElement && flutterColors.contains(target.name) && FlutterElement.isFlutter(target);
   }
 
-  /// Whether [node] creates a `Color`.
-  static bool isColor(InstanceCreationExpression node) =>
-      ThemeValues.isFlutterClass(element: node.constructorName.type.element, name: 'Color');
+  /// Whether [node] creates a `Color`, or a subclass of it.
+  static bool isColor(InstanceCreationExpression node) => isColorType(node.staticType);
+
+  /// Whether [type] is `Color` or a subclass of it.
+  static bool isColorType(DartType? type) =>
+      type is InterfaceType &&
+      (ThemeValues.isFlutterType(type: type, name: 'Color') ||
+          type.element.allSupertypes.any((supertype) => ThemeValues.isFlutterType(type: supertype, name: 'Color')));
+
+  /// Whether [type] is the `ThemeColor` of `fiber_app`.
+  static bool isThemeColor(DartType? type) =>
+      type is InterfaceType &&
+      type.element.name == 'ThemeColor' &&
+      type.element.library.uri.toString().startsWith('package:fiber_app/');
+
+  /// Whether [node] is the light or the dark value of a `ThemeColor`: an
+  /// argument of one, through parentheses and through what changes a color,
+  /// such as `.withValues(alpha: .5)` or `.shade100`.
+  static bool inThemeColor(Expression node) {
+    AstNode current = node;
+    while (true) {
+      final parent = current.parent;
+      switch (parent) {
+        case ParenthesizedExpression():
+          current = parent;
+        case MethodInvocation(:final realTarget) when realTarget == current:
+          current = parent;
+        case PropertyAccess(:final realTarget) when realTarget == current:
+          current = parent;
+        case PrefixedIdentifier(:final prefix) when prefix == current:
+          current = parent;
+        case IndexExpression(:final realTarget) when realTarget == current:
+          current = parent;
+        case NamedArgument():
+          current = parent;
+        case ArgumentList(parent: final Expression creation):
+          return isThemeColor(creation.staticType);
+        default:
+          return false;
+      }
+    }
+  }
 }
 
 /// Reports the colors that break [ThemeColorLightDark].
@@ -105,8 +151,16 @@ final class _Visitor extends SimpleAstVisitor<void> {
   _Visitor(this.rule);
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (!ThemeColorLightDark.isColor(node) || _inThemeColor(node)) return;
+  void visitInstanceCreationExpression(InstanceCreationExpression node) => _checkCreation(node);
+
+  @override
+  void visitDotShorthandConstructorInvocation(DotShorthandConstructorInvocation node) => _checkCreation(node);
+
+  @override
+  void visitDotShorthandInvocation(DotShorthandInvocation node) => _checkCreation(node);
+
+  void _checkCreation(Expression node) {
+    if (!ThemeColorLightDark.isColorType(node.staticType) || ThemeColorLightDark.inThemeColor(node)) return;
     rule.reportAtNode(node, arguments: <Object>[node.toSource()]);
   }
 
@@ -114,19 +168,17 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitPrefixedIdentifier(PrefixedIdentifier node) => _checkFlutterColor(node);
 
   @override
-  void visitPropertyAccess(PropertyAccess node) => _checkFlutterColor(node);
-
-  void _checkFlutterColor(Expression node) {
-    if (!ThemeColorLightDark.isFlutterColor(node)) return;
-    rule.reportAtNode(node, arguments: <Object>[node.toSource()]);
+  void visitPropertyAccess(PropertyAccess node) {
+    final name = node.propertyName.name;
+    if ((name == 'light' || name == 'dark') && ThemeColorLightDark.isThemeColor(node.realTarget.staticType)) {
+      rule.reportAtNode(node, arguments: <Object>[node.toSource()]);
+      return;
+    }
+    _checkFlutterColor(node);
   }
 
-  /// Whether [node] is an argument of a `ThemeColor`, as its light or its
-  /// dark value.
-  static bool _inThemeColor(InstanceCreationExpression node) {
-    var parent = node.parent;
-    if (parent is NamedArgument) parent = parent.parent;
-    final creation = parent is ArgumentList ? parent.parent : null;
-    return creation is InstanceCreationExpression && creation.constructorName.type.name.lexeme == 'ThemeColor';
+  void _checkFlutterColor(Expression node) {
+    if (!ThemeColorLightDark.isFlutterColor(node) || ThemeColorLightDark.inThemeColor(node)) return;
+    rule.reportAtNode(node, arguments: <Object>[node.toSource()]);
   }
 }

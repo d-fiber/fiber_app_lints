@@ -111,4 +111,65 @@ final class ThemeValueTypeTest extends ThemeRuleTest {
     ),
     at: <String>['String get ^cursor^'],
   );
+
+  Future<void> test_aNullableSpace() async {
+    // Act
+    await assertInFile(
+      file: themeFile('spacing.dart'),
+      code:
+          '${_import}final class Spacing extends FiberSpacing {\n  const Spacing();\n\n  double? get optional => null;\n}\n',
+      at: <String>['double? get ^optional^'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.message, contains('has the type double?, but the values of Spacing are double'));
+  }
+
+  Future<void> test_aNullableColorOfAGroup() => assertInFile(
+    file: themeFile('colors.dart'),
+    code: _with(name: 'colors.dart', after: '  const FeedbackColors();', member: 'Color? get warning => null;'),
+    at: <String>['Color? get ^warning^'],
+  );
+
+  Future<void> test_anOverrideOfNothing() async {
+    // Arrange
+    final file = newFile(
+      '$testPackageLibPath/${themeFile('spacing.dart')}',
+      '${_import}final class Spacing extends FiberSpacing {\n  const Spacing();\n\n  @override\n  int get gutter => 4;\n}\n',
+    );
+
+    // Act
+    final unit = await resolveFile(file.path);
+
+    // Assert
+    expect(unit.diagnostics.where((diagnostic) => diagnostic.diagnosticCode == ThemeValueType.code), hasLength(1));
+  }
+
+  Future<void> test_aBaseThroughATypedef() async {
+    // Act
+    await assertInFile(
+      file: themeFile('spacing.dart'),
+      code:
+          '${_import}typedef Base = FiberSpacing;\n\nfinal class Spacing extends Base {\n  const Spacing();\n\n'
+          '  int get small => 4;\n}\n',
+      at: <String>['int get ^small^'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.message, contains('the values of Spacing are double'));
+  }
+
+  Future<void> test_aGroupThatDoesNotResolve() async {
+    // Arrange
+    final file = newFile(
+      '$testPackageLibPath/${themeFile('colors.dart')}',
+      _with(name: 'colors.dart', after: '  const FeedbackColors();', member: 'Missing get missing => 0;'),
+    );
+
+    // Act
+    final unit = await resolveFile(file.path);
+
+    // Assert
+    expect(unit.diagnostics.where((diagnostic) => diagnostic.diagnosticCode == ThemeValueType.code), isEmpty);
+  }
 }

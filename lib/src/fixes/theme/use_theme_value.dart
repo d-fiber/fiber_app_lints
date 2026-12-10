@@ -30,12 +30,15 @@
 import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
+import 'package:fiber_app_lints/src/analysis/theme/generated_widgets.dart';
 import 'package:fiber_app_lints/src/analysis/theme/hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 import 'package:fiber_app_lints/src/fixes/theme/inside_constant.dart';
 import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
 
@@ -45,14 +48,17 @@ import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
 ///
 /// ```dart
 /// const SizedBox(height: 16)          // const Gap.medium()
-/// SizedBox(width: 8)                  // Gap.extraSmall(axis: Axis.horizontal)
+/// SizedBox(width: 8, key: k)          // Gap.extraSmall(key: k, axis: Axis.horizontal)
 /// BorderRadius.circular(8)            // BorderRadius.circular(Theme.radii.medium)
-/// const Duration(milliseconds: 300)   // Theme.durations.normal
+/// const EdgeInsets.all(16)            // EdgeInsets.all(Theme.spacing.medium)
+/// duration: const Duration(milliseconds: 300) // duration: Theme.durations.normal
 /// ```
 ///
-/// It is not offered for a color or a style of text, whose value cannot be
-/// matched, for a number no value of the theme gives, or inside a
-/// constant, where a value of `Theme` cannot be read.
+/// A file that imports `theme.dart` with a prefix gets it, `th.Theme`. It is
+/// not offered for a color or a style of text, whose value cannot be
+/// matched, for a number no value of the theme gives, inside a constant,
+/// where a value of `Theme` cannot be read, or for a `Gap` whose
+/// constructor `fiber build` has not generated yet.
 final class UseThemeValue extends ResolvedCorrectionProducer {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.useThemeValue', DartFixKindPriority.standard, "Use '{0}'");
@@ -76,36 +82,64 @@ final class UseThemeValue extends ResolvedCorrectionProducer {
   @override
   Future<void> compute(ChangeBuilder builder) async {
     final creation = node.thisOrAncestorOfType<InstanceCreationExpression>();
-    final value = creation == null ? null : HardcodedThemeValue.of(creation);
+    final value = creation == null ? null : _valueAt(creation);
     final current = resourceProvider.getFile(file);
     final package = FeatureFolder.packageOf(current);
-    final name = package == null ? null : value?.nameIn(package);
-    if (creation == null || value == null || package == null || name == null) return;
+    if (value == null || package == null) return;
+    final written = value.node;
+    final content = unitResult.content;
     final context = package.provider.pathContext;
     final imports = ThemeImports(unit: unitResult.unit, file: current);
     final SourceRange range;
-    final String importPath;
-    if (value.kind == HardcodedKind.gap) {
-      _written = value.isHorizontal ? 'Gap.$name(axis: Axis.horizontal)' : 'Gap.$name()';
-      range = SourceRange(creation.constructorName.offset, creation.end - creation.constructorName.offset);
-      importPath = widgetsPath;
-    } else {
-      if (insideConstant(creation)) return;
-      _written = 'Theme.${value.part.name}.$name';
-      final literal = value.literal;
-      range = literal == null
-          ? SourceRange(creation.offset, creation.length)
-          : SourceRange(literal.offset, literal.length);
-      importPath = ThemePart.theme.path;
+    final File target;
+    switch (value.kind) {
+      case HardcodedKind.gap:
+        final name = value.nameIn(package);
+        if (name == null || !GeneratedWidgets.of(package).constructorsOf('Gap').contains(name)) return;
+        target = package.provider.getFile(context.joinAll(<String>[package.path, ...widgetsPath.split('/')]));
+        final start = written is InstanceCreationExpression ? written.constructorName.offset : written.offset;
+        range = SourceRange(start, written.end - start);
+        _written = value.gapOf(name: name, content: content, prefix: imports.prefixOf(target));
+      case HardcodedKind.duration:
+        final name = value.nameIn(package);
+        if (name == null || insideConstant(written)) return;
+        target = _theme(package);
+        range = SourceRange(written.offset, written.length);
+        _written = '${imports.prefixOf(target)}Theme.durations.$name';
+      case HardcodedKind.radius || HardcodedKind.padding:
+        final names = value.namesIn(package);
+        if (insideConstant(written) || !_givesEveryNumber(value: value, names: names)) return;
+        target = _theme(package);
+        range = SourceRange(written.offset, written.length);
+        _written = value.writtenWith(names: names, prefix: imports.prefixOf(target), content: content);
+      case HardcodedKind.color || HardcodedKind.textStyle:
+        return;
     }
-    final keyword = creation.keyword;
-    final target = package.provider.getFile(context.joinAll(<String>[package.path, ...importPath.split('/')]));
     await builder.addDartFileEdit(file, (builder) {
-      if (value.kind == HardcodedKind.radius && keyword != null) {
-        builder.addDeletion(SourceRange(keyword.offset, creation.constructorName.offset - keyword.offset));
-      }
       builder.addSimpleReplacement(range, _written);
       imports.add(builder: builder, target: target);
     });
+  }
+
+  /// The value reported at [creation], or at the `BorderRadius.all` it is
+  /// the radius of.
+  HardcodedThemeValue? _valueAt(InstanceCreationExpression creation) {
+    final value = HardcodedThemeValue.of(creation);
+    if (value != null) return value;
+    final outer = creation.parent?.parent;
+    return outer is InstanceCreationExpression ? HardcodedThemeValue.of(outer) : null;
+  }
+
+  File _theme(Folder package) => package.provider.getFile(
+    package.provider.pathContext.joinAll(<String>[package.path, ...ThemePart.theme.path.split('/')]),
+  );
+
+  /// Whether a value of the theme gives each number of [value] but its
+  /// zeros.
+  static bool _givesEveryNumber({required HardcodedThemeValue value, required List<String?> names}) {
+    for (var index = 0; index < names.length; index++) {
+      if (names[index] == null && ThemeValues.numberIn(value.literals[index]) != 0) return false;
+    }
+    return names.any((name) => name != null);
   }
 }

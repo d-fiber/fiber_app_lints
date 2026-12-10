@@ -52,16 +52,22 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// final class ChartColors { ... } // given by no getter of Colors
 /// ```
 ///
-/// A getter of `Colors` that gives anything but a group of the file is
-/// reported by `theme_value_type`. The quick fix removes the group.
+/// A group created by a getter declared with another type, such as
+/// `FiberActionColors get action => const ActionColors();`, is reported
+/// too: `Theme.colors.action` then reads the colors of `FiberActionColors`
+/// only, and the colors the group adds are out of reach. A getter of
+/// `Colors` that gives anything but a group of the file is reported by
+/// `theme_value_type`. The quick fix removes a group nothing names, in
+/// the file or in `lib/` and `test/`; a group still named somewhere, such
+/// as one another group extends, is left to the author.
 final class ThemeColorGroupsLinked extends AnalysisRule {
-  /// The diagnostic: `{0}` is the group.
+  /// The diagnostic: `{0}` is the group, `{1}` how it is given.
   static const LintCode code = LintCode(
     'theme_color_groups_linked',
-    "The group of colors '{0}' is given by no getter of Colors.",
+    "The group of colors '{0}' is {1}.",
     correctionMessage:
-        'Give it with a getter of Colors, such as ChartColors get chart => const ChartColors();, or '
-        'remove it.',
+        'Give it with a getter of Colors declared with its type, such as ChartColors get chart => const '
+        'ChartColors();, or remove it.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -91,14 +97,37 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitCompilationUnit(CompilationUnit node) {
     final colors = ThemePart.colors.classIn(node);
     if (colors == null) return;
+    final getters = ThemeValues.gettersOf(colors);
     final given = <String>[
-      for (final getter in ThemeValues.gettersOf(colors))
+      for (final getter in getters)
         if (getter.declaredFragment?.element.returnType case final InterfaceType type) type.element.name ?? '',
     ];
     for (final declaration in node.declarations.whereType<ClassDeclaration>()) {
       final name = declaration.namePart.typeName;
-      if (ThemePart.extendedBy(declaration) != null || given.contains(name.lexeme)) continue;
-      rule.reportAtToken(name, arguments: <Object>[name.lexeme]);
+      if (ThemePart.extendedBy(declaration) != null ||
+          given.contains(name.lexeme) ||
+          name.lexeme == ThemePart.colors.className) {
+        continue;
+      }
+      final creator = getters.where((getter) => _creates(getter: getter, group: name.lexeme)).firstOrNull;
+      final declared = creator?.declaredFragment?.element.returnType.getDisplayString();
+      rule.reportAtToken(
+        name,
+        arguments: <Object>[
+          name.lexeme,
+          creator == null
+              ? 'given by no getter of Colors'
+              : "given by '${creator.name.lexeme}' as $declared, so its own colors are out of reach: declare "
+                    "'${creator.name.lexeme}' as ${name.lexeme}",
+        ],
+      );
     }
   }
+
+  /// Whether the value of [getter] creates the group named [group].
+  static bool _creates({required MethodDeclaration getter, required String group}) =>
+      switch (ThemeValues.valueOf(getter)?.unParenthesized) {
+        InstanceCreationExpression(:final constructorName) => constructorName.type.name.lexeme == group,
+        _ => false,
+      };
 }

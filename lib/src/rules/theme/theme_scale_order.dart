@@ -37,7 +37,8 @@ import 'package:fiber_app_lints/src/analysis/theme/name_words.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 
-/// A note on a step of a scale of the theme written after a larger one.
+/// A note on the first step of a scale of the theme written after a larger
+/// one.
 ///
 /// The spaces, the radii and the durations are scales, read from the
 /// smallest to the largest, so the next step is found below the last one:
@@ -49,12 +50,18 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 ///
 /// A step is a value named with the words of a size or a speed only, such
 /// as `tiny`, `extraSmall`, `medium`, `huge`, `full`, `fast` or
-/// `slowest`, and written as a number, or a `Duration` of numbers. A
+/// `slowest`, and written as a number, a sum or a product of numbers,
+/// `double.infinity`, or a `Duration` of numbers, `Duration.zero` and the
+/// shorthands `.zero` and `.new(...)` included. A
 /// value named after what it is for, such as `padding`, `pagePadding` or
 /// `cardRadius`, is not a step: it may come anywhere, with any number. A
 /// value Fiber asks for (`@override`, such as `themeChange`), and one
-/// derived from another value, are not compared either. The quick fix
-/// sorts the steps in their places, each with its comments.
+/// derived from another value, are not compared either. A scale is
+/// reported once, on its first step out of order, since the quick fix
+/// sorts the whole scale: it moves each step in the places the steps take,
+/// with its own lines, the comments right above it and the comment at the
+/// end of its line. A comment set apart by a blank line, such as the title
+/// of a section, stays where it is.
 final class ThemeScaleOrder extends AnalysisRule {
   /// The diagnostic: `{0}` is the step, `{1}` the larger step above it.
   static const LintCode code = LintCode(
@@ -145,6 +152,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     for (final step in ThemeScaleOrder.stepsOf(declaration)) {
       if (previous != null && (ThemeValues.numberOf(step) ?? 0) < (ThemeValues.numberOf(previous) ?? 0)) {
         rule.reportAtToken(step.name, arguments: <Object>[step.name.lexeme, previous.name.lexeme]);
+        return;
       }
       previous = step;
     }

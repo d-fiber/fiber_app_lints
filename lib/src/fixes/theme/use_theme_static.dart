@@ -30,12 +30,12 @@
 import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
+import 'package:fiber_app_lints/src/fixes/removed_lines.dart';
 import 'package:fiber_app_lints/src/fixes/theme/inside_constant.dart';
 import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_static_access.dart';
@@ -49,8 +49,13 @@ import 'package:fiber_app_lints/src/rules/theme/theme_static_access.dart';
 /// const FeedbackColors().error   // Theme.colors.feedback.error
 /// ```
 ///
-/// Inside a constant, such as `const Text('Hi', style: ...)`, a value of
-/// `Theme` cannot be read, so the fix is not offered.
+/// A file that imports `theme.dart` with a prefix gets it, `th.Theme`. The
+/// import of the file of the part, such as `colors.dart`, goes once nothing
+/// else reads it, or becomes the import of `theme.dart`. Inside a constant,
+/// such as `const Text('Hi', style: ...)` or a default value, a group of
+/// colors cannot be read, so the fix is not offered there; a part can,
+/// since `Theme.colors` is itself a constant. A tear-off, `Colors.new`, is
+/// left to the author.
 final class UseThemeStatic extends ResolvedCorrectionProducer {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.useThemeStatic', DartFixKindPriority.standard, "Read '{0}'");
@@ -71,19 +76,38 @@ final class UseThemeStatic extends ResolvedCorrectionProducer {
   @override
   Future<void> compute(ChangeBuilder builder) async {
     final creation = node.thisOrAncestorOfType<InstanceCreationExpression>();
-    final element = creation?.constructorName.type.element;
-    if (creation == null || element is! InterfaceElement || insideConstant(creation)) return;
-    final part = ThemeStaticAccess.partOf(element);
+    final element = creation == null ? null : ThemeStaticAccess.createdBy(creation);
+    if (creation == null || element == null) return;
+    final part = ThemeStaticAccess.partOf(element: element);
     final read = part == null ? null : ThemeStaticAccess.readOf(element: element, part: part);
     final current = resourceProvider.getFile(file);
     final package = FeatureFolder.packageOf(current);
-    if (read == null || package == null) return;
-    _read = read;
+    if (part == null || read == null || package == null) return;
+    if (insideConstant(creation) && !ThemeStaticAccess.isPart(element: element, part: part)) return;
     final context = package.provider.pathContext;
     final theme = package.provider.getFile(context.joinAll(<String>[package.path, ...ThemePart.theme.path.split('/')]));
+    final partFile = package.provider.getFile(element.firstFragment.libraryFragment.source.fullName);
+    final imports = ThemeImports(unit: unitResult.unit, file: current);
+    final replaced = SourceRange(creation.offset, creation.length);
+    final partImport = imports.importOf(partFile);
+    final isPartImportLeft = partImport != null && !imports.isUsedOutside(directive: partImport, replaced: replaced);
+    final hasTheme = imports.hasAccessTo(theme);
+    final prefix = hasTheme
+        ? imports.prefixOf(theme)
+        : isPartImportLeft
+        ? imports.prefixOf(partFile)
+        : '';
+    _read = '$prefix$read';
     await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleReplacement(SourceRange(creation.offset, creation.length), read);
-      ThemeImports(unit: unitResult.unit, file: current).add(builder: builder, target: theme);
+      builder.addSimpleReplacement(replaced, _read);
+      if (isPartImportLeft && hasTheme) {
+        builder.addDeletion(removedLines(content: unitResult.content, start: partImport.offset, end: partImport.end));
+      } else if (isPartImportLeft) {
+        final uri = partImport.uri;
+        builder.addSimpleReplacement(SourceRange(uri.offset, uri.length), "'${imports.uriOf(theme)}'");
+      } else {
+        imports.add(builder: builder, target: theme);
+      }
     });
   }
 }

@@ -33,40 +33,52 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 
-/// A warning on a color, a style of text, a duration, a radius or a space
-/// a view or a widget writes by hand, where the theme has a value.
+/// A warning on a color, a style of text, a duration, a radius, a space or
+/// a padding a view or a widget writes by hand, where the theme has a
+/// value.
 ///
 /// A screen reads the look of the app from the theme, so a change of the
 /// design is one line of `lib/src/common/theme/`, the dark mode follows,
 /// and two screens never drift apart by a pixel:
 ///
 /// ```dart
-/// Color(0xFFE34F45)                  // Theme.colors.feedback.error
-/// Colors.grey                        // Theme.colors.text.secondary
-/// TextStyle(fontSize: 13)            // Text.caption1(...), or Theme.fonts.caption1
-/// ThemeFont.all(Font(size: 13))      // Text.caption1(...), or Theme.fonts.caption1
-/// Duration(milliseconds: 300)        // Theme.durations.normal
-/// BorderRadius.circular(8)           // BorderRadius.circular(Theme.radii.medium)
-/// SizedBox(height: 16)               // Gap.medium()
-/// SizedBox(width: 16)                // Gap.medium(axis: Axis.horizontal)
+/// Color(0xFFE34F45)                      // Theme.colors.feedback.error
+/// TextStyle(fontSize: 13)                // Text.caption1(...), or Theme.fonts.caption1
+/// ThemeFont.all(Font(size: 13))          // Text.caption1(...), or Theme.fonts.caption1
+/// AnimatedOpacity(duration: Duration(milliseconds: 300), ...) // duration: Theme.durations.normal
+/// BorderRadius.circular(8)               // BorderRadius.circular(Theme.radii.medium)
+/// BorderRadius.all(Radius.circular(8))   // BorderRadius.all(Radius.circular(Theme.radii.medium))
+/// SizedBox(height: 16)                   // Gap.medium()
+/// SizedBox(width: 16)                    // Gap.medium(axis: Axis.horizontal)
+/// EdgeInsets.all(16)                     // EdgeInsets.all(Theme.spacing.medium)
 /// ```
 ///
 /// Only the views and the widgets of their `widgets/` folders are read:
-/// a `Duration` of a provider or a service is a timeout, not a look. A
-/// `SizedBox` with a child, or with both a height and a width, sizes a
-/// widget and is not a space. The tests and the generated files are left
-/// out. The quick fix writes the value of the theme that gives the same
-/// number, when there is one, and imports what it reads.
+/// a `Duration` of a provider or a service is a timeout, not a look. In a
+/// screen too, a `Duration` is read only when it is given to a parameter
+/// named after a duration, such as `duration:` or `reverseDuration:`: the
+/// wait of a `Timer` or of a `Future.delayed` is not a look. A `SizedBox`
+/// with a child, or with both a height and a width, sizes a widget and is
+/// not a space; its `key:` does not count. A zero, as in
+/// `EdgeInsets.only(left: 0, top: 8)`, stays. A color written inside a
+/// reported `TextStyle` is not reported again. The tests and the generated
+/// files are left out.
+///
+/// The message names the value of the theme that gives the same number,
+/// or says that none does. The quick fix writes it, and imports what it
+/// reads; for a space, it writes a `Gap` only once `fiber build` has
+/// generated its constructor.
 final class NoHardcodedThemeValue extends AnalysisRule {
   /// The diagnostic: `{0}` is the value written, `{1}` what to write.
   static const LintCode code = LintCode(
     'no_hardcoded_theme_value',
-    "'{0}' is written in the screen instead of read from the theme.",
-    correctionMessage: 'Use {1}.',
+    "'{0}' is written in a view or a widget instead of read from the theme.",
+    correctionMessage: '{1}.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -115,16 +127,19 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitPropertyAccess(PropertyAccess node) => _check(node);
 
   void _check(Expression node) {
-    final file = context.currentUnit?.file;
-    final value = HardcodedThemeValue.of(node);
-    if (value == null || file == null || file.path.endsWith('.g.dart') || !ViewFile.isViewOrWidget(file.path)) {
+    final unit = context.currentUnit;
+    final file = unit?.file;
+    final path = file == null ? null : FeatureFolder.pathInPackage(file);
+    if (unit == null || file == null || path == null || isGeneratedPath(path) || !ViewFile.isViewOrWidget(file.path)) {
       return;
     }
+    final value = HardcodedThemeValue.of(node);
+    if (value == null) return;
     rule.reportAtNode(
       node,
       arguments: <Object>[
         NoHardcodedThemeValue.shown(node.toSource()),
-        value.suggestionIn(FeatureFolder.packageOf(file)),
+        value.suggestionIn(package: FeatureFolder.packageOf(file), content: unit.content),
       ],
     );
   }

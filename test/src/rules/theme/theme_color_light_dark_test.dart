@@ -99,4 +99,64 @@ final class ThemeColorLightDarkTest extends ThemeRuleTest {
     file: themeFile('interaction.dart'),
     code: _interactionWith(member: 'Color get selected => brandAt(0.2);'),
   );
+
+  Future<void> test_aColorOfFlutterInsideAThemeColor() => assertInFile(
+    file: themeFile('interaction.dart'),
+    code: _interactionWith(
+      member: 'Color get selected => const ThemeColor(light: Colors.white, dark: Colors.black).color;',
+      imports: "import 'package:flutter/material.dart' show Colors;\n",
+    ),
+  );
+
+  Future<void> test_aColorOfFlutterTheSameInBothModes() => assertInFile(
+    file: themeFile('interaction.dart'),
+    code: _interactionWith(
+      member: 'Color get selected => const ThemeColor.both(Colors.white).color;',
+      imports: "import 'package:flutter/material.dart' show Colors;\n",
+    ),
+  );
+
+  Future<void> test_aColorChangedInsideAThemeColor() => assertInFile(
+    file: themeFile('colors.dart'),
+    code: _errorAs(
+      'ThemeColor(light: const Color(0xFF000000).withValues(alpha: .5), dark: const Color(0xFFFFFFFF)).color',
+    ),
+  );
+
+  Future<void> test_aColorInParenthesesInsideAThemeColor() => assertInFile(
+    file: themeFile('colors.dart'),
+    code: _errorAs('const ThemeColor(light: (Color(0xFF000000)), dark: Color(0xFF111111)).color'),
+  );
+
+  Future<void> test_aColorWrittenAsAShorthand() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: (themeFiles['fonts.dart'] ?? '').replaceFirst(
+      'TextStyle get body1 => const ThemeFont.all(Font(size: 18)).style;',
+      'TextStyle get body1 => const ThemeFont.all(Font(size: 18)).style;\n\n'
+          '  TextStyle get caption => body1.copyWith(color: const .new(0xFF000000));\n\n'
+          '  TextStyle get small => body1.copyWith(color: .fromARGB(255, 0, 0, 0));',
+    ),
+    at: <String>['const .new(0xFF000000)', '.fromARGB(255, 0, 0, 0)'],
+  );
+
+  Future<void> test_aSubclassOfColor() => assertInFile(
+    file: themeFile('interaction.dart'),
+    code: _interactionWith(
+      member: 'Color get selected => const MaterialColor(0xFF000000, <int, Color>{});',
+      imports: "import 'package:flutter/material.dart' show MaterialColor;\n",
+    ),
+    at: <String>['^const MaterialColor(0xFF000000, <int, Color>{})^'],
+  );
+
+  Future<void> test_oneValueOfAThemeColor() => assertInFile(
+    file: themeFile('colors.dart'),
+    code: _errorAs('const ThemeColor(light: Color(0xFF000000), dark: Color(0xFFFFFFFF)).light'),
+    at: <String>['^const ThemeColor(light: Color(0xFF000000), dark: Color(0xFFFFFFFF)).light^'],
+  );
+
+  Future<void> test_aThemeColorThroughAnAlias() => assertInFile(
+    file: themeFile('colors.dart'),
+    code:
+        '${_errorAs('const Tc(light: Color(0xFF000000), dark: Color(0xFFFFFFFF)).color')}\ntypedef Tc = ThemeColor;\n',
+  );
 }

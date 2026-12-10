@@ -63,13 +63,25 @@ final class ThemeNumbers {
   /// The [values] of a part.
   const ThemeNumbers(this.values);
 
+  static final Map<String, _Read> _cache = <String, _Read>{};
+
   /// The values of [part] in the theme of [package], none when its file
-  /// cannot be read.
+  /// cannot be read. The file is read again only when it changes, so a
+  /// screen with many numbers reads it once.
   factory ThemeNumbers.of({required Folder package, required ThemePart part}) {
     final context = package.provider.pathContext;
-    final code = CodeNames.read(
-      package.provider.getFile(context.joinAll(<String>[package.path, ...part.path.split('/')])),
-    );
+    final file = package.provider.getFile(context.joinAll(<String>[package.path, ...part.path.split('/')]));
+    final stamp = _stampOf(file);
+    final key = '${identityHashCode(package.provider)}:${file.path}';
+    final cached = _cache[key];
+    if (cached != null && cached.stamp == stamp) return cached.numbers;
+    final numbers = _read(file: file, part: part);
+    _cache[key] = _Read(stamp: stamp, numbers: numbers);
+    return numbers;
+  }
+
+  static ThemeNumbers _read({required File file, required ThemePart part}) {
+    final code = CodeNames.read(file);
     if (code == null) return const ThemeNumbers(<ThemeNumber>[]);
     final unit = parseString(content: code, throwIfDiagnostics: false).unit;
     final declaration = part.classIn(unit);
@@ -79,6 +91,14 @@ final class ThemeNumbers {
         if (ThemeValues.numberOf(getter) case final num value)
           ThemeNumber(name: getter.name.lexeme, value: value, isOverride: ThemeValues.isOverride(getter)),
     ]);
+  }
+
+  static int _stampOf(File file) {
+    try {
+      return file.exists ? file.modificationStamp : -1;
+    } on FileSystemException {
+      return -1;
+    }
   }
 
   /// The name of the first value that gives [value], one the app adds
@@ -91,4 +111,12 @@ final class ThemeNumbers {
     }
     return null;
   }
+}
+
+/// The values of a part read from its file, and the state of the file.
+final class _Read {
+  final int stamp;
+  final ThemeNumbers numbers;
+
+  const _Read({required this.stamp, required this.numbers});
 }

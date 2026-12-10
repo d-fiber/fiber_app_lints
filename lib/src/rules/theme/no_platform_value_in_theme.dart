@@ -33,7 +33,9 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 import 'package:fiber_app_lints/src/analysis/theme/name_words.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
@@ -58,10 +60,18 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// `macos`, `windows` and `linux`, are not reported.
 ///
 /// `Platform`, `defaultTargetPlatform`, `TargetPlatform`, `kIsWeb`,
-/// `FiberPlatform`, `FiberPlatformFamily` and the `platform` of
-/// `Interaction` are reported, and so is a name of a value or a variable
-/// holding `ios`, `android`, `macos`, `windows`, `linux`,
-/// `web` or `fuchsia` as one of its words, such as `androidHeight`. The
+/// `FiberPlatform`, `FiberPlatformFamily` and the `platform` of Fiber or
+/// Flutter, such as `Interaction.platform`, are reported; a variable or a
+/// parameter of the app named `platform` is not. So is a name of a value,
+/// a variable, a function, a parameter or an enum value holding a system,
+/// `ios`, `iphone`, `ipad`, `android`, `macos`, `windows`, `linux`, `web`,
+/// `fuchsia` or `cupertino`, or a family, `mobile` or `desktop`, as one of
+/// its words, such as `androidHeight`. The words are whole: `website`,
+/// `cobweb` or `windowsill` hold none. `windows` and `web` are ordinary
+/// words too, the windows of a screen and the web of links, so they are
+/// reported only in an app whose family runs on that system: `windows` in
+/// a desktop app, `web` in a web app, both when the family is unknown. A
+/// reference in a doc comment, such as `[Platform]`, is not reported. The
 /// names of the classes are checked by `theme_class_naming`.
 final class NoPlatformValueInTheme extends AnalysisRule {
   /// The diagnostic: `{0}` is the name.
@@ -82,7 +92,16 @@ final class NoPlatformValueInTheme extends AnalysisRule {
     'kIsWeb',
     'FiberPlatform',
     'FiberPlatformFamily',
-    'platform',
+  ];
+
+  /// The words of a name that say a system or a family of devices.
+  static const List<String> words = <String>[
+    ...NameWords.platforms,
+    'iphone',
+    'ipad',
+    'cupertino',
+    'mobile',
+    'desktop',
   ];
 
   /// The rule, as the plugin registers it.
@@ -94,19 +113,40 @@ final class NoPlatformValueInTheme extends AnalysisRule {
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addCompilationUnit(this, ThemeUnitVisitor(context: context, visitorFor: (part) => _Visitor(this)));
+    final family = FiberAppProject.familyOf(context);
+    registry.addCompilationUnit(
+      this,
+      ThemeUnitVisitor(
+        context: context,
+        visitorFor: (part) => _Visitor(rule: this, words: wordsOf(family)),
+      ),
+    );
   }
+
+  /// The words a name of the theme of an app of [family] may not hold:
+  /// all of [words], but `windows` outside a desktop app and `web` outside
+  /// a web app, when the family is known.
+  static List<String> wordsOf(String? family) => <String>[
+    for (final word in words)
+      if (family == null ||
+          (word != 'windows' && word != 'web') ||
+          (word == 'windows' && family == 'desktop') ||
+          (word == 'web' && family == 'web'))
+        word,
+  ];
 }
 
 /// Reports the names that break [NoPlatformValueInTheme].
 final class _Visitor extends SimpleAstVisitor<void> {
   final NoPlatformValueInTheme rule;
+  final List<String> words;
 
-  _Visitor(this.rule);
+  _Visitor({required this.rule, required this.words});
 
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
-    if (!NoPlatformValueInTheme.checks.contains(node.name)) return;
+    if (node.thisOrAncestorOfType<CommentReference>() != null) return;
+    if (!NoPlatformValueInTheme.checks.contains(node.name) && !_isPlatformOfFiber(node)) return;
     rule.reportAtNode(node, arguments: <Object>[node.name]);
   }
 
@@ -116,8 +156,39 @@ final class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitVariableDeclaration(VariableDeclaration node) => _checkName(node.name);
 
+  @override
+  void visitFunctionDeclaration(FunctionDeclaration node) => _checkName(node.name);
+
+  @override
+  void visitEnumConstantDeclaration(EnumConstantDeclaration node) => _checkName(node.name);
+
+  @override
+  void visitRegularFormalParameter(RegularFormalParameter node) => _checkParameter(node);
+
+  @override
+  void visitFieldFormalParameter(FieldFormalParameter node) => _checkParameter(node);
+
+  @override
+  void visitSuperFormalParameter(SuperFormalParameter node) => _checkParameter(node);
+
+  void _checkParameter(FormalParameter node) {
+    final name = node.name;
+    if (name != null) _checkName(name);
+  }
+
   void _checkName(Token name) {
-    if (NameWords.find(name: name.lexeme, words: NameWords.platforms) == null) return;
+    if (NameWords.find(name: name.lexeme, words: words) == null) return;
     rule.reportAtToken(name, arguments: <Object>[name.lexeme]);
+  }
+
+  /// Whether [node] reads the `platform` of a class of Fiber or Flutter,
+  /// such as `Interaction.platform` or `ThemeData.platform`.
+  static bool _isPlatformOfFiber(SimpleIdentifier node) {
+    if (node.name != 'platform') return false;
+    final element = node.element;
+    final library = element?.library?.uri.toString() ?? '';
+    return element is GetterElement &&
+        element.enclosingElement is InterfaceElement &&
+        (library.startsWith('package:fiber_app/') || library.startsWith('package:flutter/'));
   }
 }

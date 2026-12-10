@@ -122,4 +122,116 @@ final class ThemeClassShapeTest extends ThemeRuleTest {
     // Assert
     expect(files[result.path], _radii('  const Radii();\n'));
   }
+
+  Future<void> test_aMixin() {
+    // Arrange
+    newFile(
+      '$testPackageLibPath/src/common/radii_extra.dart',
+      "import 'package:fiber_app/theme/mobile.dart';\n\nbase mixin RadiiExtra on FiberRadii {}\n",
+    );
+
+    // Assert
+    return assertInFile(
+      file: themeFile('radii.dart'),
+      code: _radii(
+        '  const Radii();\n',
+        header: "import '../radii_extra.dart';\n\nfinal class Radii extends FiberRadii with RadiiExtra",
+      ),
+      at: <String>['with RadiiExtra'],
+    );
+  }
+
+  Future<void> test_anInterface() {
+    // Arrange
+    newFile('$testPackageLibPath/src/common/rounded.dart', 'abstract interface class Rounded {}\n');
+
+    // Assert
+    return assertInFile(
+      file: themeFile('radii.dart'),
+      code: _radii(
+        '  const Radii();\n',
+        header: "import '../rounded.dart';\n\nfinal class Radii extends FiberRadii implements Rounded",
+      ),
+      at: <String>['implements Rounded'],
+    );
+  }
+
+  Future<void> test_aThemeWithAValueOfItsOwn() {
+    // Arrange
+    writeTheme(except: <String>['theme.dart']);
+    final theme = (themeFiles['theme.dart'] ?? '').replaceFirst(
+      '  const Theme()',
+      '  static const double gutter = 8;\n\n  int get flags => 3;\n\n  const Theme()',
+    );
+
+    // Assert
+    return assertInFile(
+      file: themeFile('theme.dart'),
+      code: theme,
+      at: <String>['double ^gutter^ =', 'get ^flags^ =>'],
+    );
+  }
+
+  Future<void> test_fixAddsNoConstNextToAField() => _assertNoFix(_radii('  Radii();\n\n  double small = 4;\n'));
+
+  Future<void> test_fixAddsNoConstToABody() => _assertNoFix(_radii('  Radii() {}\n'));
+
+  Future<void> test_fixAddsNoConstToANamedConstructor() => _assertNoFix(_radii('  Radii.round();\n'));
+
+  Future<void> test_fixAddsNoConstToASecondConstructor() =>
+      _assertNoFix(_radii('  const Radii();\n\n  Radii.round();\n'));
+
+  Future<void> test_fixAddsNoConstWithAPartNotConstant() async {
+    // Arrange
+    writeTheme(except: <String>['theme.dart']);
+    final theme = (themeFiles['theme.dart'] ?? '')
+        .replaceFirst('  const Theme()', '  Theme()')
+        .replaceFirst('        spacing: spacing,', '        spacing: Spacing(),');
+    await assertInFile(file: themeFile('theme.dart'), code: theme, at: <String>['  ^Theme^()']);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: AddThemeKeyword.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
+
+  Future<void> test_fixAddsConstAfterExternal() async {
+    // Arrange
+    await assertInFile(
+      file: themeFile('radii.dart'),
+      code: _radii('  external Radii();\n'),
+      at: <String>['external ^Radii^();'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: AddThemeKeyword.new, provider: resourceProvider);
+
+    // Assert
+    expect(files[result.path], _radii('  external const Radii();\n'));
+  }
+
+  Future<void> test_fixAddsConstToAPrimaryConstructor() async {
+    // Arrange
+    const code = "import 'package:fiber_app/theme/mobile.dart';\n\nfinal class Radii() extends FiberRadii;\n";
+    await assertInFile(file: themeFile('radii.dart'), code: code, at: <String>['class ^Radii()^ extends']);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: AddThemeKeyword.new, provider: resourceProvider);
+
+    // Assert
+    expect(files[result.path], code.replaceFirst('class Radii()', 'class const Radii()'));
+  }
+
+  Future<void> _assertNoFix(String code) async {
+    // Arrange
+    final written = newFile('$testPackageLibPath/${themeFile('radii.dart')}', code);
+    result = await resolveFile(written.path);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: AddThemeKeyword.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
 }
