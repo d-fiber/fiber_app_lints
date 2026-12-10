@@ -33,8 +33,8 @@
 /// `unused_asset` reports from it, so both always agree.
 library;
 
-export 'package:fiber_app_lints/src/assets/command/base/command_exit.dart';
 export 'package:fiber_app_lints/src/assets/errors/assets_exception.dart';
+export 'package:fiber_app_lints/src/assets/input/asset_option.dart';
 export 'package:fiber_app_lints/src/assets/input/asset_options.dart';
 export 'package:fiber_app_lints/src/assets/input/clean_mode.dart';
 export 'package:fiber_app_lints/src/assets/naming/identifiers/class_name.dart';
@@ -65,3 +65,4 @@ export 'package:fiber_app_lints/src/assets/tree/reading/variant_folder.dart';
 export 'package:fiber_app_lints/src/assets/usage/asset_source_visitor.dart';
 export 'package:fiber_app_lints/src/assets/usage/asset_usages.dart';
 export 'package:fiber_app_lints/src/assets/usage/usage_evidence.dart';
+export 'package:fiber_app_lints/src/command/command_exit.dart';

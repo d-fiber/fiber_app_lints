@@ -27,11 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// How a command of assets ends, as the exit code the shell reads.
+/// How a command of assets or of strings ends, as the exit code the shell
+/// reads.
 ///
 /// The codes follow the BSD `sysexits.h` convention, so a CI script can
-/// tell a wrong command line from a missing folder. An `AssetsException`
-/// gives the exit code of the command it stops through its `exit`.
+/// tell a wrong command line from a missing folder or a CSV file it cannot
+/// read, whichever command it ran. An `AssetsException` or a
+/// `CommandFailure` gives the exit code of the command it stops through
+/// its `exit`.
 ///
 /// ```dart
 /// exitCode = CommandExit.usage.code; // 64
@@ -40,11 +43,16 @@ enum CommandExit {
   /// The command did what it was asked.
   success(0),
 
-  /// `unused --fail` found assets nothing uses.
+  /// `unused --fail` found assets or strings nothing uses.
   unusedFound(1),
 
-  /// The command line is wrong: an unknown option or a missing value.
+  /// The command line is wrong: no CSV file, an unknown option or a
+  /// missing value.
   usage(64),
+
+  /// The CSV file of the strings is read but wrong: a bad header, a row
+  /// without id, an id twice in a group.
+  dataError(65),
 
   /// The assets cannot be named: a folder has the name of a group of files
   /// next to it (`images/logo/` and `images/logo.png`, `images/logo.svg`),
@@ -52,11 +60,13 @@ enum CommandExit {
   /// `logo-dark.png`).
   nameConflict(65),
 
-  /// The assets folder or the pubspec cannot be found, or a Dart file of
-  /// the app cannot be read.
+  /// The assets folder, the pubspec or the CSV file cannot be found, a
+  /// Dart file of the app cannot be read, or `unused` and `clean` of the
+  /// strings run from a folder without `lib`.
   noInput(66),
 
-  /// A file cannot be written or deleted.
+  /// A file cannot be written or deleted: it or its folder is read-only,
+  /// or it is a folder.
   cannotWrite(73),
 
   /// The project is not one the command can change safely: an invalid

@@ -33,6 +33,7 @@
 /// strings rules and fixes read from it, so both always agree.
 library;
 
+export 'package:fiber_app_lints/src/command/command_exit.dart';
 export 'package:fiber_app_lints/src/strings/csv/reading/csv_parsing.dart';
 export 'package:fiber_app_lints/src/strings/csv/reading/csv_reader.dart';
 export 'package:fiber_app_lints/src/strings/csv/reading/csv_syntax_exception.dart';

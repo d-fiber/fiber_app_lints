@@ -12,4 +12,6 @@
 * Adds quick fixes, such as adding or completing a `select`, adding `.store(this)`, guarding a notify with an equality check, moving a repeated text to `common` and removing an unused one, which the editor offers and `dart run fiber_app:fix` applies, and the `AddSelect` assist.
 * Leaves the tests and the generated files out of the rules of the app side.
 * Adds `package:fiber_app_lints/assets.dart` and `package:fiber_app_lints/strings.dart`, the reading of the assets and the strings that the commands of `fiber_app` share with the rules, and `package:fiber_app_lints/theme.dart`, which finds the values of the theme no file reads for `fiber_app:theme_unused` and `fiber_app:theme_clean`.
+* Adds `CommandExit`, exported by both libraries, the one set of exit codes of the commands of assets and of strings: `success` 0, `unusedFound` 1, `usage` 64, `dataError` and `nameConflict` 65, `noInput` 66, `cannotWrite` 73 and `invalidProject` 78.
+* Adds `AssetOption`, the options of the commands of assets, which `AssetOptions.parse` reads and from which each command writes its usage line.
 * Requires Dart 3.13 or later.

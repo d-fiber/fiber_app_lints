@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app_lints/src/assets/command/base/command_exit.dart';
+import 'package:fiber_app_lints/src/command/command_exit.dart';
 
 /// Why a command of assets stops before it changes anything it cannot
 /// change safely.

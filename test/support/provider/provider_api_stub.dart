@@ -52,25 +52,40 @@ extension ProviderReadExtension on BuildContext {
 
 typedef ProviderWidgetBuilder<T> = Widget Function(BuildContext context, T provider, Widget? child);
 
-final class Provider<T extends ChangeNotifier> extends StatelessWidget {
-  final Create<T>? create;
-  final T? value;
+sealed class Provider<T extends ChangeNotifier> extends StatelessWidget {
   final ProviderWidgetBuilder<T> builder;
   final Widget? child;
 
-  const Provider({
-    super.key,
-    required Create<T> this.create,
-    required this.builder,
-    this.child,
-  }) : value = null;
+  const factory Provider({
+    Key? key,
+    required Create<T> create,
+    required ProviderWidgetBuilder<T> builder,
+    Widget? child,
+  }) = _CreatingProvider<T>;
 
-  const Provider.value({
-    super.key,
-    required T this.value,
-    required this.builder,
-    this.child,
-  }) : create = null;
+  const factory Provider.value({
+    Key? key,
+    required T value,
+    required ProviderWidgetBuilder<T> builder,
+    Widget? child,
+  }) = _ValueProvider<T>;
+
+  const Provider._({super.key, required this.builder, required this.child});
+}
+
+final class _CreatingProvider<T extends ChangeNotifier> extends Provider<T> {
+  final Create<T> create;
+
+  const _CreatingProvider({super.key, required this.create, required super.builder, super.child}) : super._();
+
+  @override
+  Widget build(BuildContext context) => throw UnimplementedError();
+}
+
+final class _ValueProvider<T extends ChangeNotifier> extends Provider<T> {
+  final T value;
+
+  const _ValueProvider({super.key, required this.value, required super.builder, super.child}) : super._();
 
   @override
   Widget build(BuildContext context) => throw UnimplementedError();

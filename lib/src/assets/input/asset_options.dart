@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_app_lints/src/assets/input/asset_option.dart';
 import 'package:fiber_app_lints/src/assets/input/clean_mode.dart';
 import 'package:path/path.dart' as p;
 
@@ -72,9 +73,9 @@ final class AssetOptions {
     required this.runtimeImport,
   });
 
-  /// Reads [arguments]: `--root <folder>`, `--output <file>`,
-  /// `--import <library>`, `--include-test`, `--fail`, `--yes`,
-  /// `--dry-run`.
+  /// Reads [arguments], each an [AssetOption]: `--root <folder>`,
+  /// `--output <file>`, `--import <library>`, `--include-test`, `--fail`,
+  /// `--yes`, `--dry-run`.
   ///
   /// The folder and the file are normalized: `./assets/` gives `assets`.
   ///
@@ -94,25 +95,24 @@ final class AssetOptions {
     String? runtimeImport;
     final remaining = arguments.iterator;
     while (remaining.moveNext()) {
-      final option = remaining.current;
-      String valueOf() => remaining.moveNext() ? remaining.current : throw FormatException('$option needs a value.');
+      final flag = remaining.current;
+      final option = AssetOption.byFlag(flag) ?? (throw FormatException('Unknown option: $flag.'));
+      String valueOf() => remaining.moveNext() ? remaining.current : throw FormatException('$flag needs a value.');
       switch (option) {
-        case '--root':
+        case AssetOption.root:
           root = valueOf();
-        case '--output':
+        case AssetOption.output:
           output = valueOf();
-        case '--import':
+        case AssetOption.import:
           runtimeImport = _libraryOf(valueOf());
-        case '--include-test':
+        case AssetOption.includeTest:
           includesTests = true;
-        case '--fail':
+        case AssetOption.fail:
           failsOnUnused = true;
-        case '--yes':
+        case AssetOption.yes:
           isConfirmed = true;
-        case '--dry-run':
+        case AssetOption.dryRun:
           isDryRun = true;
-        default:
-          throw FormatException('Unknown option: $option.');
       }
     }
     return AssetOptions._(
