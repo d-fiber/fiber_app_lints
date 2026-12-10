@@ -66,7 +66,8 @@ import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
 ///
 /// Reads that cannot go stale stay silent: `final` fields, callbacks that
 /// run later (`onPressed`, dialogs, routes), streams, futures and
-/// listenables. Ignore the line when a one-time read is what you want.
+/// listenables. A value meant to be read once belongs in a `final` field
+/// of the provider, set when it is created, which this rule never reports.
 final class StaleProviderRead extends AnalysisRule {
   /// The diagnostic: `{0}` is the read, `{1}` the widget.
   static const LintCode code = LintCode(
@@ -74,8 +75,8 @@ final class StaleProviderRead extends AnalysisRule {
     "'{0}' is read in {1}.builder, which is built only once: the UI "
         'will not update when it changes.',
     correctionMessage:
-        'Read it inside a ProviderBuilder builder, or ignore this line if a '
-        'one-time read is intended.',
+        'Read it in the builder of a ProviderBuilder whose select returns it, '
+        'or, for a value read once, keep it in a final field of the provider.',
     severity: DiagnosticSeverity.WARNING,
   );
 

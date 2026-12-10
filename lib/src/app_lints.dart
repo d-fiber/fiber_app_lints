@@ -40,7 +40,6 @@ import 'package:fiber_app_lints/src/fixes/select/add_select.dart';
 import 'package:fiber_app_lints/src/fixes/select/complete_select.dart';
 import 'package:fiber_app_lints/src/fixes/select/use_list_in_select.dart';
 import 'package:fiber_app_lints/src/fixes/strings/move_to_common.dart';
-import 'package:fiber_app_lints/src/fixes/strings/remove_unused_string.dart';
 import 'package:fiber_app_lints/src/fixes/style/remove_comment.dart';
 import 'package:fiber_app_lints/src/fixes/theme/add_theme_keyword.dart';
 import 'package:fiber_app_lints/src/fixes/theme/complete_theme_parts.dart';
@@ -52,7 +51,6 @@ import 'package:fiber_app_lints/src/fixes/theme/use_theme_value.dart';
 import 'package:fiber_app_lints/src/fixes/view/convert_to_block_body.dart';
 import 'package:fiber_app_lints/src/rules/architecture/no_service_in_view.dart';
 import 'package:fiber_app_lints/src/rules/assets/no_hardcoded_asset.dart';
-import 'package:fiber_app_lints/src/rules/assets/unused_asset.dart';
 import 'package:fiber_app_lints/src/rules/builder/stale_provider_read.dart';
 import 'package:fiber_app_lints/src/rules/builder/untyped_provider_builder.dart';
 import 'package:fiber_app_lints/src/rules/feature/app_layout.dart';
@@ -105,7 +103,6 @@ import 'package:fiber_app_lints/src/rules/select/select_builder_mismatch.dart';
 import 'package:fiber_app_lints/src/rules/select/select_mutable_object.dart';
 import 'package:fiber_app_lints/src/rules/strings/no_hardcoded_text.dart';
 import 'package:fiber_app_lints/src/rules/strings/repeated_string.dart';
-import 'package:fiber_app_lints/src/rules/strings/unused_string.dart';
 import 'package:fiber_app_lints/src/rules/style/literal_family_in_enum.dart';
 import 'package:fiber_app_lints/src/rules/style/no_comment_in_app.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_hardcoded_theme_value.dart';
@@ -173,7 +170,6 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ServicesOnlyImport()),
   Lint(rule: NoHardcodedText()),
   Lint(rule: NoHardcodedAsset()),
-  Lint(rule: UnusedAsset()),
   Lint(rule: UseTypedNavigation()),
   Lint(rule: NoServiceInView()),
   Lint(rule: UseFormat()),
@@ -211,7 +207,6 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: LiteralFamilyInEnum()),
   Lint(rule: AppLayout()),
   Lint(rule: ThemeFilesInCommonTheme()),
-  Lint(rule: UnusedString(), fixes: <FixFactory>[RemoveUnusedString.new]),
   Lint(rule: RepeatedString(), fixes: <FixFactory>[MoveToCommon.new]),
   Lint(rule: OneWidgetPerFile()),
   Lint(rule: ProviderBuilderInView()),

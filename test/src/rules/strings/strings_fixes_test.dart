@@ -28,9 +28,7 @@
 // in legal action.
 
 import 'package:fiber_app_lints/src/fixes/strings/move_to_common.dart';
-import 'package:fiber_app_lints/src/fixes/strings/remove_unused_string.dart';
 import 'package:fiber_app_lints/src/rules/strings/repeated_string.dart';
-import 'package:fiber_app_lints/src/rules/strings/unused_string.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
@@ -40,7 +38,6 @@ import '../../../support/editor_fix.dart';
 void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(MoveToCommonTest);
-    defineReflectiveTests(RemoveUnusedStringTest);
   });
 }
 
@@ -124,35 +121,5 @@ final class MoveToCommonTest extends AppRuleTest {
 
     // Assert
     expect(files, isEmpty);
-  }
-}
-
-@reflectiveTest
-final class RemoveUnusedStringTest extends AppRuleTest {
-  String get _csvPath => '$testPackageLibPath/src/common/strings/strings.csv';
-
-  @override
-  void setUp() {
-    rule = UnusedString();
-    super.setUp();
-  }
-
-  Future<void> test_removesTheRowAndWritesTheGetters() async {
-    // Arrange
-    newFile(
-      _csvPath,
-      'group;id;en;fr\r\n'
-      'tasks;title;Tasks;Tâches\r\n'
-      'tasks;remove;Remove;Supprimer\r\n',
-    );
-    newFile('$testPackageLibPath/src/features/tasks/tasks_view.dart', 'final title = S.tasks.title;\n');
-    await assertInFile(file: 'main.dart', code: 'final class App {}\n', at: <String>['^final class App {}^']);
-
-    // Act
-    final files = await EditorFix(result).apply(factory: RemoveUnusedString.new, provider: resourceProvider);
-
-    // Assert
-    expect(files[_csvPath], 'group;id;en;fr\r\ntasks;title;Tasks;Tâches\r\n');
-    expect(files['$testPackageLibPath/gen/app/strings.g.dart'], allOf(contains('title'), isNot(contains('remove'))));
   }
 }

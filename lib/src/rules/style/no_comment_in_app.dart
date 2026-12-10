@@ -53,7 +53,7 @@ import 'package:analyzer/source/line_info.dart';
 /// on with it:
 ///
 /// ```dart
-/// // ignore: fiber_app_lints/stale_provider_read
+/// // ignore: unused_element
 /// // TODO: read the total from the services
 /// //   once they give it.
 /// ```

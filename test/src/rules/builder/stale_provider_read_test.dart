@@ -61,6 +61,28 @@ Widget f() => Provider(
     ]);
   }
 
+  Future<void> test_correctionGivesAFixAndNoIgnore() async {
+    // Arrange
+    final code = source(r'''
+Widget f() => Provider(
+      create: (_) => ProviderCounter(),
+      builder: (context, provider, child) => Text(provider.state.title),
+    );
+''');
+
+    // Assert
+    await assertDiagnostics(code, [
+      at(
+        code: code,
+        snippet: 'provider.state.title',
+        correctionContains: RegExp(
+          r'^Read it in the builder of a ProviderBuilder whose select returns it, or, for a '
+          r'value read once, keep it in a final field of the provider\.$',
+        ),
+      ),
+    ]);
+  }
+
   Future<void> test_localVariable() async {
     // Arrange
     final code = source(r'''

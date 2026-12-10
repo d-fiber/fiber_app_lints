@@ -53,7 +53,7 @@ const String settingsKey = 'assets';
 ///
 /// The mapping lives in the pubspec so that every way of running the
 /// commands sees it: `dart run fiber_app:assets`, `fiber assets`,
-/// `fiber build --all`, `fiber watch` and the `unused_asset` lint.
+/// `fiber build --all` and `fiber watch`.
 ///
 /// Throws an [InvalidPubspec] when `fiber_app: assets:` is not a map of
 /// known settings, or a mapping does not name a `.json` file, a model class

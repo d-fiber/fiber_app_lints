@@ -32,20 +32,18 @@ import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/strings/generation/strings_file.dart';
 import 'package:fiber_app_lints/src/strings/location/strings_location.dart';
 import 'package:fiber_app_lints/src/strings/sharing/repeated_string.dart';
-import 'package:fiber_app_lints/src/strings/table/keys/string_key.dart';
 import 'package:fiber_app_lints/src/strings/table/string_table.dart';
-import 'package:fiber_app_lints/src/strings/usage/string_usages.dart';
 
 /// The texts of an app: its CSV file at `lib/src/common/strings/strings.csv`,
 /// and the Dart files that read them.
 ///
 /// The rules of the texts and their quick fixes share it, so they agree on
-/// what is unused or repeated, and write the CSV file and
+/// what is repeated, and write the CSV file and
 /// `lib/gen/app/strings.g.dart` as `fiber strings` does.
 ///
 /// ```dart
 /// final strings = AppStrings.of(file);
-/// strings?.unused; // the keys no file of lib/ reads
+/// strings?.repeated; // the texts written on more than one row
 /// ```
 final class AppStrings {
   /// The CSV file of the texts, from the package.
@@ -92,16 +90,6 @@ final class AppStrings {
 
   /// The file at [path], `/` between its folders, from the package.
   File fileAt(String path) => _fileIn(package: package, path: path);
-
-  /// The keys of [table] that no Dart file of `lib/` reads, as
-  /// `fiber strings unused` finds them.
-  List<StringKey> get unused {
-    final usages = StringUsages();
-    for (final file in dartFiles(const <String>['lib'])) {
-      usages.addSource(file.readAsStringSync());
-    }
-    return usages.unusedIn(table);
-  }
 
   /// The texts of [table] written on more than one row.
   List<RepeatedString> get repeated => RepeatedString.allIn(table);

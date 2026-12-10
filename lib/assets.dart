@@ -30,7 +30,8 @@
 /// The reading of the assets of an app that both `fiber_app` and the rules
 /// share: the asset tree, the `flutter:` section of the pubspec and the
 /// getters the code uses. `dart run fiber_app:assets` writes from it, and
-/// `unused_asset` reports from it, so both always agree.
+/// `assets_unused` and `assets_clean` find the unused assets with it, so
+/// every command agrees with the rules.
 library;
 
 export 'package:fiber_app_lints/src/assets/errors/assets_exception.dart';
