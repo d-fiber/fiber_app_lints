@@ -29,6 +29,7 @@
 
 import 'package:app_lints_example/provider_counter.dart';
 import 'package:fiber_app/fiber_app.dart';
+import 'package:flutter/widgets.dart' show Text;
 
 final class SelectBuilderMismatchDemo extends StatelessWidget {
   const SelectBuilderMismatchDemo({super.key});
