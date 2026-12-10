@@ -43,7 +43,7 @@ import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 /// family: `package:fiber_app/theme/mobile.dart`,
 /// `package:fiber_app/theme/desktop.dart` or
 /// `package:fiber_app/theme/web.dart`. The three name their classes the
-/// same, `FiberTheme`, `ThemeFonts`, `ThemeFont`, so a wrong import would
+/// same, `FiberTheme`, `FiberFonts`, `ThemeFont`, so a wrong import would
 /// still compile, with the fonts and the sizes of other devices.
 ///
 /// Bad, then good, in an app whose `pubspec.yaml` holds
