@@ -1,0 +1,146 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/token.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
+
+/// An error on a declaration of a file of the theme that is not the class
+/// of the file.
+///
+/// Each file of `lib/src/common/theme/` holds the class of its part, and
+/// nothing else, so a value is always found where its name says:
+///
+/// ```text
+/// colors.dart        Colors extends FiberColors, and its groups of colors
+/// durations.dart     Durations extends FiberDurations
+/// fonts.dart         Fonts extends FiberFonts
+/// interaction.dart   Interaction extends FiberInteraction
+/// radii.dart         Radii extends FiberRadii
+/// spacing.dart       Spacing extends FiberSpacing
+/// theme.dart         Theme extends FiberTheme
+/// ```
+///
+/// An enum, a mixin, an extension, a function or a variable outside the
+/// class is reported, and so is a second class, or a class that extends
+/// the base of another part, such as `FiberRadii` in `spacing.dart`. A
+/// file without the class of its part is reported on its first line. The
+/// names of the classes are checked by `theme_class_naming`.
+final class ThemeFileClasses extends AnalysisRule {
+  /// The diagnostic: `{0}` is the file, `{1}` what it holds instead.
+  static const LintCode code = LintCode(
+    'theme_file_classes',
+    '{0} holds only its class of the theme: {1}.',
+    correctionMessage:
+        'Keep one class for each file of lib/src/common/theme/, as fiber create writes it, and move anything '
+        'else out of the theme.',
+    severity: DiagnosticSeverity.ERROR,
+  );
+
+  /// The rule, as the plugin registers it.
+  ThemeFileClasses()
+    : super(
+        name: 'theme_file_classes',
+        description: 'Each file of the theme holds the class of its part, and nothing else.',
+      );
+
+  @override
+  LintCode get diagnosticCode => code;
+
+  @override
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+    registry.addCompilationUnit(
+      this,
+      ThemeUnitVisitor(
+        context: context,
+        visitorFor: (part) => _Visitor(rule: this, part: part),
+      ),
+    );
+  }
+
+  /// What the file of [part] holds, as the message says it.
+  static String expectedIn(ThemePart part) => part == ThemePart.colors
+      ? 'final class Colors extends FiberColors, and the classes of its groups of colors'
+      : 'final class ${part.className} extends ${part.base}';
+}
+
+/// Reports the declarations that break [ThemeFileClasses].
+final class _Visitor extends SimpleAstVisitor<void> {
+  final ThemeFileClasses rule;
+  final ThemePart part;
+
+  _Visitor({required this.rule, required this.part});
+
+  @override
+  void visitCompilationUnit(CompilationUnit node) {
+    var hasClass = false;
+    var hasReport = false;
+    for (final declaration in node.declarations) {
+      if (declaration is ClassDeclaration) {
+        final extended = ThemePart.extendedBy(declaration);
+        final isGroup = extended == null && part == ThemePart.colors;
+        if (isGroup || (extended == part && !hasClass)) {
+          hasClass = hasClass || extended == part;
+          continue;
+        }
+      }
+      hasReport = true;
+      final name = _nameOf(declaration);
+      if (name == null) {
+        rule.reportAtNode(declaration, arguments: _arguments);
+      } else {
+        rule.reportAtToken(name, arguments: _arguments);
+      }
+    }
+    if (hasClass || hasReport) return;
+    final first = node.directives.firstOrNull;
+    rule.reportAtOffset(first?.offset ?? 0, first == null ? 0 : first.end - first.offset, arguments: _arguments);
+  }
+
+  List<Object> get _arguments => <Object>[part.file, ThemeFileClasses.expectedIn(part)];
+
+  /// The name of [declaration], or `null` when it has none, as an
+  /// extension without a name or a list of variables.
+  static Token? _nameOf(CompilationUnitMember declaration) => switch (declaration) {
+    ClassDeclaration(:final namePart) => namePart.typeName,
+    EnumDeclaration(:final namePart) => namePart.typeName,
+    ExtensionTypeDeclaration(:final namePart) => namePart.typeName,
+    MixinDeclaration(:final name) => name,
+    ExtensionDeclaration(:final name) => name,
+    FunctionDeclaration(:final name) => name,
+    TypeAlias(:final name) => name,
+    TopLevelVariableDeclaration(:final variables) => variables.variables.first.name,
+    _ => null,
+  };
+}

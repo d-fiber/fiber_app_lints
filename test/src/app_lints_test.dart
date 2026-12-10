@@ -56,7 +56,7 @@ void main() {
     expect(appLints.map((lint) => lint.rule), contains(isA<ServicesOnlyImport>()));
   });
 
-  test('only unguarded_notify and unremoved_listener are opt-in', () {
+  test('only unguarded_notify, unremoved_listener and unused_theme_value are opt-in', () {
     // Act
     final optIn = <Lint>[
       ...providerLints,
@@ -65,7 +65,7 @@ void main() {
     ].where((lint) => lint.isOptIn).map((lint) => lint.rule.name);
 
     // Assert
-    expect(optIn, unorderedEquals(<String>['unguarded_notify', 'unremoved_listener']));
+    expect(optIn, unorderedEquals(<String>['unguarded_notify', 'unremoved_listener', 'unused_theme_value']));
   });
 
   test('every rule of the app keeps its fixes and its opt-in once wrapped', () {

@@ -56,6 +56,20 @@ final class CodeNames {
     return names;
   }
 
+  /// The offsets of the identifiers [name] of [code], those of its
+  /// comments and of the text of its strings left out, for a quick fix
+  /// that renames them.
+  static List<int> offsetsOf({required String code, required String name}) {
+    final offsets = <int>[];
+    final unit = parseString(content: code, throwIfDiagnostics: false).unit;
+    for (var token = unit.beginToken; !token.isEof; token = token.next ?? unit.endToken) {
+      if (token.isIdentifier && token.lexeme == name) {
+        offsets.add(token.offset);
+      }
+    }
+    return offsets;
+  }
+
   /// The text of [file], or `null` when it cannot be read.
   static String? read(File file) {
     try {

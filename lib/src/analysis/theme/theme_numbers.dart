@@ -1,0 +1,94 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/file_system/file_system.dart';
+import 'package:fiber_app_lints/src/analysis/code/code_names.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
+
+/// A value of a scale of the theme written as a number: its name and its
+/// number, in microseconds for a duration.
+final class ThemeNumber {
+  /// The name of the getter, such as `medium`.
+  final String name;
+
+  /// The number it gives, such as `16`.
+  final num value;
+
+  /// Whether Fiber asks for it, with `@override`.
+  final bool isOverride;
+
+  /// The value [name], which gives [value].
+  const ThemeNumber({required this.name, required this.value, required this.isOverride});
+}
+
+/// The values of a scale of the theme of an app written as numbers, read
+/// from the file of the part, for the rules that suggest a value of the
+/// theme for a number written in a screen.
+///
+/// ```dart
+/// ThemeNumbers.of(package: app, part: ThemePart.spacing).nameOf(16); // medium
+/// ```
+final class ThemeNumbers {
+  /// The values of the part, in the order they are written.
+  final List<ThemeNumber> values;
+
+  /// The [values] of a part.
+  const ThemeNumbers(this.values);
+
+  /// The values of [part] in the theme of [package], none when its file
+  /// cannot be read.
+  factory ThemeNumbers.of({required Folder package, required ThemePart part}) {
+    final context = package.provider.pathContext;
+    final code = CodeNames.read(
+      package.provider.getFile(context.joinAll(<String>[package.path, ...part.path.split('/')])),
+    );
+    if (code == null) return const ThemeNumbers(<ThemeNumber>[]);
+    final unit = parseString(content: code, throwIfDiagnostics: false).unit;
+    final declaration = part.classIn(unit);
+    if (declaration == null) return const ThemeNumbers(<ThemeNumber>[]);
+    return ThemeNumbers(<ThemeNumber>[
+      for (final getter in ThemeValues.gettersOf(declaration))
+        if (ThemeValues.numberOf(getter) case final num value)
+          ThemeNumber(name: getter.name.lexeme, value: value, isOverride: ThemeValues.isOverride(getter)),
+    ]);
+  }
+
+  /// The name of the first value that gives [value], one the app adds
+  /// before one Fiber asks for, or `null` when none does.
+  String? nameOf(num value) {
+    for (final isOverride in const <bool>[false, true]) {
+      for (final number in values) {
+        if (number.value == value && number.isOverride == isOverride) return number.name;
+      }
+    }
+    return null;
+  }
+}

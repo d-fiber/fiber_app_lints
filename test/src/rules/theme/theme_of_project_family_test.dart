@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:analyzer_testing/utilities/utilities.dart';
-import 'package:fiber_app_lints/src/rules/imports/theme_of_project_family.dart';
+import 'package:fiber_app_lints/src/rules/theme/theme_of_project_family.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 

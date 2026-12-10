@@ -1,0 +1,159 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
+
+/// A file of the theme of an app, in `lib/src/common/theme/`, and the class
+/// it holds, as `fiber create` writes them.
+///
+/// The rules of the theme read a file through its part, so they agree on
+/// what each file holds and on how a screen reads it:
+///
+/// ```dart
+/// final part = ThemePart.of(context); // ThemePart.spacing for spacing.dart
+/// part?.className; // Spacing
+/// part?.base; // FiberSpacing
+/// ```
+enum ThemePart {
+  /// `colors.dart`: `Colors`, and its groups of colors.
+  colors(className: 'Colors', base: 'FiberColors'),
+
+  /// `durations.dart`: `Durations`, the durations of the animations.
+  durations(className: 'Durations', base: 'FiberDurations'),
+
+  /// `fonts.dart`: `Fonts`, the styles of text.
+  fonts(className: 'Fonts', base: 'FiberFonts'),
+
+  /// `interaction.dart`: `Interaction`, the colors of a press, a hover, a
+  /// focus, and the sizes of what the user touches.
+  interaction(className: 'Interaction', base: 'FiberInteraction'),
+
+  /// `radii.dart`: `Radii`, the radii of the corners.
+  radii(className: 'Radii', base: 'FiberRadii'),
+
+  /// `spacing.dart`: `Spacing`, the spaces.
+  spacing(className: 'Spacing', base: 'FiberSpacing'),
+
+  /// `theme.dart`: `Theme`, which holds every other part.
+  theme(className: 'Theme', base: 'FiberTheme');
+
+  /// The folder of the theme, from the package.
+  static const String folder = 'lib/src/common/theme';
+
+  /// The name of the class of the file.
+  final String className;
+
+  /// The class of Fiber that [className] extends.
+  final String base;
+
+  const ThemePart({required this.className, required this.base});
+
+  /// The name of the file, such as `colors.dart`.
+  String get file => '$name.dart';
+
+  /// The path of the file, from the package.
+  String get path => '$folder/$file';
+
+  /// The parts `Theme` holds, every part but [theme], in the order
+  /// `fiber create` writes them and `FiberTheme` takes them.
+  static const List<ThemePart> held = <ThemePart>[colors, fonts, interaction, spacing, radii, durations];
+
+  /// Whether the values of the part are a scale, smallest first: the
+  /// spaces, the radii and the durations.
+  bool get isScale => this == durations || this == radii || this == spacing;
+
+  /// The part whose file is at [path], from the package, or `null` for
+  /// any other file.
+  static ThemePart? atPath(String? path) {
+    for (final part in values) {
+      if (part.path == path) return part;
+    }
+    return null;
+  }
+
+  /// The part of the file [context] analyzes, or `null` when it is not a
+  /// file of the theme of `lib/`.
+  static ThemePart? of(RuleContext context) {
+    if (context.isInTestDirectory || !context.isInLibDir) return null;
+    final file = context.currentUnit?.file;
+    return file == null ? null : atPath(FeatureFolder.pathInPackage(file));
+  }
+
+  /// The part whose base [declaration] extends, such as [colors] for
+  /// `final class Colors extends FiberColors`, or `null` for any other
+  /// class, such as a group of colors.
+  static ThemePart? extendedBy(ClassDeclaration declaration) {
+    final base = declaration.extendsClause?.superclass.name.lexeme;
+    for (final part in values) {
+      if (part.base == base) return part;
+    }
+    return null;
+  }
+
+  /// The class of [unit] that extends [base], or `null` when none does.
+  ClassDeclaration? classIn(CompilationUnit unit) => <ClassDeclaration>[
+    for (final declaration in unit.declarations)
+      if (declaration is ClassDeclaration && extendedBy(declaration) == this) declaration,
+  ].firstOrNull;
+}
+
+/// Visits a file of the theme with the visitor a rule makes for its part.
+///
+/// The file a rule analyzes is known only once its unit is visited, so a
+/// rule of the theme registers this visitor, which works out the part of
+/// the file, then walks the whole unit with the visitor of the rule:
+///
+/// ```dart
+/// registry.addCompilationUnit(
+///   this,
+///   ThemeUnitVisitor(context: context, visitorFor: (part) => part.isScale ? _Visitor(rule: this, part: part) : null),
+/// );
+/// ```
+final class ThemeUnitVisitor extends SimpleAstVisitor<void> {
+  /// The context of the rule, which gives the file analyzed.
+  final RuleContext context;
+
+  /// The visitor of a file of a part, or `null` when the rule does not
+  /// read that part.
+  final AstVisitor<void>? Function(ThemePart part) visitorFor;
+
+  /// The visitor of the files of the theme [context] analyzes.
+  ThemeUnitVisitor({required this.context, required this.visitorFor});
+
+  @override
+  void visitCompilationUnit(CompilationUnit node) {
+    final part = ThemePart.of(context);
+    final visitor = part == null ? null : visitorFor(part);
+    if (visitor == null) return;
+    node.accept(DelegatingAstVisitor<void>(<AstVisitor<void>>[visitor]));
+  }
+}

@@ -1,0 +1,114 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:fiber_app_lints/src/rules/theme/theme_value_type.dart';
+import 'package:test/test.dart';
+import 'package:test_reflective_loader/test_reflective_loader.dart';
+
+import '../../../support/theme_rule_test_base.dart';
+
+void main() {
+  defineReflectiveSuite(() {
+    defineReflectiveTests(ThemeValueTypeTest);
+  });
+}
+
+/// The import of every file of the theme.
+const String _import = "import 'package:fiber_app/theme/mobile.dart';\n\n";
+
+/// The file of the theme [name] with [member] added after [after].
+String _with({required String name, required String after, required String member}) =>
+    (themeFiles[name] ?? '').replaceFirst(after, '$after\n\n  $member');
+
+@reflectiveTest
+final class ThemeValueTypeTest extends ThemeRuleTest {
+  @override
+  void setUp() {
+    rule = ThemeValueType();
+    super.setUp();
+  }
+
+  Future<void> test_theTheme() => assertThemeIsClean();
+
+  Future<void> test_anIntInTheSpaces() async {
+    // Act
+    await assertInFile(
+      file: themeFile('spacing.dart'),
+      code: '${_import}final class Spacing extends FiberSpacing {\n  const Spacing();\n\n  int get small => 4;\n}\n',
+      at: <String>['int get ^small^'],
+    );
+
+    // Assert
+    expect(
+      result.diagnostics.single.message,
+      "The value 'small' has the type int, but the values of Spacing are double.",
+    );
+  }
+
+  Future<void> test_aColorInTheRadii() => assertInFile(
+    file: themeFile('radii.dart'),
+    code: _with(name: 'radii.dart', after: 'double get small => 4;', member: 'Color get card => const Color(0);'),
+    at: <String>['Color get ^card^'],
+  );
+
+  Future<void> test_aNumberInTheFonts() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: _with(name: 'fonts.dart', after: 'const Fonts();', member: 'double get size => 12;'),
+    at: <String>['double get ^size^'],
+  );
+
+  Future<void> test_anIntInTheDurations() => assertInFile(
+    file: themeFile('durations.dart'),
+    code: _with(name: 'durations.dart', after: 'const Durations();', member: 'int get delay => 300;'),
+    at: <String>['int get ^delay^'],
+  );
+
+  Future<void> test_aColorOfColors() => assertInFile(
+    file: themeFile('colors.dart'),
+    code: _with(name: 'colors.dart', after: 'const Colors();', member: 'Color get brand => const Color(0);'),
+    at: <String>['Color get ^brand^'],
+  );
+
+  Future<void> test_aNumberInAGroupOfColors() => assertInFile(
+    file: themeFile('colors.dart'),
+    code: _with(name: 'colors.dart', after: 'const FeedbackColors();', member: 'double get opacity => 0.5;'),
+    at: <String>['double get ^opacity^'],
+  );
+
+  Future<void> test_theValuesTheAppAddsToTheInteraction() => assertInFile(
+    file: themeFile('interaction.dart'),
+    code: _with(
+      name: 'interaction.dart',
+      after: 'const Interaction();',
+      member:
+          'double get dragThreshold => 8;\n\n  Color get selected => brandAt(0.2);\n\n  String get cursor => "hand";',
+    ),
+    at: <String>['String get ^cursor^'],
+  );
+}

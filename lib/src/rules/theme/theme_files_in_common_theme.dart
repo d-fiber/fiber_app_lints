@@ -35,6 +35,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
 /// An error on `lib/main.dart` of an app whose theme misses a file of
 /// `lib/src/common/theme/`.
@@ -61,7 +62,7 @@ import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 /// without `lib/main.dart` is not an app, and is not read.
 final class ThemeFilesInCommonTheme extends AnalysisRule {
   /// The folder of the theme, from the package.
-  static const String folder = 'lib/src/common/theme';
+  static const String folder = ThemePart.folder;
 
   /// The diagnostic: `{0}` is the list of the missing files.
   static const LintCode code = LintCode(

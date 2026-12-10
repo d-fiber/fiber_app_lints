@@ -1,0 +1,125 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:fiber_app_lints/src/fixes/theme/complete_theme_parts.dart';
+import 'package:fiber_app_lints/src/rules/theme/theme_parts_complete.dart';
+import 'package:test/test.dart';
+import 'package:test_reflective_loader/test_reflective_loader.dart';
+
+import '../../../support/editor_fix.dart';
+import '../../../support/theme_rule_test_base.dart';
+
+void main() {
+  defineReflectiveSuite(() {
+    defineReflectiveTests(ThemePartsCompleteTest);
+  });
+}
+
+/// `theme.dart` as `fiber create` writes it.
+final String _theme = themeFiles['theme.dart'] ?? '';
+
+@reflectiveTest
+final class ThemePartsCompleteTest extends ThemeRuleTest {
+  @override
+  void setUp() {
+    rule = ThemePartsComplete();
+    super.setUp();
+    writeTheme(except: <String>['theme.dart']);
+  }
+
+  Future<void> test_theTheme() => assertThemeIsClean();
+
+  Future<void> test_aPartGivenToAnotherParameter() async {
+    // Act
+    await assertDiagnosticsOf(_theme.replaceFirst('spacing: spacing,', 'spacing: radii,'), <String>[
+      '^spacing^: radii',
+    ]);
+
+    // Assert
+    expect(
+      result.diagnostics
+          .where((diagnostic) => diagnostic.diagnosticCode.lowerCaseName == 'theme_parts_complete')
+          .single
+          .message,
+      contains('spacing is given radii'),
+    );
+  }
+
+  Future<void> test_aPartThatIsNotConst() => assertInFile(
+    file: themeFile('theme.dart'),
+    code: _theme
+        .replaceFirst('static const Radii radii', 'static final Radii radii')
+        .replaceFirst('const Theme()', 'Theme()'),
+    at: <String>['Radii ^radii^ ='],
+  );
+
+  Future<void> test_aMissingPart() async {
+    // Arrange
+    final code = _theme
+        .replaceFirst('  static const Durations durations = Durations();\n', '')
+        .replaceFirst('        durations: durations,\n', '');
+
+    // Assert
+    await assertDiagnosticsOf(code, <String>['class ^Theme^ ', '^super^(']);
+  }
+
+  Future<void> test_fixCompletesThePartsAndTheSuperCall() async {
+    // Arrange
+    await assertDiagnosticsOf(
+      _theme
+          .replaceFirst('  static const Durations durations = Durations();\n', '')
+          .replaceFirst('        durations: durations,\n', '')
+          .replaceFirst('spacing: spacing,', 'spacing: radii,'),
+      <String>['class ^Theme^ ', '^super^(', '^spacing^: radii'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: CompleteThemeParts.new, provider: resourceProvider);
+
+    // Assert
+    expect(files[result.path], _theme);
+  }
+
+  /// Asserts the diagnostics of [code], written in `theme.dart`, on
+  /// [at], the compiler's error on the missing parameter left out.
+  Future<void> assertDiagnosticsOf(String code, List<String> at) async {
+    newFile('$testPackageLibPath/${themeFile('theme.dart')}', code);
+    result = await resolveFile('$testPackageLibPath/${themeFile('theme.dart')}');
+    final reported = <int>[
+      for (final diagnostic in result.diagnostics)
+        if (diagnostic.diagnosticCode.lowerCaseName == 'theme_parts_complete') diagnostic.offset,
+    ];
+    expect(
+      reported,
+      unorderedEquals(<int>[
+        for (final snippet in at) code.indexOf(snippet.replaceAll('^', '')) + snippet.indexOf('^'),
+      ]),
+    );
+  }
+}

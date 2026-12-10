@@ -1,0 +1,104 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/type.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
+
+/// A warning on a group of colors of `colors.dart` that no getter of
+/// `Colors` gives.
+///
+/// A screen reads a color through `Theme.colors`, such as
+/// `Theme.colors.feedback.error`. A group `Colors` does not give cannot be
+/// read that way, so its colors are kept up to date for nothing:
+///
+/// ```dart
+/// final class Colors extends FiberColors {
+///   FeedbackColors get feedback => const FeedbackColors();
+/// }
+///
+/// final class ChartColors { ... } // given by no getter of Colors
+/// ```
+///
+/// A getter of `Colors` that gives anything but a group of the file is
+/// reported by `theme_value_type`. The quick fix removes the group.
+final class ThemeColorGroupsLinked extends AnalysisRule {
+  /// The diagnostic: `{0}` is the group.
+  static const LintCode code = LintCode(
+    'theme_color_groups_linked',
+    "The group of colors '{0}' is given by no getter of Colors.",
+    correctionMessage:
+        'Give it with a getter of Colors, such as ChartColors get chart => const ChartColors();, or '
+        'remove it.',
+    severity: DiagnosticSeverity.WARNING,
+  );
+
+  /// The rule, as the plugin registers it.
+  ThemeColorGroupsLinked()
+    : super(name: 'theme_color_groups_linked', description: 'Each group of colors is given by a getter of Colors.');
+
+  @override
+  LintCode get diagnosticCode => code;
+
+  @override
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+    registry.addCompilationUnit(
+      this,
+      ThemeUnitVisitor(context: context, visitorFor: (part) => part == ThemePart.colors ? _Visitor(this) : null),
+    );
+  }
+}
+
+/// Reports the groups that break [ThemeColorGroupsLinked].
+final class _Visitor extends SimpleAstVisitor<void> {
+  final ThemeColorGroupsLinked rule;
+
+  _Visitor(this.rule);
+
+  @override
+  void visitCompilationUnit(CompilationUnit node) {
+    final colors = ThemePart.colors.classIn(node);
+    if (colors == null) return;
+    final given = <String>[
+      for (final getter in ThemeValues.gettersOf(colors))
+        if (getter.declaredFragment?.element.returnType case final InterfaceType type) type.element.name ?? '',
+    ];
+    for (final declaration in node.declarations.whereType<ClassDeclaration>()) {
+      final name = declaration.namePart.typeName;
+      if (ThemePart.extendedBy(declaration) != null || given.contains(name.lexeme)) continue;
+      rule.reportAtToken(name, arguments: <Object>[name.lexeme]);
+    }
+  }
+}

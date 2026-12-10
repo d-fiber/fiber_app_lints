@@ -165,6 +165,15 @@ class Text extends Widget {
   final String? semanticsLabel;
 }
 
+enum Axis { horizontal, vertical }
+
+class SizedBox extends Widget {
+  const SizedBox({this.width, this.height, this.child});
+  final double? width;
+  final double? height;
+  final Widget? child;
+}
+
 class Tooltip extends Widget {
   const Tooltip({this.message, this.child});
   final String? message;
@@ -210,10 +219,16 @@ class StatefulBuilder extends StatefulWidget {
 ''';
 
 const String _material = '''
+import '../painting/painting.dart';
+
 class InputDecoration {
   const InputDecoration({this.hintText, this.labelText});
   final String? hintText;
   final String? labelText;
+}
+
+abstract final class Colors {
+  static const Color red = Color(0xFFFF0000);
 }
 
 class DropdownMenuItem<T> {
@@ -258,7 +273,16 @@ class ScaffoldMessengerState {
 const String _painting = '''
 class Color {
   const Color(this.value);
+  const Color.fromARGB(int a, int r, int g, int b) : value = a;
   final int value;
+  Color withAlpha(int alpha) => Color(alpha);
+}
+
+class FontWeight {
+  const FontWeight._(this.value);
+  final int value;
+  static const FontWeight w400 = FontWeight._(400);
+  static const FontWeight w700 = FontWeight._(700);
 }
 
 class IconData {
@@ -267,8 +291,15 @@ class IconData {
 }
 
 class TextStyle {
-  const TextStyle({this.color});
+  const TextStyle({this.color, this.fontSize, this.fontFamily});
   final Color? color;
+  final double? fontSize;
+  final String? fontFamily;
+  TextStyle copyWith({Color? color, double? fontSize, String? fontFamily}) => TextStyle(
+    color: color ?? this.color,
+    fontSize: fontSize ?? this.fontSize,
+    fontFamily: fontFamily ?? this.fontFamily,
+  );
 }
 
 abstract class Decoration {
@@ -290,6 +321,14 @@ class EdgeInsets extends EdgeInsetsGeometry {
 
 abstract class BorderRadiusGeometry {
   const BorderRadiusGeometry();
+}
+
+class Radius {
+  const Radius.circular(double radius);
+}
+
+class BorderRadius extends BorderRadiusGeometry {
+  const BorderRadius.circular(double radius);
 }
 
 abstract class Gradient {
