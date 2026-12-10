@@ -149,7 +149,7 @@ abstract base class FiberTheme {
 }
 ''';
 
-/// The theme of an app, its nine files as `fiber create --family mobile`
+/// The theme of an app, its nine files as `fiber create --families mobile`
 /// writes them, each value cut to a few, by file name.
 const Map<String, String> themeFiles = <String, String>{
   'colors.dart': '''
