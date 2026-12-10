@@ -341,7 +341,7 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
             "export 'src/material/dialog.dart';\n",
       );
     newPackage('fiber_app')
-      ..addFile('lib/src/values/money/money/money.dart', _money)
+      ..addFile('lib/src/values/money/amounts/money.dart', _money)
       ..addFile('lib/src/state/provider.dart', _provider)
       ..addFile(
         'lib/src/navigation/navigator_view.dart',
@@ -352,7 +352,7 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
       ..addFile(
         'lib/fiber_app.dart',
         "export 'package:fiber_log/write.dart' show InfoLog, LogMessages;\n"
-            "export 'src/values/money/money/money.dart';\n"
+            "export 'src/values/money/amounts/money.dart';\n"
             "export 'src/navigation/navigator_view.dart';\n"
             "export 'src/state/provider.dart';\n",
       );
