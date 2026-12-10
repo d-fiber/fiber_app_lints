@@ -172,11 +172,11 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     await assertInFile(
       file: _view,
       code: _viewGiving(
-        '<Object>[const EdgeInsets.all(16), EdgeInsets.only(left: 0, top: 12), '
+        '<Object>[const EdgeInsets.all(64), EdgeInsets.only(left: 0, top: 12), '
         'const EdgeInsetsDirectional.only(start: 7), EdgeInsets.zero, EdgeInsets.all(0)]',
       ),
       at: <String>[
-        '^const EdgeInsets.all(16)^',
+        '^const EdgeInsets.all(64)^',
         '^EdgeInsets.only(left: 0, top: 12)^',
         '^const EdgeInsetsDirectional.only(start: 7)^',
       ],
@@ -184,10 +184,51 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
 
     // Assert
     expect(result.diagnostics.map((diagnostic) => diagnostic.correctionMessage), <String>[
-      'Use EdgeInsets.all(Theme.spacing.medium).',
+      'Use EdgeInsets.all(Theme.spacing.massive).',
       'Use EdgeInsets.only(left: 0, top: Theme.spacing.small).',
       'No value of Theme.spacing gives 7: add one to the theme, or use the nearest.',
     ]);
+  }
+
+  Future<void> test_aPaddingOfTheLayout() async {
+    // Act
+    await assertInFile(
+      file: _view,
+      code: _viewGiving(
+        '<Object>[const EdgeInsets.all(16), EdgeInsets.symmetric(horizontal: 10, vertical: 10), '
+        'const EdgeInsetsDirectional.all(16)]',
+      ),
+      at: <String>[
+        '^const EdgeInsets.all(16)^',
+        '^EdgeInsets.symmetric(horizontal: 10, vertical: 10)^',
+        '^const EdgeInsetsDirectional.all(16)^',
+      ],
+    );
+
+    // Assert
+    expect(result.diagnostics.map((diagnostic) => diagnostic.correctionMessage), <String>[
+      'Use Theme.layout.page.',
+      'Use Theme.layout.content.',
+      'Use EdgeInsetsDirectional.all(Theme.spacing.medium).',
+    ]);
+  }
+
+  Future<void> test_aThemeChangeAnimation() async {
+    // Act
+    await assertInFile(
+      file: _view,
+      code: _viewGiving(
+        'const ThemeChangeAnimation.fade(duration: Duration(milliseconds: 300))',
+        imports: "import 'package:fiber_app/theme/mobile.dart' hide TextStyle, Color, FontWeight, EdgeInsets;\n",
+      ),
+      at: <String>['^const ThemeChangeAnimation.fade(duration: Duration(milliseconds: 300))^'],
+    );
+
+    // Assert
+    expect(
+      result.diagnostics.single.correctionMessage,
+      'Use Theme.transitions.themeChange, or a transition added to Transitions.',
+    );
   }
 
   Future<void> test_aSpace() async {
@@ -349,6 +390,24 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
         'EdgeInsets.symmetric(vertical: Theme.spacing.small, horizontal: Theme.spacing.medium)',
         imports: "\nimport '../../common/theme/theme.dart';\n",
       ),
+    );
+  }
+
+  Future<void> test_fixWritesAPaddingOfTheLayout() async {
+    // Arrange
+    await assertInFile(
+      file: _view,
+      code: _viewGiving('EdgeInsets.symmetric(horizontal: 16, vertical: 16)'),
+      at: <String>['^EdgeInsets.symmetric(horizontal: 16, vertical: 16)^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _viewGiving('Theme.layout.page', imports: "\nimport '../../common/theme/theme.dart';\n"),
     );
   }
 

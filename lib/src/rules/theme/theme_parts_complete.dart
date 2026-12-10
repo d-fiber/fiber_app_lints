@@ -55,6 +55,8 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 ///   static const Spacing spacing = Spacing();
 ///   static const Radii radii = Radii();
 ///   static const Durations durations = Durations();
+///   static const Layout layout = Layout();
+///   static const Transitions transitions = Transitions();
 ///
 ///   const Theme()
 ///     : super(
@@ -64,6 +66,8 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 ///         spacing: spacing,
 ///         radii: radii,
 ///         durations: durations,
+///         layout: layout,
+///         transitions: transitions,
 ///       );
 /// }
 /// ```

@@ -38,9 +38,9 @@ import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 
-/// A warning on a color, a style of text, a duration, a radius, a space or
-/// a padding a view or a widget writes by hand, where the theme has a
-/// value.
+/// A warning on a color, a style of text, a duration, a radius, a space, a
+/// padding or a change of mode a view or a widget writes by hand, where the
+/// theme has a value.
 ///
 /// A screen reads the look of the app from the theme, so a change of the
 /// design is one line of `lib/src/common/theme/`, the dark mode follows,
@@ -55,7 +55,9 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// BorderRadius.all(Radius.circular(8))   // BorderRadius.all(Radius.circular(Theme.radii.medium))
 /// SizedBox(height: 16)                   // Gap.medium()
 /// SizedBox(width: 16)                    // Gap.medium(axis: Axis.horizontal)
-/// EdgeInsets.all(16)                     // EdgeInsets.all(Theme.spacing.medium)
+/// EdgeInsets.all(16)                     // Theme.layout.page, the padding of the layout that is the same
+/// EdgeInsets.symmetric(horizontal: 12)   // EdgeInsets.symmetric(horizontal: Theme.spacing.small)
+/// ThemeChangeAnimation.fade(duration: ...) // Theme.transitions.themeChange
 /// ```
 ///
 /// Only the views and the widgets of their `widgets/` folders are read:
@@ -68,6 +70,12 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// `EdgeInsets.only(left: 0, top: 8)`, stays. A color written inside a
 /// reported `TextStyle` is not reported again. The tests and the generated
 /// files are left out.
+///
+/// A padding is first matched whole against the paddings of `layout.dart`,
+/// whatever its constructor: `EdgeInsets.symmetric(horizontal: 16,
+/// vertical: 16)` is the `EdgeInsets.all(16)` of `page`. Only when none
+/// gives the same sides is each number read from the spaces. The duration
+/// of a `ThemeChangeAnimation` is not reported apart from it.
 ///
 /// The message names the value of the theme that gives the same number,
 /// or says that none does. The quick fix writes it, and imports what it
@@ -89,7 +97,9 @@ final class NoHardcodedThemeValue extends AnalysisRule {
   NoHardcodedThemeValue()
     : super(
         name: 'no_hardcoded_theme_value',
-        description: 'A view or a widget reads its colors, styles, durations, radii and spaces from the theme.',
+        description:
+            'A view or a widget reads its colors, styles, durations, radii, spaces, paddings and transitions from '
+            'the theme.',
       );
 
   @override

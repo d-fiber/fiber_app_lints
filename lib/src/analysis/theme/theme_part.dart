@@ -57,6 +57,10 @@ enum ThemePart {
   /// focus, and the sizes of what the user touches.
   interaction(className: 'Interaction', base: 'FiberInteraction'),
 
+  /// `layout.dart`: `Layout`, the paddings and the other measures that
+  /// place the content on a screen.
+  layout(className: 'Layout', base: 'FiberLayout'),
+
   /// `radii.dart`: `Radii`, the radii of the corners.
   radii(className: 'Radii', base: 'FiberRadii'),
 
@@ -64,7 +68,11 @@ enum ThemePart {
   spacing(className: 'Spacing', base: 'FiberSpacing'),
 
   /// `theme.dart`: `Theme`, which holds every other part.
-  theme(className: 'Theme', base: 'FiberTheme');
+  theme(className: 'Theme', base: 'FiberTheme'),
+
+  /// `transitions.dart`: `Transitions`, how the app moves from one look to
+  /// another, such as the change of mode.
+  transitions(className: 'Transitions', base: 'FiberTransitions');
 
   /// The folder of the theme, from the package.
   static const String folder = 'lib/src/common/theme';
@@ -85,7 +93,16 @@ enum ThemePart {
 
   /// The parts `Theme` holds, every part but [theme], in the order
   /// `fiber create` writes them and `FiberTheme` takes them.
-  static const List<ThemePart> held = <ThemePart>[colors, fonts, interaction, spacing, radii, durations];
+  static const List<ThemePart> held = <ThemePart>[
+    colors,
+    fonts,
+    interaction,
+    spacing,
+    radii,
+    durations,
+    layout,
+    transitions,
+  ];
 
   /// Whether the values of the part are a scale, smallest first: the
   /// spaces, the radii and the durations.

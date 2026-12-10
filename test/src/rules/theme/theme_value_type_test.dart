@@ -112,6 +112,53 @@ final class ThemeValueTypeTest extends ThemeRuleTest {
     at: <String>['String get ^cursor^'],
   );
 
+  Future<void> test_aNumberInTheLayout() async {
+    // Act
+    await assertInFile(
+      file: themeFile('layout.dart'),
+      code: _with(name: 'layout.dart', after: 'const Layout();', member: 'double get gutter => 16;'),
+      at: <String>['double get ^gutter^'],
+    );
+
+    // Assert
+    expect(
+      result.diagnostics.single.message,
+      "The value 'gutter' has the type double, but the values of Layout are EdgeInsets.",
+    );
+  }
+
+  Future<void> test_aNullablePaddingOfTheLayout() => assertInFile(
+    file: themeFile('layout.dart'),
+    code: _with(name: 'layout.dart', after: 'const Layout();', member: 'EdgeInsets? get card => null;'),
+    at: <String>['EdgeInsets? get ^card^'],
+  );
+
+  Future<void> test_aDurationInTheTransitions() async {
+    // Act
+    await assertInFile(
+      file: themeFile('transitions.dart'),
+      code: _with(
+        name: 'transitions.dart',
+        after: 'const Transitions();',
+        member: 'Duration get page => const Duration(milliseconds: 300);',
+      ),
+      at: <String>['Duration get ^page^'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.message, contains('the values of Transitions are ThemeChangeAnimation'));
+  }
+
+  Future<void> test_anAnimationTheAppAddsToTheTransitions() => assertInFile(
+    file: themeFile('transitions.dart'),
+    code: _with(
+      name: 'transitions.dart',
+      after: 'const Transitions();',
+      member:
+          'ThemeChangeAnimation get quick => const ThemeChangeAnimation.fade(duration: Duration(milliseconds: 100));',
+    ),
+  );
+
   Future<void> test_aNullableSpace() async {
     // Act
     await assertInFile(

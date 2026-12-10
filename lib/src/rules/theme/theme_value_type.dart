@@ -53,11 +53,14 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// Radii          double
 /// Durations      Duration
 /// Interaction    double or Color
+/// Layout         EdgeInsets
+/// Transitions    ThemeChangeAnimation
 /// ```
 ///
 /// ```dart
 /// int get small => 4;               // double get small => 4;
 /// Color get cardRadius => ...;      // in radii.dart: double get card => 12;
+/// double get page => 16;            // in layout.dart: EdgeInsets get page => const EdgeInsets.all(16);
 /// ```
 ///
 /// A nullable type, such as `double?`, is reported too: the generated
@@ -142,6 +145,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
       ThemePart.spacing || ThemePart.radii => type != null && type.isDartCoreDouble ? null : 'double',
       ThemePart.durations => ThemeValues.isCoreType(type: type, name: 'Duration') ? null : 'Duration',
       ThemePart.interaction => (type != null && type.isDartCoreDouble) || isFlutter('Color') ? null : 'double or Color',
+      ThemePart.layout => isFlutter('EdgeInsets') ? null : 'EdgeInsets',
+      ThemePart.transitions =>
+        ThemeValues.isFiberType(type: type, name: 'ThemeChangeAnimation') ? null : 'ThemeChangeAnimation',
       ThemePart.theme => null,
     };
   }

@@ -39,7 +39,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
 /// An error on a declaration of a file of the theme that is not the class
 /// of the file, and on a file of `lib/src/common/theme/` that is not one of
-/// the seven files of the theme.
+/// the nine files of the theme.
 ///
 /// Each file of `lib/src/common/theme/` holds the class of its part, and
 /// nothing else, so a value is always found where its name says:
@@ -49,9 +49,11 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// durations.dart     Durations extends FiberDurations
 /// fonts.dart         Fonts extends FiberFonts
 /// interaction.dart   Interaction extends FiberInteraction
+/// layout.dart        Layout extends FiberLayout
 /// radii.dart         Radii extends FiberRadii
 /// spacing.dart       Spacing extends FiberSpacing
 /// theme.dart         Theme extends FiberTheme
+/// transitions.dart   Transitions extends FiberTransitions
 /// ```
 ///
 /// An enum, a mixin, an extension, a function or a variable outside the
@@ -179,7 +181,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 }
 
 /// Reports a Dart file of the folder of the theme that is not one of its
-/// seven files.
+/// nine files.
 final class _OtherFileVisitor extends SimpleAstVisitor<void> {
   final ThemeFileClasses rule;
   final RuleContext context;
@@ -198,8 +200,8 @@ final class _OtherFileVisitor extends SimpleAstVisitor<void> {
       token?.length ?? 0,
       arguments: <Object>[
         path.substring(ThemePart.folder.length + 1),
-        'is not one of the seven files of the theme: colors.dart, durations.dart, fonts.dart, interaction.dart, '
-            'radii.dart, spacing.dart and theme.dart',
+        'is not one of the nine files of the theme: colors.dart, durations.dart, fonts.dart, interaction.dart, '
+            'layout.dart, radii.dart, spacing.dart, theme.dart and transitions.dart',
       ],
     );
   }

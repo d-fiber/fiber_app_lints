@@ -45,7 +45,7 @@ import 'package:fiber_app_lints/src/rules/theme/theme_parts_complete.dart';
 ///
 /// ```dart
 /// static const Colors colors = Colors();     // added before the other parts
-///   : super(colors: colors, spacing: radii)  // spacing: spacing, the missing parts added
+///   : super(colors: colors, spacing: radii)  // spacing: spacing, the missing parts added in their places
 /// ```
 ///
 /// Only what is wrong changes: the other arguments of `super(...)`, the
@@ -165,16 +165,39 @@ final class CompleteThemeParts extends ResolvedCorrectionProducer {
       );
       return edits;
     }
+    final atEnd = <ThemePart>[];
+    for (final part in missing) {
+      final next = _nextGiven(invocation: invocation, part: part);
+      if (next == null) {
+        atEnd.add(part);
+        continue;
+      }
+      final start = next.beginToken.precedingComments?.offset ?? next.offset;
+      edits.add(_Edit.insert(offset: start, text: '${part.name}: ${part.name},\n${' ' * _columnOf(start)}'));
+    }
+    if (atEnd.isEmpty) return edits;
     final indent = ' ' * _columnOf(last.offset);
     final comma = last.endToken.next;
     final hasComma = comma != null && comma.lexeme == ',';
-    final added = <String>[for (final part in missing) '${part.name}: ${part.name},'].join('\n$indent');
+    final added = <String>[for (final part in atEnd) '${part.name}: ${part.name},'].join('\n$indent');
     edits.add(
       hasComma
           ? _Edit.insert(offset: comma.end, text: '\n$indent$added')
           : _Edit.insert(offset: last.end, text: ',\n$indent$added'),
     );
     return edits;
+  }
+
+  /// The argument of [invocation] that gives the first part after [part],
+  /// in the order `FiberTheme` takes them, before which [part] is written,
+  /// or `null` when none follows it.
+  static NamedArgument? _nextGiven({required SuperConstructorInvocation invocation, required ThemePart part}) {
+    final held = ThemePart.held;
+    for (var index = held.indexOf(part) + 1; index < held.length; index++) {
+      final argument = ThemePartsComplete.argumentOf(invocation: invocation, name: held[index].name);
+      if (argument != null) return argument;
+    }
+    return null;
   }
 
   /// The parts [declaration] can give to `super(...)`: all but those whose

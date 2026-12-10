@@ -69,6 +69,14 @@ class TextStyle {
   const TextStyle({this.color});
   final Color? color;
 }
+
+class EdgeInsets {
+  const EdgeInsets.all(double value);
+}
+
+class SizedBox extends Widget {
+  const SizedBox();
+}
 ''';
 
 /// A generated `Gap`, with a constructor for each of [names], each reading
@@ -140,6 +148,23 @@ void main() {
     expect(unused, containsAll(<String>['Theme.spacing.small', 'Theme.radii.small', 'Theme.durations.fast']));
     expect(unused, isNot(contains('Theme.fonts.body1')));
     expect(unused, isNot(contains('Theme.interaction.pressed')));
+  });
+
+  test('a padding of the layout read by no file is unused, the change of mode of the transitions never is', () async {
+    // Arrange
+    final app = _app(
+      screens: <String, String>{
+        'src/features/home/home_view.dart': _screen(<String>['Theme.layout.page']),
+      },
+    );
+
+    // Act
+    final unused = await _unusedOf(app);
+
+    // Assert
+    expect(unused, contains('Theme.layout.content'));
+    expect(unused, isNot(contains('Theme.layout.page')));
+    expect(unused, isNot(contains('Theme.transitions.themeChange')));
   });
 
   test('the per-value reads of the generated widgets do not count, their constructors do', () async {

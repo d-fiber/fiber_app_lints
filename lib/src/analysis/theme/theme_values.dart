@@ -178,6 +178,13 @@ final class ThemeValues {
       element.name == name &&
       (FlutterElement.isFlutter(element) || element.library.uri.toString() == 'dart:ui');
 
+  /// Whether [type] is the class [name] of `fiber_app`, such as
+  /// `ThemeChangeAnimation`.
+  static bool isFiberType({required DartType? type, required String name}) =>
+      type is InterfaceType &&
+      type.element.name == name &&
+      type.element.library.uri.toString().startsWith('package:fiber_app/');
+
   /// Whether [type] is the class [name] of `dart:core`, such as `Duration`.
   static bool isCoreType({required DartType? type, required String name}) =>
       type is InterfaceType && type.element.name == name && type.element.library.uri.toString() == 'dart:core';

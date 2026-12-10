@@ -72,8 +72,8 @@ final class ThemeFilesInCommonThemeTest extends AppRuleTest {
         0,
         4,
         messageContainsAll: <String>[
-          'colors.dart, durations.dart, fonts.dart, interaction.dart, radii.dart, spacing.dart and theme.dart '
-              'in lib/src/common/theme/',
+          'colors.dart, durations.dart, fonts.dart, interaction.dart, layout.dart, radii.dart, spacing.dart, '
+              'theme.dart and transitions.dart in lib/src/common/theme/',
         ],
         correctionContains: 'as fiber create does',
       ),
@@ -100,6 +100,18 @@ final class ThemeFilesInCommonThemeTest extends AppRuleTest {
     // Assert
     await assertDiagnosticsInFile(file.path, [
       lint(0, 4, messageContainsAll: <String>['no colors.dart and theme.dart in']),
+    ]);
+  }
+
+  Future<void> test_noLayoutNorTransitions() async {
+    // Arrange
+    deleteFile('$testPackageRootPath/${ThemeFilesInCommonTheme.folder}/layout.dart');
+    deleteFile('$testPackageRootPath/${ThemeFilesInCommonTheme.folder}/transitions.dart');
+    final file = newFile('$testPackageLibPath/main.dart', _main);
+
+    // Assert
+    await assertDiagnosticsInFile(file.path, [
+      lint(0, 4, messageContainsAll: <String>['no layout.dart and transitions.dart in']),
     ]);
   }
 

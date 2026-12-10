@@ -38,7 +38,7 @@ import 'app_rule_test_base.dart';
 const String themeLibrary = '''
 import 'package:flutter/widgets.dart';
 
-export 'package:flutter/widgets.dart' show Color, FontWeight, TextDecoration, TextStyle;
+export 'package:flutter/widgets.dart' show Color, EdgeInsets, FontWeight, TextDecoration, TextStyle, Widget;
 
 abstract interface class ThemeFontFamily {}
 
@@ -112,11 +112,27 @@ abstract base class FiberRadii {
 
 abstract base class FiberDurations {
   const FiberDurations();
-  Duration get themeChange;
+}
+
+abstract base class FiberLayout {
+  const FiberLayout();
+}
+
+final class ThemeChangeFrame {
+  const ThemeChangeFrame();
+  double get progress => 0;
+  Widget get previousScreen => const SizedBox();
 }
 
 final class ThemeChangeAnimation {
-  const ThemeChangeAnimation.circle();
+  const ThemeChangeAnimation.circle({required Duration duration});
+  const ThemeChangeAnimation.fade({required Duration duration});
+  const ThemeChangeAnimation.custom({required Widget Function(ThemeChangeFrame frame) builder, required Duration duration});
+}
+
+abstract base class FiberTransitions {
+  const FiberTransitions();
+  ThemeChangeAnimation get themeChange;
 }
 
 abstract base class FiberTheme {
@@ -127,12 +143,13 @@ abstract base class FiberTheme {
     required FiberSpacing spacing,
     required FiberRadii radii,
     required FiberDurations durations,
+    required FiberLayout layout,
+    required FiberTransitions transitions,
   });
-  ThemeChangeAnimation get themeChangeAnimation;
 }
 ''';
 
-/// The theme of an app, its seven files as `fiber create --family mobile`
+/// The theme of an app, its nine files as `fiber create --family mobile`
 /// writes them, each value cut to a few, by file name.
 const Map<String, String> themeFiles = <String, String>{
   'colors.dart': '''
@@ -193,9 +210,6 @@ final class Durations extends FiberDurations {
   Duration get normal => const Duration(milliseconds: 300);
 
   Duration get slow => const Duration(milliseconds: 500);
-
-  @override
-  Duration get themeChange => const Duration(milliseconds: 300);
 }
 ''',
   'fonts.dart': '''
@@ -235,6 +249,17 @@ final class Interaction extends FiberInteraction {
   Color get focused => brandAt(0.12);
 }
 ''',
+  'layout.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Layout extends FiberLayout {
+  const Layout();
+
+  EdgeInsets get page => const EdgeInsets.all(16);
+
+  EdgeInsets get content => const EdgeInsets.all(10);
+}
+''',
   'radii.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
@@ -261,10 +286,6 @@ final class Spacing extends FiberSpacing {
   double get medium => 16;
 
   double get massive => 64;
-
-  double get padding => 10;
-
-  double get pagePadding => 16;
 }
 ''',
   'theme.dart': '''
@@ -274,8 +295,10 @@ import 'colors.dart';
 import 'durations.dart';
 import 'fonts.dart';
 import 'interaction.dart';
+import 'layout.dart';
 import 'radii.dart';
 import 'spacing.dart';
+import 'transitions.dart';
 
 final class Theme extends FiberTheme {
   static const Colors colors = Colors();
@@ -284,6 +307,8 @@ final class Theme extends FiberTheme {
   static const Spacing spacing = Spacing();
   static const Radii radii = Radii();
   static const Durations durations = Durations();
+  static const Layout layout = Layout();
+  static const Transitions transitions = Transitions();
 
   const Theme()
     : super(
@@ -293,10 +318,19 @@ final class Theme extends FiberTheme {
         spacing: spacing,
         radii: radii,
         durations: durations,
+        layout: layout,
+        transitions: transitions,
       );
+}
+''',
+  'transitions.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Transitions extends FiberTransitions {
+  const Transitions();
 
   @override
-  ThemeChangeAnimation get themeChangeAnimation => const ThemeChangeAnimation.circle();
+  ThemeChangeAnimation get themeChange => const ThemeChangeAnimation.circle(duration: Duration(milliseconds: 300));
 }
 ''',
 };

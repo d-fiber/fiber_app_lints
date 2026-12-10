@@ -62,6 +62,17 @@ final class NoLogicInThemeTest extends ThemeRuleTest {
     at: <String>['small > 2 ^?^ small'],
   );
 
+  Future<void> test_aChangeOfModeChosenByACondition() => assertInFile(
+    file: themeFile('transitions.dart'),
+    code: (themeFiles['transitions.dart'] ?? '').replaceFirst(
+      '=> const ThemeChangeAnimation.circle(duration: Duration(milliseconds: 300));',
+      '=>\n      2 > 1\n'
+          '          ? const ThemeChangeAnimation.fade(duration: Duration(milliseconds: 300))\n'
+          '          : const ThemeChangeAnimation.circle(duration: Duration(milliseconds: 300));',
+    ),
+    at: <String>['2 > 1\n          ^?^ const'],
+  );
+
   Future<void> test_aSwitch() => assertInFile(
     file: themeFile('radii.dart'),
     code: _radiiWith(member: 'double get card => switch (small) { 4 => medium, _ => small };'),

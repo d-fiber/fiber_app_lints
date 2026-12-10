@@ -68,6 +68,11 @@ final class ThemeScaleNameNotValueTest extends ThemeRuleTest {
     );
   }
 
+  Future<void> test_theLayoutIsNoScale() => assertInFile(
+    file: themeFile('layout.dart'),
+    code: (themeFiles['layout.dart'] ?? '').replaceFirst('EdgeInsets get content', 'EdgeInsets get inset10'),
+  );
+
   Future<void> test_theRanksOfTheFonts() =>
       assertInFile(file: themeFile('fonts.dart'), code: themeFiles['fonts.dart'] ?? '');
 

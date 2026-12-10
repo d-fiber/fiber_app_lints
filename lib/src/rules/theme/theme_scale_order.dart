@@ -53,10 +53,11 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// `slowest`, and written as a number, a sum or a product of numbers,
 /// `double.infinity`, or a `Duration` of numbers, `Duration.zero` and the
 /// shorthands `.zero` and `.new(...)` included. A
-/// value named after what it is for, such as `padding`, `pagePadding` or
-/// `cardRadius`, is not a step: it may come anywhere, with any number. A
-/// value Fiber asks for (`@override`, such as `themeChange`), and one
-/// derived from another value, are not compared either. A scale is
+/// value named after what it is for, such as `gutter` or `cardRadius`, is
+/// not a step: it may come anywhere, with any number. A value Fiber asks
+/// for (`@override`), and one derived from another value, are not compared
+/// either. The layout and the transitions are no scales, and are not
+/// read. A scale is
 /// reported once, on its first step out of order, since the quick fix
 /// sorts the whole scale: it moves each step in the places the steps take,
 /// with its own lines, the comments right above it and the comment at the

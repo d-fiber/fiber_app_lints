@@ -50,13 +50,14 @@ import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
 /// const SizedBox(height: 16)          // const Gap.medium()
 /// SizedBox(width: 8, key: k)          // Gap.extraSmall(key: k, axis: Axis.horizontal)
 /// BorderRadius.circular(8)            // BorderRadius.circular(Theme.radii.medium)
-/// const EdgeInsets.all(16)            // EdgeInsets.all(Theme.spacing.medium)
+/// EdgeInsets.all(16)                  // Theme.layout.page, when the layout gives the same padding
+/// const EdgeInsets.all(12)            // EdgeInsets.all(Theme.spacing.small)
 /// duration: const Duration(milliseconds: 300) // duration: Theme.durations.normal
 /// ```
 ///
 /// A file that imports `theme.dart` with a prefix gets it, `th.Theme`. It is
-/// not offered for a color or a style of text, whose value cannot be
-/// matched, for a number no value of the theme gives, inside a constant,
+/// not offered for a color, a style of text or a change of mode, whose
+/// value cannot be matched, for a number no value of the theme gives, inside a constant,
 /// where a value of `Theme` cannot be read, or for a `Gap` whose
 /// constructor `fiber build` has not generated yet.
 final class UseThemeValue extends ResolvedCorrectionProducer {
@@ -106,13 +107,18 @@ final class UseThemeValue extends ResolvedCorrectionProducer {
         target = _theme(package);
         range = SourceRange(written.offset, written.length);
         _written = '${imports.prefixOf(target)}Theme.durations.$name';
+      case HardcodedKind.padding when value.layoutNameIn(package) != null:
+        if (insideConstant(written)) return;
+        target = _theme(package);
+        range = SourceRange(written.offset, written.length);
+        _written = '${imports.prefixOf(target)}Theme.layout.${value.layoutNameIn(package)}';
       case HardcodedKind.radius || HardcodedKind.padding:
         final names = value.namesIn(package);
         if (insideConstant(written) || !_givesEveryNumber(value: value, names: names)) return;
         target = _theme(package);
         range = SourceRange(written.offset, written.length);
         _written = value.writtenWith(names: names, prefix: imports.prefixOf(target), content: content);
-      case HardcodedKind.color || HardcodedKind.textStyle:
+      case HardcodedKind.color || HardcodedKind.textStyle || HardcodedKind.transition:
         return;
     }
     await builder.addDartFileEdit(file, (builder) {

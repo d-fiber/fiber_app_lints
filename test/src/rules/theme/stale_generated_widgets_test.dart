@@ -62,7 +62,7 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
     newFile('$testPackageLibPath/gen/widgets/text/text.g.dart', _widget(widget: 'Text', names: styles));
   }
 
-  static const List<String> _spaces = <String>['none', 'small', 'medium', 'massive', 'padding', 'pagePadding'];
+  static const List<String> _spaces = <String>['none', 'small', 'medium', 'massive'];
 
   static const List<String> _styles = <String>['title1', 'body1'];
 
@@ -79,7 +79,7 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
 
   Future<void> test_aSpaceAddedAfterTheBuild() async {
     // Arrange
-    _generate(spaces: _spaces.where((space) => space != 'padding').toList(), styles: _styles);
+    _generate(spaces: _spaces.where((space) => space != 'small').toList(), styles: _styles);
 
     // Act
     await assertInFile(
@@ -89,7 +89,7 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
     );
 
     // Assert
-    expect(result.diagnostics.single.message, contains('Gap has no constructor Gap.padding'));
+    expect(result.diagnostics.single.message, contains('Gap has no constructor Gap.small'));
   }
 
   Future<void> test_aStyleRemovedAfterTheBuild() async {

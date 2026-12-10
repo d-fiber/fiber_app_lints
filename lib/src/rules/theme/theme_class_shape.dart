@@ -34,7 +34,6 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
-import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 
 /// An error on a class of the theme that is not a plain holder of values:
 /// a `final class` with one `const` constructor without parameters, and
@@ -57,9 +56,25 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// method, an operator, a static member, a mixin (`with`) and an interface
 /// (`implements`) are reported: a mixin would bring methods and state the
 /// rules of the theme never read. Only `Theme` holds `static const`
-/// members, its parts, each named after its part; its only getters are
-/// those Fiber asks for, such as `themeChangeAnimation`, since a value
-/// belongs to a part. An instance field is reported by
+/// members, its parts, each named after its part, and nothing else: no
+/// getter, since every value belongs to a part, the change of mode to
+/// `Transitions`. The only other static members are the private builders
+/// of `Transitions`, the functions a `ThemeChangeAnimation.custom` draws
+/// its change with, which a constant animation needs:
+///
+/// ```dart
+/// final class Transitions extends FiberTransitions {
+///   const Transitions();
+///
+///   @override
+///   ThemeChangeAnimation get themeChange =>
+///       const ThemeChangeAnimation.custom(builder: _wipe, duration: Duration(milliseconds: 300));
+///
+///   static Widget _wipe(ThemeChangeFrame frame) => Opacity(opacity: 1 - frame.progress, child: frame.previousScreen);
+/// }
+/// ```
+///
+/// An instance field is reported by
 /// `theme_value_getter`. The quick fix adds the missing `final`, or the
 /// `const` of a constructor that can take it: no body, no field in the
 /// class, and constant arguments to `super(...)`.
@@ -99,7 +114,8 @@ final class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitClassDeclaration(ClassDeclaration node) {
     final name = node.namePart.typeName;
-    final isTheme = ThemePart.extendedBy(node) == ThemePart.theme;
+    final extended = ThemePart.extendedBy(node);
+    final isTheme = extended == ThemePart.theme;
     void report({required int offset, required int length, required String issue}) =>
         rule.reportAtOffset(offset, length, arguments: <Object>[name.lexeme, issue]);
     if (node.finalKeyword == null || node.abstractKeyword != null || node.sealedKeyword != null) {
@@ -113,7 +129,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     for (final member in node.body.members) {
       switch (member) {
         case MethodDeclaration(:final name):
-          final issue = _issueOf(method: member, isTheme: isTheme);
+          final issue = _issueOf(method: member, isTheme: isTheme, isTransitions: extended == ThemePart.transitions);
           if (issue != null) report(offset: name.offset, length: name.length, issue: issue);
         case FieldDeclaration(:final isStatic, :final fields) when isStatic:
           for (final variable in fields.variables) {
@@ -166,16 +182,27 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
   }
 
-  /// What is wrong with [method], or `null` for a getter, which `Theme`
-  /// only has when Fiber asks for it.
-  static String? _issueOf({required MethodDeclaration method, required bool isTheme}) {
+  /// What is wrong with [method], or `null` for a getter of a part, or
+  /// for a builder of a custom change of mode in `Transitions` when
+  /// [isTransitions]. `Theme`, [isTheme], has no getter.
+  static String? _issueOf({required MethodDeclaration method, required bool isTheme, required bool isTransitions}) {
+    if (isTransitions && _isBuilder(method)) return null;
     if (method.isStatic) return 'has a static member';
     if (method.isSetter) return 'has a setter';
     if (method.isOperator) return 'has an operator';
     if (!method.isGetter) return 'has a method';
-    if (isTheme && !ThemeValues.isOverride(method)) return 'has a value of its own, which belongs to a part';
+    if (isTheme) return 'has a value, which belongs to a part';
     return null;
   }
+
+  /// Whether [method] is a private static function, such as the builder
+  /// a `ThemeChangeAnimation.custom` draws its change with.
+  static bool _isBuilder(MethodDeclaration method) =>
+      method.isStatic &&
+      !method.isGetter &&
+      !method.isSetter &&
+      !method.isOperator &&
+      method.name.lexeme.startsWith('_');
 
   /// What is wrong with [constructor], or `null` when it is `const` and
   /// unnamed, without parameters.

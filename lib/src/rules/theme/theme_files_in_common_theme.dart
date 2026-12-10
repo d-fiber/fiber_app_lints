@@ -49,9 +49,11 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 ///   durations.dart     the durations of the animations
 ///   fonts.dart         the styles of text of the family
 ///   interaction.dart   the targets, and the colors of a press, a hover, a focus
+///   layout.dart        the paddings of a page and of its content
 ///   radii.dart         the radii of the corners
 ///   spacing.dart       the spaces
 ///   theme.dart         the Theme that holds every part
+///   transitions.dart   the change of mode, and the other transitions
 /// ```
 ///
 /// Every app is then read the same way: a screen finds the color it needs
@@ -77,7 +79,7 @@ final class ThemeFilesInCommonTheme extends AnalysisRule {
     correctionMessage:
         'Write the theme in $folder/ as fiber create does, one file for each '
         'part: colors.dart, durations.dart, fonts.dart, interaction.dart, '
-        'radii.dart, spacing.dart and theme.dart.',
+        'layout.dart, radii.dart, spacing.dart, theme.dart and transitions.dart.',
     severity: DiagnosticSeverity.ERROR,
   );
 
@@ -88,9 +90,11 @@ final class ThemeFilesInCommonTheme extends AnalysisRule {
     'durations.dart',
     'fonts.dart',
     'interaction.dart',
+    'layout.dart',
     'radii.dart',
     'spacing.dart',
     'theme.dart',
+    'transitions.dart',
   ];
 
   /// The start of the app, from the package.
@@ -102,8 +106,8 @@ final class ThemeFilesInCommonTheme extends AnalysisRule {
         name: 'theme_files_in_common_theme',
         description:
             'An app keeps its theme in lib/src/common/theme/: colors.dart, '
-            'durations.dart, fonts.dart, interaction.dart, radii.dart, '
-            'spacing.dart and theme.dart.',
+            'durations.dart, fonts.dart, interaction.dart, layout.dart, '
+            'radii.dart, spacing.dart, theme.dart and transitions.dart.',
       );
 
   @override

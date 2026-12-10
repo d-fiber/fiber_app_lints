@@ -91,8 +91,8 @@ final class NoPlatformValueInThemeTest extends ThemeRuleTest {
 
   Future<void> test_aNameWithASystem() => assertInFile(
     file: themeFile('spacing.dart'),
-    code: (themeFiles['spacing.dart'] ?? '').replaceFirst('double get padding', 'double get androidPadding'),
-    at: <String>['^androidPadding^'],
+    code: (themeFiles['spacing.dart'] ?? '').replaceFirst('double get massive', 'double get androidMassive'),
+    at: <String>['^androidMassive^'],
   );
 
   Future<void> test_aFontWrittenForEachSystem() => assertInFile(

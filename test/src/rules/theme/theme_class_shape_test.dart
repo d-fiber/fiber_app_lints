@@ -45,6 +45,23 @@ void main() {
 String _radii(String members, {String header = 'final class Radii extends FiberRadii'}) =>
     "import 'package:fiber_app/theme/mobile.dart';\n\n$header {\n$members}\n";
 
+/// `transitions.dart` whose change of mode is drawn by the static function
+/// [builder].
+String _transitions({required String builder}) =>
+    """
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Transitions extends FiberTransitions {
+  const Transitions();
+
+  @override
+  ThemeChangeAnimation get themeChange =>
+      const ThemeChangeAnimation.custom(builder: $builder, duration: Duration(milliseconds: 300));
+
+  static Widget $builder(ThemeChangeFrame frame) => frame.previousScreen;
+}
+""";
+
 @reflectiveTest
 final class ThemeClassShapeTest extends ThemeRuleTest {
   @override
@@ -94,6 +111,29 @@ final class ThemeClassShapeTest extends ThemeRuleTest {
       '  set small(double value) {}\n',
     ),
     at: <String>['double ^base^ =', 'double ^twice^(', 'set ^small^('],
+  );
+
+  Future<void> test_aThemeThatOverridesTheChangeOfMode() {
+    // Arrange
+    writeTheme(except: <String>['theme.dart']);
+    final theme = (themeFiles['theme.dart'] ?? '').replaceFirst(
+      '      );\n}\n',
+      '      );\n\n  ThemeChangeAnimation get themeChangeAnimation => const ThemeChangeAnimation.circle(duration: Duration.zero);\n}\n',
+    );
+
+    // Assert
+    return assertInFile(file: themeFile('theme.dart'), code: theme, at: <String>['get ^themeChangeAnimation^ =>']);
+  }
+
+  Future<void> test_theBuilderOfACustomChangeInTheTransitions() => assertInFile(
+    file: themeFile('transitions.dart'),
+    code: _transitions(builder: '_wipe'),
+  );
+
+  Future<void> test_aPublicStaticMethodInTheTransitions() => assertInFile(
+    file: themeFile('transitions.dart'),
+    code: _transitions(builder: 'wipe'),
+    at: <String>['Widget ^wipe^('],
   );
 
   Future<void> test_fixAddsFinal() async {

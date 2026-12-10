@@ -133,12 +133,46 @@ final class ThemePartsCompleteTest extends ThemeRuleTest {
     final files = await EditorFix(result).apply(factory: CompleteThemeParts.new, provider: resourceProvider);
 
     // Assert
+    expect(files[result.path], _theme);
+  }
+
+  Future<void> test_aThemeWithoutTheLayoutAndTheTransitions() async {
+    // Arrange
+    final code = _theme
+        .replaceFirst('  static const Layout layout = Layout();\n', '')
+        .replaceFirst('  static const Transitions transitions = Transitions();\n', '')
+        .replaceFirst('        layout: layout,\n', '')
+        .replaceFirst('        transitions: transitions,\n', '');
+
+    // Act
+    await assertDiagnosticsOf(code, <String>['class ^Theme^ ', 'class ^Theme^ ', '^super^(', '^super^(']);
+
+    // Assert
     expect(
-      files[result.path],
-      _theme
-          .replaceFirst('        colors: colors,\n', '')
-          .replaceFirst('        durations: durations,\n', '        durations: durations,\n        colors: colors,\n'),
+      result.diagnostics.map((diagnostic) => diagnostic.message),
+      containsAll(<Matcher>[
+        contains('no static const Layout layout'),
+        contains('no static const Transitions transitions'),
+        contains('super(...) misses layout'),
+        contains('super(...) misses transitions'),
+      ]),
     );
+  }
+
+  Future<void> test_fixAddsTheLayoutBeforeTheTransitions() async {
+    // Arrange
+    await assertDiagnosticsOf(
+      _theme
+          .replaceFirst('  static const Layout layout = Layout();\n', '')
+          .replaceFirst('        layout: layout,\n', ''),
+      <String>['class ^Theme^ ', '^super^('],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: CompleteThemeParts.new, provider: resourceProvider);
+
+    // Assert
+    expect(files[result.path], _theme);
   }
 
   Future<void> test_fixKeepsTheCommentsAndTheOtherArguments() async {
@@ -178,7 +212,7 @@ final class ThemePartsCompleteTest extends ThemeRuleTest {
       _theme
           .replaceFirst('  static const Colors colors = Colors();\n', '')
           .replaceFirst('colors: colors,', 'colors: const Colors(),')
-          .replaceFirst('  @override\n', '  Colors get colors => const Colors();\n\n  @override\n'),
+          .replaceFirst('\n  const Theme()', '\n  Colors get colors => const Colors();\n\n  const Theme()'),
       <String>['class ^Theme^ ', '^colors^: const Colors()'],
     );
 

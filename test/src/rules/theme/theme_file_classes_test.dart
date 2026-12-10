@@ -85,6 +85,17 @@ final class ThemeFileClassesTest extends ThemeRuleTest {
     at: <String>['final class ^Radii^'],
   );
 
+  Future<void> test_theSpacesInTheLayout() =>
+      assertInFile(file: themeFile('layout.dart'), code: '$_import$_spacing', at: <String>['final class ^Spacing^']);
+
+  Future<void> test_aFunctionNextToTheTransitions() => assertInFile(
+    file: themeFile('transitions.dart'),
+    code:
+        '${themeFiles['transitions.dart']}\n'
+        'Widget wipe(ThemeChangeFrame frame) => frame.previousScreen;\n',
+    at: <String>['Widget ^wipe^('],
+  );
+
   Future<void> test_anEmptyFile() => assertInFile(file: themeFile('spacing.dart'), code: '', at: <String>['^^']);
 
   Future<void> test_theGroupsOfColors() =>
@@ -148,7 +159,7 @@ final class ThemeFileClassesTest extends ThemeRuleTest {
     await assertInFile(file: themeFile('brand.dart'), code: code, at: <String>['^enum^']);
 
     // Assert
-    expect(result.diagnostics.single.message, contains('brand.dart of the theme is not one of the seven files'));
+    expect(result.diagnostics.single.message, contains('brand.dart of the theme is not one of the nine files'));
   }
 
   Future<void> test_aFileOfAFolderInsideTheTheme() =>

@@ -32,6 +32,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/ast/named_arguments.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
+import 'package:fiber_app_lints/src/analysis/theme/theme_insets.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_numbers.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
@@ -57,12 +58,18 @@ enum HardcodedKind {
   gap,
 
   /// An `EdgeInsets` or an `EdgeInsetsDirectional` of numbers, such as
-  /// `EdgeInsets.all(16)`.
+  /// `EdgeInsets.all(16)`: a padding of the layout when one gives the same
+  /// sides, else its numbers read from the spaces.
   padding,
+
+  /// A `ThemeChangeAnimation` of `fiber_app`, which belongs in the
+  /// transitions of the theme.
+  transition,
 }
 
 /// A value a screen writes by hand where the theme has one: a color, a
-/// style of text, a duration, a radius, a space or a padding.
+/// style of text, a duration, a radius, a space, a padding or a change of
+/// mode.
 ///
 /// The rule `no_hardcoded_theme_value` and its quick fix share it, so the
 /// fix replaces what the rule reports:
@@ -121,6 +128,9 @@ final class HardcodedThemeValue {
     }
     if (ThemeValues.isFlutterClass(element: element, name: 'TextStyle') || _isThemeFont(element)) {
       return HardcodedThemeValue._(kind: HardcodedKind.textStyle, node: node);
+    }
+    if (_isFiberClass(element: element, name: 'ThemeChangeAnimation')) {
+      return HardcodedThemeValue._(kind: HardcodedKind.transition, node: node);
     }
     if (element is InterfaceElement && element.name == 'Duration' && element.library.uri.toString() == 'dart:core') {
       return _isGivenToADuration(node)
@@ -204,6 +214,11 @@ final class HardcodedThemeValue {
     }
     if (parent is! NamedArgument) return false;
     final name = parent.name.lexeme;
+    final call = parent.parent?.parent;
+    if (call is InstanceCreationExpression &&
+        _isFiberClass(element: call.constructorName.type.element, name: 'ThemeChangeAnimation')) {
+      return false;
+    }
     return name == 'duration' || name.endsWith('Duration');
   }
 
@@ -229,9 +244,11 @@ final class HardcodedThemeValue {
     return false;
   }
 
-  static bool _isThemeFont(Element? element) =>
+  static bool _isThemeFont(Element? element) => _isFiberClass(element: element, name: 'ThemeFont');
+
+  static bool _isFiberClass({required Element? element, required String name}) =>
       element is InterfaceElement &&
-      element.name == 'ThemeFont' &&
+      element.name == name &&
       element.library.uri.toString().startsWith('package:fiber_app/');
 
   static bool _isFlutterColors(Element? element) =>
@@ -246,7 +263,17 @@ final class HardcodedThemeValue {
     HardcodedKind.duration => ThemePart.durations,
     HardcodedKind.radius => ThemePart.radii,
     HardcodedKind.gap || HardcodedKind.padding => ThemePart.spacing,
+    HardcodedKind.transition => ThemePart.transitions,
   };
+
+  /// The name of the padding of the layout of [package] that gives the
+  /// same sides as a padding, or `null` when none does or the value is no
+  /// padding.
+  String? layoutNameIn(Folder package) {
+    if (kind != HardcodedKind.padding) return null;
+    final insets = ThemeInsets.of(node);
+    return insets == null ? null : ThemeLayout.of(package).nameOf(insets);
+  }
 
   /// The name of the value of the theme of [package] that gives [number],
   /// or `null` when none does or the value has no number.
@@ -279,7 +306,10 @@ final class HardcodedThemeValue {
         if (names[index] == null && ThemeValues.numberIn(literals[index]) != 0) literals[index].toSource(),
     ];
     final name = package == null ? null : nameIn(package);
+    final layout = package == null ? null : layoutNameIn(package);
     return switch (kind) {
+      HardcodedKind.padding when layout != null => 'Use Theme.layout.$layout',
+      HardcodedKind.transition => 'Use Theme.transitions.themeChange, or a transition added to Transitions',
       HardcodedKind.color => 'Use Theme.colors.<group>.<color>',
       HardcodedKind.textStyle => 'Use Text.<style>(...) or Theme.fonts.<style>',
       HardcodedKind.duration || HardcodedKind.gap when name == null => _noValue(),
