@@ -68,6 +68,10 @@ void main() {
 String _interactionWith(String member) =>
     (themeFiles['interaction.dart'] ?? '').replaceFirst('const Interaction();', 'const Interaction();\n\n  $member');
 
+/// `fonts.dart` with [member] added.
+String _fontsWith(String member) =>
+    (themeFiles['fonts.dart'] ?? '').replaceFirst('const Fonts();', 'const Fonts();\n\n  $member');
+
 @reflectiveTest
 final class NoPlatformValueInThemeTest extends ThemeRuleTest {
   @override
@@ -88,6 +92,36 @@ final class NoPlatformValueInThemeTest extends ThemeRuleTest {
     file: themeFile('spacing.dart'),
     code: (themeFiles['spacing.dart'] ?? '').replaceFirst('double get padding', 'double get androidPadding'),
     at: <String>['^androidPadding^'],
+  );
+
+  Future<void> test_aFontWrittenForEachSystem() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: _fontsWith('TextStyle get caption1 => const ThemeFont(android: Font(size: 12), ios: Font(size: 13)).style;'),
+  );
+
+  Future<void> test_aFontChosenByACheckOfThePlatform() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: _fontsWith(
+      'TextStyle get caption1 => FiberPlatform.ios.index == 1 ? const ThemeFont.all(Font(size: 12)).style : body1;',
+    ),
+    at: <String>['=> ^FiberPlatform^.'],
+  );
+
+  Future<void> test_aCheckOfThePlatformInsideAFontWrittenForEachSystem() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: _fontsWith(
+      'TextStyle get caption1 => ThemeFont(\n'
+      '    android: FiberPlatform.ios.index == 1 ? const Font(size: 12) : const Font(size: 13),\n'
+      '    ios: const Font(size: 13),\n'
+      '  ).style;',
+    ),
+    at: <String>['android: ^FiberPlatform^.'],
+  );
+
+  Future<void> test_aFontNamedAfterASystem() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: _fontsWith('TextStyle get iosTitle => const ThemeFont.all(Font(size: 34)).style;'),
+    at: <String>['TextStyle get ^iosTitle^'],
   );
 
   Future<void> test_aFileOutsideTheTheme() =>

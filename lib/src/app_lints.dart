@@ -119,7 +119,7 @@ import 'package:fiber_app_lints/src/rules/theme/theme_color_groups_linked.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_color_light_dark.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_file_classes.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_files_in_common_theme.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_font_style_of.dart';
+import 'package:fiber_app_lints/src/rules/theme/theme_font_style.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_of_project_family.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_parts_complete.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_scale_name_not_value.dart';
@@ -247,7 +247,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ThemeValueType()),
   Lint(rule: ThemeColorGroupsLinked(), fixes: <FixFactory>[RemoveColorGroup.new]),
   Lint(rule: ThemeColorLightDark()),
-  Lint(rule: ThemeFontStyleOf()),
+  Lint(rule: ThemeFontStyle()),
   Lint(rule: NoPlatformValueInTheme()),
   Lint(rule: NoLogicInTheme()),
   Lint(rule: ThemeScaleNameNotValue()),

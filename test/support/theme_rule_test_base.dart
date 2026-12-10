@@ -52,8 +52,14 @@ final class ThemeColor {
   Color get color => light;
 }
 
+final class Font {
+  const Font({required double size, FontWeight weight = FontWeight.w400, double? height, double letterSpacing = 0});
+}
+
 final class ThemeFont {
-  const ThemeFont({required double size, FontWeight weight = FontWeight.w400, double? height, double letterSpacing = 0});
+  const ThemeFont({required Font android, required Font ios});
+  const ThemeFont.all(Font font);
+  TextStyle get style => const TextStyle();
 }
 
 abstract base class FiberActionColors {
@@ -82,7 +88,6 @@ abstract base class FiberFonts {
   const FiberFonts();
   ThemeFontFamily get family;
   TextStyle get body1;
-  TextStyle styleOf(ThemeFont font) => const TextStyle();
 }
 
 enum FiberPlatform { android, ios }
@@ -202,10 +207,13 @@ final class Fonts extends FiberFonts {
   @override
   ThemeFontFamily get family => FontFamily.inter;
 
-  TextStyle get title1 => styleOf(const ThemeFont(size: 28, weight: FontWeight.w700));
+  TextStyle get title1 => const ThemeFont(
+    android: Font(size: 28, weight: FontWeight.w700),
+    ios: Font(size: 34, weight: FontWeight.w700),
+  ).style;
 
   @override
-  TextStyle get body1 => styleOf(const ThemeFont(size: 18));
+  TextStyle get body1 => const ThemeFont.all(Font(size: 18)).style;
 }
 ''',
   'interaction.dart': '''

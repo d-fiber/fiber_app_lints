@@ -27,45 +27,67 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app_lints/src/rules/theme/theme_font_style_of.dart';
+import 'package:fiber_app_lints/src/rules/theme/theme_font_style.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/theme_rule_test_base.dart';
 
 void main() {
   defineReflectiveSuite(() {
-    defineReflectiveTests(ThemeFontStyleOfTest);
+    defineReflectiveTests(ThemeFontStyleTest);
   });
 }
 
-/// `fonts.dart` with the style of `title1` written as [style].
-String _title1As(String style) => (themeFiles['fonts.dart'] ?? '').replaceFirst(
-  'TextStyle get title1 => styleOf(const ThemeFont(size: 28, weight: FontWeight.w700));',
-  'TextStyle get title1 => $style;',
+/// `fonts.dart` with the style of `body1` written as [style].
+String _body1As(String style) => (themeFiles['fonts.dart'] ?? '').replaceFirst(
+  'TextStyle get body1 => const ThemeFont.all(Font(size: 18)).style;',
+  'TextStyle get body1 => $style;',
 );
 
 @reflectiveTest
-final class ThemeFontStyleOfTest extends ThemeRuleTest {
+final class ThemeFontStyleTest extends ThemeRuleTest {
   @override
   void setUp() {
-    rule = ThemeFontStyleOf();
+    rule = ThemeFontStyle();
     super.setUp();
   }
 
   Future<void> test_theTheme() => assertThemeIsClean();
 
+  Future<void> test_aFontWrittenForEachSystem() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: _body1As('const ThemeFont(android: Font(size: 18), ios: Font(size: 17)).style'),
+  );
+
   Future<void> test_aTextStyle() => assertInFile(
     file: themeFile('fonts.dart'),
-    code: _title1As("const TextStyle(fontSize: 28, fontFamily: 'Inter')"),
-    at: <String>["=> ^const TextStyle(fontSize: 28, fontFamily: 'Inter')^;"],
+    code: _body1As("const TextStyle(fontSize: 18, fontFamily: 'Inter')"),
+    at: <String>["=> ^const TextStyle(fontSize: 18, fontFamily: 'Inter')^;"],
+  );
+
+  Future<void> test_aTextStyleAsAShorthand() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: _body1As('const .new(fontSize: 18)'),
+    at: <String>['=> ^const .new(fontSize: 18)^;'],
+  );
+
+  Future<void> test_aStyleNoThemeFontGives() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: '${_body1As('_inter()')}\nTextStyle _inter() => const TextStyle(fontSize: 18);\n',
+    at: <String>['body1 => ^_inter()^;', '=> ^const TextStyle(fontSize: 18)^;'],
+  );
+
+  Future<void> test_aStyleDerivedFromAThemeFont() => assertInFile(
+    file: themeFile('fonts.dart'),
+    code: _body1As('const ThemeFont.all(Font(size: 18)).style.copyWith(fontSize: 17)'),
   );
 
   Future<void> test_aFamilyWrittenAsAString() => assertInFile(
     file: themeFile('fonts.dart'),
-    code: _title1As("body1.copyWith(fontFamily: 'Inter')"),
+    code: _body1As("title1.copyWith(fontFamily: 'Inter')"),
     at: <String>["copyWith(^fontFamily: 'Inter'^)"],
   );
 
   Future<void> test_aStyleDerivedFromAnotherOne() =>
-      assertInFile(file: themeFile('fonts.dart'), code: _title1As('body1.copyWith(fontSize: 28)'));
+      assertInFile(file: themeFile('fonts.dart'), code: _body1As('title1.copyWith(fontSize: 18)'));
 }

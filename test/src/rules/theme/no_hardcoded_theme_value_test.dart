@@ -80,6 +80,15 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     at: <String>['^const TextStyle(fontSize: 13)^'],
   );
 
+  Future<void> test_aThemeFont() => assertInFile(
+    file: _view,
+    code: _viewGiving(
+      'const ThemeFont.all(Font(size: 13)).style',
+      imports: "import 'package:fiber_app/theme/mobile.dart' hide TextStyle, Color, FontWeight;\n",
+    ),
+    at: <String>['^const ThemeFont.all(Font(size: 13))^'],
+  );
+
   Future<void> test_aDuration() async {
     // Act
     await assertInFile(

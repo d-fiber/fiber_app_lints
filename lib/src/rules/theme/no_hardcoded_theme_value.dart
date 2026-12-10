@@ -48,6 +48,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// Color(0xFFE34F45)                  // Theme.colors.feedback.error
 /// Colors.grey                        // Theme.colors.text.secondary
 /// TextStyle(fontSize: 13)            // Text.caption1(...), or Theme.fonts.caption1
+/// ThemeFont.all(Font(size: 13))      // Text.caption1(...), or Theme.fonts.caption1
 /// Duration(milliseconds: 300)        // Theme.durations.normal
 /// BorderRadius.circular(8)           // BorderRadius.circular(Theme.radii.medium)
 /// SizedBox(height: 16)               // Gap.medium()

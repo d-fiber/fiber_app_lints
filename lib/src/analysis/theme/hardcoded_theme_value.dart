@@ -41,7 +41,8 @@ enum HardcodedKind {
   /// A `Color`, or a color of Flutter such as `Colors.red`.
   color,
 
-  /// A `TextStyle`.
+  /// A `TextStyle`, or a `ThemeFont` of `fiber_app`, which belongs in the
+  /// fonts of the theme.
   textStyle,
 
   /// A `Duration`.
@@ -97,7 +98,7 @@ final class HardcodedThemeValue {
     if (ThemeValues.isFlutterClass(element: element, name: 'Color')) {
       return const HardcodedThemeValue._(kind: HardcodedKind.color);
     }
-    if (ThemeValues.isFlutterClass(element: element, name: 'TextStyle')) {
+    if (ThemeValues.isFlutterClass(element: element, name: 'TextStyle') || _isThemeFont(element)) {
       return const HardcodedThemeValue._(kind: HardcodedKind.textStyle);
     }
     if (element is InterfaceElement && element.name == 'Duration' && element.library.uri.toString() == 'dart:core') {
@@ -127,6 +128,11 @@ final class HardcodedThemeValue {
     }
     return null;
   }
+
+  static bool _isThemeFont(Element? element) =>
+      element is InterfaceElement &&
+      element.name == 'ThemeFont' &&
+      element.library.uri.toString().startsWith('package:fiber_app/');
 
   static bool _isFlutterColors(Element? element) =>
       element is InterfaceElement &&

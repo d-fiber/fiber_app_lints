@@ -41,15 +41,21 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// runs on: a check of the platform, or a name that holds a system.
 ///
 /// The theme library of the family already fits the theme to each system:
-/// the scale of text, and the smallest size of what the user touches,
-/// which Fiber works out as the app runs. A value of the app is the same
-/// everywhere, so the theme reads the same on every device and a screen
-/// never asks which system it is on:
+/// Fiber works out the smallest size of what the user touches as the app
+/// runs, and a style of text that differs from one system to another is a
+/// `ThemeFont` with a `Font` for each system of the family, such as
+/// `ThemeFont(android: ..., ios: ...)`, which picks the right one. Any
+/// other value of the app is the same everywhere, so the theme reads the
+/// same on every device and a screen never asks which system it is on:
 ///
 /// ```dart
 /// double get target => Platform.isIOS ? 44 : 48; // Theme.interaction.minTarget
 /// double get iosPadding => 20;                   // double get padding => 20;
+/// TextStyle get iosTitle => ...;                 // TextStyle get title => const ThemeFont(android: ..., ios: ...).style;
 /// ```
+///
+/// The names of the arguments of a `ThemeFont`, `android`, `ios`,
+/// `macos`, `windows` and `linux`, are not reported.
 ///
 /// `Platform`, `defaultTargetPlatform`, `TargetPlatform`, `kIsWeb`,
 /// `FiberPlatform`, `FiberPlatformFamily` and the `platform` of
@@ -64,7 +70,7 @@ final class NoPlatformValueInTheme extends AnalysisRule {
     "The theme depends on the system with '{0}'.",
     correctionMessage:
         'Give one value for every system: the theme library of the family already fits the theme to each '
-        'one.',
+        'one, and a style of text takes a Font for each system with ThemeFont(...).',
     severity: DiagnosticSeverity.ERROR,
   );
 
