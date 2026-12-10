@@ -65,7 +65,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 ///
 /// A nullable type, such as `double?`, is reported too: the generated
 /// widgets read every value, and a screen never checks for `null`. A value
-/// Fiber asks for, one that overrides a getter of the class it extends,
+/// Fiber reads, one that overrides a getter of the class it extends,
 /// has the type Fiber gives it, which the compiler checks; an `@override`
 /// on a getter Fiber does not declare does not exempt it. A value whose
 /// type does not resolve, while the file is being written, is left to the

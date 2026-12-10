@@ -137,7 +137,7 @@ Future<List<String>> _unusedOf(Directory app) async => <String>[
 ];
 
 void main() {
-  test('a value read by no file is unused, a value Fiber asks for never is', () async {
+  test('a value read by no file is unused, a value Fiber reads never is', () async {
     // Arrange
     final app = _app();
 
@@ -145,9 +145,13 @@ void main() {
     final unused = await _unusedOf(app);
 
     // Assert
-    expect(unused, containsAll(<String>['Theme.spacing.small', 'Theme.radii.small', 'Theme.durations.fast']));
-    expect(unused, isNot(contains('Theme.fonts.body1')));
+    expect(
+      unused,
+      containsAll(<String>['Theme.spacing.small', 'Theme.radii.small', 'Theme.durations.fast', 'Theme.fonts.body1']),
+    );
+    expect(unused, isNot(contains('Theme.fonts.family')));
     expect(unused, isNot(contains('Theme.interaction.pressed')));
+    expect(unused, isNot(contains('Theme.interaction.scrollbarThickness')));
   });
 
   test('a padding of the layout read by no file is unused, the change of mode of the transitions never is', () async {

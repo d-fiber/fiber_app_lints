@@ -87,17 +87,16 @@ abstract base class FiberColors {
 abstract base class FiberFonts {
   const FiberFonts();
   ThemeFontFamily get family;
-  TextStyle get body1;
 }
 
 enum FiberPlatform { android, ios }
 
 abstract base class FiberInteraction {
   const FiberInteraction();
-  double get scrollbarThickness;
-  Color get pressed;
-  Color get hovered;
-  Color get focused;
+  double get scrollbarThickness => 4;
+  Color get pressed => const Color(0);
+  Color get hovered => const Color(0);
+  Color get focused => const Color(0);
   FiberPlatform get platform => FiberPlatform.android;
   Color brandAt(double opacity) => const Color(0);
 }
@@ -226,7 +225,6 @@ final class Fonts extends FiberFonts {
     ios: Font(size: 34, weight: FontWeight.w700),
   ).style;
 
-  @override
   TextStyle get body1 => const ThemeFont.all(Font(size: 18)).style;
 }
 ''',
@@ -236,16 +234,12 @@ import 'package:fiber_app/theme/mobile.dart';
 final class Interaction extends FiberInteraction {
   const Interaction();
 
-  @override
   double get scrollbarThickness => 4;
 
-  @override
   Color get pressed => brandAt(0.16);
 
-  @override
   Color get hovered => brandAt(0.08);
 
-  @override
   Color get focused => brandAt(0.12);
 }
 ''',

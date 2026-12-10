@@ -42,7 +42,7 @@ final class ThemeNumber {
   /// The number it gives, such as `16`.
   final num value;
 
-  /// Whether Fiber asks for it, with `@override`.
+  /// Whether it overrides a getter of Fiber, which Fiber reads.
   final bool isOverride;
 
   /// The value [name], which gives [value].
@@ -102,7 +102,7 @@ final class ThemeNumbers {
   }
 
   /// The name of the first value that gives [value], one the app adds
-  /// before one Fiber asks for, or `null` when none does.
+  /// before one Fiber reads, or `null` when none does.
   String? nameOf(num value) {
     for (final isOverride in const <bool>[false, true]) {
       for (final number in values) {

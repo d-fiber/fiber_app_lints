@@ -78,8 +78,10 @@ final class UnusedThemeValue {
 /// constructors, so those reads do not count; their other reads do, such
 /// as the `Theme.colors.action.link` of `LinkText` or the
 /// `Theme.colors.outline.separator` of `Separator`, since removing these
-/// colors would break the widgets. The values Fiber asks for (`@override`)
-/// are always read. A name in a comment or a string is not a read, and the
+/// colors would break the widgets. The values that override a getter of
+/// Fiber are always read, by Fiber itself: those it requires, written with
+/// `@override`, and those it gives a default for, such as the `pressed`
+/// color of the interaction, written without. A name in a comment or a string is not a read, and the
 /// tests count only with [includeTest].
 ///
 /// ```dart

@@ -32,9 +32,9 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 
-/// The values of a class of the theme: its getters, those Fiber asks for
-/// (`@override`) and those the app adds, and the number a value of a scale
-/// is written with.
+/// The values of a class of the theme: its getters, those Fiber reads,
+/// which override a getter of Fiber, and those the app adds, and the
+/// number a value of a scale is written with.
 ///
 /// ```dart
 /// ThemeValues.gettersOf(spacing); // none, tiny, small, ...
@@ -49,10 +49,12 @@ final class ThemeValues {
       if (member is MethodDeclaration && member.isGetter && !member.isStatic) member,
   ];
 
-  /// Whether [node] is a value Fiber asks for: a getter that overrides one
-  /// of a class it extends. Once the file is resolved, the classes above it
-  /// tell, so an `@override` on a getter Fiber does not declare does not
-  /// count; a file only parsed is read from its `@override`.
+  /// Whether [node] is a value Fiber reads: a getter that overrides one of
+  /// a class it extends, one Fiber requires, written with `@override`, or
+  /// one Fiber gives a default for, written without. Once the file is
+  /// resolved, the classes above it tell, so an `@override` on a getter
+  /// Fiber does not declare does not count; a file only parsed is read from
+  /// its `@override`.
   static bool isOverride(AnnotatedNode node) {
     final element = node is MethodDeclaration ? node.declaredFragment?.element : null;
     final owner = element?.enclosingElement;

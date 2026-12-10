@@ -40,10 +40,12 @@ import 'package:fiber_app_lints/src/fixes/select/add_select.dart';
 import 'package:fiber_app_lints/src/fixes/select/complete_select.dart';
 import 'package:fiber_app_lints/src/fixes/select/use_list_in_select.dart';
 import 'package:fiber_app_lints/src/fixes/strings/move_to_common.dart';
+import 'package:fiber_app_lints/src/fixes/style/add_override.dart';
 import 'package:fiber_app_lints/src/fixes/style/remove_comment.dart';
 import 'package:fiber_app_lints/src/fixes/theme/add_theme_keyword.dart';
 import 'package:fiber_app_lints/src/fixes/theme/complete_theme_parts.dart';
 import 'package:fiber_app_lints/src/fixes/theme/remove_color_group.dart';
+import 'package:fiber_app_lints/src/fixes/theme/remove_override.dart';
 import 'package:fiber_app_lints/src/fixes/theme/rename_theme_class.dart';
 import 'package:fiber_app_lints/src/fixes/theme/sort_theme_scale.dart';
 import 'package:fiber_app_lints/src/fixes/theme/use_theme_static.dart';
@@ -103,6 +105,7 @@ import 'package:fiber_app_lints/src/rules/select/select_builder_mismatch.dart';
 import 'package:fiber_app_lints/src/rules/select/select_mutable_object.dart';
 import 'package:fiber_app_lints/src/rules/strings/no_hardcoded_text.dart';
 import 'package:fiber_app_lints/src/rules/strings/repeated_string.dart';
+import 'package:fiber_app_lints/src/rules/style/annotate_overrides_outside_theme.dart';
 import 'package:fiber_app_lints/src/rules/style/literal_family_in_enum.dart';
 import 'package:fiber_app_lints/src/rules/style/no_comment_in_app.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_hardcoded_theme_value.dart';
@@ -117,6 +120,7 @@ import 'package:fiber_app_lints/src/rules/theme/theme_file_classes.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_files_in_common_theme.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_font_style.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_of_project_family.dart';
+import 'package:fiber_app_lints/src/rules/theme/theme_override_only_required.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_parts_complete.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_scale_name_not_value.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_scale_order.dart';
@@ -211,6 +215,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: OneWidgetPerFile()),
   Lint(rule: ProviderBuilderInView()),
   Lint(rule: NoCommentInApp(), fixes: <FixFactory>[RemoveComment.new]),
+  Lint(rule: AnnotateOverridesOutsideTheme(), fixes: <FixFactory>[AddOverride.new]),
   Lint(rule: NavigationInWidget()),
   Lint(rule: ViewWithoutLoops()),
   Lint(rule: ProviderOutsideView()),
@@ -236,6 +241,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ThemeFileClasses()),
   Lint(rule: ThemeClassNaming(), fixes: <FixFactory>[RenameThemeClass.new]),
   Lint(rule: ThemeClassShape(), fixes: <FixFactory>[AddThemeKeyword.new]),
+  Lint(rule: ThemeOverrideOnlyRequired(), fixes: <FixFactory>[RemoveOverride.new]),
   Lint(rule: ThemeValueGetter()),
   Lint(rule: ThemeValueType()),
   Lint(rule: ThemeColorGroupsLinked(), fixes: <FixFactory>[RemoveColorGroup.new]),
