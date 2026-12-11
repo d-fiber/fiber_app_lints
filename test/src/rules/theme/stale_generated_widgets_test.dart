@@ -164,4 +164,59 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
     // Assert
     expect(result.diagnostics.single.message, contains('Icon does not draw at Theme.sizes.icon.standard'));
   }
+
+  Future<void> test_aPressableAndABounceableThatReadTheTheme() {
+    // Arrange
+    _generate(spaces: _spaces, styles: _styles);
+    newFile(
+      '$testPackageLibPath/gen/widgets/interaction/pressable.g.dart',
+      _widget(
+        widget: 'Pressable',
+        names: const <String>[],
+        reads: 'Object get colors => [Theme.interaction.pressed, Theme.opacities.disabled];\n',
+      ),
+    );
+    newFile(
+      '$testPackageLibPath/gen/widgets/interaction/bounceable.g.dart',
+      _widget(
+        widget: 'Bounceable',
+        names: const <String>[],
+        reads: 'Object get pace => [Theme.easings.enter, Theme.opacities.disabled];\n',
+      ),
+    );
+
+    // Assert
+    return assertInFile(file: themeFile('theme.dart'), code: themeFiles['theme.dart'] ?? '');
+  }
+
+  Future<void> test_aPressableAndABounceableGeneratedBeforeTheirValues() async {
+    // Arrange
+    _generate(spaces: _spaces, styles: _styles);
+    newFile(
+      '$testPackageLibPath/gen/widgets/interaction/pressable.g.dart',
+      _widget(widget: 'Pressable', names: const <String>[]),
+    );
+    newFile(
+      '$testPackageLibPath/gen/widgets/interaction/bounceable.g.dart',
+      _widget(widget: 'Bounceable', names: const <String>[]),
+    );
+
+    // Act
+    await assertInFile(
+      file: themeFile('theme.dart'),
+      code: themeFiles['theme.dart'] ?? '',
+      at: <String>['final class ^Theme^ extends'],
+    );
+
+    // Assert
+    expect(
+      result.diagnostics.single.message,
+      allOf(
+        contains('Pressable does not lay Theme.interaction.pressed'),
+        contains('Pressable does not fade to Theme.opacities.disabled'),
+        contains('Bounceable does not fade to Theme.opacities.disabled'),
+        contains('and 1 more'),
+      ),
+    );
+  }
 }

@@ -46,7 +46,11 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// `Text`, `RichText` and `LinkText` one for each style of the fonts, and
 /// they read their colors from it. `Separator` draws its line in the first
 /// width of the borders, and `Icon` draws at the `standard` size of the
-/// group of icon sizes, when the theme has them. A value added to the theme has no
+/// group of icon sizes, when the theme has them. `Pressable` lays the
+/// colors of the interaction, `Pressable` and `Bounceable` fade to the
+/// `disabled` of the opacities, and `Bounceable` moves at the `fastest` of
+/// the durations along the `enter` of the easings, when the theme has
+/// them. A value added to the theme has no
 /// widget until the next build, and a value renamed or removed leaves a
 /// generated file that reads it and no longer compiles:
 ///
@@ -121,6 +125,26 @@ final class StaleGeneratedWidgets extends AnalysisRule {
     if (iconSize != null && widgets.declares('Icon') && !_reads(reads: reads, chain: iconSize)) {
       differences.add('Icon does not draw at $name.${iconSize.join('.')}');
     }
+    final interaction = _partOf(theme: theme, part: ThemePart.interaction)?.name;
+    final pressed = interaction == null ? null : <String>[interaction, 'pressed'];
+    if (pressed != null && widgets.declares('Pressable') && !_reads(reads: reads, chain: pressed)) {
+      differences.add('Pressable does not lay $name.${pressed.join('.')}');
+    }
+    final disabled = _valueOf(theme: theme, part: ThemePart.opacities, value: 'disabled');
+    for (final widget in const <String>['Pressable', 'Bounceable']) {
+      if (disabled != null && widgets.declares(widget) && !_reads(reads: reads, chain: disabled)) {
+        differences.add('$widget does not fade to $name.${disabled.join('.')}');
+      }
+    }
+    final pace = <List<String>?>[
+      _valueOf(theme: theme, part: ThemePart.durations, value: 'fastest'),
+      _valueOf(theme: theme, part: ThemePart.easings, value: 'enter'),
+    ];
+    for (final chain in pace) {
+      if (chain != null && widgets.declares('Bounceable') && !_reads(reads: reads, chain: chain)) {
+        differences.add('Bounceable does not move with $name.${chain.join('.')}');
+      }
+    }
     for (final chain in reads) {
       if (!_resolves(theme: theme, chain: chain)) {
         final line = '$name.${chain.join('.')}, read by a generated widget, does not exist';
@@ -173,6 +197,17 @@ final class StaleGeneratedWidgets extends AnalysisRule {
       }
     }
     return null;
+  }
+
+  /// The chain of the getter [value] of [part] of [theme], such as
+  /// `[opacities, disabled]`, or `null` when the theme has no such part or
+  /// the part no such getter.
+  static List<String>? _valueOf({required ClassElement theme, required ThemePart part, required String value}) {
+    final field = _partOf(theme: theme, part: part);
+    final name = field?.name;
+    final type = field?.type;
+    if (name == null || type is! InterfaceType || _getterOf(type: type, name: value) == null) return null;
+    return <String>[name, value];
   }
 
   /// Whether [reads] hold [chain].
