@@ -34,7 +34,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 
 /// An `await` that a write of a provider can follow without a check of
-/// `disposed` in between.
+/// `isDisposed` in between.
 final class UnguardedAwait {
   /// The `await`, or the `await for` loop.
   final AstNode node;
@@ -48,16 +48,16 @@ final class UnguardedAwait {
   const UnguardedAwait(this.node, {required this.from});
 }
 
-/// The awaits of a function of a provider, and the checks of `disposed`
+/// The awaits of a function of a provider, and the checks of `isDisposed`
 /// that stop them.
 ///
 /// While a provider awaits, its screen can close and dispose it: what it
 /// writes after is lost, and `notifyListeners()` throws. A check of
-/// `disposed` after the `await` ends the method in time:
+/// `isDisposed` after the `await` ends the method in time:
 ///
 /// ```dart
 /// final result = await _sync.sync();
-/// if (disposed) {
+/// if (isDisposed) {
 ///   return;
 /// }
 /// state.lastResult = result;
@@ -66,7 +66,7 @@ final class DisposedGuard {
   const DisposedGuard._();
 
   /// The last `await` of the function of [write] that runs before it with
-  /// no check of `disposed` in between, or `null` when every one is
+  /// no check of `isDisposed` in between, or `null` when every one is
   /// checked.
   ///
   /// Only the awaits of the function of [write] count, not those of the
@@ -136,21 +136,21 @@ final class DisposedGuard {
   static bool _isAsync(Element? element, {required Set<String> names}) =>
       element != null && names.contains(element.name) && element.library?.uri.toString() == 'dart:async';
 
-  /// Whether [expression] is true when the provider is disposed: `disposed`,
-  /// `disposed == true`, or one side of `||` that is.
+  /// Whether [expression] is true when the provider is disposed: `isDisposed`,
+  /// `isDisposed == true`, or one side of `||` that is.
   static bool meansDisposed(Expression expression) {
     final inner = expression.unParenthesized;
     if (_isDisposed(inner)) return true;
     if (inner is! BinaryExpression) return false;
     return switch (inner.operator.type) {
       TokenType.BAR_BAR => meansDisposed(inner.leftOperand) || meansDisposed(inner.rightOperand),
-      TokenType.EQ_EQ => _compares(inner, value: true),
+      TokenType.EQ_EQ => _compares(inner, isTrue: true),
       _ => false,
     };
   }
 
   /// Whether [expression] is true only while the provider is alive:
-  /// `!disposed`, `disposed == false`, or one side of `&&` that is.
+  /// `!isDisposed`, `isDisposed == false`, or one side of `&&` that is.
   static bool meansAlive(Expression expression) {
     final inner = expression.unParenthesized;
     if (inner is PrefixExpression && inner.operator.type == TokenType.BANG) {
@@ -159,7 +159,7 @@ final class DisposedGuard {
     if (inner is! BinaryExpression) return false;
     return switch (inner.operator.type) {
       TokenType.AMPERSAND_AMPERSAND => meansAlive(inner.leftOperand) || meansAlive(inner.rightOperand),
-      TokenType.EQ_EQ => _compares(inner, value: false),
+      TokenType.EQ_EQ => _compares(inner, isTrue: false),
       _ => false,
     };
   }
@@ -195,9 +195,9 @@ final class DisposedGuard {
     return null;
   }
 
-  /// Whether a check of `disposed` that starts at [from] or after it stops
-  /// the code before [write]: an `if (disposed) return;` of a block that
-  /// holds [write], or an `if (!disposed)` around it.
+  /// Whether a check of `isDisposed` that starts at [from] or after it stops
+  /// the code before [write]: an `if (isDisposed) return;` of a block that
+  /// holds [write], or an `if (!isDisposed)` around it.
   static bool _isChecked(AstNode write, {required int from}) {
     var child = write;
     for (var parent = write.parent; parent != null; parent = parent.parent) {
@@ -227,8 +227,8 @@ final class DisposedGuard {
     return false;
   }
 
-  /// Whether [condition] reads `disposed` after [from], such as
-  /// `if (await confirm() && !disposed)`, where the await comes first.
+  /// Whether [condition] reads `isDisposed` after [from], such as
+  /// `if (await confirm() && !isDisposed)`, where the await comes first.
   static bool _checksAfter(Expression condition, {required int from}) {
     final reads = _DisposedReads();
     condition.accept(reads);
@@ -285,14 +285,14 @@ final class DisposedGuard {
     return null;
   }
 
-  static bool _compares(BinaryExpression node, {required bool value}) {
+  static bool _compares(BinaryExpression node, {required bool isTrue}) {
     final left = node.leftOperand.unParenthesized;
     final right = node.rightOperand.unParenthesized;
-    bool isValue(Expression side) => side is BooleanLiteral && side.value == value;
+    bool isValue(Expression side) => side is BooleanLiteral && side.value == isTrue;
     return (_isDisposed(left) && isValue(right)) || (_isDisposed(right) && isValue(left));
   }
 
-  /// Whether [expression] reads the `disposed` of `ProviderNotifier`.
+  /// Whether [expression] reads the `isDisposed` of `ProviderNotifier`.
   static bool _isDisposed(Expression expression) {
     final element = switch (expression) {
       SimpleIdentifier() => expression.element,
@@ -300,13 +300,13 @@ final class DisposedGuard {
       PrefixedIdentifier() => expression.identifier.element,
       _ => null,
     };
-    if (element is! GetterElement || element.name != 'disposed') return false;
+    if (element is! GetterElement || element.name != 'isDisposed') return false;
     final owner = element.baseElement.enclosingElement;
     return owner is InterfaceElement && owner.name == 'ProviderNotifier' && ProviderFile.isFramework(owner);
   }
 }
 
-/// Where a condition reads `disposed`.
+/// Where a condition reads `isDisposed`.
 final class _DisposedReads extends RecursiveAstVisitor<void> {
   final List<int> offsets = <int>[];
 

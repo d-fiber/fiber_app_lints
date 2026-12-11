@@ -65,7 +65,7 @@ final class HookEdit {
 /// final edits = move.edits(
 ///   member: initState,
 ///   moved: statement,
-///   removesMember: false,
+///   isRemovingMember: false,
 ///   removal: move.removeLines(statement),
 ///   after: initState,
 /// );
@@ -111,7 +111,7 @@ final class HookMove {
   /// The edits that move [moved], a statement of [member] or the
   /// expression of its `=>`, to the end of [hook].
   ///
-  /// [member] is removed when [removesMember] is true, and the new hook,
+  /// [member] is removed when [isRemovingMember] is true, and the new hook,
   /// if the provider has none yet, takes its place. Otherwise [removal]
   /// takes [moved] out of [member], and the new hook is written after
   /// [after].
@@ -121,7 +121,7 @@ final class HookMove {
   List<HookEdit>? edits({
     required ClassMember member,
     required AstNode moved,
-    required bool removesMember,
+    required bool isRemovingMember,
     required HookEdit removal,
     required ClassMember after,
   }) {
@@ -135,10 +135,10 @@ final class HookMove {
       to: statementIndent.length,
     );
     final statement = moved is Expression ? '$text;' : text;
-    final waits = _Waits.isIn(moved);
+    final isWaiting = _Waits.isIn(moved);
     final existing = _hookOf(owner);
     if (existing == null) {
-      final signature = waits
+      final signature = isWaiting
           ? 'Future<void> $hook(BuildContext $contextName) async'
           : 'void $hook(BuildContext $contextName)';
       final method =
@@ -146,7 +146,7 @@ final class HookMove {
           '$memberIndent$signature {\n'
           '$statementIndent$statement\n'
           '$memberIndent}';
-      return removesMember
+      return isRemovingMember
           ? <HookEdit>[HookEdit(offset: member.offset, length: member.end - member.offset, text: method)]
           : <HookEdit>[removal, HookEdit(offset: after.end, length: 0, text: '\n\n$memberIndent$method')];
     }
@@ -154,7 +154,7 @@ final class HookMove {
     final parameters = existing.parameters?.parameters;
     final name = parameters == null || parameters.isEmpty ? null : parameters.first.name?.lexeme;
     if (body is! BlockFunctionBody ||
-        (waits && !body.isAsynchronous) ||
+        (isWaiting && !body.isAsynchronous) ||
         (contextElement != null && name != contextName)) {
       return null;
     }
@@ -175,7 +175,7 @@ final class HookMove {
     } else {
       insertion = HookEdit(offset: last?.end ?? block.leftBracket.end, length: 0, text: '\n$statementIndent$statement');
     }
-    return <HookEdit>[if (removesMember) removeMember(member) else removal, insertion];
+    return <HookEdit>[if (isRemovingMember) removeMember(member) else removal, insertion];
   }
 
   /// Where [node] starts with the comments written on the lines above it,
@@ -244,7 +244,7 @@ final class HookMove {
     }
     final reads = _Reads(moved);
     moved.accept(reads);
-    if (reads.returns) return false;
+    if (reads.isReturning) return false;
     for (final element in reads.elements) {
       if (element == contextElement || element is FieldFormalParameterElement) {
         continue;
@@ -297,14 +297,14 @@ final class HookMove {
 /// Whether a statement waits, outside of its closures: it then moves to a
 /// hook that is `async`.
 final class _Waits extends RecursiveAstVisitor<void> {
-  bool found = false;
+  bool isFound = false;
 
   _Waits._();
 
   static bool isIn(AstNode node) {
     final waits = _Waits._();
     node.accept(waits);
-    return waits.found;
+    return waits.isFound;
   }
 
   @override
@@ -312,18 +312,18 @@ final class _Waits extends RecursiveAstVisitor<void> {
 
   @override
   void visitAwaitExpression(AwaitExpression node) {
-    found = true;
+    isFound = true;
   }
 
   @override
   void visitForElement(ForElement node) {
-    found = found || node.awaitKeyword != null;
+    isFound = isFound || node.awaitKeyword != null;
     super.visitForElement(node);
   }
 
   @override
   void visitForStatement(ForStatement node) {
-    found = found || node.awaitKeyword != null;
+    isFound = isFound || node.awaitKeyword != null;
     super.visitForStatement(node);
   }
 }
@@ -333,7 +333,7 @@ final class _Waits extends RecursiveAstVisitor<void> {
 final class _Reads extends RecursiveAstVisitor<void> {
   final AstNode moved;
   final Set<Element> elements = <Element>{};
-  bool returns = false;
+  bool isReturning = false;
 
   _Reads(this.moved);
 
@@ -349,7 +349,7 @@ final class _Reads extends RecursiveAstVisitor<void> {
   void visitReturnStatement(ReturnStatement node) {
     final closure = node.thisOrAncestorOfType<FunctionExpression>();
     if (closure == null || closure.offset < moved.offset) {
-      returns = true;
+      isReturning = true;
     }
     super.visitReturnStatement(node);
   }

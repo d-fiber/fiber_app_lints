@@ -93,7 +93,7 @@ final class ThemeColorGroupsLinked extends AnalysisRule {
       this,
       ThemeUnitVisitor(
         context: context,
-        visitorFor: (part) => part.hasGroups ? _Visitor(rule: this, part: part) : null,
+        visitorFor: (part) => part.isGrouped ? _Visitor(rule: this, part: part) : null,
       ),
     );
   }

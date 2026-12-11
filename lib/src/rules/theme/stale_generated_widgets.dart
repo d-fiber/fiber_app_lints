@@ -263,7 +263,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final package = FeatureFolder.packageOf(file);
     if (package == null || FeatureFolder.pathInPackage(file) != ThemePart.theme.path) return;
     final widgets = GeneratedWidgets.of(package);
-    if (!widgets.exists) return;
+    if (!widgets.isExisting) return;
     final differences = StaleGeneratedWidgets.differencesOf(theme: element, widgets: widgets);
     if (differences.isEmpty) return;
     rule.reportAtToken(node.namePart.typeName, arguments: <Object>[StaleGeneratedWidgets.shown(differences)]);

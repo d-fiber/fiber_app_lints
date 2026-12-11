@@ -54,7 +54,7 @@ import 'package:path/path.dart' as p;
 final class StringUsages {
   /// Whether some code keeps `S.languageOf(...)` whole, which may read any
   /// string.
-  bool _everyString = false;
+  bool _isEveryString = false;
 
   /// The groups some code reaches as a whole (`S.common`).
   final Set<GroupName> _wholeGroups = {};
@@ -101,7 +101,7 @@ final class StringUsages {
   /// A string is used when the code reaches it (`S.common.next`), or reaches
   /// its whole group (`S.common` given to a function).
   List<StringKey> unusedIn(StringTable table) => [
-    if (!_everyString)
+    if (!_isEveryString)
       for (final group in table.groups)
         if (!_wholeGroups.contains(group.name))
           for (final string in group.strings)
@@ -111,7 +111,7 @@ final class StringUsages {
   void _record(StringUsage usage) {
     switch (usage) {
       case EveryStringUsage():
-        _everyString = true;
+        _isEveryString = true;
       case WholeGroupUsage(:final group):
         _wholeGroups.add(group);
       case SingleStringUsage(:final key):

@@ -132,12 +132,12 @@ enum ThemePart {
   /// Whether the part gives its values in groups, each a class of the app
   /// given by a getter of the part: the groups of colors and the groups of
   /// sizes.
-  bool get hasGroups => this == colors || this == sizes;
+  bool get isGrouped => this == colors || this == sizes;
 
   /// Whether the file of the part holds scales, smallest first: the class
   /// of a scale part, or each group of sizes, such as the sizes of the
   /// icons from `small` to `large`.
-  bool get hasScales => isScale || this == sizes;
+  bool get isScaled => isScale || this == sizes;
 
   /// The classes of [unit] that hold a scale of the part: the class of the
   /// part when it [isScale], the groups of the sizes, none for any other

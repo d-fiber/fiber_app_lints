@@ -97,7 +97,8 @@ final class MoveToReady extends ResolvedCorrectionProducer {
     final edits = move.edits(
       member: method,
       moved: moved,
-      removesMember: body is ExpressionFunctionBody || (body is BlockFunctionBody && body.block.statements.length == 1),
+      isRemovingMember:
+          body is ExpressionFunctionBody || (body is BlockFunctionBody && body.block.statements.length == 1),
       removal: move.removeLines(moved),
       after: method,
     );

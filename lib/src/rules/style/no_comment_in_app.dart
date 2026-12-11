@@ -98,10 +98,10 @@ final class NoCommentInApp extends AnalysisRule {
 
   /// Whether [comment] is an instruction, or goes on with the one of
   /// `previous` on the line above: it stays.
-  static bool isInstruction({required String comment, required bool previousIsInstruction}) =>
+  static bool isInstruction({required String comment, required bool isPreviousInstruction}) =>
       instruction.hasMatch(comment) ||
       (comment.startsWith('/*') && _workInBlock.hasMatch(comment)) ||
-      (previousIsInstruction && _continued.hasMatch(comment));
+      (isPreviousInstruction && _continued.hasMatch(comment));
 
   /// The rule, as the plugin registers it.
   NoCommentInApp()
@@ -143,10 +143,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
     Token? instruction;
     for (var next = comment; next != null; next = next.next) {
       if (next.end <= headerEnd) continue;
-      final follows =
+      final isFollowing =
           instruction != null &&
           lines.getLocation(next.offset).lineNumber == lines.getLocation(instruction.end).lineNumber + 1;
-      if (NoCommentInApp.isInstruction(comment: next.lexeme, previousIsInstruction: follows)) {
+      if (NoCommentInApp.isInstruction(comment: next.lexeme, isPreviousInstruction: isFollowing)) {
         instruction = next;
         if (first != null && last != null) {
           rule.reportAtOffset(first.offset, last.end - first.offset);

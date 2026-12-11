@@ -86,7 +86,7 @@ final class MoveToInitState extends ResolvedCorrectionProducer {
     final edits = move.edits(
       member: constructor,
       moved: statement,
-      removesMember: false,
+      isRemovingMember: false,
       removal: body.block.statements.length == 1 && before != null
           ? HookEdit(offset: before.end, length: body.end - before.end, text: ';')
           : move.removeLines(statement),

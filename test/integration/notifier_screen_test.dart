@@ -90,11 +90,11 @@ class ProviderProfile extends ProviderNotifier<ProfileState> {
     notifyListeners();
     try {
       final results = await fetch(query);
-      if (disposed) return;
+      if (isDisposed) return;
       state.results = results;
       error = null;
     } on Exception catch (e) {
-      if (disposed) return;
+      if (isDisposed) return;
       error = e;
     }
     isSearching = false;
@@ -103,7 +103,7 @@ class ProviderProfile extends ProviderNotifier<ProfileState> {
 
   Future<void> refresh() async {
     final profile = await fetchProfile();
-    if (disposed) return;
+    if (isDisposed) return;
     state.profile = profile;
     notifyListeners();
   }

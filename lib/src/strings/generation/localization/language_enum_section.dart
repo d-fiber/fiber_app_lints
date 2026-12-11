@@ -55,17 +55,17 @@ final class LanguageEnumSection implements GeneratedSection {
   /// `TaggedLanguage` when the package sees [format].
   const LanguageEnumSection({required this.languages, required this.format});
 
-  bool get _implementsTaggedLanguage => format != FormatLibrary.none;
+  bool get _isImplementingTaggedLanguage => format != FormatLibrary.none;
 
   @override
   void writeTo(StringBuffer code) => code.write('''
 /// A language of the strings, one per column of the CSV file.${_formatDoc()}
-enum Language${_implementsTaggedLanguage ? ' implements TaggedLanguage' : ''} {
+enum Language${_isImplementingTaggedLanguage ? ' implements TaggedLanguage' : ''} {
 ${languages.map(_valueOf).join(',\n')};
 
   const Language({required this.tag, required this.locale});
 
-  /// Its BCP 47 tag (`en`, `pt-BR`).${_implementsTaggedLanguage ? '\n  @override' : ''}
+  /// Its BCP 47 tag (`en`, `pt-BR`).${_isImplementingTaggedLanguage ? '\n  @override' : ''}
   final String tag;
 
   /// Its locale, for `MaterialApp.locale`.
@@ -75,7 +75,7 @@ ${languages.map(_valueOf).join(',\n')};
 ''');
 
   /// The lines that tell the enum also picks the language of `Format`.
-  String _formatDoc() => _implementsTaggedLanguage
+  String _formatDoc() => _isImplementingTaggedLanguage
       ? '\n///\n/// `Format.languageOf(Language.fr)` takes it too, to write dates,\n'
             '/// prices and units in that language.'
       : '';

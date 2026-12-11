@@ -84,12 +84,12 @@ final class ProviderMembers {
   /// Whether [member] calls `notifyListeners()`, itself or through
   /// another member, even in a closure or on one path only.
   bool notifies(Element member) {
-    final known = _notifies[member];
-    if (known != null) return known;
+    final isKnown = _notifies[member];
+    if (isKnown != null) return isKnown;
     _notifies[member] = false;
     final finder = _NotifyFinder(this);
     bodies[member]?.accept(finder);
-    return _notifies[member] = finder.found;
+    return _notifies[member] = finder.isFound;
   }
 
   /// The private methods of the provider used as values, such as
@@ -130,7 +130,7 @@ final class ProviderMembers {
 /// Whether a body calls `notifyListeners()`, itself or through a member.
 final class _NotifyFinder extends RecursiveAstVisitor<void> {
   final ProviderMembers members;
-  bool found = false;
+  bool isFound = false;
 
   _NotifyFinder(this.members);
 
@@ -138,7 +138,7 @@ final class _NotifyFinder extends RecursiveAstVisitor<void> {
   void visitMethodInvocation(MethodInvocation node) {
     final callee = members.calleeOf(node);
     if (ProviderMembers.isNotify(node) || (callee != null && members.notifies(callee))) {
-      found = true;
+      isFound = true;
     }
     super.visitMethodInvocation(node);
   }

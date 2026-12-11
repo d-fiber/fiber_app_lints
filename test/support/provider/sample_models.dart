@@ -160,11 +160,11 @@ final class ProviderFeed extends ProviderNotifier<FeedState> {
     notifyListeners();
     try {
       final found = await fetch(query);
-      if (disposed) return;
+      if (isDisposed) return;
       results = found;
       searchError = null;
     } on Exception catch (e) {
-      if (disposed) return;
+      if (isDisposed) return;
       searchError = e;
     }
     isSearching = false;

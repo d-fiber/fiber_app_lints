@@ -166,20 +166,20 @@ bool _isNeverRead(VariableDeclaration declaration) {
   if (element is! LocalVariableElement || body == null) return false;
   final uses = _Uses(element);
   body.accept(uses);
-  return !uses.found;
+  return !uses.isFound;
 }
 
 /// Finds a use of [variable].
 final class _Uses extends RecursiveAstVisitor<void> {
   final LocalVariableElement variable;
-  bool found = false;
+  bool isFound = false;
 
   _Uses(this.variable);
 
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
     if (!node.inDeclarationContext() && node.element == variable) {
-      found = true;
+      isFound = true;
     }
   }
 }

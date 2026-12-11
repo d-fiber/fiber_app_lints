@@ -140,13 +140,13 @@ $members
     code: _provider('''
   Future<void> returns() async {
     await _load();
-    if (disposed) return;
+    if (isDisposed) return;
     notifyListeners();
   }
 
   Future<void> returnsInABlock() async {
     await _load();
-    if (disposed) {
+    if (isDisposed) {
       return;
     }
     notifyListeners();
@@ -154,7 +154,7 @@ $members
 
   Future<void> throws() async {
     await _load();
-    if (this.disposed || state.count > 1) {
+    if (this.isDisposed || state.count > 1) {
       throw Exception('gone');
     }
     notifyListeners();
@@ -162,7 +162,7 @@ $members
 
   Future<void> comparesToTrue() async {
     await _load();
-    if (disposed == true) {
+    if (isDisposed == true) {
       return;
     }
     notifyListeners();
@@ -170,7 +170,7 @@ $members
 
   Future<void> inside() async {
     await _load();
-    if (!disposed) {
+    if (!isDisposed) {
       state.count = 1;
       notifyListeners();
     }
@@ -178,12 +178,12 @@ $members
 
   Future<void> insideAComparison() async {
     await _load();
-    if (disposed == false && state.count > 0) notifyListeners();
+    if (isDisposed == false && state.count > 0) notifyListeners();
   }
 
   Future<void> inTheElse() async {
     await _load();
-    if (disposed) {
+    if (isDisposed) {
       state.tasks.length;
     } else {
       notifyListeners();
@@ -192,7 +192,7 @@ $members
 
   Future<void> checkedHigher(bool isShown) async {
     await _load();
-    if (disposed) return;
+    if (isDisposed) return;
     if (isShown) {
       state.count = 1;
       notifyListeners();
@@ -204,14 +204,14 @@ $members
   Future<void> test_checkedTooEarlyOrWithoutLeaving() {
     final code = _provider('''
   Future<void> before() async {
-    if (disposed) return;
+    if (isDisposed) return;
     await _load();
     state.count = 1;
   }
 
   Future<void> staying() async {
     await _load();
-    if (disposed) {
+    if (isDisposed) {
       state.tasks.length;
     }
     state.count = 2;
@@ -220,7 +220,7 @@ $members
   Future<void> aside(bool isShown) async {
     await _load();
     if (isShown) {
-      if (disposed) return;
+      if (isDisposed) return;
     }
     state.count = 3;
   }
@@ -263,14 +263,14 @@ $members
 
   Future<void> followChecked() async {
     await for (final task in _watch()) {
-      if (disposed) return;
+      if (isDisposed) return;
       state.tasks.add(task);
     }
   }
 
   Future<void> followThenCount() async {
     await for (final task in _watch()) {
-      if (disposed) return;
+      if (isDisposed) return;
       task.length;
     }
     state.count = 1;
@@ -355,7 +355,7 @@ final class TasksCache {
       files[result.path],
       code.replaceFirst(
         '      state.tasks = tasks;\n',
-        '      if (disposed) return;\n'
+        '      if (isDisposed) return;\n'
             '      state.tasks = tasks;\n',
       ),
     );
@@ -381,7 +381,7 @@ final class TasksCache {
       files[result.path],
       code.replaceFirst(
         '      state.tasks.add(task);\n',
-        '      if (disposed) return;\n'
+        '      if (isDisposed) return;\n'
             '      state.tasks.add(task);\n',
       ),
     );
@@ -431,7 +431,7 @@ final class TasksCache {
 
   Future<void> reload() async {
     final tasks = await _load();
-    if (disposed) return;
+    if (isDisposed) return;
     _show(tasks);
   }
 
@@ -454,13 +454,13 @@ final class TasksCache {
   Future<bool> _confirm() async => true;
 
   Future<void> remove() async {
-    if (await _confirm() && !disposed) {
+    if (await _confirm() && !isDisposed) {
       state.count = 0;
     }
   }
 
   Future<void> clear() async {
-    if (!disposed && await _confirm()) {
+    if (!isDisposed && await _confirm()) {
       state.count = 1;
     }
   }
@@ -498,7 +498,7 @@ final class TasksCache {
       files[result.path],
       code.replaceFirst(
         '    // The list the screen shows.\n',
-        '    if (disposed) return;\n'
+        '    if (isDisposed) return;\n'
             '    // The list the screen shows.\n',
       ),
     );
@@ -569,7 +569,7 @@ final class TasksCache {
         '''${_provider('''
   void viaThen() {
     _load().then((tasks) {
-      if (disposed) return;
+      if (isDisposed) return;
       state.tasks = tasks;
       notifyListeners();
     });
@@ -577,7 +577,7 @@ final class TasksCache {
 
   void viaTimer() {
     Timer(Duration.zero, () {
-      if (!disposed) {
+      if (!isDisposed) {
         state.count = 4;
       }
     });
@@ -622,7 +622,7 @@ final class TasksCache {
       files[result.path],
       code.replaceFirst(
         '      state.tasks = sorted;\n',
-        '      if (disposed) return;\n'
+        '      if (isDisposed) return;\n'
             '      state.tasks = sorted;\n',
       ),
     );

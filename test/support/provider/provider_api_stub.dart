@@ -105,14 +105,14 @@ final class ProviderBuilder<T extends ChangeNotifier> extends StatefulWidget {
   final Widget? child;
   final ProviderSelector<T>? select;
   final String? debugLabel;
-  final bool updateWhenHidden;
+  final bool isUpdatingWhenHidden;
 
   const ProviderBuilder({
     super.key,
     required ProviderBuilderCallback<T> this.builder,
     this.select,
     this.debugLabel,
-    this.updateWhenHidden = false,
+    this.isUpdatingWhenHidden = false,
   })  : childBuilder = null,
         child = null;
 
@@ -122,7 +122,7 @@ final class ProviderBuilder<T extends ChangeNotifier> extends StatefulWidget {
     required Widget this.child,
     this.select,
     this.debugLabel,
-    this.updateWhenHidden = false,
+    this.isUpdatingWhenHidden = false,
   })  : childBuilder = builder,
         builder = null;
 
@@ -141,7 +141,7 @@ final class ProviderStateNotifier<P extends ChangeNotifier>
   ProviderStateNotifier({
     super.key,
     required Create<P> create,
-    bool? lazy,
+    bool? isLazy,
     this._builder,
     this._child,
   });
@@ -307,7 +307,7 @@ final class ProviderRouteObserver extends NavigatorObserver {}
 // lib/src/notifier/ and lib/src/select/versioned.dart
 
 abstract class ProviderNotifier<T> with ChangeNotifier {
-  static bool debugWarnNotifyAfterDispose = true;
+  static bool isDebugWarningNotifyAfterDispose = true;
 
   final T state;
 
@@ -317,7 +317,7 @@ abstract class ProviderNotifier<T> with ChangeNotifier {
 
   ProviderNotifier(this.state);
 
-  bool get disposed => _disposed;
+  bool get isDisposed => _disposed;
 
   LogGroups get log => throw UnimplementedError();
 
@@ -338,7 +338,7 @@ abstract class ProviderNotifier<T> with ChangeNotifier {
     required S source,
     required void Function(V value) onChange,
     required V Function(S source) select,
-    bool fireImmediately = false,
+    bool isFiredImmediately = false,
   }) => () {};
 
   @override
@@ -376,15 +376,15 @@ typedef ProviderPainterCallback<T> = void Function(T provider, Canvas canvas, Si
 final class ProviderOpacity<T extends ChangeNotifier> extends StatefulWidget {
   final double Function(T provider) opacity;
   final Widget? child;
-  final bool alwaysIncludeSemantics;
-  final bool updateWhenHidden;
+  final bool isSemanticsAlwaysIncluded;
+  final bool isUpdatingWhenHidden;
 
   const ProviderOpacity({
     super.key,
     required this.opacity,
     this.child,
-    this.alwaysIncludeSemantics = false,
-    this.updateWhenHidden = false,
+    this.isSemanticsAlwaysIncluded = false,
+    this.isUpdatingWhenHidden = false,
   });
 
   @override
@@ -397,8 +397,8 @@ final class ProviderPaint<T extends ChangeNotifier> extends StatefulWidget {
   final Size size;
   final Widget? child;
   final bool isComplex;
-  final bool willChange;
-  final bool updateWhenHidden;
+  final bool isChanging;
+  final bool isUpdatingWhenHidden;
 
   const ProviderPaint({
     super.key,
@@ -407,8 +407,8 @@ final class ProviderPaint<T extends ChangeNotifier> extends StatefulWidget {
     this.size = Size.zero,
     this.child,
     this.isComplex = false,
-    this.willChange = false,
-    this.updateWhenHidden = false,
+    this.isChanging = false,
+    this.isUpdatingWhenHidden = false,
   });
 
   @override

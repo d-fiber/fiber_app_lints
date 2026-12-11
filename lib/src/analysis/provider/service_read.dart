@@ -99,5 +99,5 @@ final class ServiceRead {
 
   /// Whether the read follows a stream, such as
   /// `Services.network.isReachable.stream`.
-  bool get readsStream => names.contains('stream');
+  bool get isReadingStream => names.contains('stream');
 }

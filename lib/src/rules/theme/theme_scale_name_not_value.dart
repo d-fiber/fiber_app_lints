@@ -88,7 +88,7 @@ final class ThemeScaleNameNotValue extends AnalysisRule {
       this,
       ThemeUnitVisitor(
         context: context,
-        visitorFor: (part) => part.hasScales || part == ThemePart.opacities ? _Visitor(rule: this, part: part) : null,
+        visitorFor: (part) => part.isScaled || part == ThemePart.opacities ? _Visitor(rule: this, part: part) : null,
       ),
     );
   }

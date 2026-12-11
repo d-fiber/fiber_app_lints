@@ -57,7 +57,7 @@ import 'package:path/path.dart' as p;
 ///
 /// A call through `replace` or `reset` counts, and so does its location,
 /// `AppLocations.tasks.addTask`, used by a redirect. The view the app
-/// starts on, `@NavigatorView(initial: true)`, is never reported. A route
+/// starts on, `@NavigatorView(isInitial: true)`, is never reported. A route
 /// written in a comment or in a string is not a use, and neither is the
 /// generated `lib/gen/app/routes.g.dart`.
 ///
@@ -156,11 +156,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
     rule.reportAtToken(name, arguments: <Object>[name.lexeme, 'context.navigator.${route.join('.')}']);
   }
 
-  /// Whether [arguments] hold `initial: true`.
+  /// Whether [arguments] hold `isInitial: true`.
   static bool _isInitial(NodeList<Argument> arguments) => arguments.any(
     (argument) =>
         argument is NamedArgument &&
-        argument.name.lexeme == 'initial' &&
+        argument.name.lexeme == 'isInitial' &&
         argument.argumentExpression is BooleanLiteral &&
         (argument.argumentExpression as BooleanLiteral).value,
   );

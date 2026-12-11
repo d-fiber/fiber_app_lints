@@ -97,11 +97,11 @@ final class UnusedThemeValues {
   const UnusedThemeValues._(this.folders);
 
   /// The unused values of the theme of the app at [package], read by the
-  /// files of `lib/`, and of `test/` too with [includeTest]. A value read
+  /// files of `lib/`, and of `test/` too with [isIncludingTests]. A value read
   /// only by another unused value is found once that one is removed.
-  static Future<List<UnusedThemeValue>> find({required String package, bool includeTest = false}) {
+  static Future<List<UnusedThemeValue>> find({required String package, bool isIncludingTests = false}) {
     final root = p.normalize(p.absolute(package));
-    return UnusedThemeValues._(<String>[p.join(root, 'lib'), if (includeTest) p.join(root, 'test')])._find(root);
+    return UnusedThemeValues._(<String>[p.join(root, 'lib'), if (isIncludingTests) p.join(root, 'test')])._find(root);
   }
 
   /// Removes [values] from their files, the edits of each file applied
@@ -185,7 +185,7 @@ final class UnusedThemeValues {
     for (final getter in ThemeValues.gettersOf(main)) {
       final name = getter.name.lexeme;
       final returned = getter.declaredFragment?.element.returnType;
-      final group = part.hasGroups && returned is InterfaceType ? groups[returned.element] : null;
+      final group = part.isGrouped && returned is InterfaceType ? groups[returned.element] : null;
       final read = 'Theme.${part.name}.$name';
       if (group != null) {
         final groupElement = group.declaredFragment?.element;

@@ -53,13 +53,13 @@ final class GeneratedWidgets {
   static const String folder = 'lib/gen/widgets';
 
   /// Whether the folder holds at least one generated file.
-  final bool exists;
+  final bool isExisting;
 
   final Map<String, List<String>> _constructors;
   final Map<String, List<List<String>>> _reads;
 
   const GeneratedWidgets._({
-    required this.exists,
+    required this.isExisting,
     required Map<String, List<String>> constructors,
     required Map<String, List<List<String>>> reads,
   }) : _constructors = constructors,
@@ -83,7 +83,7 @@ final class GeneratedWidgets {
       final code = CodeNames.read(file);
       if (code != null) _read(code: code, constructors: constructors, reads: reads);
     }
-    final widgets = GeneratedWidgets._(exists: files.isNotEmpty, constructors: constructors, reads: reads);
+    final widgets = GeneratedWidgets._(isExisting: files.isNotEmpty, constructors: constructors, reads: reads);
     _cache[key] = _Cached(stamps: stamps, widgets: widgets);
     return widgets;
   }

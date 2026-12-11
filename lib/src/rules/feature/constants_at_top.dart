@@ -87,11 +87,11 @@ final class ConstantsAtTop extends AnalysisRule {
   /// declaration, in the order of the file.
   static List<TopLevelVariableDeclaration> misplacedIn(CompilationUnit unit) {
     final misplaced = <TopLevelVariableDeclaration>[];
-    var below = false;
+    var isBelow = false;
     for (final declaration in unit.declarations) {
       if (declaration is! TopLevelVariableDeclaration) {
-        below = true;
-      } else if (below) {
+        isBelow = true;
+      } else if (isBelow) {
         misplaced.add(declaration);
       }
     }

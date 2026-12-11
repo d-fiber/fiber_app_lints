@@ -54,27 +54,27 @@ final class StringChains {
   /// Whether [source] keeps `S.languageOf(...)` whole, as `final french =
   /// S.languageOf(Language.fr);`: no string can move without breaking the
   /// code that reads it there.
-  final bool readsEveryGroup;
+  final bool isReadingEveryGroup;
 
-  const StringChains._({required this.source, required this.chains, required this.readsEveryGroup});
+  const StringChains._({required this.source, required this.chains, required this.isReadingEveryGroup});
 
   /// The chains of [source], read without resolving it: a file with
   /// mistakes gives the chains it can.
   factory StringChains.of(String source) {
     final unit = parseString(content: source, throwIfDiagnostics: false).unit;
     final chains = <StringChain>[];
-    var readsEveryGroup = false;
+    var isReadingEveryGroup = false;
     unit.accept(
       StringChainVisitor(
         importPrefixes: <String>{
           for (final directive in unit.directives)
             if (directive case ImportDirective(:final prefix?)) prefix.name,
         },
-        onUsage: (usage) => readsEveryGroup = readsEveryGroup || usage is EveryStringUsage,
+        onUsage: (usage) => isReadingEveryGroup = isReadingEveryGroup || usage is EveryStringUsage,
         onChain: chains.add,
       ),
     );
-    return StringChains._(source: source, chains: chains, readsEveryGroup: readsEveryGroup);
+    return StringChains._(source: source, chains: chains, isReadingEveryGroup: isReadingEveryGroup);
   }
 
   /// The groups [source] reads whole, as `final texts = S.tasks;`: a string

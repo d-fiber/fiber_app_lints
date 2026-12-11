@@ -105,7 +105,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       final state = provider.stateIn(node);
       if (state == null) continue;
       final bottom = provider.declaration.end > state.end ? provider.declaration.end : state.end;
-      var hasUnnamed = false;
+      var isUnnamedFound = false;
       for (final member in node.declarations) {
         if (member is ExtensionDeclaration &&
             member.declaredFragment?.element.extendedType.element == provider.state.element) {
@@ -113,9 +113,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
             extension: member,
             provider: provider,
             bottom: bottom,
-            isSecondUnnamed: member.name == null && hasUnnamed,
+            isSecondUnnamed: member.name == null && isUnnamedFound,
           );
-          hasUnnamed = hasUnnamed || member.name == null;
+          isUnnamedFound = isUnnamedFound || member.name == null;
         }
       }
     }

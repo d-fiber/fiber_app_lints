@@ -59,15 +59,15 @@ final class StringsDelegateSection implements GeneratedSection {
   /// language of the app when the package sees [format].
   const StringsDelegateSection({required this.languages, required this.format});
 
-  bool get _followsFormat => format != FormatLibrary.none;
+  bool get _isFollowingFormat => format != FormatLibrary.none;
 
   @override
   void writeTo(StringBuffer code) => code.write('''
 ${_usageDoc()}${_formatDoc()}
-final class StringsDelegate extends ${_followsFormat ? 'FiberStringsDelegate<S>' : 'LocalizationsDelegate<S>'} {
+final class StringsDelegate extends ${_isFollowingFormat ? 'FiberStringsDelegate<S>' : 'LocalizationsDelegate<S>'} {
   const StringsDelegate._();
 
-  /// One locale per language of the strings, the first one first.${_followsFormat ? '\n  @override' : ''}
+  /// One locale per language of the strings, the first one first.${_isFollowingFormat ? '\n  @override' : ''}
   List<Locale> get supportedLocales => const [${languages.map(localeLiteral).join(', ')}];
 
   @override
@@ -87,7 +87,7 @@ final class StringsDelegate extends ${_followsFormat ? 'FiberStringsDelegate<S>'
 
   /// How the app gives the delegate its language: through `FiberApp` when
   /// the package depends on `fiber_app`, else through the root widget.
-  String _usageDoc() => _followsFormat
+  String _usageDoc() => _isFollowingFormat
       ? '/// Gives the language of the app to [S]: give it to `FiberApp`, which\n'
             '/// shows the language of the device among [supportedLocales] and follows\n'
             '/// it when it changes:\n'
@@ -100,20 +100,20 @@ final class StringsDelegate extends ${_followsFormat ? 'FiberStringsDelegate<S>'
             '/// `supportedLocales`.';
 
   /// The lines that tell the delegate also sets `Format` and `Currency`.
-  String _formatDoc() => _followsFormat
+  String _formatDoc() => _isFollowingFormat
       ? '\n///\n/// It also makes `Format` write in that language, and '
             '`Currency.current`\n/// follow the region of the phone and that '
             'language, each time Flutter\n/// resolves the language of the app.'
       : '';
 
   /// The calls that tie `Format` and `Currency` to the language of the app.
-  String _formatCalls() => _followsFormat
+  String _formatCalls() => _isFollowingFormat
       ? '\n    Format.set(_currentTag);'
             '\n    Currency.useLocale(region: _phoneRegion, language: _currentTag);'
       : '';
 
   /// The functions `Format` and `Currency` read at each call.
-  String _formatSources() => _followsFormat
+  String _formatSources() => _isFollowingFormat
       ? '''
 
 

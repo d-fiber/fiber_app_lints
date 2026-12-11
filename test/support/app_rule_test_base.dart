@@ -107,7 +107,7 @@ abstract class ProviderNotifier<S> {
 
   final S state;
 
-  bool get disposed => false;
+  bool get isDisposed => false;
 
   LogGroups get log => throw UnimplementedError();
 
@@ -455,7 +455,7 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
       ..addFile(
         'lib/src/navigation/navigator_view.dart',
         'final class NavigatorView {\n'
-            '  const NavigatorView({required String name, bool initial = false});\n'
+            '  const NavigatorView({required String name, bool isInitial = false});\n'
             '}\n',
       )
       ..addFile(

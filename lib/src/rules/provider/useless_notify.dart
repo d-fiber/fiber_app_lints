@@ -146,7 +146,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (member == null) return true;
     final changes = _Changes(members: members, before: notify.offset);
     member.accept(changes);
-    if (changes.found) return true;
+    if (changes.isFound) return true;
     final element = member is MethodDeclaration ? member.declaredFragment?.element.baseElement : null;
     if (member is! MethodDeclaration ||
         element == null ||
@@ -200,14 +200,14 @@ final class _Changes extends RecursiveAstVisitor<void> {
 
   /// The members already read, so that a recursion ends.
   final Set<Element> visited;
-  bool found = false;
+  bool isFound = false;
 
   _Changes({required this.members, required this.before, Set<Element>? visited}) : visited = visited ?? <Element>{};
 
   @override
   void visitAwaitExpression(AwaitExpression node) {
     if (_isBefore(node) && before != null) {
-      found = true;
+      isFound = true;
     }
     super.visitAwaitExpression(node);
   }
@@ -215,7 +215,7 @@ final class _Changes extends RecursiveAstVisitor<void> {
   @override
   void visitForStatement(ForStatement node) {
     if (node.awaitKeyword != null && before != null && node.offset < before!) {
-      found = true;
+      isFound = true;
     }
     super.visitForStatement(node);
   }
@@ -224,7 +224,7 @@ final class _Changes extends RecursiveAstVisitor<void> {
   void visitMethodInvocation(MethodInvocation node) {
     final target = node.realTarget;
     if (_isBefore(node) && target != null && !_onlyReads(node) && members.changes.readsState(target)) {
-      found = true;
+      isFound = true;
     }
     _check(node);
     super.visitMethodInvocation(node);
@@ -253,7 +253,7 @@ final class _Changes extends RecursiveAstVisitor<void> {
     for (final argument in node.arguments) {
       final value = argument.argumentExpression;
       if (_isBefore(argument) && _isState(value)) {
-        found = true;
+        isFound = true;
       }
     }
     super.visitArgumentList(node);
@@ -262,15 +262,15 @@ final class _Changes extends RecursiveAstVisitor<void> {
   void _check(AstNode node) {
     if (!_isBefore(node)) return;
     if (members.changes.fieldChangedBy(node) != null) {
-      found = true;
+      isFound = true;
       return;
     }
     final callee = members.calleeOf(node);
     if (callee == null || !visited.add(callee)) return;
     final inner = _Changes(members: members, before: null, visited: visited);
     members.bodies[callee]?.accept(inner);
-    if (inner.found) {
-      found = true;
+    if (inner.isFound) {
+      isFound = true;
     }
   }
 

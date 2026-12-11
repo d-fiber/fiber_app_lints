@@ -74,7 +74,7 @@ SelectMismatch? selectMismatch(ScopeConsumer consumer) {
     body: select.body,
     isNotifier: refersToConsumerNotifier(parameter: selectParameter, type: type),
   );
-  if (selected.hasEscapedOutsideCalls) return null;
+  if (selected.isEscapedOutsideCalls) return null;
 
   final read = scanReads(
     body: builder.body,

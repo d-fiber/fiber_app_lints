@@ -116,7 +116,7 @@ final class ThemeClassNaming extends AnalysisRule {
     final written = declaration.namePart.typeName.lexeme;
     final extended = ThemePart.extendedBy(declaration);
     if (extended == part) return written == part.className ? null : ExpectedName(part.className);
-    if (!part.hasGroups || extended != null || written == part.className) return null;
+    if (!part.isGrouped || extended != null || written == part.className) return null;
     final suffix = part.className;
     final unnamed = ExpectedName(null, unnamed: part == ThemePart.sizes ? afterWhatItSizes : afterWhatItColors);
     final prefix = written.startsWith('_') ? '_' : '';

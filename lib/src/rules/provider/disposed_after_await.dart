@@ -40,11 +40,11 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
 import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
 
 /// A warning on a write of the state, or a `notifyListeners()`, that a
-/// provider runs after an `await` without checking `disposed` first.
+/// provider runs after an `await` without checking `isDisposed` first.
 ///
 /// While the provider awaits, the user can leave the screen: the provider
 /// is disposed, what it writes is lost and `notifyListeners()` throws. A
-/// check of `disposed` right after the `await` stops the method in time.
+/// check of `isDisposed` right after the `await` stops the method in time.
 /// Only the awaits of the method count, not those of a closure inside it;
 /// the body of an `await for` runs after an await too.
 ///
@@ -59,7 +59,7 @@ import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
 ///
 /// Future<void> refresh() async {
 ///   final tasks = await _tasks.load();
-///   if (disposed) {
+///   if (isDisposed) {
 ///     return;
 ///   }
 ///   state.tasks = tasks;
@@ -73,7 +73,7 @@ import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
 ///
 /// ```dart
 /// _tasks.load().then((tasks) {
-///   if (disposed) {
+///   if (isDisposed) {
 ///     return;
 ///   }
 ///   state.tasks = tasks;
@@ -84,7 +84,7 @@ import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
 /// The callback of `listen` is left alone: `.store(this)` cancels the
 /// subscription with the provider.
 ///
-/// `if (!disposed) { ... }` around the write counts as a check too. A call
+/// `if (!isDisposed) { ... }` around the write counts as a check too. A call
 /// to a member of the file that writes the state or notifies, such as
 /// `_apply(tasks)`, counts as a write. One await is reported once, on the
 /// first write after it.
@@ -94,7 +94,7 @@ final class DisposedAfterAwait extends AnalysisRule {
     'disposed_after_await',
     'The provider may be disposed by the time this runs.',
     correctionMessage:
-        'Add if (disposed) return; after the await, or at the start of the '
+        'Add if (isDisposed) return; after the await, or at the start of the '
         'callback that runs later.',
     severity: DiagnosticSeverity.WARNING,
   );
@@ -218,8 +218,8 @@ final class _Writes extends RecursiveAstVisitor<void> {
 
   /// Whether [callee] writes the state, itself or through a member.
   bool _writes(ProviderMembers known, {required Element callee}) {
-    final cached = _writing[callee];
-    if (cached != null) return cached;
+    final isCached = _writing[callee];
+    if (isCached != null) return isCached;
     _writing[callee] = false;
     final inner = _Writes(changes: changes, members: known).._writing.addAll(_writing);
     known.bodies[callee]?.accept(inner);

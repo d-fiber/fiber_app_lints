@@ -91,8 +91,8 @@ final class UseThemeStatic extends ResolvedCorrectionProducer {
     final replaced = SourceRange(creation.offset, creation.length);
     final partImport = imports.importOf(partFile);
     final isPartImportLeft = partImport != null && !imports.isUsedOutside(directive: partImport, replaced: replaced);
-    final hasTheme = imports.hasAccessTo(theme);
-    final prefix = hasTheme
+    final isThemeReachable = imports.hasAccessTo(theme);
+    final prefix = isThemeReachable
         ? imports.prefixOf(theme)
         : isPartImportLeft
         ? imports.prefixOf(partFile)
@@ -100,7 +100,7 @@ final class UseThemeStatic extends ResolvedCorrectionProducer {
     _read = '$prefix$read';
     await builder.addDartFileEdit(file, (builder) {
       builder.addSimpleReplacement(replaced, _read);
-      if (isPartImportLeft && hasTheme) {
+      if (isPartImportLeft && isThemeReachable) {
         builder.addDeletion(removedLines(content: unitResult.content, start: partImport.offset, end: partImport.end));
       } else if (isPartImportLeft) {
         final uri = partImport.uri;

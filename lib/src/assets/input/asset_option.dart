@@ -76,7 +76,7 @@ enum AssetOption {
   const AssetOption({required this.flag, this.valueName});
 
   /// Whether the next argument is the value of this option.
-  bool get takesValue => valueName != null;
+  bool get isTakingValue => valueName != null;
 
   /// How the usage line shows this option: `[--root <folder>]`.
   String get usage => ['[$flag', if (valueName case final value?) ' $value', ']'].join();

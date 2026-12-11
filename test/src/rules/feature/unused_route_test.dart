@@ -128,7 +128,7 @@ final class AddTaskView extends StatelessWidget {
     return assertInFile(file: _view, code: view(), at: <String>['final class ^AddTaskView^ extends']);
   }
 
-  Future<void> test_theInitialView() => assertInFile(file: _view, code: view("name: 'addTask', initial: true"));
+  Future<void> test_theInitialView() => assertInFile(file: _view, code: view("name: 'addTask', isInitial: true"));
 
   Future<void> test_theMainViewOfItsFolder() {
     opener('void open(dynamic context) => context.navigator.settings();\n');

@@ -131,7 +131,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     for (final declaration in classes) {
       final extended = ThemePart.extendedBy(declaration);
       final name = declaration.namePart.typeName.lexeme;
-      final isGroup = extended == null && part.hasGroups && name != part.className;
+      final isGroup = extended == null && part.isGrouped && name != part.className;
       if (extended != part && !isGroup) continue;
       for (final getter in ThemeValues.addedOf(declaration)) {
         final type = getter.declaredFragment?.element.returnType;

@@ -83,13 +83,13 @@ final class CommonStrings {
       final texts = raw.substring(raw.indexOf(';', raw.indexOf(';') + 1));
       final lineBreak = raw.endsWith('\r\n') ? '\r\n' : '\n';
       final after = _insertionPoint(csv: csv, table: table);
-      final needsBreak = after > 0 && !csv.substring(0, after).endsWith('\n');
+      final isBreakNeeded = after > 0 && !csv.substring(0, after).endsWith('\n');
       replacements.add(
         SourceReplacement(
           offset: after,
           length: 0,
           replacement: <String>[
-            if (needsBreak) lineBreak,
+            if (isBreakNeeded) lineBreak,
             '${RepeatedString.common};${string.targetCell}',
             texts.trimRight(),
             lineBreak,

@@ -105,7 +105,7 @@ final class ThemeFileClasses extends AnalysisRule {
   }
 
   /// What the file of [part] holds, as the message says it.
-  static String expectedIn(ThemePart part) => part.hasGroups
+  static String expectedIn(ThemePart part) => part.isGrouped
       ? 'final class ${part.className} extends ${part.base}, and the classes of its groups of ${part.name}'
       : 'final class ${part.className} extends ${part.base}';
 
@@ -128,8 +128,8 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    var hasClass = false;
-    var hasReport = false;
+    var isClassFound = false;
+    var isReported = false;
     for (final directive in node.directives) {
       final issue = switch (directive) {
         PartDirective() => 'has a part directive, which brings code the rules of the theme do not read',
@@ -137,19 +137,19 @@ final class _Visitor extends SimpleAstVisitor<void> {
         _ => null,
       };
       if (issue == null) continue;
-      hasReport = true;
+      isReported = true;
       rule.reportAtNode(directive, arguments: <Object>[part.file, issue]);
     }
     for (final declaration in node.declarations) {
       if (declaration is ClassDeclaration) {
         final extended = ThemePart.extendedBy(declaration);
-        final isGroup = extended == null && part.hasGroups;
-        if (isGroup || (extended == part && !hasClass)) {
-          hasClass = hasClass || extended == part;
+        final isGroup = extended == null && part.isGrouped;
+        if (isGroup || (extended == part && !isClassFound)) {
+          isClassFound = isClassFound || extended == part;
           continue;
         }
       }
-      hasReport = true;
+      isReported = true;
       final name = _nameOf(declaration);
       final shown = name == null ? 'a declaration' : "'${name.lexeme}'";
       final arguments = <Object>[part.file, 'holds $shown, though it holds only ${ThemeFileClasses.expectedIn(part)}'];
@@ -159,7 +159,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
         rule.reportAtToken(name, arguments: arguments);
       }
     }
-    if (hasClass || hasReport) return;
+    if (isClassFound || isReported) return;
     final arguments = <Object>[part.file, 'misses its class: ${ThemeFileClasses.expectedIn(part)}'];
     final first = node.directives.firstOrNull;
     if (first != null) {

@@ -101,7 +101,7 @@ enum AssetKind {
 
   /// Whether Flutter declares its files in a section of their own of
   /// `pubspec.yaml` (`fonts:`, `shaders:`) rather than under `assets:`.
-  bool get hasOwnSection => this == font || this == shader;
+  bool get isOwnSectionUsed => this == font || this == shader;
 
   /// The expression that gives a file of this kind whose path is written
   /// [literal]: `GenAssetImage('assets/logo.png')`.

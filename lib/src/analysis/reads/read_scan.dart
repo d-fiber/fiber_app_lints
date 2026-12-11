@@ -53,12 +53,12 @@ final class ReadScan {
   /// variable, or a method called directly on it.
   ///
   /// When it did, what the builder reads cannot be known.
-  bool hasEscaped = false;
+  bool isEscaped = false;
 
   /// Whether the notifier escaped in another way than a method call that
   /// gives a value: passed as an argument, assigned to a variable, or a
   /// method that gives nothing called on it.
-  bool hasEscapedOutsideCalls = false;
+  bool isEscapedOutsideCalls = false;
 }
 
 /// What [body] reads of the notifier while the widget builds. An identifier
@@ -139,18 +139,18 @@ final class _ReadVisitor extends RecursiveAstVisitor<void> {
   void _recordOtherUse(SimpleIdentifier node) {
     switch (node.parent) {
       case final MethodInvocation call when call.target == node:
-        scan.hasEscaped = true;
+        scan.isEscaped = true;
         if (_returnsReadValue(call)) {
           scan.calls.add(call);
         } else {
-          scan.hasEscapedOutsideCalls = true;
+          scan.isEscapedOutsideCalls = true;
         }
       case PrefixedIdentifier() || PropertyAccess():
         // A method tear-off (`onPressed: provider.increment`) reads nothing.
         break;
       default:
-        scan.hasEscaped = true;
-        scan.hasEscapedOutsideCalls = true;
+        scan.isEscaped = true;
+        scan.isEscapedOutsideCalls = true;
     }
   }
 }

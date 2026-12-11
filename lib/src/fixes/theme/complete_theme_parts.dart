@@ -99,7 +99,7 @@ final class CompleteThemeParts extends ResolvedCorrectionProducer {
       }
       if (field is! FieldDeclaration) continue;
       if (pending.isNotEmpty) {
-        edits.add(_Edit.insert(offset: _lineStartOf(field.offset), text: _linesOf(pending, after: false)));
+        edits.add(_Edit.insert(offset: _lineStartOf(field.offset), text: _linesOf(pending, isAfter: false)));
         pending.clear();
       }
       anchor = field.end;
@@ -113,8 +113,8 @@ final class CompleteThemeParts extends ResolvedCorrectionProducer {
       final last = anchor;
       edits.add(
         last == null
-            ? _Edit.insert(offset: body.leftBracket.end, text: '\n${_linesOf(pending, after: false)}')
-            : _Edit.insert(offset: last, text: _linesOf(pending, after: true)),
+            ? _Edit.insert(offset: body.leftBracket.end, text: '\n${_linesOf(pending, isAfter: false)}')
+            : _Edit.insert(offset: last, text: _linesOf(pending, isAfter: true)),
       );
     }
     return edits;
@@ -178,10 +178,10 @@ final class CompleteThemeParts extends ResolvedCorrectionProducer {
     if (atEnd.isEmpty) return edits;
     final indent = ' ' * _columnOf(last.offset);
     final comma = last.endToken.next;
-    final hasComma = comma != null && comma.lexeme == ',';
+    final isCommaPresent = comma != null && comma.lexeme == ',';
     final added = <String>[for (final part in atEnd) '${part.name}: ${part.name},'].join('\n$indent');
     edits.add(
-      hasComma
+      isCommaPresent
           ? _Edit.insert(offset: comma.end, text: '\n$indent$added')
           : _Edit.insert(offset: last.end, text: ',\n$indent$added'),
     );
@@ -234,10 +234,10 @@ final class CompleteThemeParts extends ResolvedCorrectionProducer {
   }
 
   /// The `static const` of [parts], one per line, written to stand after
-  /// a member when [after], before one otherwise.
-  static String _linesOf(List<ThemePart> parts, {required bool after}) {
+  /// a member when [isAfter], before one otherwise.
+  static String _linesOf(List<ThemePart> parts, {required bool isAfter}) {
     final lines = <String>[for (final part in parts) '  ${_staticOf(part)}'];
-    return after ? '\n${lines.join('\n')}' : '${lines.join('\n')}\n';
+    return isAfter ? '\n${lines.join('\n')}' : '${lines.join('\n')}\n';
   }
 
   /// The `static const` that holds [part].

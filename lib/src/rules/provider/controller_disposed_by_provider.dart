@@ -311,18 +311,18 @@ final class _Calls extends RecursiveAstVisitor<void> {
   static bool _disposes(AstNode node) {
     final finder = _DisposeFinder();
     node.accept(finder);
-    return finder.found;
+    return finder.isFound;
   }
 }
 
 /// Finds a `dispose`, called or torn off.
 final class _DisposeFinder extends RecursiveAstVisitor<void> {
-  bool found = false;
+  bool isFound = false;
 
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
     if (node.name == 'dispose') {
-      found = true;
+      isFound = true;
     }
   }
 }

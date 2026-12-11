@@ -36,12 +36,12 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/provider/disposed_guard.dart';
 
-/// The quick fix of `disposed_after_await`: writes `if (disposed) return;`
+/// The quick fix of `disposed_after_await`: writes `if (isDisposed) return;`
 /// between the `await` and the statement of the write.
 ///
 /// ```dart
 /// final tasks = await _tasks.load();
-/// if (disposed) return;
+/// if (isDisposed) return;
 /// state.tasks = tasks;
 /// ```
 ///
@@ -55,7 +55,11 @@ import 'package:fiber_app_lints/src/analysis/provider/disposed_guard.dart';
 /// give.
 final class AddDisposedGuard extends ResolvedCorrectionProducer {
   /// The fix kind.
-  static const kind = FixKind('fiber.fix.addDisposedGuard', DartFixKindPriority.standard, 'Add if (disposed) return;');
+  static const kind = FixKind(
+    'fiber.fix.addDisposedGuard',
+    DartFixKindPriority.standard,
+    'Add if (isDisposed) return;',
+  );
 
   /// The fix for the diagnostic of [context].
   AddDisposedGuard({required super.context});
@@ -91,7 +95,7 @@ final class AddDisposedGuard extends ResolvedCorrectionProducer {
     final indent = content.substring(lineStart, start);
     if (indent.trim().isNotEmpty) return;
     await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleInsertion(start, 'if (disposed) return;\n$indent');
+      builder.addSimpleInsertion(start, 'if (isDisposed) return;\n$indent');
     });
   }
 
@@ -130,7 +134,7 @@ final class AddDisposedGuard extends ResolvedCorrectionProducer {
     }
     final returns = _ValueReturns();
     body.block.accept(returns);
-    return !returns.found;
+    return !returns.isFound;
   }
 
   /// Whether the function of [body] returns `void`, `Future<void>` or
@@ -154,12 +158,12 @@ final class AddDisposedGuard extends ResolvedCorrectionProducer {
 
 /// Whether a block returns a value, those of its closures left out.
 final class _ValueReturns extends RecursiveAstVisitor<void> {
-  bool found = false;
+  bool isFound = false;
 
   @override
   void visitReturnStatement(ReturnStatement node) {
     if (node.expression != null) {
-      found = true;
+      isFound = true;
     }
   }
 

@@ -133,7 +133,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       final members = <ClassMember>[...provider.declaration.body.members, ...?state?.body.members];
       for (final member in members) {
         for (final declared in _namesOf(member)) {
-          _check(member: declared, views: views.names, references: references.found, scoped: false);
+          _check(member: declared, views: views.names, references: references.found, isScoped: false);
         }
       }
       for (final declaration in node.declarations) {
@@ -145,10 +145,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
             (extended != provider.state.element && extended != provider.declaration.declaredFragment?.element)) {
           continue;
         }
-        final scoped = declaration.name == null;
+        final isScoped = declaration.name == null;
         for (final member in declaration.body.members) {
           for (final declared in _namesOf(member)) {
-            _check(member: declared, views: views.names, references: references.found, scoped: scoped);
+            _check(member: declared, views: views.names, references: references.found, isScoped: isScoped);
           }
         }
       }
@@ -159,10 +159,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
     required _Member member,
     required Set<String> views,
     required Set<Element> references,
-    required bool scoped,
+    required bool isScoped,
   }) {
     final text = member.name.lexeme;
-    if (text.startsWith('_') || scoped) {
+    if (text.startsWith('_') || isScoped) {
       final element = member.element;
       if (element != null && !references.contains(_normalized(element))) {
         rule.reportAtToken(member.name, arguments: <Object>[text, 'never read in this file', "Remove '$text'."]);

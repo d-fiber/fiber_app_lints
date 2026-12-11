@@ -51,10 +51,10 @@ final class AssetOptions {
 
   /// Whether the tests also count as users of the assets
   /// (`--include-test`).
-  final bool includesTests;
+  final bool isIncludingTests;
 
   /// Whether finding unused assets makes `unused` fail, for CI (`--fail`).
-  final bool failsOnUnused;
+  final bool isFailingOnUnused;
 
   /// What `clean` does: ask first, go ahead (`--yes`) or only show
   /// (`--dry-run`).
@@ -67,8 +67,8 @@ final class AssetOptions {
   const AssetOptions._({
     required this.root,
     required this.output,
-    required this.includesTests,
-    required this.failsOnUnused,
+    required this.isIncludingTests,
+    required this.isFailingOnUnused,
     required this.cleanMode,
     required this.runtimeImport,
   });
@@ -88,8 +88,8 @@ final class AssetOptions {
   factory AssetOptions.parse(List<String> arguments) {
     var root = defaultRoot;
     var output = defaultOutput;
-    var includesTests = false;
-    var failsOnUnused = false;
+    var isIncludingTests = false;
+    var isFailingOnUnused = false;
     var isConfirmed = false;
     var isDryRun = false;
     String? runtimeImport;
@@ -106,9 +106,9 @@ final class AssetOptions {
         case AssetOption.import:
           runtimeImport = _libraryOf(valueOf());
         case AssetOption.includeTest:
-          includesTests = true;
+          isIncludingTests = true;
         case AssetOption.fail:
-          failsOnUnused = true;
+          isFailingOnUnused = true;
         case AssetOption.yes:
           isConfirmed = true;
         case AssetOption.dryRun:
@@ -118,8 +118,8 @@ final class AssetOptions {
     return AssetOptions._(
       root: p.posix.normalize(root),
       output: p.posix.normalize(output),
-      includesTests: includesTests,
-      failsOnUnused: failsOnUnused,
+      isIncludingTests: isIncludingTests,
+      isFailingOnUnused: isFailingOnUnused,
       cleanMode: CleanMode.of(isDryRun: isDryRun, isConfirmed: isConfirmed),
       runtimeImport: runtimeImport,
     );
@@ -129,7 +129,7 @@ final class AssetOptions {
   /// `test` and `integration_test` with `--include-test`.
   List<String> get codeFolders => [
     'lib',
-    if (includesTests) ...['test', 'integration_test'],
+    if (isIncludingTests) ...['test', 'integration_test'],
   ];
 
   /// [uri], checked to be the `package:` URI of a Dart library.

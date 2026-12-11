@@ -101,7 +101,7 @@ final class ThemeScaleOrder extends AnalysisRule {
       this,
       ThemeUnitVisitor(
         context: context,
-        visitorFor: (part) => part.hasScales ? _Visitor(rule: this, part: part) : null,
+        visitorFor: (part) => part.isScaled ? _Visitor(rule: this, part: part) : null,
       ),
     );
   }

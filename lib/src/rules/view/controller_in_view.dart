@@ -147,14 +147,14 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final controller = constructor?.enclosingElement;
     if (controller == null || !FlutterElement.isController(controller)) return;
     final name = controller.name ?? '';
-    final ticks =
+    final isTicking =
         constructor is ConstructorElement && constructor.formalParameters.any((parameter) => parameter.name == 'vsync');
     rule.reportAtOffset(
       offset,
       end - offset,
       arguments: <Object>[
         '${_article(name)} $name',
-        if (ticks)
+        if (isTicking)
           ', with vsync: this, in a provider that adds '
               'with ProviderTickerMixin<State>'
         else

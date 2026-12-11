@@ -48,14 +48,15 @@ SourceRange removedLines({required String content, required int start, required 
   }
   var from = lineStart;
   var to = lineEnd;
-  final blankBefore =
+  final isBlankBefore =
       lineStart > 0 &&
       content.substring(_lineStartOf(content: content, offset: lineStart - 1), lineStart).trim().isEmpty;
   final nextEnd = _lineEndOf(content: content, offset: lineEnd);
-  final blankAfter = lineEnd < content.length && content.substring(lineEnd, nextEnd).trim().isEmpty;
-  if (blankAfter && (blankBefore || lineStart == 0)) {
+  final isBlankAfter = lineEnd < content.length && content.substring(lineEnd, nextEnd).trim().isEmpty;
+  if (isBlankAfter && (isBlankBefore || lineStart == 0)) {
     to = nextEnd;
-  } else if (blankBefore && (lineEnd == content.length || content.substring(lineEnd, nextEnd).trim().startsWith('}'))) {
+  } else if (isBlankBefore &&
+      (lineEnd == content.length || content.substring(lineEnd, nextEnd).trim().startsWith('}'))) {
     from = _lineStartOf(content: content, offset: lineStart - 1);
   }
   return SourceRange(from, to - from);

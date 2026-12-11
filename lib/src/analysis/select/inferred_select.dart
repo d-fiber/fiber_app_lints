@@ -69,7 +69,7 @@ InferredSelect? inferSelect(ScopeConsumer consumer) {
     body: builder.body,
     isNotifier: refersToConsumerNotifier(parameter: parameter, type: scopeTypeArgument(consumer.node)),
   );
-  if (scan.hasEscaped) return null;
+  if (scan.isEscaped) return null;
   final paths = minimalPaths(scan.paths.where((path) => !path.isStableValue));
   if (paths.isEmpty) return null;
   final name = parameter.name ?? 'p';

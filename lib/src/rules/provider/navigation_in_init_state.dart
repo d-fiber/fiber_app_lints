@@ -175,14 +175,14 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
 /// Whether a statement waits, outside of its closures.
 final class _Awaits extends RecursiveAstVisitor<void> {
-  bool found = false;
+  bool isFound = false;
 
   _Awaits._();
 
   static bool isIn(AstNode node) {
     final awaits = _Awaits._();
     node.accept(awaits);
-    return awaits.found;
+    return awaits.isFound;
   }
 
   @override
@@ -190,7 +190,7 @@ final class _Awaits extends RecursiveAstVisitor<void> {
 
   @override
   void visitAwaitExpression(AwaitExpression node) {
-    found = true;
+    isFound = true;
   }
 }
 

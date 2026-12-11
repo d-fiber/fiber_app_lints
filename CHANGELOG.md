@@ -16,3 +16,4 @@
 * Adds `CommandExit`, exported by both libraries, the one set of exit codes of the commands of assets and of strings: `success` 0, `unusedFound` 1, `usage` 64, `dataError` and `nameConflict` 65, `noInput` 66, `cannotWrite` 73 and `invalidProject` 78.
 * Adds `AssetOption`, the options of the commands of assets, which `AssetOptions.parse` reads and from which each command writes its usage line.
 * Requires Dart 3.13 or later.
+* Names every boolean with `is` in the affirmative, as `boolean_name_is` asks: `AssetOptions.isIncludingTests` and `isFailingOnUnused`, `AssetOption.isTakingValue`, `AssetKind.isOwnSectionUsed`, `StringChains.isReadingEveryGroup` and `UnusedThemeValues(isIncludingTests:)`. The fix of `disposed_after_await` writes `if (isDisposed) return;`.
