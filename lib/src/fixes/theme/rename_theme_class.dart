@@ -37,7 +37,6 @@ import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/code/code_names.dart';
-import 'package:fiber_app_lints/src/analysis/code/lib_uses.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_class_naming.dart';
@@ -92,7 +91,7 @@ final class RenameThemeClass extends ResolvedCorrectionProducer {
     for (final folder in const <String>['lib', 'test']) {
       final root = package.provider.getFolder(context.join(package.path, folder));
       if (!root.exists) continue;
-      for (final dart in LibUses.dartFilesOf(root)) {
+      for (final dart in FeatureFolder.dartFilesOf(root)) {
         final code = dart.path == file ? unitResult.content : CodeNames.read(dart);
         if (code == null || !code.contains(old)) continue;
         final unit = dart.path == file ? unitResult : await unitResult.session.getResolvedUnit(dart.path);

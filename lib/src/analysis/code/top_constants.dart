@@ -29,7 +29,6 @@
 
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
@@ -45,7 +44,6 @@ import 'package:fiber_app_lints/src/rules/feature/app_layout.dart';
 /// ```dart
 /// TopConstants.isChecked(context); // settings_view.dart: true
 /// TopConstants.publicOf(unit); // `const String title = '...';`
-/// TopConstants.readIn(units); // the constants some code reads
 /// ```
 final class TopConstants {
   const TopConstants._();
@@ -66,12 +64,6 @@ final class TopConstants {
     return ViewFile.isView(path) || ViewFile.isWidget(path) || path.endsWith(ProviderFile.suffix);
   }
 
-  /// Whether the library [context] analyzes is a file of `widgets/`.
-  static bool isWidget(RuleContext context) {
-    final path = FeatureFolder.pathInPackage(context.definingUnit.file);
-    return path != null && ViewFile.isWidget(path);
-  }
-
   /// The public `const` and `final` top-level variables of [unit].
   static List<VariableDeclaration> publicOf(CompilationUnit unit) => <VariableDeclaration>[
     for (final declaration in unit.declarations)
@@ -81,32 +73,7 @@ final class TopConstants {
           if (!variable.name.lexeme.startsWith('_')) variable,
   ];
 
-  /// The top-level variables that the code of [units] reads or writes.
-  static Set<Element> readIn(Iterable<CompilationUnit> units) {
-    final visitor = _Reads();
-    for (final unit in units) {
-      unit.accept(visitor);
-    }
-    return visitor.elements;
-  }
-
   /// The top-level variable [variable] declares, or `null` when the code
   /// is not resolved.
   static Element? elementOf(VariableDeclaration variable) => variable.declaredFragment?.element;
-}
-
-/// Collects the top-level variables a piece of code names.
-final class _Reads extends RecursiveAstVisitor<void> {
-  final Set<Element> elements = <Element>{};
-
-  @override
-  void visitSimpleIdentifier(SimpleIdentifier node) {
-    final element = node.element;
-    if (element is PropertyAccessorElement) {
-      elements.add(element.variable);
-    } else if (element is TopLevelVariableElement) {
-      elements.add(element);
-    }
-    super.visitSimpleIdentifier(node);
-  }
 }

@@ -141,6 +141,26 @@ final class FeatureFolder {
     }
   }
 
+  /// The Dart files of [folder] and its folders. A folder reached twice
+  /// through a link is read once.
+  static List<File> dartFilesOf(Folder folder) {
+    final files = <File>[];
+    final seen = <String>{};
+    void visit(Folder current) {
+      if (!seen.add(realPathOf(current))) return;
+      for (final child in childrenOf(current)) {
+        if (child is Folder) {
+          visit(child);
+        } else if (child is File && child.path.endsWith('.dart')) {
+          files.add(child);
+        }
+      }
+    }
+
+    visit(folder);
+    return files;
+  }
+
   static List<Folder> _nestedFeaturesOf({required Folder folder, required Set<String> seen}) {
     final nested = <Folder>[];
     for (final child in childrenOf(folder)) {

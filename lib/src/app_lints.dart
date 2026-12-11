@@ -27,9 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app_lints/src/fixes/feature/make_constant_private.dart';
 import 'package:fiber_app_lints/src/fixes/feature/move_constants_to_top.dart';
-import 'package:fiber_app_lints/src/fixes/feature/remove_unused_constant.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_equality_guard.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_store.dart';
 import 'package:fiber_app_lints/src/fixes/provider/add_disposed_guard.dart';
@@ -64,10 +62,6 @@ import 'package:fiber_app_lints/src/rules/feature/one_class_per_view.dart';
 import 'package:fiber_app_lints/src/rules/feature/one_provider_per_feature.dart';
 import 'package:fiber_app_lints/src/rules/feature/one_view_per_feature.dart';
 import 'package:fiber_app_lints/src/rules/feature/one_widget_per_file.dart';
-import 'package:fiber_app_lints/src/rules/feature/public_constant_used_locally.dart';
-import 'package:fiber_app_lints/src/rules/feature/unused_constant.dart';
-import 'package:fiber_app_lints/src/rules/feature/unused_route.dart';
-import 'package:fiber_app_lints/src/rules/feature/unused_widget.dart';
 import 'package:fiber_app_lints/src/rules/feature/view_provider_pair.dart';
 import 'package:fiber_app_lints/src/rules/feature/widget_in_widgets_folder.dart';
 import 'package:fiber_app_lints/src/rules/format/use_format.dart';
@@ -134,7 +128,6 @@ import 'package:fiber_app_lints/src/rules/view/provider_builder_in_view.dart';
 import 'package:fiber_app_lints/src/rules/view/provider_outside_view.dart';
 import 'package:fiber_app_lints/src/rules/view/state_computed_in_view.dart';
 import 'package:fiber_app_lints/src/rules/view/stateless_view.dart';
-import 'package:fiber_app_lints/src/rules/view/unused_provider.dart';
 import 'package:fiber_app_lints/src/rules/view/unused_view_parameter.dart';
 import 'package:fiber_app_lints/src/rules/view/view_callback_calls_provider.dart';
 import 'package:fiber_app_lints/src/rules/view/view_naming.dart';
@@ -189,7 +182,6 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ProviderStateExtension()),
   Lint(rule: ProviderServiceField()),
   Lint(rule: StateServiceRead()),
-  Lint(rule: UnusedProvider()),
   Lint(rule: StateComputedInView()),
   Lint(rule: ViewWithoutMethods()),
   Lint(rule: ViewCallbackCallsProvider()),
@@ -232,12 +224,8 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: NavigatorViewAnnotation()),
   Lint(rule: WidgetInWidgetsFolder()),
   Lint(rule: ExtensionInCommonExtensions()),
-  Lint(rule: UnusedWidget()),
-  Lint(rule: UnusedRoute()),
   Lint(rule: CallbackNaming()),
   Lint(rule: ConstantsAtTop(), fixes: <FixFactory>[MoveConstantsToTop.new]),
-  Lint(rule: UnusedConstant(), fixes: <FixFactory>[RemoveUnusedConstant.new]),
-  Lint(rule: PublicConstantUsedLocally(), fixes: <FixFactory>[MakeConstantPrivate.new]),
   Lint(rule: ThemeFileClasses()),
   Lint(rule: ThemeClassNaming(), fixes: <FixFactory>[RenameThemeClass.new]),
   Lint(rule: ThemeClassShape(), fixes: <FixFactory>[AddThemeKeyword.new]),

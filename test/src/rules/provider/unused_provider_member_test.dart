@@ -77,46 +77,7 @@ extension FormStateExtension on FormState {
 ''',
   );
 
-  Future<void> test_readThroughTheParametersOfTheCallbacks() {
-    newFile('$testPackageLibPath/form/form_view.dart', '''
-import 'form_provider.dart';
-
-Object build() => [
-  ProviderBuilder<FormProvider>(
-    select: (p) => [p.state.count],
-    builder: (p) => p.state.titleText,
-  ),
-  Provider(builder: (context, form, child) => form.save),
-  (FormProvider typed) => typed.reset(),
-];
-''');
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: '''
-import 'package:fiber_app/fiber_app.dart';
-
-final class FormState {
-  String _title = '';
-
-  int count = 0;
-}
-
-final class FormProvider extends ProviderNotifier<FormState> {
-  FormProvider() : super(FormState());
-
-  void save() => state._title = '';
-
-  void reset() {}
-}
-
-extension FormStateExtension on FormState {
-  String get titleText => _title;
-}
-''',
-    );
-  }
-
-  Future<void> test_publicReadByNoView() {
+  Future<void> test_aPublicMemberIsLeftToTheCommand() {
     const code = '''
 import 'package:fiber_app/fiber_app.dart';
 
@@ -138,11 +99,7 @@ extension FormStateExtension on FormState {
   bool get isEmpty => title.isEmpty;
 }
 ''';
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: code,
-      at: <String>['String ^title^ =', 'void ^reset^()', 'bool get ^isEmpty^'],
-    );
+    return assertInFile(file: 'form/form_provider.dart', code: code);
   }
 
   Future<void> test_privateNeverRead() {
@@ -283,80 +240,6 @@ extension FormStateExtension on FormState {
     );
   }
 
-  Future<void> test_readsTheViewWritesOtherwise() {
-    newFile('$testPackageLibPath/form/form_view.dart', '''
-import 'form_provider.dart';
-
-String read(FormProvider provider) {
-  provider
-    ..save()
-    ..reset();
-  final state = provider.state;
-  return state.titleText +
-      provider.state
-          .subtitle;
-}
-
-void clear(FormProvider? provider) => provider?.clear();
-
-void undo(FormProvider? provider) => provider!.undo();
-
-int limit() => FormProvider.maxLength;
-''');
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: '''
-import 'package:fiber_app/fiber_app.dart';
-
-final class FormState {
-  String title = '';
-  String subtitle = '';
-}
-
-final class FormProvider extends ProviderNotifier<FormState> {
-  static const int maxLength = 40;
-
-  FormProvider() : super(FormState());
-
-  void save() {}
-
-  void reset() {}
-
-  void clear() {}
-
-  void undo() {}
-}
-
-extension FormStateExtension on FormState {
-  String get titleText => title;
-}
-''',
-      at: <String>['String ^title^ ='],
-    );
-  }
-
-  Future<void> test_tearOffInTheView() {
-    newFile('$testPackageLibPath/form/form_view.dart', '''
-import 'form_provider.dart';
-
-void Function() read(FormProvider provider) => provider.save;
-''');
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: '''
-import 'package:fiber_app/fiber_app.dart';
-
-final class FormState {}
-
-final class FormProvider extends ProviderNotifier<FormState> {
-  FormProvider() : super(FormState());
-
-  void save() {}
-}
-''',
-    );
-  }
-
   Future<void> test_implementationWithoutOverride() => assertInFile(
     file: 'form/form_provider.dart',
     code: '''
@@ -384,104 +267,6 @@ extension FormStateExtension on FormState {
 }
 ''',
   );
-
-  Future<void> test_readBySeveralViews() {
-    newFile('$testPackageLibPath/form/form_sheet_view.dart', '''
-import 'form_provider.dart';
-
-void reset(FormProvider provider) => provider.reset();
-''');
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: '''
-import 'package:fiber_app/fiber_app.dart';
-
-final class FormState {
-  String _title = '';
-}
-
-final class FormProvider extends ProviderNotifier<FormState> {
-  FormProvider() : super(FormState());
-
-  void save() {}
-
-  void reset() {}
-}
-
-extension FormStateExtension on FormState {
-  String get titleText => _title;
-}
-''',
-    );
-  }
-
-  Future<void> test_readByAWidgetOrATestOnly() {
-    newFile('$testPackageLibPath/form/widgets/form_reset.dart', '''
-import '../form_provider.dart';
-
-void reset(FormProvider provider) => provider.reset();
-''');
-    newFile('$testPackageRootPath/test/form_test.dart', '''
-import 'package:test/form/form_provider.dart';
-
-void main() => FormProvider().undo();
-''');
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: '''
-import 'package:fiber_app/fiber_app.dart';
-
-final class FormState {
-  String _title = '';
-}
-
-final class FormProvider extends ProviderNotifier<FormState> {
-  FormProvider() : super(FormState());
-
-  void save() {}
-
-  void reset() {}
-
-  void undo() {}
-}
-
-extension FormStateExtension on FormState {
-  String get titleText => _title;
-}
-''',
-      at: <String>['void ^reset^()', 'void ^undo^()'],
-    );
-  }
-
-  Future<void> test_viewWithSyntaxErrors() {
-    newFile('$testPackageLibPath/form/form_view.dart', '''
-import 'form_provider.dart';
-
-String read(FormProvider provider) {
-  provider.save(
-  return provider.state.titleText
-''');
-    return assertInFile(
-      file: 'form/form_provider.dart',
-      code: '''
-import 'package:fiber_app/fiber_app.dart';
-
-final class FormState {
-  String _title = '';
-}
-
-final class FormProvider extends ProviderNotifier<FormState> {
-  FormProvider() : super(FormState());
-
-  void save() {}
-}
-
-extension FormStateExtension on FormState {
-  String get titleText => _title;
-}
-''',
-    );
-  }
 
   Future<void> test_anExtensionWithoutANameOnTheProvider() => assertInFile(
     file: 'form/form_provider.dart',

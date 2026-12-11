@@ -32,7 +32,6 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/code/code_names.dart';
-import 'package:fiber_app_lints/src/analysis/code/lib_uses.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 
 /// Whether a class of a file of the theme is named anywhere but in its own
@@ -75,7 +74,7 @@ final class ThemeReferences {
     for (final folder in const <String>['lib', 'test']) {
       final root = package.provider.getFolder(context.join(package.path, folder));
       if (!root.exists) continue;
-      for (final other in LibUses.dartFilesOf(root)) {
+      for (final other in FeatureFolder.dartFilesOf(root)) {
         if (other.path == file.path) continue;
         final code = CodeNames.read(other);
         if (code != null && code.contains(name) && CodeNames.of(code).contains(name)) return true;
