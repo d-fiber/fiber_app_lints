@@ -43,7 +43,10 @@ import 'package:analyzer/source/line_info.dart';
 /// methods. What a part of Fiber does is in the documentation of Fiber. A
 /// comment of an app would repeat one or the other, then lie once the code
 /// changes. The license header at the top of a file is not a comment of
-/// the code and stays. A quick fix removes the comment.
+/// the code and stays, and so does the notice that starts a generated
+/// file, such as a theme file fiber forge writes,
+/// `// GENERATED CODE - DO NOT MODIFY BY HAND`, with the lines of `//` right
+/// under it. A quick fix removes the comment.
 ///
 /// What tools and people read as an instruction stays too: the
 /// `// ignore:` and `// ignore_for_file:` of the analyzer, `// @dart=`,
@@ -79,6 +82,9 @@ final class NoCommentInApp extends AnalysisRule {
 
   /// The first words of the license header every file starts with.
   static const String header = '// Copyright';
+
+  /// The first line of the notice a generated file starts with.
+  static const String generatedHeader = '// GENERATED CODE - DO NOT MODIFY BY HAND';
 
   /// The comments that tell a tool or a person what to do, which stay:
   /// directives of the analyzer, the formatter and the coverage, and the
@@ -169,13 +175,15 @@ final class _Visitor extends SimpleAstVisitor<void> {
     rule.reportAtOffset(first.offset, last.end - first.offset);
   }
 
-  /// Where the license header ends: the lines of `//` from the start of
-  /// the file, the first one starting with [NoCommentInApp.header], each on
+  /// Where the license header or the notice of a generated file ends: the
+  /// lines of `//` from the start of the file, the first one starting with
+  /// [NoCommentInApp.header] or [NoCommentInApp.generatedHeader], each on
   /// the line after the one before, whatever ends the lines.
   static int _headerEnd({required Token? comment, required LineInfo lines}) {
     if (comment == null ||
         lines.getLocation(comment.offset).lineNumber != 1 ||
-        !comment.lexeme.startsWith(NoCommentInApp.header)) {
+        (!comment.lexeme.startsWith(NoCommentInApp.header) &&
+            !comment.lexeme.startsWith(NoCommentInApp.generatedHeader))) {
       return 0;
     }
     var end = 0;
