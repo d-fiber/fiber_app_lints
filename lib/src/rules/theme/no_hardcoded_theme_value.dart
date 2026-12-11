@@ -50,7 +50,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// ```dart
 /// Color(0xFFE34F45)                      // Theme.colors.feedback.error
 /// TextStyle(fontSize: 13)                // Text.caption1(...), or Theme.fonts.caption1
-/// ThemeFont.all(Font(size: 13))          // Text.caption1(...), or Theme.fonts.caption1
+/// ThemeFont.all(Font(size: 13, ...))     // Text.caption1(...), or Theme.fonts.caption1
 /// AnimatedOpacity(duration: Duration(milliseconds: 300), ...) // duration: Theme.durations.normal
 /// BorderRadius.circular(8)               // BorderRadius.circular(Theme.radii.medium)
 /// BorderRadius.all(Radius.circular(8))   // BorderRadius.all(Radius.circular(Theme.radii.medium))

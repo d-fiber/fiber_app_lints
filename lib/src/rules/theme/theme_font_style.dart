@@ -51,7 +51,8 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// ```dart
 /// TextStyle get title1 => const TextStyle(fontSize: 28, fontFamily: 'Inter');
 /// TextStyle get title1 => GoogleFonts.inter(fontSize: 28);
-/// TextStyle get title1 => const ThemeFont.all(Font(size: 28, weight: FontWeight.w700)).style;
+/// TextStyle get title1 =>
+///     const ThemeFont.all(Font(size: 28, weight: FontWeight.w700, height: 33 / 28, letterSpacing: 0)).style;
 /// ```
 ///
 /// Every constructor of `ThemeFont` is fine, `ThemeFont.all` as well as

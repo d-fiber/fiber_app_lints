@@ -40,7 +40,7 @@ void main() {
 
 /// `fonts.dart` with the style of `body1` written as [style].
 String _body1As(String style) => (themeFiles['fonts.dart'] ?? '').replaceFirst(
-  'TextStyle get body1 => const ThemeFont.all(Font(size: 18)).style;',
+  'TextStyle get body1 =>\n      const ThemeFont.all(Font(size: 18, weight: FontWeight.w400, height: 24 / 18, letterSpacing: 0)).style;',
   'TextStyle get body1 => $style;',
 );
 
@@ -56,7 +56,9 @@ final class ThemeFontStyleTest extends ThemeRuleTest {
 
   Future<void> test_aFontWrittenForEachSystem() => assertInFile(
     file: themeFile('fonts.dart'),
-    code: _body1As('const ThemeFont(android: Font(size: 18), ios: Font(size: 17)).style'),
+    code: _body1As(
+      'const ThemeFont(android: Font(size: 18, weight: FontWeight.w400, height: null, letterSpacing: 0), ios: Font(size: 17, weight: FontWeight.w400, height: null, letterSpacing: 0)).style',
+    ),
   );
 
   Future<void> test_aTextStyle() => assertInFile(
@@ -79,7 +81,9 @@ final class ThemeFontStyleTest extends ThemeRuleTest {
 
   Future<void> test_aStyleDerivedFromAThemeFont() => assertInFile(
     file: themeFile('fonts.dart'),
-    code: _body1As('const ThemeFont.all(Font(size: 18)).style.copyWith(fontSize: 17)'),
+    code: _body1As(
+      'const ThemeFont.all(Font(size: 18, weight: FontWeight.w400, height: null, letterSpacing: 0)).style.copyWith(fontSize: 17)',
+    ),
   );
 
   Future<void> test_aFamilyWrittenAsAString() => assertInFile(
@@ -94,7 +98,7 @@ final class ThemeFontStyleTest extends ThemeRuleTest {
   Future<void> test_aFamilyGivenAsAConstant() => assertInFile(
     file: themeFile('fonts.dart'),
     code:
-        '${_body1As("const ThemeFont.all(Font(size: 18)).style;\n\n  TextStyle get other => body1.copyWith(fontFamily: _family)")}'
+        '${_body1As("const ThemeFont.all(Font(size: 18, weight: FontWeight.w400, height: null, letterSpacing: 0)).style;\n\n  TextStyle get other => body1.copyWith(fontFamily: _family)")}'
         "\nconst String _family = 'Inter';\n",
     at: <String>['^fontFamily: _family^'],
   );
@@ -102,7 +106,7 @@ final class ThemeFontStyleTest extends ThemeRuleTest {
   Future<void> test_aFallbackAndAPackage() => assertInFile(
     file: themeFile('fonts.dart'),
     code: _body1As(
-      'const ThemeFont.all(Font(size: 18)).style;\n\n'
+      'const ThemeFont.all(Font(size: 18, weight: FontWeight.w400, height: null, letterSpacing: 0)).style;\n\n'
       "  TextStyle get other => body1.copyWith(fontFamilyFallback: <String>['Inter'], package: 'brand')",
     ),
     at: <String>["^fontFamilyFallback: <String>['Inter']^", "^package: 'brand'^"],
@@ -111,7 +115,7 @@ final class ThemeFontStyleTest extends ThemeRuleTest {
   Future<void> test_aStyleMergedIntoAnotherOne() => assertInFile(
     file: themeFile('fonts.dart'),
     code: _body1As(
-      'const ThemeFont.all(Font(size: 18)).style;\n\n'
+      'const ThemeFont.all(Font(size: 18, weight: FontWeight.w400, height: null, letterSpacing: 0)).style;\n\n'
       '  TextStyle get link => body1.merge(const TextStyle(decoration: TextDecoration.underline))',
     ),
   );

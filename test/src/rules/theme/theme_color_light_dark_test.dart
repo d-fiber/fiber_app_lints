@@ -131,8 +131,8 @@ final class ThemeColorLightDarkTest extends ThemeRuleTest {
   Future<void> test_aColorWrittenAsAShorthand() => assertInFile(
     file: themeFile('fonts.dart'),
     code: (themeFiles['fonts.dart'] ?? '').replaceFirst(
-      'TextStyle get body1 => const ThemeFont.all(Font(size: 18)).style;',
-      'TextStyle get body1 => const ThemeFont.all(Font(size: 18)).style;\n\n'
+      'height: 24 / 18, letterSpacing: 0)).style;',
+      'height: 24 / 18, letterSpacing: 0)).style;\n\n'
           '  TextStyle get caption => body1.copyWith(color: const .new(0xFF000000));\n\n'
           '  TextStyle get small => body1.copyWith(color: .fromARGB(255, 0, 0, 0));',
     ),

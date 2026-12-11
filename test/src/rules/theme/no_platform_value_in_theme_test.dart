@@ -97,13 +97,15 @@ final class NoPlatformValueInThemeTest extends ThemeRuleTest {
 
   Future<void> test_aFontWrittenForEachSystem() => assertInFile(
     file: themeFile('fonts.dart'),
-    code: _fontsWith('TextStyle get caption1 => const ThemeFont(android: Font(size: 12), ios: Font(size: 13)).style;'),
+    code: _fontsWith(
+      'TextStyle get caption1 => const ThemeFont(android: Font(size: 12, weight: FontWeight.w400, height: null, letterSpacing: 0), ios: Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0)).style;',
+    ),
   );
 
   Future<void> test_aFontChosenByACheckOfThePlatform() => assertInFile(
     file: themeFile('fonts.dart'),
     code: _fontsWith(
-      'TextStyle get caption1 => FiberPlatform.ios.index == 1 ? const ThemeFont.all(Font(size: 12)).style : body1;',
+      'TextStyle get caption1 => FiberPlatform.ios.index == 1 ? const ThemeFont.all(Font(size: 12, weight: FontWeight.w400, height: null, letterSpacing: 0)).style : body1;',
     ),
     at: <String>['=> ^FiberPlatform^.'],
   );
@@ -112,8 +114,8 @@ final class NoPlatformValueInThemeTest extends ThemeRuleTest {
     file: themeFile('fonts.dart'),
     code: _fontsWith(
       'TextStyle get caption1 => ThemeFont(\n'
-      '    android: FiberPlatform.ios.index == 1 ? const Font(size: 12) : const Font(size: 13),\n'
-      '    ios: const Font(size: 13),\n'
+      '    android: FiberPlatform.ios.index == 1 ? const Font(size: 12, weight: FontWeight.w400, height: null, letterSpacing: 0) : const Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0),\n'
+      '    ios: const Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0),\n'
       '  ).style;',
     ),
     at: <String>['android: ^FiberPlatform^.'],
@@ -121,7 +123,9 @@ final class NoPlatformValueInThemeTest extends ThemeRuleTest {
 
   Future<void> test_aFontNamedAfterASystem() => assertInFile(
     file: themeFile('fonts.dart'),
-    code: _fontsWith('TextStyle get iosTitle => const ThemeFont.all(Font(size: 34)).style;'),
+    code: _fontsWith(
+      'TextStyle get iosTitle => const ThemeFont.all(Font(size: 34, weight: FontWeight.w400, height: null, letterSpacing: 0)).style;',
+    ),
     at: <String>['TextStyle get ^iosTitle^'],
   );
 

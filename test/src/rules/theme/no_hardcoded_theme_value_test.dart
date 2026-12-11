@@ -124,10 +124,10 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
   Future<void> test_aThemeFont() => assertInFile(
     file: _view,
     code: _viewGiving(
-      'const ThemeFont.all(Font(size: 13)).style',
+      'const ThemeFont.all(Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0)).style',
       imports: "import 'package:fiber_app/theme/mobile.dart' hide TextStyle, Color, FontWeight;\n",
     ),
-    at: <String>['^const ThemeFont.all(Font(size: 13))^'],
+    at: <String>['^const ThemeFont.all(Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0))^'],
   );
 
   Future<void> test_aDuration() async {
