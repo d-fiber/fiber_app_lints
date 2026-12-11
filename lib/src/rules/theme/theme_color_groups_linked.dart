@@ -59,12 +59,13 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// A group created by a getter declared with another type, such as
 /// `FiberActionColors get action => const ActionColors();`, is reported
 /// too: `Theme.colors.action` then reads the colors of `FiberActionColors`
-/// only, and the colors the group adds are out of reach. A getter of
-/// `Colors` or `Sizes` that gives anything but a group of the file is
-/// reported by
-/// `theme_value_type`. The quick fix removes a group nothing names, in
-/// the file or in `lib/` and `test/`; a group still named somewhere, such
-/// as one another group extends, is left to the author.
+/// only, and the colors the group adds are out of reach. A size of
+/// `Sizes` itself, such as `double get content => 720;`, is no group and
+/// is left alone; any other getter of `Colors` or `Sizes` that gives no
+/// group of the file is reported by `theme_value_type`. The quick fix
+/// removes a group nothing names, in the file or in `lib/` and `test/`; a
+/// group still named somewhere, such as one another group extends, is
+/// left to the author.
 final class ThemeColorGroupsLinked extends AnalysisRule {
   /// The diagnostic: `{0}` is the group, `{1}` how it is given.
   static const LintCode code = LintCode(

@@ -77,6 +77,14 @@ final class ThemeColorGroupsLinkedTest extends ThemeRuleTest {
         _chart,
   );
 
+  Future<void> test_aSizeOfItsOwnNextToTheGroups() => assertInFile(
+    file: themeFile('sizes.dart'),
+    code: (themeFiles['sizes.dart'] ?? '').replaceFirst(
+      'ControlSizes get control => const ControlSizes();',
+      'ControlSizes get control => const ControlSizes();\n\n  double get content => 720;',
+    ),
+  );
+
   Future<void> test_fixRemovesTheGroup() async {
     // Arrange
     final colors = themeFiles['colors.dart'] ?? '';

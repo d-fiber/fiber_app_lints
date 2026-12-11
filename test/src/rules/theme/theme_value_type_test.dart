@@ -246,10 +246,30 @@ final class ThemeValueTypeTest extends ThemeRuleTest {
     at: <String>['Duration get ^fade^'],
   );
 
-  Future<void> test_aNumberInTheSizes() => assertInFile(
+  Future<void> test_aSizeOfItsOwnInTheSizes() => assertInFile(
     file: themeFile('sizes.dart'),
-    code: _with(name: 'sizes.dart', after: 'const Sizes();', member: 'double get tap => 48;'),
-    at: <String>['double get ^tap^'],
+    code: _with(name: 'sizes.dart', after: 'const Sizes();', member: 'double get content => 720;'),
+  );
+
+  Future<void> test_aColorInTheSizes() async {
+    // Act
+    await assertInFile(
+      file: themeFile('sizes.dart'),
+      code: _with(name: 'sizes.dart', after: 'const Sizes();', member: 'Color get tint => const Color(0);'),
+      at: <String>['Color get ^tint^'],
+    );
+
+    // Assert
+    expect(
+      result.diagnostics.single.message,
+      "The value 'tint' has the type Color, but the values of Sizes are double or the groups of sizes of sizes.dart.",
+    );
+  }
+
+  Future<void> test_anIntInTheSizes() => assertInFile(
+    file: themeFile('sizes.dart'),
+    code: _with(name: 'sizes.dart', after: 'const Sizes();', member: 'int get content => 720;'),
+    at: <String>['int get ^content^'],
   );
 
   Future<void> test_aColorInAGroupOfSizes() => assertInFile(

@@ -180,4 +180,12 @@ final class ThemeScaleOrderTest extends ThemeRuleTest {
     code: (themeFiles['sizes.dart'] ?? '').replaceFirst('double get large => 32;', 'double get large => 20;'),
     at: <String>['get ^large^'],
   );
+
+  Future<void> test_theSizesOfItsOwnAreNoScale() => assertInFile(
+    file: themeFile('sizes.dart'),
+    code: (themeFiles['sizes.dart'] ?? '').replaceFirst(
+      'ControlSizes get control => const ControlSizes();',
+      'ControlSizes get control => const ControlSizes();\n\n  double get max => 720;\n\n  double get small => 4;',
+    ),
+  );
 }

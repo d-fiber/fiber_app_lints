@@ -54,7 +54,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// Borders        double
 /// Shadows        List<BoxShadow>
 /// Opacities      double
-/// Sizes          a group of sizes of sizes.dart, such as ControlSizes
+/// Sizes          double, or a group of sizes of sizes.dart, such as ControlSizes
 /// a group        double
 /// Durations      Duration
 /// Easings        Curve
@@ -69,6 +69,13 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// double get page => 16;            // in layout.dart: EdgeInsets get page => const EdgeInsets.all(16);
 /// BoxShadow get card => ...;        // in shadows.dart: List<BoxShadow> get card => <BoxShadow>[...];
 /// Cubic get standard => ...;        // in easings.dart: Curve get standard => const Cubic(0.2, 0, 0, 1);
+/// ```
+///
+/// A size that belongs to no group, such as the width the content of a
+/// page is held to, is a `double` of `Sizes` itself, next to the groups:
+///
+/// ```dart
+/// double get content => 720;
 /// ```
 ///
 /// A nullable type, such as `double?`, is reported too: the generated
@@ -152,7 +159,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
       ThemePart.colors =>
         type is InterfaceType && groups.contains(type.element.name) ? null : 'the groups of colors of colors.dart',
       ThemePart.sizes =>
-        type is InterfaceType && groups.contains(type.element.name) ? null : 'the groups of sizes of sizes.dart',
+        isDouble || (type is InterfaceType && groups.contains(type.element.name))
+            ? null
+            : 'double or the groups of sizes of sizes.dart',
       ThemePart.fonts => isFlutter('TextStyle') ? null : 'TextStyle',
       ThemePart.spacing || ThemePart.radii || ThemePart.borders || ThemePart.opacities => isDouble ? null : 'double',
       ThemePart.shadows => _isBoxShadows(type) ? null : 'List<BoxShadow>',

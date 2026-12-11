@@ -284,4 +284,28 @@ void main() {
     expect(unused, isNot(contains('Theme.sizes.icon')));
     expect(unused, isNot(contains('Theme.borders.thin')));
   });
+
+  test('a size of its own of the sizes is unused when no file reads it', () async {
+    // Arrange
+    final theme = <String, String>{
+      ...themeFiles,
+      'sizes.dart': (themeFiles['sizes.dart'] ?? '').replaceFirst(
+        'ControlSizes get control => const ControlSizes();',
+        'ControlSizes get control => const ControlSizes();\n\n  double get content => 720;\n\n  double get gutter => 24;',
+      ),
+    };
+    final app = _app(
+      theme: theme,
+      screens: <String, String>{
+        'src/features/home/home_view.dart': _screen(<String>['Theme.sizes.content']),
+      },
+    );
+
+    // Act
+    final unused = await _unusedOf(app);
+
+    // Assert
+    expect(unused, contains('Theme.sizes.gutter'));
+    expect(unused, isNot(contains('Theme.sizes.content')));
+  });
 }
