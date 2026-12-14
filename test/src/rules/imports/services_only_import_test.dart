@@ -46,14 +46,14 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
       ..addFile('lib/fiber_log.dart', 'final class Log {}\n')
       ..addFile('lib/write.dart', 'const int log = 0;\n');
     newPackage('fiber_database').addFile('lib/fiber_database.dart', 'final class Database {}\n');
-    newPackage('fiber_analytika_foundation')
-      ..addFile('lib/analytika_foundation.dart', 'final class AnalytikaDaos {}\n')
+    newPackage('fiber_analytika')
+      ..addFile('lib/fiber_analytika.dart', 'final class AnalytikaDaos {}\n')
       ..addFile('lib/recording.dart', 'final class ScreenRecords {}\n');
-    newPackage('fiber_analytika_app').addFile('lib/analytika_app.dart', 'final class AnalytikaRoot {}\n');
-    newPackage('fiber_network_media_services')
-        .addFile('lib/network_media_services.dart', 'final class NetworkMediaStore {}\n');
-    newPackage('fiber_analytika_services')
-      ..addFile('lib/analytika_services.dart', 'final class Analytika {}\n')
+    newPackage('fiber_app_analytika').addFile('lib/fiber_app_analytika.dart', 'final class AnalytikaRoot {}\n');
+    newPackage('fiber_services_network_media')
+        .addFile('lib/fiber_services_network_media.dart', 'final class NetworkMediaStore {}\n');
+    newPackage('fiber_services_analytika')
+      ..addFile('lib/fiber_services_analytika.dart', 'final class Analytika {}\n')
       ..addFile('lib/testing.dart', 'Future<void> startAnalytikaForTest() async {}\n');
     newPackage('fiber_services')
       ..addFile('lib/fiber_services.dart', 'final class FiberServices {}\n')
@@ -137,43 +137,43 @@ Preferences? read;
   Future<void> test_dataOfAnalytikaIsOfTheServices() async {
     // Arrange
     const code = '''
-import 'package:fiber_analytika_foundation/analytika_foundation.dart';
+import 'package:fiber_analytika/fiber_analytika.dart';
 
 AnalytikaDaos? daos;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 62)]);
+    await assertDiagnostics(code, [lint(7, 46)]);
   }
 
   Future<void> test_storedMediaAreOfTheServices() async {
     // Arrange
     const code = '''
-import 'package:fiber_network_media_services/network_media_services.dart';
+import 'package:fiber_services_network_media/fiber_services_network_media.dart';
 
 NetworkMediaStore? store;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 66)]);
+    await assertDiagnostics(code, [lint(7, 72)]);
   }
 
   Future<void> test_recordingOfAnalytikaIsOfTheServices() async {
     // Arrange
     const code = '''
-import 'package:fiber_analytika_foundation/recording.dart';
+import 'package:fiber_analytika/recording.dart';
 
 ScreenRecords? records;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 51)]);
+    await assertDiagnostics(code, [lint(7, 40)]);
   }
 
   Future<void> test_captureOfAnalytikaIsNotOfTheServices() async {
     // Arrange
     const code = '''
-import 'package:fiber_analytika_app/analytika_app.dart';
+import 'package:fiber_app_analytika/fiber_app_analytika.dart';
 
 AnalytikaRoot? root;
 ''';
@@ -185,21 +185,21 @@ AnalytikaRoot? root;
   Future<void> test_mainLibraryOfAnalytikaIsOfTheServices() async {
     // Arrange
     const code = '''
-import 'package:fiber_analytika_services/analytika_services.dart';
+import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
 Analytika? analytika;
 ''';
 
     // Assert
     await assertDiagnostics(code, [
-      lint(7, 58, messageContainsAll: ['package:fiber_analytika_services/analytika_services.dart']),
+      lint(7, 64, messageContainsAll: ['package:fiber_services_analytika/fiber_services_analytika.dart']),
     ]);
   }
 
   Future<void> test_testingOfAnalytikaIsOfTheServices() async {
     // Arrange
     const code = '''
-import 'package:fiber_analytika_services/testing.dart';
+import 'package:fiber_services_analytika/testing.dart';
 
 Future<void> start() => startAnalytikaForTest();
 ''';
@@ -211,11 +211,11 @@ Future<void> start() => startAnalytikaForTest();
   Future<void> test_analytikaExportedIsReported() async {
     // Arrange
     const code = '''
-export 'package:fiber_analytika_services/analytika_services.dart';
+export 'package:fiber_services_analytika/fiber_services_analytika.dart';
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 58)]);
+    await assertDiagnostics(code, [lint(7, 64)]);
   }
 
   Future<void> test_daemonIsReadByTheServicesOnly() async {

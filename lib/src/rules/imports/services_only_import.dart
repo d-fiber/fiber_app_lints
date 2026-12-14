@@ -41,15 +41,15 @@ import 'package:analyzer/error/error.dart';
 /// `ProviderNotifier`: every library of log is reported, the writing one
 /// included, so that a view or a helper cannot log on its own. Starting,
 /// reading, sending and clearing the logs belongs to the services package. The same goes for the analytics:
-/// `fiber_analytika_services` starts, reads, sends and deletes them and
+/// `fiber_services_analytika` starts, reads, sends and deletes them and
 /// records the custom events, and
-/// `fiber_analytika_foundation` holds their tables, so every library of
+/// `fiber_analytika` holds their tables, so every library of
 /// both is reported, and an app gets only the app side of the analytics,
 /// from `package:fiber_app/fiber_app.dart`, which brings
-/// `fiber_analytika_app`. A provider that wants an event recorded calls a
+/// `fiber_app_analytika`. A provider that wants an event recorded calls a
 /// service, which writes it with its `analytika` getter.
 /// What the app keeps of the media of the network is listed, counted and
-/// cleared by `fiber_network_media_services`, so a screen that shows the
+/// cleared by `fiber_services_network_media`, so a screen that shows the
 /// size of the cache gets it from a service. The device, read by the
 /// native code of `fiber_services`, is read by the services alone,
 /// through the `daemon` getter of `ServiceImpl`: a screen gets what it
@@ -103,11 +103,11 @@ final class ServicesOnlyImport extends AnalysisRule {
 /// The packages whose libraries only the services side imports.
 const Set<String> _servicesPackages = {
   'fiber_services',
-  'fiber_analytika_foundation',
-  'fiber_analytika_services',
+  'fiber_analytika',
+  'fiber_services_analytika',
   'fiber_database',
   'fiber_log',
-  'fiber_network_media_services',
+  'fiber_services_network_media',
 };
 
 /// Whether [uri] is a library of the services side that an app must not
