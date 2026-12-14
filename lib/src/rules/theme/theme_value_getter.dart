@@ -35,7 +35,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
-import 'package:fiber_lint_foundation/lint_foundation.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// An error on a value of the theme that is not a getter with `=>`: a
 /// field, a getter with a block body, or an `external` getter.

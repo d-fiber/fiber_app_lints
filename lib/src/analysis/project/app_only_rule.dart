@@ -33,7 +33,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
-import 'package:fiber_lint_foundation/lint_foundation.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A rule of the app side of a Fiber project, checked only in a package
 /// that depends on `fiber_app`.
