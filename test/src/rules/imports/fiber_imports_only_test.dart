@@ -60,7 +60,7 @@ void main() {
       // Act
       final allowed = <String>[
         'package:flutter/material.dart',
-        'package:fiber_observable/observable.dart',
+        'package:fiber_observable/fiber_observable.dart',
         'package:fiber_app_lints/main.dart',
         'package:fiber_app/testing.dart',
         'package:services/gen/services.g.dart',

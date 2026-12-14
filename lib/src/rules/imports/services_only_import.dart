@@ -35,7 +35,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 
 /// A warning on an app that imports a library meant for its services
-/// package, such as `package:fiber_log/log.dart`.
+/// package, such as `package:fiber_log/fiber_log.dart`.
 ///
 /// An app only writes logs, from its providers, with the `log` getter of
 /// `ProviderNotifier`: every library of log is reported, the writing one
@@ -60,7 +60,7 @@ import 'package:analyzer/error/error.dart';
 /// Bad, then good:
 ///
 /// ```dart
-/// import 'package:fiber_log/log.dart';
+/// import 'package:fiber_log/fiber_log.dart';
 ///
 /// import 'package:fiber_app/fiber_app.dart';
 /// ```

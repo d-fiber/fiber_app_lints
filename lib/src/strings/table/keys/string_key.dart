@@ -29,7 +29,7 @@
 
 import 'package:fiber_app_lints/src/strings/table/keys/group_name.dart';
 import 'package:fiber_app_lints/src/strings/table/keys/string_id.dart';
-import 'package:fiber_parity/parity.dart';
+import 'package:fiber_parity/fiber_parity.dart';
 import 'package:meta/meta.dart';
 
 /// Where a string is in the table: its group and its id, both as the

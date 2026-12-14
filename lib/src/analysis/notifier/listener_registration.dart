@@ -29,7 +29,7 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:fiber_app_lints/src/analysis/ast/this_prefix.dart';
-import 'package:fiber_parity/parity.dart';
+import 'package:fiber_parity/fiber_parity.dart';
 
 /// A listener added to, or removed from, a listenable, as written in the
 /// source: `other.addListener(_onZone)` gives the target `other` and the

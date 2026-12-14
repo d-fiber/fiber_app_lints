@@ -43,9 +43,9 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
   void setUp() {
     rule = ServicesOnlyImport();
     newPackage('fiber_log')
-      ..addFile('lib/log.dart', 'final class Log {}\n')
+      ..addFile('lib/fiber_log.dart', 'final class Log {}\n')
       ..addFile('lib/write.dart', 'const int log = 0;\n');
-    newPackage('fiber_database').addFile('lib/database.dart', 'final class Database {}\n');
+    newPackage('fiber_database').addFile('lib/fiber_database.dart', 'final class Database {}\n');
     newPackage('fiber_analytika_foundation')
       ..addFile('lib/analytika_foundation.dart', 'final class AnalytikaDaos {}\n')
       ..addFile('lib/recording.dart', 'final class ScreenRecords {}\n');
@@ -65,13 +65,13 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
   Future<void> test_fullLibraryOfLog() async {
     // Arrange
     const code = '''
-import 'package:fiber_log/log.dart';
+import 'package:fiber_log/fiber_log.dart';
 
 Log? read;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 28)]);
+    await assertDiagnostics(code, [lint(7, 34)]);
   }
 
   Future<void> test_exportOfAServicesPackage() async {
@@ -113,13 +113,13 @@ Future<void>? pending;
   Future<void> test_databaseIsOfTheServices() async {
     // Arrange
     const code = '''
-import 'package:fiber_database/database.dart';
+import 'package:fiber_database/fiber_database.dart';
 
 Database? read;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(7, 38)]);
+    await assertDiagnostics(code, [lint(7, 44)]);
   }
 
   Future<void> test_preferencesAreOfTheServices() async {
@@ -243,12 +243,12 @@ export 'package:fiber_services/src/device/daemon.dart';
   Future<void> test_conditionalImport() async {
     // Arrange
     const code = '''
-import 'dart:async' if (dart.library.io) 'package:fiber_log/log.dart';
+import 'dart:async' if (dart.library.io) 'package:fiber_log/fiber_log.dart';
 
 Future<void>? pending;
 ''';
 
     // Assert
-    await assertDiagnostics(code, [lint(41, 28)]);
+    await assertDiagnostics(code, [lint(41, 34)]);
   }
 }
