@@ -592,4 +592,182 @@ void keep()'''),
     // Assert
     expect(files, isEmpty);
   }
+
+  Future<void> test_fixMovesIntoAnEmptyReadyAndRemovesInitState() async {
+    // Arrange
+    await assertInFile(
+      file: _file,
+      code: _provider('''
+  @override
+  void initState(BuildContext context) {
+    Navigator.pop(context);
+  }
+
+  @override
+  void ready(BuildContext context) {}
+'''),
+      at: <String>['^Navigator.pop(context)^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _provider('''
+  @override
+  void ready(BuildContext context) {
+    Navigator.pop(context);
+  }
+'''),
+    );
+  }
+
+  Future<void> test_fixAddsALoopAfterTheLastStatementOfAOneLineReady() async {
+    // Arrange
+    await assertInFile(
+      file: _file,
+      code: _provider('''
+  @override
+  void initState(BuildContext context) {
+    notifyListeners();
+    for (final _ in <int>[1]) {
+      Navigator.pop(context);
+    }
+  }
+
+  @override
+  void ready(BuildContext context) { notifyListeners(); }
+'''),
+      at: <String>['^Navigator.pop(context)^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _provider('''
+  @override
+  void initState(BuildContext context) {
+    notifyListeners();
+  }
+
+  @override
+  void ready(BuildContext context) { notifyListeners();
+    for (final _ in <int>[1]) {
+      Navigator.pop(context);
+    } }
+'''),
+    );
+  }
+
+  Future<void> test_fixMovesAStatementWhoseClosureReturns() async {
+    // Arrange
+    await assertInFile(
+      file: _file,
+      code: _provider('''
+  @override
+  void initState(BuildContext context) {
+    // Greets the user once the screen shows.
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) {
+          return const Text('Hi');
+        },
+      ),
+    );
+  }
+'''),
+      at: <String>[
+        "^showDialog<void>(\n        context: context,\n        builder: (_) {\n          return const Text('Hi');\n        },\n      )^",
+      ],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _provider('''
+  @override
+  void ready(BuildContext context) {
+    // Greets the user once the screen shows.
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) {
+          return const Text('Hi');
+        },
+      ),
+    );
+  }
+'''),
+    );
+  }
+
+  Future<void> test_fixIndentsAnArrowBodyWrittenOnTheNextLine() async {
+    // Arrange
+    await assertInFile(
+      file: _file,
+      code: _provider('''
+  @override
+  void initState(BuildContext context) =>
+      Navigator.of(
+        context,
+      ).pop();
+'''),
+      at: <String>['^Navigator.of(\n        context,\n      ).pop()^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _provider('''
+  @override
+  void ready(BuildContext context) {
+    Navigator.of(
+      context,
+    ).pop();
+  }
+'''),
+    );
+  }
+
+  Future<void> test_fixIndentsAnArrowBodyWrittenOnTheSameLine() async {
+    // Arrange
+    await assertInFile(
+      file: _file,
+      code: _provider('''
+  @override
+  void initState(BuildContext context) => Navigator.of(
+    context,
+  ).pop();
+'''),
+      at: <String>['^Navigator.of(\n    context,\n  ).pop()^'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: MoveToReady.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      _provider('''
+  @override
+  void ready(BuildContext context) {
+    Navigator.of(
+      context,
+    ).pop();
+  }
+'''),
+    );
+  }
 }
