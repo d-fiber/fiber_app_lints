@@ -1,11 +1,9 @@
 name: fiber_app_lints
 description: >-
-  The analyzer plugin of fiber_app, with the reading of assets and strings
-  that the plugin and the commands of fiber_app share. Pure Dart, without
-  Flutter and without build hooks, so the analysis server can compile it.
-  Turned on by package:fiber_app/lints.yaml.
+  The analyzer plugin of fiber_app: the lint rules of a Fiber app and of provider,
+  with their quick fixes, and the reading of assets and strings.
 version: 1.0.0
-publish_to: none
+repository: https://github.com/d-fiber/fiber_app_lints
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
