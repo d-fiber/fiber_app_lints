@@ -144,4 +144,31 @@ final class NoLogicInThemeTest extends ThemeRuleTest {
     file: themeFile('radii.dart'),
     code: _radiiWith(member: '/// Never reads [Services].\n  double get a => 4;'),
   );
+
+  Future<void> test_everyOtherChoiceAndLoop() => assertInFile(
+    file: themeFile('radii.dart'),
+    code: _radiiWith(
+      member:
+          'List<double> get a => [if (small > 2) small, for (final step in [1.0]) step];\n\n'
+          '  double get b {\n    switch (small) {\n      case 4:\n        return medium;\n      default:\n'
+          '        return small;\n    }\n  }\n\n'
+          '  double get c {\n    double? value;\n    value ??= small;\n    var count = 0;\n    while (count < 4) {\n'
+          '      count += 1;\n    }\n    do {\n      count -= 1;\n    } while (count > 8);\n    return value;\n  }\n\n'
+          '  int? get d => _text?.toString().length;\n\n'
+          '  Future<double> get e async => await Future<double>.value(small);\n\n'
+          '  String? get f => _text?..toString();\n\n'
+          '  static const String? _text = null;',
+    ),
+    at: <String>[
+      '[^if^ (small',
+      '^for^ (final step',
+      '^switch^ (small) {',
+      'value ^??=^ small',
+      '^while^ (count < 4)',
+      '^do^ {',
+      '_text^?.^toString().length',
+      '=> ^await^ Future',
+      '_text^?..^toString()',
+    ],
+  );
 }

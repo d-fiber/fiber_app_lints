@@ -30,11 +30,13 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:fiber_app_lints/src/analysis/view/widget_arrow_body.dart';
+import 'package:fiber_app_lints/src/fixes/view/convert_to_block_body.dart';
 import 'package:fiber_app_lints/src/rules/view/widget_builder_block_body.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
+import '../../../support/editor_fix.dart';
 
 void main() {
   defineReflectiveSuite(() {
@@ -145,6 +147,38 @@ Future<Widget> title() async => const Text('Tasks');
     final fixed = await _fixed(code);
     expect(fixed, contains('async {'));
     await assertInFile(file: 'tasks/widgets/title.dart', code: fixed);
+  }
+
+  Future<void> test_theQuickFixWritesABlockWithReturn() async {
+    // Arrange
+    await assertInFile(
+      file: 'tasks/widgets/title.dart',
+      code: source('''
+final class Title extends StatelessWidget {
+  const Title();
+
+  Widget build(BuildContext context) => const Text('Tasks');
+}
+'''),
+      at: <String>['context) ^=>^ const'],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: ConvertToBlockBody.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      source('''
+final class Title extends StatelessWidget {
+  const Title();
+
+  Widget build(BuildContext context) {
+return const Text('Tasks');
+}
+}
+'''),
+    );
   }
 
   /// [code] after the quick fix, applied to the first `=>` it fixes.

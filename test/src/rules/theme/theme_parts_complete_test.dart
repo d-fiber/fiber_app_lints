@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/fixes/theme/complete_theme_parts.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_parts_complete.dart';
 import 'package:test/test.dart';
@@ -221,6 +222,62 @@ final class ThemePartsCompleteTest extends ThemeRuleTest {
 
     // Assert
     expect(files, isEmpty);
+  }
+
+  Future<void> test_fixAddsTheLastPartAfterTheOthers() async {
+    // Arrange
+    await assertDiagnosticsOf(
+      _theme
+          .replaceFirst('  static const Transitions transitions = Transitions();\n', '')
+          .replaceFirst('        transitions: transitions,\n', ''),
+      <String>['class ^Theme^ ', '^super^('],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: CompleteThemeParts.new, provider: resourceProvider);
+
+    // Assert
+    expect(files[result.path], _theme);
+  }
+
+  Future<void> test_fixAddsTheLastArgumentAfterOneWithoutComma() async {
+    // Arrange
+    await assertDiagnosticsOf(
+      _theme.replaceFirst('        layout: layout,\n        transitions: transitions,\n', '        layout: layout\n'),
+      <String>['^super^('],
+    );
+
+    // Act
+    final files = await EditorFix(result).apply(factory: CompleteThemeParts.new, provider: resourceProvider);
+
+    // Assert
+    expect(files[result.path], _theme);
+  }
+
+  Future<void> test_fixWritesTheSuperCallOfAConstructorWithoutOne() async {
+    // Arrange
+    final start = _theme.indexOf('\n    : super(');
+    final code = '${_theme.substring(0, start)};\n}\n';
+    await assertDiagnosticsOf(code, <String>['const ^Theme^()']);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: CompleteThemeParts.new, provider: resourceProvider);
+
+    // Assert
+    expect(files[result.path], _theme);
+  }
+
+  Future<void> test_fixFillsAnEmptySuperCall() async {
+    // Arrange
+    final start = _theme.indexOf('(\n        colors: colors,');
+    final code = '${_theme.substring(0, start)}();\n}\n';
+    await assertDiagnosticsOf(code, List<String>.filled(ThemePart.held.length, '^super^('));
+
+    // Act
+    final files = await EditorFix(result).apply(factory: CompleteThemeParts.new, provider: resourceProvider);
+
+    // Assert
+    expect(files[result.path], _theme);
   }
 
   /// Asserts the diagnostics of [code], written in `theme.dart`, on
