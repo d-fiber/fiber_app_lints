@@ -95,8 +95,9 @@ SelectMismatch? selectMismatch(ScopeConsumer consumer) {
   for (final call in callReads(scan: read, closure: builder)) {
     final receiver = call.receiver;
     if (selectedCallKeys.contains(call.key) ||
-        (receiver != null && selected.paths.any((selectedPath) => selectedPath.covers(receiver))))
+        (receiver != null && selected.paths.any((selectedPath) => selectedPath.covers(receiver)))) {
       continue;
+    }
     missedCalls.add(call);
     missedCallKeys.add(call.key);
   }

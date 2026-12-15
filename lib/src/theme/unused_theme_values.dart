@@ -84,7 +84,7 @@ final class UnusedThemeValue {
 /// Fiber are always read, by Fiber itself: those it requires, written with
 /// `@override`, and those it gives a default for, such as the `pressed`
 /// color of the interaction, written without. A name in a comment or a string is not a read, and the
-/// tests count only with [includeTest].
+/// tests count only with `isIncludingTests`.
 ///
 /// ```dart
 /// final unused = await UnusedThemeValues.find(package: '/path/to/app');

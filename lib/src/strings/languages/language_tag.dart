@@ -34,7 +34,7 @@ import 'package:fiber_app_lints/src/strings/naming/words.dart';
 /// A language of the strings, as a BCP 47 tag (`en`, `pt-BR`, `zh-Hant`).
 ///
 /// A plain text cannot be given where a tag is expected: it goes through
-/// [LanguageTag.parse] first, which guarantees the tag fits a Flutter
+/// `LanguageTag.parse` first, which guarantees the tag fits a Flutter
 /// `Locale`.
 ///
 /// ```dart

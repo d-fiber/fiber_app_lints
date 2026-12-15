@@ -44,8 +44,8 @@ import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
 /// written without its notifier type.
 ///
 /// These widgets find their notifier by type. Without one, Dart picks
-/// `ChangeNotifier` and the app fails at runtime with "No
-/// Provider<ChangeNotifier> found".
+/// `ChangeNotifier` and the app fails at runtime with
+/// `No Provider<ChangeNotifier> found`.
 ///
 /// Bad, then good:
 ///

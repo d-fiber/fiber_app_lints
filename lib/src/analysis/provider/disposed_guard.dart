@@ -178,8 +178,9 @@ final class DisposedGuard {
         return node.body.offset;
       }
       if (node.end <= write.offset) return node.end;
-    } else if (node.offset < write.end)
+    } else if (node.offset < write.end) {
       return node.end;
+    }
     for (AstNode? loop = shared; loop != null; loop = loop.parent) {
       if (loop is FunctionBody) return null;
       final loopBody = switch (loop) {
