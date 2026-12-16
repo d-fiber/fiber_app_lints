@@ -1,3 +1,7 @@
+## 1.1.1
+
+* Requires `fiber_lint` 1.0.2, `fiber_parity` 1.0.1, `analysis_server_plugin` 0.3.27, `analyzer` 14.8.0, `analyzer_plugin` 0.14.21, `dart_style` 3.1.14 and `meta` 1.19.0 or later, their latest versions.
+
 ## 1.1.0
 
 * Reads the classes of `material_ui` and `cupertino_ui` as those of Flutter, such as `Colors`, `showDialog`, `ThemeData` and `InputDecoration`, so the rules that judge the colors, the dialogs, the texts, the platform and the literal families still report an app that takes Material from `material_ui`, as `fiber_app` does.
