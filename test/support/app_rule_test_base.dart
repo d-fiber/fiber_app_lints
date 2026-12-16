@@ -81,8 +81,7 @@ class NavigatorState {
 ''';
 
 const String _pageRoute = '''
-import '../widgets/framework.dart';
-import '../widgets/navigator.dart';
+import 'package:flutter/widgets.dart';
 
 class MaterialPageRoute<T> extends Route<T> {
   MaterialPageRoute({required Widget Function(BuildContext) builder});
@@ -229,7 +228,7 @@ class StatefulBuilder extends StatefulWidget {
 ''';
 
 const String _material = '''
-import '../painting/painting.dart';
+import 'package:flutter/widgets.dart';
 
 class InputDecoration {
   const InputDecoration({this.hintText, this.labelText});
@@ -252,7 +251,7 @@ class DropdownMenuItem<T> {
 /// The dialogs and the messenger of Flutter, which show something above the
 /// screen.
 const String _dialog = '''
-import '../widgets/framework.dart';
+import 'package:flutter/widgets.dart';
 
 Future<T?> showDialog<T>({
   required BuildContext context,
@@ -415,8 +414,9 @@ abstract class InlineSpan {
 ''';
 
 /// A test of one rule of app_lints, with `package:flutter/widgets.dart` and
-/// `package:flutter/material.dart` reduced to the few classes the rules
-/// read, `package:fiber_app/fiber_app.dart` to the `Money` of money
+/// `package:material_ui/material_ui.dart`, which the deprecated
+/// `package:flutter/material.dart` exports, reduced to the few classes the
+/// rules read, `package:fiber_app/fiber_app.dart` to the `Money` of money
 /// ([_money]), provider ([_provider], with the `LogGroups` of its `log`),
 /// the `NavigatorView` annotation of navigator and the annotations of the
 /// log messages ([_logMessages]) it exports from fiber_log,
@@ -432,9 +432,6 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
       ..addFile('lib/src/painting/painting.dart', _painting)
       ..addFile('lib/src/widgets/text.dart', _widgets)
       ..addFile('lib/src/widgets/navigator.dart', _navigator)
-      ..addFile('lib/src/material/input_decorator.dart', _material)
-      ..addFile('lib/src/material/page.dart', _pageRoute)
-      ..addFile('lib/src/material/dialog.dart', _dialog)
       ..addFile(
         'lib/widgets.dart',
         "export 'src/painting/painting.dart';\n"
@@ -442,12 +439,17 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
             "export 'src/widgets/navigator.dart';\n"
             "export 'src/widgets/text.dart';\n",
       )
+      ..addFile('lib/material.dart', "export 'package:material_ui/material_ui.dart';\n");
+    newPackage('material_ui')
+      ..addFile('lib/src/input_decorator.dart', _material)
+      ..addFile('lib/src/page.dart', _pageRoute)
+      ..addFile('lib/src/dialog.dart', _dialog)
       ..addFile(
-        'lib/material.dart',
-        "export 'widgets.dart';\n"
-            "export 'src/material/input_decorator.dart';\n"
-            "export 'src/material/page.dart';\n"
-            "export 'src/material/dialog.dart';\n",
+        'lib/material_ui.dart',
+        "export 'package:flutter/widgets.dart';\n"
+            "export 'src/input_decorator.dart';\n"
+            "export 'src/page.dart';\n"
+            "export 'src/dialog.dart';\n",
       );
     newPackage('fiber_app')
       ..addFile('lib/src/values/money/amounts/money.dart', _money)
@@ -491,8 +493,8 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
     pubspecYamlContent(name: 'test', dependencies: <String>[if (isApp) 'fiber_app']),
   );
 
-  /// [body] after the import of `package:flutter/material.dart`.
-  String source(String body) => "import 'package:flutter/material.dart';\n\n$body";
+  /// [body] after the import of `package:material_ui/material_ui.dart`.
+  String source(String body) => "import 'package:material_ui/material_ui.dart';\n\n$body";
 
   /// Asserts the diagnostics of [code], written in `lib/[file]`, on the
   /// first occurrence of each of [at].

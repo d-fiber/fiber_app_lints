@@ -38,6 +38,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
+import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 
@@ -287,10 +288,8 @@ final class _Creations extends RecursiveAstVisitor<void> {
 
   /// Whether [element] is a class of Fiber, the services or the app, and
   /// not of Dart or Flutter.
-  static bool _isOwn(InterfaceElement element) {
-    final uri = element.library.uri;
-    return !uri.isScheme('dart') && !uri.toString().startsWith('package:flutter/');
-  }
+  static bool _isOwn(InterfaceElement element) =>
+      !element.library.uri.isScheme('dart') && !FlutterElement.isFlutter(element);
 }
 
 /// Whether every value of [arguments], at least one, is written by hand:

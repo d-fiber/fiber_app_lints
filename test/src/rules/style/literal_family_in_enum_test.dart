@@ -101,6 +101,16 @@ enum AddTaskAction {
 ''',
   );
 
+  Future<void> test_aClassOfMaterialUi() => assertInFile(
+    file: 'tasks/add_task/add_task_view.dart',
+    code: source('''
+const List<InputDecoration> decorations = <InputDecoration>[
+  InputDecoration(hintText: 'save_task'),
+  InputDecoration(hintText: 'save_task2'),
+];
+'''),
+  );
+
   Future<void> test_notLiterals() => assertInFile(
     file: 'tasks/add_task/add_task_view.dart',
     code:

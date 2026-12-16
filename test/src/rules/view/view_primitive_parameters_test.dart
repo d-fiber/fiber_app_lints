@@ -172,7 +172,7 @@ final class TaskView extends StatelessWidget {
   Future<void> test_aPartOfAView() {
     newFile(
       '$testPackageLibPath/task/task_view.dart',
-      "import 'package:flutter/material.dart';\n\n"
+      "import 'package:material_ui/material_ui.dart';\n\n"
           "part 'task_view_widget.dart';\n",
     );
     const code = '''

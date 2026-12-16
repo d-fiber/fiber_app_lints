@@ -151,7 +151,7 @@ Object build() => ScrollController();
   Future<void> test_aPartOfAView() {
     newFile(
       '$testPackageLibPath/add_task/add_task_view.dart',
-      "import 'package:flutter/material.dart';\n\npart 'add_task_body.dart';\n",
+      "import 'package:material_ui/material_ui.dart';\n\npart 'add_task_body.dart';\n",
     );
     const code = '''
 part of 'add_task_view.dart';

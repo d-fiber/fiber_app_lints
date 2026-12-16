@@ -34,8 +34,16 @@ import 'package:analyzer/dart/element/element.dart';
 final class FlutterElement {
   const FlutterElement._();
 
-  /// Whether [element] is declared by Flutter.
-  static bool isFlutter(Element element) => element.library?.uri.toString().startsWith('package:flutter/') ?? false;
+  /// The libraries of Flutter: its own, and `material_ui` and
+  /// `cupertino_ui`, where its Material and Cupertino widgets now live.
+  static const List<String> libraries = <String>['package:flutter/', 'package:material_ui/', 'package:cupertino_ui/'];
+
+  /// Whether [element] is declared by Flutter, Material and Cupertino
+  /// included: `Colors` of `material_ui` is a color of Flutter.
+  static bool isFlutter(Element element) {
+    final uri = element.library?.uri.toString();
+    return uri != null && libraries.any(uri.startsWith);
+  }
 
   /// Whether [element] is the Flutter class named [name].
   static bool isFlutterClass({required Element element, required String name}) =>

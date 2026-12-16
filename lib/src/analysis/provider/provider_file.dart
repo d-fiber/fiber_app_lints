@@ -30,6 +30,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
 import 'package:path/path.dart' as p;
 
@@ -128,7 +129,7 @@ final class ProviderFile {
   /// as `hasListeners`, are not a state the app chose to show.
   static bool isFramework(Element element) {
     final uri = element.library?.uri.toString() ?? '';
-    return uri.startsWith('dart:') || uri.startsWith('package:flutter/') || uri.startsWith(providerLibraryPrefix);
+    return uri.startsWith('dart:') || FlutterElement.isFlutter(element) || uri.startsWith(providerLibraryPrefix);
   }
 
   static String? _baseOf(String path) {
