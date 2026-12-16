@@ -111,7 +111,7 @@ final class CounterTile extends StatefulWidget {
   Future<void> test_aPartOfAView() {
     newFile(
       '$testPackageLibPath/counter_view.dart',
-      "import 'package:flutter/material.dart';\n\npart 'counter_body.dart';\n",
+      "import 'package:material_ui/material_ui.dart';\n\npart 'counter_body.dart';\n",
     );
     const code = '''
 part of 'counter_view.dart';

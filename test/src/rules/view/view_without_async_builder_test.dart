@@ -106,7 +106,7 @@ final Object create = StreamBuilder<int>.new;
   Future<void> test_aPartOfAView() {
     newFile(
       '$testPackageLibPath/tasks/tasks_view.dart',
-      "import 'package:flutter/material.dart';\n\n"
+      "import 'package:material_ui/material_ui.dart';\n\n"
           "part 'tasks_view_body.dart';\n",
     );
     const code = '''

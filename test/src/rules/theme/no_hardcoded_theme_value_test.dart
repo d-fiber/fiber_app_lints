@@ -48,7 +48,7 @@ const String _view = 'src/features/home/home_view.dart';
 /// animation that takes a `duration:` and a `curve:`.
 String _viewGiving(String value, {String imports = ''}) =>
     '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 $imports
 final class HomeView extends StatelessWidget {
   const HomeView();
@@ -62,7 +62,7 @@ final class HomeView extends StatelessWidget {
 /// A view that fades [color] by [alpha], written as given.
 String _viewFading(String alpha, {String imports = ''}) =>
     '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 $imports
 final class HomeView extends StatelessWidget {
   const HomeView();
@@ -286,13 +286,13 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
 
   Future<void> test_aWidgetOfAScreen() => assertInFile(
     file: 'src/features/home/widgets/home_card.dart',
-    code: "import 'package:flutter/material.dart';\n\nconst Object gap = SizedBox(height: 12);\n",
+    code: "import 'package:material_ui/material_ui.dart';\n\nconst Object gap = SizedBox(height: 12);\n",
     at: <String>['^SizedBox(height: 12)^'],
   );
 
   Future<void> test_aGeneratedFile() => assertInFile(
     file: 'gen/widgets/extra/custom.dart',
-    code: "import 'package:flutter/material.dart';\n\nconst Object gap = SizedBox(height: 12);\n",
+    code: "import 'package:material_ui/material_ui.dart';\n\nconst Object gap = SizedBox(height: 12);\n",
   );
 
   Future<void> test_fixWritesAGap() async {

@@ -36,6 +36,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
+import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/theme/generated_widgets.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
@@ -271,9 +272,7 @@ final class StaleGeneratedWidgets extends AnalysisRule {
       type.getMethod(name) != null || type.allSupertypes.any((supertype) => supertype.getMethod(name) != null);
 
   static bool _isTextStyle(DartType type) =>
-      type is InterfaceType &&
-      type.element.name == 'TextStyle' &&
-      type.element.library.uri.toString().startsWith('package:flutter/');
+      type is InterfaceType && type.element.name == 'TextStyle' && FlutterElement.isFlutter(type.element);
 
   /// The first few [differences], and how many more there are.
   static String shown(List<String> differences) {

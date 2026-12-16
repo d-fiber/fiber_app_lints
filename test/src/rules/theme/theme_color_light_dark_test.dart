@@ -78,7 +78,7 @@ final class ThemeColorLightDarkTest extends ThemeRuleTest {
     file: themeFile('interaction.dart'),
     code: _interactionWith(
       member: 'Color get selected => Colors.red;',
-      imports: "import 'package:flutter/material.dart' show Colors;\n",
+      imports: "import 'package:material_ui/material_ui.dart' show Colors;\n",
     ),
     at: <String>['=> ^Colors.red^;'],
   );
@@ -87,7 +87,7 @@ final class ThemeColorLightDarkTest extends ThemeRuleTest {
     file: themeFile('interaction.dart'),
     code: _interactionWith(
       member: 'Color get selected => material.Colors.red;',
-      imports: "import 'package:flutter/material.dart' as material;\n",
+      imports: "import 'package:material_ui/material_ui.dart' as material;\n",
     ),
     at: <String>['=> ^material.Colors.red^;'],
   );
@@ -104,7 +104,7 @@ final class ThemeColorLightDarkTest extends ThemeRuleTest {
     file: themeFile('interaction.dart'),
     code: _interactionWith(
       member: 'Color get selected => const ThemeColor(light: Colors.white, dark: Colors.black).color;',
-      imports: "import 'package:flutter/material.dart' show Colors;\n",
+      imports: "import 'package:material_ui/material_ui.dart' show Colors;\n",
     ),
   );
 
@@ -112,7 +112,7 @@ final class ThemeColorLightDarkTest extends ThemeRuleTest {
     file: themeFile('interaction.dart'),
     code: _interactionWith(
       member: 'Color get selected => const ThemeColor.both(Colors.white).color;',
-      imports: "import 'package:flutter/material.dart' show Colors;\n",
+      imports: "import 'package:material_ui/material_ui.dart' show Colors;\n",
     ),
   );
 
@@ -143,7 +143,7 @@ final class ThemeColorLightDarkTest extends ThemeRuleTest {
     file: themeFile('interaction.dart'),
     code: _interactionWith(
       member: 'Color get selected => const MaterialColor(0xFF000000, <int, Color>{});',
-      imports: "import 'package:flutter/material.dart' show MaterialColor;\n",
+      imports: "import 'package:material_ui/material_ui.dart' show MaterialColor;\n",
     ),
     at: <String>['^const MaterialColor(0xFF000000, <int, Color>{})^'],
   );

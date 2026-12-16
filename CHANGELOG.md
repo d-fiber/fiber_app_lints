@@ -1,3 +1,7 @@
+## 1.1.0
+
+* Reads the classes of `material_ui` and `cupertino_ui` as those of Flutter, such as `Colors`, `showDialog`, `ThemeData` and `InputDecoration`, so the rules that judge the colors, the dialogs, the texts, the platform and the literal families still report an app that takes Material from `material_ui`, as `fiber_app` does.
+
 ## 1.0.0
 
 * Adds the analyzer plugin `fiber_app_lints`, which `package:fiber_app/lints.yaml` turns on, so an app never declares it.
