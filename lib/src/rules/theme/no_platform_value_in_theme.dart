@@ -35,6 +35,7 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 import 'package:fiber_app_lints/src/analysis/theme/name_words.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
@@ -189,6 +190,6 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final library = element?.library?.uri.toString() ?? '';
     return element is GetterElement &&
         element.enclosingElement is InterfaceElement &&
-        (library.startsWith('package:fiber_app/') || library.startsWith('package:flutter/'));
+        (library.startsWith('package:fiber_app/') || FlutterElement.isFlutter(element));
   }
 }

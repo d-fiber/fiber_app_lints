@@ -60,6 +60,8 @@ void main() {
       // Act
       final allowed = <String>[
         'package:flutter/material.dart',
+        'package:material_ui/material_ui.dart',
+        'package:cupertino_ui/cupertino_ui.dart',
         'package:fiber_observable/fiber_observable.dart',
         'package:fiber_app_lints/main.dart',
         'package:fiber_app/testing.dart',
@@ -112,6 +114,16 @@ import 'package:flutter/material.dart';
 Widget? view;
 ''',
     at: <String>["'package:flutter/material.dart'"],
+  );
+
+  Future<void> test_material() => assertInFile(
+    file: 'tasks/tasks_view.dart',
+    code: '''
+import 'package:material_ui/material_ui.dart';
+
+Widget? view;
+''',
+    at: <String>["'package:material_ui/material_ui.dart'"],
   );
 
   Future<void> test_exportOfFlutter() => assertInFile(
