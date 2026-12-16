@@ -198,7 +198,8 @@ ${table.groups.map(_fieldOf).join('\n')}
   /// ```'''
       : '''
   /// Gives the language of the app to the strings, and rebuilds the
-  /// widgets that call [S.of] when it changes.
+  /// widgets that call [S.of] when it changes. The `MaterialApp` and the
+  /// `GlobalMaterialLocalizations` are those of `package:material_ui`.
   ///
   /// ```dart
   /// MaterialApp(
