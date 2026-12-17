@@ -200,9 +200,9 @@ final class ThemePartsCompleteTest extends ThemeRuleTest {
     await assertDiagnosticsOf(
       _theme.replaceFirst(
         'static const Durations durations = Durations();',
-        'static const FiberDurations durations = Durations(), otherDurations = Durations();',
+        'static const BaseDurations durations = Durations(), otherDurations = Durations();',
       ),
-      <String>['FiberDurations ^durations^ ='],
+      <String>['BaseDurations ^durations^ ='],
     );
 
     // Act

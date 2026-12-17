@@ -69,67 +69,67 @@ final class ThemeFont {
   TextStyle get style => const TextStyle();
 }
 
-abstract base class FiberActionColors {
-  const FiberActionColors();
+abstract base class BaseActionColors {
+  const BaseActionColors();
   Color get primary;
 }
 
-abstract base class FiberBackgroundColors {
-  const FiberBackgroundColors();
+abstract base class BaseBackgroundColors {
+  const BaseBackgroundColors();
   Color get primary;
 }
 
-abstract base class FiberTextColors {
-  const FiberTextColors();
+abstract base class BaseTextColors {
+  const BaseTextColors();
   Color get primary;
 }
 
-abstract base class FiberColors {
-  const FiberColors();
-  FiberActionColors get action;
-  FiberBackgroundColors get background;
-  FiberTextColors get text;
+abstract base class BaseColors {
+  const BaseColors();
+  BaseActionColors get action;
+  BaseBackgroundColors get background;
+  BaseTextColors get text;
 }
 
-abstract base class FiberFonts {
-  const FiberFonts();
+abstract base class BaseFonts {
+  const BaseFonts();
   ThemeFontFamily get family;
 }
 
-enum FiberPlatform { android, ios }
+enum DevicePlatform { android, ios }
 
-abstract base class FiberInteraction {
-  const FiberInteraction();
+abstract base class BaseInteraction {
+  const BaseInteraction();
   double get scrollbarThickness => 4;
   Color get pressed => const Color(0);
   Color get hovered => const Color(0);
   Color get focused => const Color(0);
-  FiberPlatform get platform => FiberPlatform.android;
+  DevicePlatform get platform => DevicePlatform.android;
   Color brandAt(double opacity) => const Color(0);
 }
 
-abstract base class FiberSpacing {
-  const FiberSpacing();
+abstract base class BaseSpacing {
+  const BaseSpacing();
 }
 
-abstract base class FiberRadii {
-  const FiberRadii();
+abstract base class BaseRadii {
+  const BaseRadii();
 }
 
-abstract base class FiberBorders {
-  const FiberBorders();
+abstract base class BaseBorders {
+  const BaseBorders();
 }
 
-abstract base class FiberShadows {
-  const FiberShadows();
+abstract base class BaseShadows {
+  const BaseShadows();
 }
 
-abstract base class FiberOpacities {
-  const FiberOpacities();
+abstract base class BaseOpacities {
+  const BaseOpacities();
 }
 
-abstract base class FiberSizes {
-  const FiberSizes();
+abstract base class BaseSizes {
+  const BaseSizes();
 }
 
 abstract base class FamilyIconSizes {
@@ -137,20 +137,20 @@ abstract base class FamilyIconSizes {
   double get standard => 24;
 }
 
-abstract base class FiberIconSizes extends FamilyIconSizes {
-  const FiberIconSizes();
+abstract base class BaseIconSizes extends FamilyIconSizes {
+  const BaseIconSizes();
 }
 
-abstract base class FiberDurations {
-  const FiberDurations();
+abstract base class BaseDurations {
+  const BaseDurations();
 }
 
-abstract base class FiberEasings {
-  const FiberEasings();
+abstract base class BaseEasings {
+  const BaseEasings();
 }
 
-abstract base class FiberLayout {
-  const FiberLayout();
+abstract base class BaseLayout {
+  const BaseLayout();
 }
 
 final class ThemeChangeFrame {
@@ -165,49 +165,49 @@ final class ThemeChangeAnimation {
   const ThemeChangeAnimation.custom({required Widget Function(ThemeChangeFrame frame) builder, required Duration duration});
 }
 
-abstract base class FiberTransitions {
-  const FiberTransitions();
+abstract base class BaseTransitions {
+  const BaseTransitions();
   ThemeChangeAnimation get themeChange;
 }
 
-abstract base class FiberSurfaces {
-  const FiberSurfaces();
+abstract base class BaseSurfaces {
+  const BaseSurfaces();
 }
 
-final class FiberSurfaceStyle {
-  const FiberSurfaceStyle({FiberScaleFeedback? scale});
-  FiberSurfaceStyle merge(FiberSurfaceStyle? other) => this;
+final class SurfaceStyle {
+  const SurfaceStyle({ScaleFeedback? scale});
+  SurfaceStyle merge(SurfaceStyle? other) => this;
 }
 
-final class FiberScaleFeedback {
-  const FiberScaleFeedback({required double scale});
+final class ScaleFeedback {
+  const ScaleFeedback({required double scale});
 }
 
-final class FiberSpringMotion {
-  const FiberSpringMotion({required Duration duration, double bounce = 0});
+final class SpringMotion {
+  const SpringMotion({required Duration duration, double bounce = 0});
 }
 
-abstract base class FiberSprings {
-  const FiberSprings();
-  FiberSpringMotion get fastSpatial;
+abstract base class BaseSprings {
+  const BaseSprings();
+  SpringMotion get fastSpatial;
 }
 
-abstract base class FiberTheme {
-  const FiberTheme({
-    required FiberColors colors,
-    required FiberFonts fonts,
-    required FiberInteraction interaction,
-    required FiberSpacing spacing,
-    required FiberRadii radii,
-    required FiberBorders borders,
-    required FiberShadows shadows,
-    required FiberOpacities opacities,
-    required FiberSizes sizes,
-    required FiberDurations durations,
-    required FiberEasings easings,
-    required FiberLayout layout,
-    required FiberTransitions transitions,
-    FiberSprings? springs,
+abstract base class BaseTheme {
+  const BaseTheme({
+    required BaseColors colors,
+    required BaseFonts fonts,
+    required BaseInteraction interaction,
+    required BaseSpacing spacing,
+    required BaseRadii radii,
+    required BaseBorders borders,
+    required BaseShadows shadows,
+    required BaseOpacities opacities,
+    required BaseSizes sizes,
+    required BaseDurations durations,
+    required BaseEasings easings,
+    required BaseLayout layout,
+    required BaseTransitions transitions,
+    BaseSprings? springs,
   });
 }
 ''';
@@ -218,7 +218,7 @@ const Map<String, String> themeFiles = <String, String>{
   'borders.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Borders extends FiberBorders {
+final class Borders extends BaseBorders {
   const Borders();
 
   double get thin => 1;
@@ -231,7 +231,7 @@ final class Borders extends FiberBorders {
   'colors.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Colors extends FiberColors {
+final class Colors extends BaseColors {
   const Colors();
 
   @override
@@ -246,7 +246,7 @@ final class Colors extends FiberColors {
   FeedbackColors get feedback => const FeedbackColors();
 }
 
-final class ActionColors extends FiberActionColors {
+final class ActionColors extends BaseActionColors {
   const ActionColors();
 
   @override
@@ -255,14 +255,14 @@ final class ActionColors extends FiberActionColors {
   Color get highlight => primary.withValues(alpha: 0.5);
 }
 
-final class BackgroundColors extends FiberBackgroundColors {
+final class BackgroundColors extends BaseBackgroundColors {
   const BackgroundColors();
 
   @override
   Color get primary => const ThemeColor(light: Color(0xFFF2F1F6), dark: Color(0xFF0B0B0C)).color;
 }
 
-final class TextColors extends FiberTextColors {
+final class TextColors extends BaseTextColors {
   const TextColors();
 
   @override
@@ -278,7 +278,7 @@ final class FeedbackColors {
   'durations.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Durations extends FiberDurations {
+final class Durations extends BaseDurations {
   const Durations();
 
   Duration get fast => const Duration(milliseconds: 250);
@@ -291,7 +291,7 @@ final class Durations extends FiberDurations {
   'easings.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Easings extends FiberEasings {
+final class Easings extends BaseEasings {
   const Easings();
 
   Curve get standard => const Cubic(0.2, 0, 0, 1);
@@ -304,7 +304,7 @@ final class Easings extends FiberEasings {
   'fonts.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Fonts extends FiberFonts {
+final class Fonts extends BaseFonts {
   const Fonts();
 
   @override
@@ -322,7 +322,7 @@ final class Fonts extends FiberFonts {
   'interaction.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Interaction extends FiberInteraction {
+final class Interaction extends BaseInteraction {
   const Interaction();
 
   double get scrollbarThickness => 4;
@@ -337,7 +337,7 @@ final class Interaction extends FiberInteraction {
   'layout.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Layout extends FiberLayout {
+final class Layout extends BaseLayout {
   const Layout();
 
   EdgeInsets get page => const EdgeInsets.all(16);
@@ -348,7 +348,7 @@ final class Layout extends FiberLayout {
   'opacities.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Opacities extends FiberOpacities {
+final class Opacities extends BaseOpacities {
   const Opacities();
 
   double get disabled => 0.38;
@@ -361,7 +361,7 @@ final class Opacities extends FiberOpacities {
   'radii.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Radii extends FiberRadii {
+final class Radii extends BaseRadii {
   const Radii();
 
   double get small => 4;
@@ -374,7 +374,7 @@ final class Radii extends FiberRadii {
   'shadows.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Shadows extends FiberShadows {
+final class Shadows extends BaseShadows {
   const Shadows();
 
   List<BoxShadow> get card => <BoxShadow>[
@@ -397,7 +397,7 @@ final class Shadows extends FiberShadows {
   'sizes.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Sizes extends FiberSizes {
+final class Sizes extends BaseSizes {
   const Sizes();
 
   IconSizes get icon => const IconSizes();
@@ -405,7 +405,7 @@ final class Sizes extends FiberSizes {
   ControlSizes get control => const ControlSizes();
 }
 
-final class IconSizes extends FiberIconSizes {
+final class IconSizes extends BaseIconSizes {
   const IconSizes();
 
   double get small => 16;
@@ -426,7 +426,7 @@ final class ControlSizes {
   'spacing.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Spacing extends FiberSpacing {
+final class Spacing extends BaseSpacing {
   const Spacing();
 
   double get none => 0;
@@ -457,7 +457,7 @@ import 'springs.dart';
 import 'surfaces.dart';
 import 'transitions.dart';
 
-final class Theme extends FiberTheme {
+final class Theme extends BaseTheme {
   static const Colors colors = Colors();
   static const Fonts fonts = Fonts();
   static const Interaction interaction = Interaction();
@@ -496,30 +496,30 @@ final class Theme extends FiberTheme {
   'springs.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Springs extends FiberSprings {
+final class Springs extends BaseSprings {
   const Springs();
 
   @override
-  FiberSpringMotion get fastSpatial => const FiberSpringMotion(duration: Duration(milliseconds: 150), bounce: 0.1);
+  SpringMotion get fastSpatial => const SpringMotion(duration: Duration(milliseconds: 150), bounce: 0.1);
 }
 ''',
   'surfaces.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Surfaces extends FiberSurfaces {
+final class Surfaces extends BaseSurfaces {
   const Surfaces();
 
-  FiberSurfaceStyle get pressable => const FiberSurfaceStyle();
+  SurfaceStyle get pressable => const SurfaceStyle();
 
-  FiberSurfaceStyle get bounceable => const FiberSurfaceStyle(scale: FiberScaleFeedback(scale: 0.96));
+  SurfaceStyle get bounceable => const SurfaceStyle(scale: ScaleFeedback(scale: 0.96));
 
-  FiberSurfaceStyle get card => pressable.merge(bounceable);
+  SurfaceStyle get card => pressable.merge(bounceable);
 }
 ''',
   'transitions.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Transitions extends FiberTransitions {
+final class Transitions extends BaseTransitions {
   const Transitions();
 
   @override

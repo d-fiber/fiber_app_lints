@@ -44,7 +44,7 @@ void main() {
 /// `spacing.dart` with [members] in `Spacing`.
 String _spacing(String members) =>
     "import 'package:fiber_app/theme/mobile.dart';\n\n"
-    'final class Spacing extends FiberSpacing {\n  const Spacing();\n$members}\n';
+    'final class Spacing extends BaseSpacing {\n  const Spacing();\n$members}\n';
 
 @reflectiveTest
 final class ThemeScaleOrderTest extends ThemeRuleTest {

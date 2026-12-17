@@ -46,27 +46,27 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// nothing else, so a value is always found where its name says:
 ///
 /// ```text
-/// borders.dart       Borders extends FiberBorders
-/// colors.dart        Colors extends FiberColors, and its groups of colors
-/// durations.dart     Durations extends FiberDurations
-/// easings.dart       Easings extends FiberEasings
-/// fonts.dart         Fonts extends FiberFonts
-/// interaction.dart   Interaction extends FiberInteraction
-/// layout.dart        Layout extends FiberLayout
-/// opacities.dart     Opacities extends FiberOpacities
-/// radii.dart         Radii extends FiberRadii
-/// shadows.dart       Shadows extends FiberShadows
-/// sizes.dart         Sizes extends FiberSizes, and its groups of sizes
-/// spacing.dart       Spacing extends FiberSpacing
-/// springs.dart       Springs extends FiberSprings, when the app has it
-/// surfaces.dart      Surfaces extends FiberSurfaces, when the app has it
-/// theme.dart         Theme extends FiberTheme
-/// transitions.dart   Transitions extends FiberTransitions
+/// borders.dart       Borders extends BaseBorders
+/// colors.dart        Colors extends BaseColors, and its groups of colors
+/// durations.dart     Durations extends BaseDurations
+/// easings.dart       Easings extends BaseEasings
+/// fonts.dart         Fonts extends BaseFonts
+/// interaction.dart   Interaction extends BaseInteraction
+/// layout.dart        Layout extends BaseLayout
+/// opacities.dart     Opacities extends BaseOpacities
+/// radii.dart         Radii extends BaseRadii
+/// shadows.dart       Shadows extends BaseShadows
+/// sizes.dart         Sizes extends BaseSizes, and its groups of sizes
+/// spacing.dart       Spacing extends BaseSpacing
+/// springs.dart       Springs extends BaseSprings, when the app has it
+/// surfaces.dart      Surfaces extends BaseSurfaces, when the app has it
+/// theme.dart         Theme extends BaseTheme
+/// transitions.dart   Transitions extends BaseTransitions
 /// ```
 ///
 /// An enum, a mixin, an extension, a function or a variable outside the
 /// class is reported, and so is a second class, or a class that extends
-/// the base of another part, such as `FiberRadii` in `spacing.dart`. A
+/// the base of another part, such as `BaseRadii` in `spacing.dart`. A
 /// `part` or an `export` directive is reported too: what it brings would
 /// escape the rules of the file. A file without the class of its part is
 /// reported on its first line. Any other Dart file of the folder or of a

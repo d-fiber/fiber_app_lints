@@ -169,9 +169,9 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
   void _surfaces(List<String> getters) => newFile(
     '$testPackageLibPath/${themeFile('surfaces.dart')}',
     "import 'package:fiber_app/theme/mobile.dart';\n\n"
-        'final class Surfaces extends FiberSurfaces {\n'
+        'final class Surfaces extends BaseSurfaces {\n'
         '  const Surfaces();\n\n'
-        '${getters.map((getter) => '  FiberSurfaceStyle get $getter => const FiberSurfaceStyle();\n').join()}'
+        '${getters.map((getter) => '  SurfaceStyle get $getter => const SurfaceStyle();\n').join()}'
         '}\n',
   );
 

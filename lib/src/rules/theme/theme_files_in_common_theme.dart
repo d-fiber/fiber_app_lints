@@ -64,7 +64,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// Every app is then read the same way: a screen finds the color it needs
 /// in `colors.dart`, whichever app it belongs to, and no part of the theme
 /// ends up inside another one. A missing folder reports every file. The
-/// error shows on `lib/main.dart`, which gives the theme to `FiberApp`,
+/// error shows on `lib/main.dart`, which gives the theme to `AppRoot`,
 /// since a file that does not exist cannot be highlighted. A package
 /// without `lib/main.dart` is not an app, and is not read. A file whose
 /// name differs only by its case, such as `Radii.dart`, is missing.

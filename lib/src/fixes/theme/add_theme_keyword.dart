@@ -38,7 +38,7 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 /// theme misses, or the `const` its constructor misses.
 ///
 /// ```dart
-/// class Radii extends FiberRadii {  // final class Radii extends FiberRadii {
+/// class Radii extends BaseRadii {  // final class Radii extends BaseRadii {
 ///   Radii();                        //   const Radii();
 /// final class Radii() extends ...   // final class const Radii() extends ...
 /// ```

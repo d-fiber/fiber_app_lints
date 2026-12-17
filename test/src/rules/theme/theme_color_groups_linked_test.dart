@@ -101,7 +101,7 @@ final class ThemeColorGroupsLinkedTest extends ThemeRuleTest {
     // Arrange
     final colors = (themeFiles['colors.dart'] ?? '').replaceFirst(
       'ActionColors get action => const ActionColors();',
-      'FiberActionColors get action => const ActionColors();',
+      'BaseActionColors get action => const ActionColors();',
     );
 
     // Act
@@ -110,7 +110,7 @@ final class ThemeColorGroupsLinkedTest extends ThemeRuleTest {
     // Assert
     expect(
       result.diagnostics.single.message,
-      contains("given by 'action' as FiberActionColors, so its own colors are out of reach"),
+      contains("given by 'action' as BaseActionColors, so its own colors are out of reach"),
     );
   }
 
@@ -139,7 +139,7 @@ final class ThemeColorGroupsLinkedTest extends ThemeRuleTest {
     // Arrange
     final colors = (themeFiles['colors.dart'] ?? '').replaceFirst(
       'ActionColors get action => const ActionColors();',
-      'FiberActionColors get action => const ActionColors();',
+      'BaseActionColors get action => const ActionColors();',
     );
     await assertInFile(file: themeFile('colors.dart'), code: colors, at: <String>['class ^ActionColors^ extends']);
 

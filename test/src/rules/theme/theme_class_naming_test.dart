@@ -59,13 +59,13 @@ final class ThemeClassNamingTest extends ThemeRuleTest {
 
   Future<void> test_aPartWithThePrefixOfTheApp() => assertInFile(
     file: themeFile('spacing.dart'),
-    code: '${_import}final class AppSpacing extends FiberSpacing {\n  const AppSpacing();\n}\n',
+    code: '${_import}final class AppSpacing extends BaseSpacing {\n  const AppSpacing();\n}\n',
     at: <String>['final class ^AppSpacing^'],
   );
 
   Future<void> test_aPartWithAFamily() async {
     // Arrange
-    final code = '${_import}final class MobileRadii extends FiberRadii {\n  const MobileRadii();\n}\n';
+    final code = '${_import}final class MobileRadii extends BaseRadii {\n  const MobileRadii();\n}\n';
 
     // Assert
     await assertInFile(file: themeFile('radii.dart'), code: code, at: <String>['final class ^MobileRadii^']);
@@ -111,7 +111,7 @@ final class ThemeClassNamingTest extends ThemeRuleTest {
     newFile(theme, (themeFiles['theme.dart'] ?? '').replaceAll('Spacing', 'AppSpacing'));
     await assertInFile(
       file: themeFile('spacing.dart'),
-      code: '${_import}final class AppSpacing extends FiberSpacing {\n  const AppSpacing();\n}\n',
+      code: '${_import}final class AppSpacing extends BaseSpacing {\n  const AppSpacing();\n}\n',
       at: <String>['final class ^AppSpacing^'],
     );
 
@@ -119,7 +119,7 @@ final class ThemeClassNamingTest extends ThemeRuleTest {
     final files = await EditorFix(result).apply(factory: RenameThemeClass.new, provider: resourceProvider);
 
     // Assert
-    expect(files[result.path], '${_import}final class Spacing extends FiberSpacing {\n  const Spacing();\n}\n');
+    expect(files[result.path], '${_import}final class Spacing extends BaseSpacing {\n  const Spacing();\n}\n');
     expect(files[theme], themeFiles['theme.dart']);
   }
 
@@ -191,7 +191,7 @@ final class ThemeClassNamingTest extends ThemeRuleTest {
       file: themeFile('spacing.dart'),
       code:
           '$_import/// The spaces, see [AppSpacing].\n'
-          'final class AppSpacing extends FiberSpacing {\n  const AppSpacing();\n}\n',
+          'final class AppSpacing extends BaseSpacing {\n  const AppSpacing();\n}\n',
       at: <String>['final class ^AppSpacing^'],
     );
 
@@ -201,7 +201,7 @@ final class ThemeClassNamingTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      '$_import/// The spaces, see [Spacing].\nfinal class Spacing extends FiberSpacing {\n  const Spacing();\n}\n',
+      '$_import/// The spaces, see [Spacing].\nfinal class Spacing extends BaseSpacing {\n  const Spacing();\n}\n',
     );
     expect(files[theme], themeFiles['theme.dart']);
     expect(files.containsKey(legacyPath), isFalse);

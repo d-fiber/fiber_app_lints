@@ -89,7 +89,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// of a `ThemeChangeAnimation` is not reported apart from it. An easing
 /// is matched by its curve: a `Cubic` by its four numbers, a curve of
 /// `Curves` by its name. The size of an icon is read from the group of icon
-/// sizes, the class of `sizes.dart` that extends `FiberIconSizes`.
+/// sizes, the class of `sizes.dart` that extends `BaseIconSizes`.
 ///
 /// The message names the value of the theme that gives the same number,
 /// or says that none does. The quick fix writes it, and imports what it

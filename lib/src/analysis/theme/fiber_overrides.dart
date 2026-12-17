@@ -39,7 +39,7 @@ import 'package:analyzer/dart/element/element.dart';
 /// own values, with no `@override`, when it wants another one:
 ///
 /// ```dart
-/// final overridden = FiberOverrides.overriddenBy(getter); // [FiberInteraction.pressed]
+/// final overridden = FiberOverrides.overriddenBy(getter); // [BaseInteraction.pressed]
 /// FiberOverrides.isOptional(overridden.first); // true: Fiber gives it a value
 /// ```
 final class FiberOverrides {

@@ -39,16 +39,16 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
 /// An error on a `Theme` that does not hold each part of the theme as a
-/// `static const` named after it, given to `FiberTheme` under its own
+/// `static const` named after it, given to `BaseTheme` under its own
 /// name.
 ///
 /// A screen reads every value through `Theme`, with no `BuildContext`,
-/// and `FiberApp` reads the parts Fiber needs through the constructor of
-/// `FiberTheme`. Both read the same objects only when each part is held
+/// and `AppRoot` reads the parts Fiber needs through the constructor of
+/// `BaseTheme`. Both read the same objects only when each part is held
 /// once and given once, to its own parameter:
 ///
 /// ```dart
-/// final class Theme extends FiberTheme {
+/// final class Theme extends BaseTheme {
 ///   static const Colors colors = Colors();
 ///   static const Fonts fonts = Fonts();
 ///   static const Interaction interaction = Interaction();
@@ -107,7 +107,7 @@ final class ThemePartsComplete extends AnalysisRule {
   ThemePartsComplete()
     : super(
         name: 'theme_parts_complete',
-        description: 'Theme holds each part of the theme as a static const, and gives it to FiberTheme.',
+        description: 'Theme holds each part of the theme as a static const, and gives it to BaseTheme.',
       );
 
   @override

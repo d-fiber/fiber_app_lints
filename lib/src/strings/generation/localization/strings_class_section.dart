@@ -46,11 +46,11 @@ final class StringsClassSection implements GeneratedSection {
   /// The strings the class gives access to.
   final StringTable table;
 
-  /// The library the generated file imports `FiberStringsDelegate` from,
+  /// The library the generated file imports `BaseStringsDelegate` from,
   /// which tells how the app gives `S.delegate` its language.
   final FormatLibrary format;
 
-  /// The class `S` of [table], given to the app through `FiberApp` when
+  /// The class `S` of [table], given to the app through `AppRoot` when
   /// [format] is `fiber_app`.
   const StringsClassSection({required this.table, required this.format});
 
@@ -189,12 +189,12 @@ ${table.groups.map(_fieldOf).join('\n')}
   /// The doc of `S.delegate`: how the app gives it its language.
   String _delegateDoc() => _isFiberApp
       ? '''
-  /// Gives the language of the app to the strings: `FiberApp` shows the
+  /// Gives the language of the app to the strings: `AppRoot` shows the
   /// language of the device among them, and builds every widget again when
   /// it changes, so that the strings read with no context follow it.
   ///
   /// ```dart
-  /// FiberApp(router: router(), title: () => S.app.title, strings: S.delegate);
+  /// AppRoot(router: router(), title: () => S.app.title, strings: S.delegate);
   /// ```'''
       : '''
   /// Gives the language of the app to the strings, and rebuilds the
@@ -215,7 +215,7 @@ ${table.groups.map(_fieldOf).join('\n')}
   String _currentDoc() => _isFiberApp
       ? '''
   ///
-  /// `FiberApp` follows the language of the device.'''
+  /// `AppRoot` follows the language of the device.'''
       : '''
   ///
   /// To show another language, give its locale to `MaterialApp.locale`.''';

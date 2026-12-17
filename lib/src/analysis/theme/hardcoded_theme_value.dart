@@ -84,7 +84,7 @@ enum HardcodedKind {
   /// `withOpacity`.
   opacity,
 
-  /// The `size:` of an icon, the generated `Icon` or a `FiberIcon`, a
+  /// The `size:` of an icon, the generated `Icon` or a `RawIcon`, a
   /// number.
   iconSize,
 }
@@ -323,10 +323,10 @@ final class HardcodedThemeValue {
   static bool _isThemeFont(Element? element) => _isFiberClass(element: element, name: 'ThemeFont');
 
   /// Whether [element], created with [constructor], is an icon: a
-  /// `FiberIcon`, or a named constructor of the `Icon` the build generates
+  /// `RawIcon`, or a named constructor of the `Icon` the build generates
   /// in `lib/gen/`.
   static bool _isIcon({required Element? element, required String? constructor}) {
-    if (_isFiberClass(element: element, name: 'FiberIcon')) return true;
+    if (_isFiberClass(element: element, name: 'RawIcon')) return true;
     if (element is! InterfaceElement || element.name != 'Icon' || constructor == null) return false;
     final uri = element.library.uri;
     return uri.isScheme('package') && isGeneratedPath('lib/${uri.pathSegments.skip(1).join('/')}');

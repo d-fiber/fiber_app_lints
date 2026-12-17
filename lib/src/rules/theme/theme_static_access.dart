@@ -57,7 +57,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// A part is created in `theme.dart` only, its own file included, a group
 /// of colors in `colors.dart` only, a group of sizes in `sizes.dart` only,
 /// and `Theme` itself anywhere, such as in `lib/main.dart`, which gives it
-/// to `FiberApp`. A file of the theme may also create a part or a group of
+/// to `AppRoot`. A file of the theme may also create a part or a group of
 /// another file of the theme, to derive a value from it: it cannot read
 /// `Theme`, since `theme.dart` imports it, and the import would close a
 /// cycle:

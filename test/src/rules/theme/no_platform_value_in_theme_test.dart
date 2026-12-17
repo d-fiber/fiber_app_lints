@@ -85,8 +85,8 @@ final class NoPlatformValueInThemeTest extends ThemeRuleTest {
 
   Future<void> test_aCheckOfThePlatform() => assertInFile(
     file: themeFile('interaction.dart'),
-    code: _interactionWith('bool get isIos => platform == FiberPlatform.ios;'),
-    at: <String>['=> ^platform^ ==', '== ^FiberPlatform^.', 'bool get ^isIos^'],
+    code: _interactionWith('bool get isIos => platform == DevicePlatform.ios;'),
+    at: <String>['=> ^platform^ ==', '== ^DevicePlatform^.', 'bool get ^isIos^'],
   );
 
   Future<void> test_aNameWithASystem() => assertInFile(
@@ -105,20 +105,20 @@ final class NoPlatformValueInThemeTest extends ThemeRuleTest {
   Future<void> test_aFontChosenByACheckOfThePlatform() => assertInFile(
     file: themeFile('fonts.dart'),
     code: _fontsWith(
-      'TextStyle get caption1 => FiberPlatform.ios.index == 1 ? const ThemeFont.all(Font(size: 12, weight: FontWeight.w400, height: null, letterSpacing: 0)).style : body1;',
+      'TextStyle get caption1 => DevicePlatform.ios.index == 1 ? const ThemeFont.all(Font(size: 12, weight: FontWeight.w400, height: null, letterSpacing: 0)).style : body1;',
     ),
-    at: <String>['=> ^FiberPlatform^.'],
+    at: <String>['=> ^DevicePlatform^.'],
   );
 
   Future<void> test_aCheckOfThePlatformInsideAFontWrittenForEachSystem() => assertInFile(
     file: themeFile('fonts.dart'),
     code: _fontsWith(
       'TextStyle get caption1 => ThemeFont(\n'
-      '    android: FiberPlatform.ios.index == 1 ? const Font(size: 12, weight: FontWeight.w400, height: null, letterSpacing: 0) : const Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0),\n'
+      '    android: DevicePlatform.ios.index == 1 ? const Font(size: 12, weight: FontWeight.w400, height: null, letterSpacing: 0) : const Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0),\n'
       '    ios: const Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0),\n'
       '  ).style;',
     ),
-    at: <String>['android: ^FiberPlatform^.'],
+    at: <String>['android: ^DevicePlatform^.'],
   );
 
   Future<void> test_aFontNamedAfterASystem() => assertInFile(

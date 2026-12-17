@@ -77,7 +77,7 @@ final class AnnotateOverridesOutsideThemeTest extends ThemeRuleTest {
     file: themeFile('fonts.dart'),
     code:
         "import 'package:fiber_app/theme/mobile.dart';\n\n"
-        'final class Fonts extends FiberFonts {\n  const Fonts();\n\n'
+        'final class Fonts extends BaseFonts {\n  const Fonts();\n\n'
         '  ThemeFontFamily get family => FontFamily.inter;\n}\n',
     at: <String>['get ^family^ =>'],
   );
@@ -86,7 +86,7 @@ final class AnnotateOverridesOutsideThemeTest extends ThemeRuleTest {
     file: 'src/common/extensions/touch.dart',
     code:
         "import 'package:fiber_app/theme/mobile.dart';\n\n"
-        'final class Touch extends FiberInteraction {\n  const Touch();\n\n'
+        'final class Touch extends BaseInteraction {\n  const Touch();\n\n'
         '  Color get pressed => brandAt(0.16);\n}\n',
     at: <String>['get ^pressed^ =>'],
   );

@@ -1,3 +1,8 @@
+## 2.0.0
+
+* Follows `fiber_app` 2.0.0, whose types drop the `Fiber` prefix. The theme rules read the parts of a theme by their new bases, from `BaseTheme`, `BaseColors`, `BaseFonts` and `BaseSpacing` to `BaseSurfaces` and `BaseSprings`, and the values they give, such as `SpringMotion` and `SurfaceStyle`. `no_hardcoded_theme_value` reads the size of a `RawIcon`, and `no_platform_value_in_theme` reads `DevicePlatform`. An app still on `fiber_app` 1.x keeps `fiber_app_lints` 1.2.0.
+* The strings written by `dart run fiber_app:strings` give a `StringsDelegate` that extends `BaseStringsDelegate`.
+
 ## 1.2.0
 
 * Reads the parts a theme holds only when the app has them, as `fiber_app` 1.1.0 adds them: `springs.dart`, whose `Springs` extends `FiberSprings` and gives `FiberSpringMotion` values, and `surfaces.dart`, whose `Surfaces` extends `FiberSurfaces` and gives `FiberSurfaceStyle` values. `theme_file_classes`, `theme_class_shape` and `theme_value_type` accept them, and `theme_parts_complete` asks for neither.

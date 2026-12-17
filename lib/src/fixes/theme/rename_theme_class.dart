@@ -46,7 +46,7 @@ import 'package:fiber_app_lints/src/rules/theme/theme_class_naming.dart';
 /// of `lib/` and `test/`.
 ///
 /// ```dart
-/// final class AppColors extends FiberColors { ... } // final class Colors extends FiberColors
+/// final class AppColors extends BaseColors { ... } // final class Colors extends BaseColors
 /// static const AppColors colors = AppColors();      // static const Colors colors = Colors();
 /// /// See [AppColors].                              // /// See [Colors].
 /// ```
