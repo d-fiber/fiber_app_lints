@@ -83,6 +83,14 @@ enum ThemePart {
   /// `spacing.dart`: `Spacing`, the spaces.
   spacing(className: 'Spacing', base: 'FiberSpacing'),
 
+  /// `springs.dart`: `Springs`, the springs a motion of the theme names,
+  /// when the app gives its own.
+  springs(className: 'Springs', base: 'FiberSprings'),
+
+  /// `surfaces.dart`: `Surfaces`, the styles `Pressable` and `Bounceable`
+  /// are built on, when the app has any.
+  surfaces(className: 'Surfaces', base: 'FiberSurfaces'),
+
   /// `theme.dart`: `Theme`, which holds every other part.
   theme(className: 'Theme', base: 'FiberTheme'),
 
@@ -107,8 +115,9 @@ enum ThemePart {
   /// The path of the file, from the package.
   String get path => '$folder/$file';
 
-  /// The parts `Theme` holds, every part but [theme], in the order
-  /// `fiber create` writes them and `FiberTheme` takes them.
+  /// The parts every `Theme` holds, every part but [theme], [springs] and
+  /// [surfaces], in the order `fiber create` writes them and `FiberTheme`
+  /// takes them. [springs] and [surfaces] are held when the app has them.
   static const List<ThemePart> held = <ThemePart>[
     colors,
     fonts,
@@ -124,6 +133,9 @@ enum ThemePart {
     layout,
     transitions,
   ];
+
+  /// The parts a `Theme` holds when the app has them.
+  static const List<ThemePart> optional = <ThemePart>[springs, surfaces];
 
   /// Whether the values of the part are a scale, smallest first: the
   /// spaces, the radii, the widths of the borders and the durations.

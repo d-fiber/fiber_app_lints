@@ -133,7 +133,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
           if (issue != null) report(offset: name.offset, length: name.length, issue: issue);
         case FieldDeclaration(:final isStatic, :final fields) when isStatic:
           for (final variable in fields.variables) {
-            final isPart = isTheme && fields.isConst && ThemePart.held.any((part) => part.name == variable.name.lexeme);
+            final isPart =
+                isTheme &&
+                fields.isConst &&
+                <ThemePart>[...ThemePart.held, ...ThemePart.optional].any((part) => part.name == variable.name.lexeme);
             if (isPart) continue;
             report(
               offset: variable.name.offset,

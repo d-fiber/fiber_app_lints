@@ -43,7 +43,12 @@ void main() {
 }
 
 /// `theme.dart` as `fiber create` writes it.
-final String _theme = themeFiles['theme.dart'] ?? '';
+/// The `Theme` of [themeFiles] without the parts it holds only when the app
+/// has them, which the fix leaves alone.
+final String _theme = (themeFiles['theme.dart'] ?? '')
+    .replaceFirst("import 'springs.dart';\nimport 'surfaces.dart';\n", '')
+    .replaceFirst('  static const Springs springs = Springs();\n  static const Surfaces surfaces = Surfaces();\n', '')
+    .replaceFirst('        springs: springs,\n', '');
 
 @reflectiveTest
 final class ThemePartsCompleteTest extends ThemeRuleTest {

@@ -39,7 +39,8 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
 /// An error on a declaration of a file of the theme that is not the class
 /// of the file, and on a file of `lib/src/common/theme/` that is not one of
-/// the fourteen files of the theme.
+/// the fourteen files of the theme, or `springs.dart` and `surfaces.dart`
+/// when the app has them.
 ///
 /// Each file of `lib/src/common/theme/` holds the class of its part, and
 /// nothing else, so a value is always found where its name says:
@@ -57,6 +58,8 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// shadows.dart       Shadows extends FiberShadows
 /// sizes.dart         Sizes extends FiberSizes, and its groups of sizes
 /// spacing.dart       Spacing extends FiberSpacing
+/// springs.dart       Springs extends FiberSprings, when the app has it
+/// surfaces.dart      Surfaces extends FiberSurfaces, when the app has it
 /// theme.dart         Theme extends FiberTheme
 /// transitions.dart   Transitions extends FiberTransitions
 /// ```
@@ -186,7 +189,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 }
 
 /// Reports a Dart file of the folder of the theme that is not one of its
-/// fourteen files.
+/// fourteen files, `springs.dart` or `surfaces.dart`.
 final class _OtherFileVisitor extends SimpleAstVisitor<void> {
   final ThemeFileClasses rule;
   final RuleContext context;
@@ -207,7 +210,8 @@ final class _OtherFileVisitor extends SimpleAstVisitor<void> {
         path.substring(ThemePart.folder.length + 1),
         'is not one of the fourteen files of the theme: borders.dart, colors.dart, durations.dart, '
             'easings.dart, fonts.dart, interaction.dart, layout.dart, opacities.dart, radii.dart, shadows.dart, '
-            'sizes.dart, spacing.dart, theme.dart and transitions.dart',
+            'sizes.dart, spacing.dart, theme.dart and transitions.dart, with springs.dart and surfaces.dart '
+            'when the app has them',
       ],
     );
   }

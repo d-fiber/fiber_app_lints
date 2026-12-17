@@ -1,3 +1,8 @@
+## 1.2.0
+
+* Reads the parts a theme holds only when the app has them, as `fiber_app` 1.1.0 adds them: `springs.dart`, whose `Springs` extends `FiberSprings` and gives `FiberSpringMotion` values, and `surfaces.dart`, whose `Surfaces` extends `FiberSurfaces` and gives `FiberSurfaceStyle` values. `theme_file_classes`, `theme_class_shape` and `theme_value_type` accept them, and `theme_parts_complete` asks for neither.
+* `stale_generated_widgets` follows the `Pressable` and `Bounceable` of `fiber_app` 1.1.0, built on the surfaces: the getter `pressable` styles `Pressable(...)`, `bounceable` styles `Bounceable(...)`, and every other getter gives both a constructor of its name. It no longer asks them to read the interaction, the opacities, the durations or the easings.
+
 ## 1.1.1
 
 * Requires `fiber_lint` 1.0.2, `fiber_parity` 1.0.1, `analysis_server_plugin` 0.3.27, `analyzer` 14.8.0, `analyzer_plugin` 0.14.21, `dart_style` 3.1.14 and `meta` 1.19.0 or later, their latest versions.
