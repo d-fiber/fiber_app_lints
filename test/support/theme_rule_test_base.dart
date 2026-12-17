@@ -170,6 +170,28 @@ abstract base class FiberTransitions {
   ThemeChangeAnimation get themeChange;
 }
 
+abstract base class FiberSurfaces {
+  const FiberSurfaces();
+}
+
+final class FiberSurfaceStyle {
+  const FiberSurfaceStyle({FiberScaleFeedback? scale});
+  FiberSurfaceStyle merge(FiberSurfaceStyle? other) => this;
+}
+
+final class FiberScaleFeedback {
+  const FiberScaleFeedback({required double scale});
+}
+
+final class FiberSpringMotion {
+  const FiberSpringMotion({required Duration duration, double bounce = 0});
+}
+
+abstract base class FiberSprings {
+  const FiberSprings();
+  FiberSpringMotion get fastSpatial;
+}
+
 abstract base class FiberTheme {
   const FiberTheme({
     required FiberColors colors,
@@ -185,11 +207,12 @@ abstract base class FiberTheme {
     required FiberEasings easings,
     required FiberLayout layout,
     required FiberTransitions transitions,
+    FiberSprings? springs,
   });
 }
 ''';
 
-/// The theme of an app, its fourteen files as `fiber create --families mobile`
+/// The theme of an app, its fourteen files and its springs and surfaces, as `fiber create --families mobile`
 /// writes them, each value cut to a few, by file name.
 const Map<String, String> themeFiles = <String, String>{
   'borders.dart': '''
@@ -430,6 +453,8 @@ import 'radii.dart';
 import 'shadows.dart';
 import 'sizes.dart';
 import 'spacing.dart';
+import 'springs.dart';
+import 'surfaces.dart';
 import 'transitions.dart';
 
 final class Theme extends FiberTheme {
@@ -446,6 +471,8 @@ final class Theme extends FiberTheme {
   static const Easings easings = Easings();
   static const Layout layout = Layout();
   static const Transitions transitions = Transitions();
+  static const Springs springs = Springs();
+  static const Surfaces surfaces = Surfaces();
 
   const Theme()
     : super(
@@ -462,7 +489,31 @@ final class Theme extends FiberTheme {
         easings: easings,
         layout: layout,
         transitions: transitions,
+        springs: springs,
       );
+}
+''',
+  'springs.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Springs extends FiberSprings {
+  const Springs();
+
+  @override
+  FiberSpringMotion get fastSpatial => const FiberSpringMotion(duration: Duration(milliseconds: 150), bounce: 0.1);
+}
+''',
+  'surfaces.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Surfaces extends FiberSurfaces {
+  const Surfaces();
+
+  FiberSurfaceStyle get pressable => const FiberSurfaceStyle();
+
+  FiberSurfaceStyle get bounceable => const FiberSurfaceStyle(scale: FiberScaleFeedback(scale: 0.96));
+
+  FiberSurfaceStyle get card => pressable.merge(bounceable);
 }
 ''',
   'transitions.dart': '''

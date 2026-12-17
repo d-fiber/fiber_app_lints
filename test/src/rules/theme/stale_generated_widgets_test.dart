@@ -165,23 +165,39 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
     expect(result.diagnostics.single.message, contains('Icon does not draw at Theme.sizes.icon.standard'));
   }
 
-  Future<void> test_aPressableAndABounceableThatReadTheTheme() {
+  /// Writes `surfaces.dart` with the getters [getters].
+  void _surfaces(List<String> getters) => newFile(
+    '$testPackageLibPath/${themeFile('surfaces.dart')}',
+    "import 'package:fiber_app/theme/mobile.dart';\n\n"
+        'final class Surfaces extends FiberSurfaces {\n'
+        '  const Surfaces();\n\n'
+        '${getters.map((getter) => '  FiberSurfaceStyle get $getter => const FiberSurfaceStyle();\n').join()}'
+        '}\n',
+  );
+
+  /// The `Theme` of [themeFiles] without its surfaces.
+  static final String _themeWithoutSurfaces = (themeFiles['theme.dart'] ?? '')
+      .replaceFirst("import 'surfaces.dart';\n", '')
+      .replaceFirst('  static const Surfaces surfaces = Surfaces();\n', '');
+
+  Future<void> test_aPressableAndABounceableThatTakeTheSurfaces() {
     // Arrange
     _generate(spaces: _spaces, styles: _styles);
+    _surfaces(const <String>['pressable', 'bounceable', 'card']);
     newFile(
       '$testPackageLibPath/gen/widgets/interaction/pressable.g.dart',
       _widget(
         widget: 'Pressable',
-        names: const <String>[],
-        reads: 'Object get colors => [Theme.interaction.pressed, Theme.opacities.disabled];\n',
+        names: const <String>['card'],
+        reads: 'Object get styles => [Theme.surfaces.pressable, Theme.surfaces.card];\n',
       ),
     );
     newFile(
       '$testPackageLibPath/gen/widgets/interaction/bounceable.g.dart',
       _widget(
         widget: 'Bounceable',
-        names: const <String>[],
-        reads: 'Object get pace => [Theme.easings.enter, Theme.opacities.disabled];\n',
+        names: const <String>['card'],
+        reads: 'Object get styles => [Theme.surfaces.bounceable, Theme.surfaces.card];\n',
       ),
     );
 
@@ -189,9 +205,10 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
     return assertInFile(file: themeFile('theme.dart'), code: themeFiles['theme.dart'] ?? '');
   }
 
-  Future<void> test_aPressableAndABounceableGeneratedBeforeTheirValues() async {
+  Future<void> test_aPressableAndABounceableWithoutSurfaces() {
     // Arrange
     _generate(spaces: _spaces, styles: _styles);
+    deleteFile('$testPackageLibPath/${themeFile('surfaces.dart')}');
     newFile(
       '$testPackageLibPath/gen/widgets/interaction/pressable.g.dart',
       _widget(widget: 'Pressable', names: const <String>[]),
@@ -199,6 +216,23 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
     newFile(
       '$testPackageLibPath/gen/widgets/interaction/bounceable.g.dart',
       _widget(widget: 'Bounceable', names: const <String>[]),
+    );
+
+    // Assert
+    return assertInFile(file: themeFile('theme.dart'), code: _themeWithoutSurfaces);
+  }
+
+  Future<void> test_aPressableAndABounceableGeneratedBeforeTheirSurfaces() async {
+    // Arrange
+    _generate(spaces: _spaces, styles: _styles);
+    _surfaces(const <String>['pressable', 'card']);
+    newFile(
+      '$testPackageLibPath/gen/widgets/interaction/pressable.g.dart',
+      _widget(widget: 'Pressable', names: const <String>[]),
+    );
+    newFile(
+      '$testPackageLibPath/gen/widgets/interaction/bounceable.g.dart',
+      _widget(widget: 'Bounceable', names: const <String>['tile']),
     );
 
     // Act
@@ -212,9 +246,9 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
     expect(
       result.diagnostics.single.message,
       allOf(
-        contains('Pressable does not lay Theme.interaction.pressed'),
-        contains('Pressable does not fade to Theme.opacities.disabled'),
-        contains('Bounceable does not fade to Theme.opacities.disabled'),
+        contains('Pressable has no constructor Pressable.card'),
+        contains('Pressable does not take Theme.surfaces.pressable'),
+        contains('Bounceable has no constructor Bounceable.card'),
         contains('and 1 more'),
       ),
     );

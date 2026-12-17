@@ -47,11 +47,11 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// `Text`, `RichText` and `LinkText` one for each style of the fonts, and
 /// they read their colors from it. `Separator` draws its line in the first
 /// width of the borders, and `Icon` draws at the `standard` size of the
-/// group of icon sizes, when the theme has them. `Pressable` lays the
-/// colors of the interaction, `Pressable` and `Bounceable` fade to the
-/// `disabled` of the opacities, and `Bounceable` moves at the `fastest` of
-/// the durations along the `enter` of the easings, when the theme has
-/// them. A value added to the theme has no
+/// group of icon sizes, when the theme has them. `Pressable` and
+/// `Bounceable` take the surfaces of the theme: the getter `pressable`
+/// styles `Pressable(...)`, `bounceable` styles `Bounceable(...)`, and
+/// every other getter, such as `card`, gives both a constructor of its
+/// name. A value added to the theme has no
 /// widget until the next build, and a value renamed or removed leaves a
 /// generated file that reads it and no longer compiles:
 ///
@@ -83,6 +83,16 @@ final class StaleGeneratedWidgets extends AnalysisRule {
 
   /// The most differences the message names.
   static const int _shown = 3;
+
+  /// The class of Fiber the surfaces of a theme extend.
+  static const String _surfacesBase = 'FiberSurfaces';
+
+  /// The widgets built on the surfaces, each with the getter that styles
+  /// its unnamed constructor.
+  static const Map<String, String> _surfaceWidgets = <String, String>{
+    'Pressable': 'pressable',
+    'Bounceable': 'bounceable',
+  };
 
   /// The rule, as the plugin registers it.
   StaleGeneratedWidgets()
@@ -126,30 +136,40 @@ final class StaleGeneratedWidgets extends AnalysisRule {
     if (iconSize != null && widgets.declares('Icon') && !_reads(reads: reads, chain: iconSize)) {
       differences.add('Icon does not draw at $name.${iconSize.join('.')}');
     }
-    final interaction = _partOf(theme: theme, part: ThemePart.interaction)?.name;
-    final pressed = interaction == null ? null : <String>[interaction, 'pressed'];
-    if (pressed != null && widgets.declares('Pressable') && !_reads(reads: reads, chain: pressed)) {
-      differences.add('Pressable does not lay $name.${pressed.join('.')}');
-    }
-    final disabled = _valueOf(theme: theme, part: ThemePart.opacities, value: 'disabled');
-    for (final widget in const <String>['Pressable', 'Bounceable']) {
-      if (disabled != null && widgets.declares(widget) && !_reads(reads: reads, chain: disabled)) {
-        differences.add('$widget does not fade to $name.${disabled.join('.')}');
-      }
-    }
-    final pace = <List<String>?>[
-      _valueOf(theme: theme, part: ThemePart.durations, value: 'fastest'),
-      _valueOf(theme: theme, part: ThemePart.easings, value: 'enter'),
-    ];
-    for (final chain in pace) {
-      if (chain != null && widgets.declares('Bounceable') && !_reads(reads: reads, chain: chain)) {
-        differences.add('Bounceable does not move with $name.${chain.join('.')}');
-      }
-    }
+    differences.addAll(_surfaceDifferencesOf(theme: theme, name: name, reads: reads, widgets: widgets));
     for (final chain in reads) {
       if (!_resolves(theme: theme, chain: chain)) {
         final line = '$name.${chain.join('.')}, read by a generated widget, does not exist';
         if (!differences.contains(line)) differences.add(line);
+      }
+    }
+    return differences;
+  }
+
+  /// What `Pressable` and `Bounceable` miss or still hold, compared with
+  /// the surfaces of [theme]: the getter `pressable` styles `Pressable`,
+  /// `bounceable` styles `Bounceable`, and every other getter gives both a
+  /// constructor of its name.
+  static List<String> _surfaceDifferencesOf({
+    required ClassElement theme,
+    required String name,
+    required List<List<String>> reads,
+    required GeneratedWidgets widgets,
+  }) {
+    final surfaces = _fieldExtending(theme: theme, base: _surfacesBase);
+    final part = surfaces?.name;
+    final type = surfaces?.type;
+    final getters = type == null ? const <String>[] : _valuesOf(type: type, isWanted: _isSurfaceStyle);
+    final differences = <String>[];
+    for (final MapEntry(key: widget, value: own) in _surfaceWidgets.entries) {
+      final named = <String>[
+        for (final getter in getters)
+          if (!_surfaceWidgets.containsValue(getter)) getter,
+      ];
+      differences.addAll(_compare(widget: widget, values: named, widgets: widgets));
+      final chain = <String>[?part, own];
+      if (part != null && getters.contains(own) && widgets.declares(widget) && !_reads(reads: reads, chain: chain)) {
+        differences.add('$widget does not take $name.${chain.join('.')}');
       }
     }
     return differences;
@@ -200,31 +220,26 @@ final class StaleGeneratedWidgets extends AnalysisRule {
     return null;
   }
 
-  /// The chain of the getter [value] of [part] of [theme], such as
-  /// `[opacities, disabled]`, or `null` when the theme has no such part or
-  /// the part no such getter.
-  static List<String>? _valueOf({required ClassElement theme, required ThemePart part, required String value}) {
-    final field = _partOf(theme: theme, part: part);
-    final name = field?.name;
-    final type = field?.type;
-    if (name == null || type is! InterfaceType || _getterOf(type: type, name: value) == null) return null;
-    return <String>[name, value];
-  }
-
   /// Whether [reads] hold [chain].
   static bool _reads({required List<List<String>> reads, required List<String> chain}) =>
       reads.any((read) => read.join('.') == chain.join('.'));
 
   /// The static field of [theme] that holds [part].
-  static FieldElement? _partOf({required ClassElement theme, required ThemePart part}) {
+  static FieldElement? _partOf({required ClassElement theme, required ThemePart part}) =>
+      _fieldExtending(theme: theme, base: part.base);
+
+  /// The static field of [theme] whose class is or extends [base].
+  static FieldElement? _fieldExtending({required ClassElement theme, required String base}) {
     for (final field in theme.fields) {
       final type = field.type;
       if (!field.isStatic || type is! InterfaceType) continue;
       final names = <String?>[type.element.name, for (final supertype in type.allSupertypes) supertype.element.name];
-      if (names.contains(part.base)) return field;
+      if (names.contains(base)) return field;
     }
     return null;
   }
+
+  static bool _isSurfaceStyle(DartType type) => type is InterfaceType && type.element.name == 'FiberSurfaceStyle';
 
   /// The names of the public getters of [type] and of the classes it
   /// extends whose type [isWanted] accepts, as the generator reads them.
