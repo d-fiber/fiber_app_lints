@@ -47,7 +47,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// read that way, so its values are kept up to date for nothing:
 ///
 /// ```dart
-/// final class Colors extends FiberColors {
+/// final class Colors extends BaseColors {
 ///   FeedbackColors get feedback => const FeedbackColors();
 /// }
 ///
@@ -57,8 +57,8 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 /// ```
 ///
 /// A group created by a getter declared with another type, such as
-/// `FiberActionColors get action => const ActionColors();`, is reported
-/// too: `Theme.colors.action` then reads the colors of `FiberActionColors`
+/// `BaseActionColors get action => const ActionColors();`, is reported
+/// too: `Theme.colors.action` then reads the colors of `BaseActionColors`
 /// only, and the colors the group adds are out of reach. A size of
 /// `Sizes` itself, such as `double get content => 720;`, is no group and
 /// is left alone; any other getter of `Colors` or `Sizes` that gives no

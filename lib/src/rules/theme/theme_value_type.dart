@@ -171,8 +171,8 @@ final class _Visitor extends SimpleAstVisitor<void> {
       ThemePart.layout => isFlutter('EdgeInsets') ? null : 'EdgeInsets',
       ThemePart.transitions =>
         ThemeValues.isFiberType(type: type, name: 'ThemeChangeAnimation') ? null : 'ThemeChangeAnimation',
-      ThemePart.springs => ThemeValues.isFiberType(type: type, name: 'FiberSpringMotion') ? null : 'FiberSpringMotion',
-      ThemePart.surfaces => ThemeValues.isFiberType(type: type, name: 'FiberSurfaceStyle') ? null : 'FiberSurfaceStyle',
+      ThemePart.springs => ThemeValues.isFiberType(type: type, name: 'SpringMotion') ? null : 'SpringMotion',
+      ThemePart.surfaces => ThemeValues.isFiberType(type: type, name: 'SurfaceStyle') ? null : 'SurfaceStyle',
       ThemePart.theme => null,
     };
   }

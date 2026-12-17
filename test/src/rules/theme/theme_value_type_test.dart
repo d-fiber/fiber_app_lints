@@ -60,7 +60,7 @@ final class ThemeValueTypeTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: themeFile('spacing.dart'),
-      code: '${_import}final class Spacing extends FiberSpacing {\n  const Spacing();\n\n  int get small => 4;\n}\n',
+      code: '${_import}final class Spacing extends BaseSpacing {\n  const Spacing();\n\n  int get small => 4;\n}\n',
       at: <String>['int get ^small^'],
     );
 
@@ -164,7 +164,7 @@ final class ThemeValueTypeTest extends ThemeRuleTest {
     await assertInFile(
       file: themeFile('spacing.dart'),
       code:
-          '${_import}final class Spacing extends FiberSpacing {\n  const Spacing();\n\n  double? get optional => null;\n}\n',
+          '${_import}final class Spacing extends BaseSpacing {\n  const Spacing();\n\n  double? get optional => null;\n}\n',
       at: <String>['double? get ^optional^'],
     );
 
@@ -182,7 +182,7 @@ final class ThemeValueTypeTest extends ThemeRuleTest {
     // Arrange
     final file = newFile(
       '$testPackageLibPath/${themeFile('spacing.dart')}',
-      '${_import}final class Spacing extends FiberSpacing {\n  const Spacing();\n\n  @override\n  int get gutter => 4;\n}\n',
+      '${_import}final class Spacing extends BaseSpacing {\n  const Spacing();\n\n  @override\n  int get gutter => 4;\n}\n',
     );
 
     // Act
@@ -197,7 +197,7 @@ final class ThemeValueTypeTest extends ThemeRuleTest {
     await assertInFile(
       file: themeFile('spacing.dart'),
       code:
-          '${_import}typedef Base = FiberSpacing;\n\nfinal class Spacing extends Base {\n  const Spacing();\n\n'
+          '${_import}typedef Base = BaseSpacing;\n\nfinal class Spacing extends Base {\n  const Spacing();\n\n'
           '  int get small => 4;\n}\n',
       at: <String>['int get ^small^'],
     );

@@ -73,7 +73,7 @@ final class ThemeNumbers {
       _of(package: package, part: part, isIconSizes: false);
 
   /// The sizes of the group of icon sizes of the theme of [package], the
-  /// class of `sizes.dart` that extends `FiberIconSizes`, each named as a
+  /// class of `sizes.dart` that extends `BaseIconSizes`, each named as a
   /// screen reads it after `Theme.sizes`, such as `icon.small`; none when
   /// `Sizes` gives no such group.
   factory ThemeNumbers.ofIconSizes(Folder package) => _of(package: package, part: ThemePart.sizes, isIconSizes: true);
@@ -104,11 +104,11 @@ final class ThemeNumbers {
     ]);
   }
 
-  /// The sizes of the group of [unit] that extends `FiberIconSizes`, each
+  /// The sizes of the group of [unit] that extends `BaseIconSizes`, each
   /// named after the getter of [sizes] that creates the group.
   static ThemeNumbers _iconSizesIn({required CompilationUnit unit, required ClassDeclaration sizes}) {
     for (final declaration in unit.declarations.whereType<ClassDeclaration>()) {
-      if (declaration.extendsClause?.superclass.name.lexeme != 'FiberIconSizes') continue;
+      if (declaration.extendsClause?.superclass.name.lexeme != 'BaseIconSizes') continue;
       final group = declaration.namePart.typeName.lexeme;
       for (final getter in ThemeValues.gettersOf(sizes)) {
         final value = ThemeValues.valueOf(getter)?.unParenthesized;

@@ -85,7 +85,7 @@ final class FiberImportsOnlyTest extends AppRuleTest {
     rule = FiberImportsOnly();
     super.setUp();
     newPackage('fiber_app')
-        .addFile('lib/fiber_app.dart', "export 'src/state/provider.dart';\n\nfinal class FiberApp {}\n");
+        .addFile('lib/fiber_app.dart', "export 'src/state/provider.dart';\n\nfinal class AppRoot {}\n");
   }
 
   Future<void> test_throughTheDoor() {
@@ -99,7 +99,7 @@ import 'package:fiber_app/fiber_app.dart';
 
 import 'tasks_provider.dart';
 
-FiberApp? app;
+AppRoot? app;
 Completer<void>? done;
 TasksProvider? provider;
 ''',
@@ -138,12 +138,12 @@ Widget? view;
   Future<void> test_prefixesAndCombinators() => assertInFile(
     file: 'tasks/tasks_view.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart' as fiber show FiberApp;
+import 'package:fiber_app/fiber_app.dart' as fiber show AppRoot;
 import 'dart:math' hide Random;
 
-export 'package:fiber_app/fiber_app.dart' show FiberApp;
+export 'package:fiber_app/fiber_app.dart' show AppRoot;
 
-fiber.FiberApp? app;
+fiber.AppRoot? app;
 double? pi2 = pi;
 ''',
   );

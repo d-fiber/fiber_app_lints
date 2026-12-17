@@ -208,7 +208,7 @@ void main() {
     expect(
       code,
       contains(
-        "import 'package:fiber_app/fiber_app.dart' show Currency, FiberStringsDelegate, Format, TaggedLanguage;\n"
+        "import 'package:fiber_app/fiber_app.dart' show Currency, BaseStringsDelegate, Format, TaggedLanguage;\n"
         "import 'package:flutter/foundation.dart';",
       ),
     );
@@ -217,7 +217,7 @@ void main() {
     expect(code, contains('`Format.languageOf(Language.fr)` takes it too'));
   });
 
-  test('with fiber_app, the delegate is the strings FiberApp takes', () {
+  test('with fiber_app, the delegate is the strings AppRoot takes', () {
     // Arrange
     const csv = 'group;id;en;fr\ncommon;next;Next;Suivant\n';
 
@@ -225,9 +225,9 @@ void main() {
     final code = writeStrings(table: StringTable.parse(csv), csvPath: 'strings.csv', format: FormatLibrary.fiberApp);
 
     // Assert
-    expect(code, contains('final class StringsDelegate extends FiberStringsDelegate<S> {'));
+    expect(code, contains('final class StringsDelegate extends BaseStringsDelegate<S> {'));
     expect(code, contains('  @override\n  List<Locale> get supportedLocales'));
-    expect(code, contains('/// FiberApp(router: router(), title: () => S.app.title, strings: S.delegate);'));
+    expect(code, contains('/// AppRoot(router: router(), title: () => S.app.title, strings: S.delegate);'));
   });
 
   test('without format, the delegate is a LocalizationsDelegate for any root', () {
@@ -240,7 +240,7 @@ void main() {
     // Assert
     expect(code, contains('final class StringsDelegate extends LocalizationsDelegate<S> {'));
     expect(code, contains('///   supportedLocales: S.delegate.supportedLocales,'));
-    expect(code, isNot(contains('FiberStringsDelegate')));
+    expect(code, isNot(contains('BaseStringsDelegate')));
   });
 
   test('without format, the delegate only tells S the language', () {

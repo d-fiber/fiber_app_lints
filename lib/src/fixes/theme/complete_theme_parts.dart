@@ -189,7 +189,7 @@ final class CompleteThemeParts extends ResolvedCorrectionProducer {
   }
 
   /// The argument of [invocation] that gives the first part after [part],
-  /// in the order `FiberTheme` takes them, before which [part] is written,
+  /// in the order `BaseTheme` takes them, before which [part] is written,
   /// or `null` when none follows it.
   static NamedArgument? _nextGiven({required SuperConstructorInvocation invocation, required ThemePart part}) {
     final held = ThemePart.held;

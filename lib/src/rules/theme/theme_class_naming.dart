@@ -47,8 +47,8 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// devices or of a system, which the theme never depends on:
 ///
 /// ```dart
-/// final class AppColors extends FiberColors { ... }  // Colors
-/// final class MobileFonts extends FiberFonts { ... } // Fonts
+/// final class AppColors extends BaseColors { ... }  // Colors
+/// final class MobileFonts extends BaseFonts { ... } // Fonts
 /// final class Feedback { ... }                       // FeedbackColors
 /// final class ActionColor { ... }                    // ActionColors
 /// final class IosActionColors { ... }                // ActionColors

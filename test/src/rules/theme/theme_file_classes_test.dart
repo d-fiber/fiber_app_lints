@@ -43,7 +43,7 @@ void main() {
 const String _import = "import 'package:fiber_app/theme/mobile.dart';\n\n";
 
 /// The class of `spacing.dart`.
-const String _spacing = 'final class Spacing extends FiberSpacing {\n  const Spacing();\n}\n';
+const String _spacing = 'final class Spacing extends BaseSpacing {\n  const Spacing();\n}\n';
 
 @reflectiveTest
 final class ThemeFileClassesTest extends ThemeRuleTest {
@@ -81,7 +81,7 @@ final class ThemeFileClassesTest extends ThemeRuleTest {
 
   Future<void> test_theClassOfAnotherPart() => assertInFile(
     file: themeFile('spacing.dart'),
-    code: '${_import}final class Radii extends FiberRadii {\n  const Radii();\n}\n',
+    code: '${_import}final class Radii extends BaseRadii {\n  const Radii();\n}\n',
     at: <String>['final class ^Radii^'],
   );
 

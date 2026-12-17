@@ -37,7 +37,7 @@ import 'package:fiber_app_lints/src/strings/languages/language_tag.dart';
 /// the app, and lists the locales of the languages.
 ///
 /// When the package sees `format`, the delegate is the
-/// `FiberStringsDelegate` that `FiberApp(strings: S.delegate)` takes, so
+/// `BaseStringsDelegate` that `AppRoot(strings: S.delegate)` takes, so
 /// the app gives its strings in one value. It also ties `Format` to that
 /// language, and `Currency.current` to the region of the phone and that
 /// language, so the app sets up neither in `main`. The region is read from
@@ -64,7 +64,7 @@ final class StringsDelegateSection implements GeneratedSection {
   @override
   void writeTo(StringBuffer code) => code.write('''
 ${_usageDoc()}${_formatDoc()}
-final class StringsDelegate extends ${_isFollowingFormat ? 'FiberStringsDelegate<S>' : 'LocalizationsDelegate<S>'} {
+final class StringsDelegate extends ${_isFollowingFormat ? 'BaseStringsDelegate<S>' : 'LocalizationsDelegate<S>'} {
   const StringsDelegate._();
 
   /// One locale per language of the strings, the first one first.${_isFollowingFormat ? '\n  @override' : ''}
@@ -85,15 +85,15 @@ final class StringsDelegate extends ${_isFollowingFormat ? 'FiberStringsDelegate
 
 ''');
 
-  /// How the app gives the delegate its language: through `FiberApp` when
+  /// How the app gives the delegate its language: through `AppRoot` when
   /// the package depends on `fiber_app`, else through the root widget.
   String _usageDoc() => _isFollowingFormat
-      ? '/// Gives the language of the app to [S]: give it to `FiberApp`, which\n'
+      ? '/// Gives the language of the app to [S]: give it to `AppRoot`, which\n'
             '/// shows the language of the device among [supportedLocales] and follows\n'
             '/// it when it changes:\n'
             '///\n'
             '/// ```dart\n'
-            '/// FiberApp(router: router(), title: () => S.app.title, strings: S.delegate);\n'
+            '/// AppRoot(router: router(), title: () => S.app.title, strings: S.delegate);\n'
             '/// ```'
       : '/// Gives the language of the app to [S]: put [S.delegate] in the\n'
             '/// `localizationsDelegates` of the app, and [supportedLocales] in its\n'

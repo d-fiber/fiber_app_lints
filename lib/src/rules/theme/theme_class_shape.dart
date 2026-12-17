@@ -44,7 +44,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// `const` constructor:
 ///
 /// ```dart
-/// final class Radii extends FiberRadii {
+/// final class Radii extends BaseRadii {
 ///   const Radii();
 ///
 ///   double get small => 4;
@@ -63,7 +63,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// its change with, which a constant animation needs:
 ///
 /// ```dart
-/// final class Transitions extends FiberTransitions {
+/// final class Transitions extends BaseTransitions {
 ///   const Transitions();
 ///
 ///   @override

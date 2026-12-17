@@ -50,7 +50,7 @@ void main() {
 /// `interaction.dart` with [members] in `Interaction`.
 String _interaction(String members) =>
     "import 'package:fiber_app/theme/mobile.dart';\n\n"
-    'final class Interaction extends FiberInteraction {\n  const Interaction();\n\n$members}\n';
+    'final class Interaction extends BaseInteraction {\n  const Interaction();\n\n$members}\n';
 
 @reflectiveTest
 final class ThemeOverrideOnlyRequiredTest extends ThemeRuleTest {
@@ -72,7 +72,7 @@ final class ThemeOverrideOnlyRequiredTest extends ThemeRuleTest {
     file: themeFile('fonts.dart'),
     code:
         "import 'package:fiber_app/theme/mobile.dart';\n\n"
-        'final class Fonts extends FiberFonts {\n  const Fonts();\n\n'
+        'final class Fonts extends BaseFonts {\n  const Fonts();\n\n'
         '  @override\n  ThemeFontFamily get family => FontFamily.inter;\n}\n',
   );
 
@@ -83,7 +83,7 @@ final class ThemeOverrideOnlyRequiredTest extends ThemeRuleTest {
     file: 'src/common/extensions/touch.dart',
     code:
         "import 'package:fiber_app/theme/mobile.dart';\n\n"
-        'final class Touch extends FiberInteraction {\n  const Touch();\n\n'
+        'final class Touch extends BaseInteraction {\n  const Touch();\n\n'
         '  @override\n  Color get pressed => brandAt(0.16);\n}\n',
   );
 

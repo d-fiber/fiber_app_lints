@@ -40,7 +40,7 @@ void main() {
 
 /// `radii.dart` with [members] in `Radii`.
 String _radii(String members) =>
-    "import 'package:fiber_app/theme/mobile.dart';\n\nfinal class Radii extends FiberRadii {\n  const Radii();\n\n$members}\n";
+    "import 'package:fiber_app/theme/mobile.dart';\n\nfinal class Radii extends BaseRadii {\n  const Radii();\n\n$members}\n";
 
 @reflectiveTest
 final class ThemeValueGetterTest extends ThemeRuleTest {

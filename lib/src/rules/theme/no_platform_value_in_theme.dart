@@ -61,7 +61,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// `macos`, `windows` and `linux`, are not reported.
 ///
 /// `Platform`, `defaultTargetPlatform`, `TargetPlatform`, `kIsWeb`,
-/// `FiberPlatform`, `FiberPlatformFamily` and the `platform` of Fiber or
+/// `DevicePlatform`, `PlatformFamily` and the `platform` of Fiber or
 /// Flutter, such as `Interaction.platform`, are reported; a variable or a
 /// parameter of the app named `platform` is not. So is a name of a value,
 /// a variable, a function, a parameter or an enum value holding a system,
@@ -91,8 +91,8 @@ final class NoPlatformValueInTheme extends AnalysisRule {
     'defaultTargetPlatform',
     'TargetPlatform',
     'kIsWeb',
-    'FiberPlatform',
-    'FiberPlatformFamily',
+    'DevicePlatform',
+    'PlatformFamily',
   ];
 
   /// The words of a name that say a system or a family of devices.

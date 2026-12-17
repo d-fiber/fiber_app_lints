@@ -72,21 +72,21 @@ final class ThemeOfProjectFamilyTest extends AppRuleTest {
     rule = ThemeOfProjectFamily();
     super.setUp();
     newPackage('fiber_app')
-      ..addFile('lib/fiber_app.dart', 'final class FiberApp {}\n')
-      ..addFile('lib/theme/mobile.dart', 'final class FiberTheme {}\n')
-      ..addFile('lib/theme/desktop.dart', 'final class FiberTheme {}\n')
-      ..addFile('lib/theme/web.dart', 'final class FiberTheme {}\n');
+      ..addFile('lib/fiber_app.dart', 'final class AppRoot {}\n')
+      ..addFile('lib/theme/mobile.dart', 'final class BaseTheme {}\n')
+      ..addFile('lib/theme/desktop.dart', 'final class BaseTheme {}\n')
+      ..addFile('lib/theme/web.dart', 'final class BaseTheme {}\n');
     _madeFor('mobile');
   }
 
   Future<void> test_theThemeOfTheFamily() => assertInFile(
     file: 'src/common/theme/theme.dart',
-    code: "import 'package:fiber_app/theme/mobile.dart';\n\nFiberTheme? theme;\n",
+    code: "import 'package:fiber_app/theme/mobile.dart';\n\nBaseTheme? theme;\n",
   );
 
   Future<void> test_theThemeOfAnotherFamily() => assertInFile(
     file: 'src/common/theme/theme.dart',
-    code: "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
+    code: "import 'package:fiber_app/theme/desktop.dart';\n\nBaseTheme? theme;\n",
     at: <String>["'package:fiber_app/theme/desktop.dart'"],
   );
 
@@ -100,7 +100,7 @@ final class ThemeOfProjectFamilyTest extends AppRuleTest {
     _madeFor('web');
     return assertInFile(
       file: 'src/common/theme/theme.dart',
-      code: "import 'package:fiber_app/theme/mobile.dart';\n\nFiberTheme? theme;\n",
+      code: "import 'package:fiber_app/theme/mobile.dart';\n\nBaseTheme? theme;\n",
       at: <String>["'package:fiber_app/theme/mobile.dart'"],
     );
   }
@@ -109,30 +109,30 @@ final class ThemeOfProjectFamilyTest extends AppRuleTest {
     newPubspecYamlFile(testPackageRootPath, pubspecYamlContent(name: 'test', dependencies: <String>['fiber_app']));
     return assertInFile(
       file: 'src/common/theme/theme.dart',
-      code: "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
+      code: "import 'package:fiber_app/theme/desktop.dart';\n\nBaseTheme? theme;\n",
     );
   }
 
   Future<void> test_aGeneratedFile() => assertInFile(
     file: 'gen/app/theme.g.dart',
-    code: "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
+    code: "import 'package:fiber_app/theme/desktop.dart';\n\nBaseTheme? theme;\n",
   );
 
   Future<void> test_aFileOfLibGenThatIsNotADotGFile() => assertInFile(
     file: 'gen/widgets/extra/custom.dart',
-    code: "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
+    code: "import 'package:fiber_app/theme/desktop.dart';\n\nBaseTheme? theme;\n",
   );
 
   Future<void> test_aFreezedFile() => assertInFile(
     file: 'src/features/home/home.freezed.dart',
-    code: "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
+    code: "import 'package:fiber_app/theme/desktop.dart';\n\nBaseTheme? theme;\n",
   );
 
   Future<void> test_aTest() async {
     // Arrange
     final test = newFile(
       '$testPackageRootPath/test/family_test.dart',
-      "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
+      "import 'package:fiber_app/theme/desktop.dart';\n\nBaseTheme? theme;\n",
     );
 
     // Assert
@@ -143,7 +143,7 @@ final class ThemeOfProjectFamilyTest extends AppRuleTest {
     // Arrange
     final tool = newFile(
       '$testPackageRootPath/bin/tool.dart',
-      "import 'package:fiber_app/theme/desktop.dart';\n\nFiberTheme? theme;\n",
+      "import 'package:fiber_app/theme/desktop.dart';\n\nBaseTheme? theme;\n",
     );
 
     // Assert

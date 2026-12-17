@@ -41,62 +41,62 @@ import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 /// ```dart
 /// final part = ThemePart.of(context); // ThemePart.spacing for spacing.dart
 /// part?.className; // Spacing
-/// part?.base; // FiberSpacing
+/// part?.base; // BaseSpacing
 /// ```
 enum ThemePart {
   /// `borders.dart`: `Borders`, the widths of the borders.
-  borders(className: 'Borders', base: 'FiberBorders'),
+  borders(className: 'Borders', base: 'BaseBorders'),
 
   /// `colors.dart`: `Colors`, and its groups of colors.
-  colors(className: 'Colors', base: 'FiberColors'),
+  colors(className: 'Colors', base: 'BaseColors'),
 
   /// `durations.dart`: `Durations`, the durations of the animations.
-  durations(className: 'Durations', base: 'FiberDurations'),
+  durations(className: 'Durations', base: 'BaseDurations'),
 
   /// `easings.dart`: `Easings`, the curves of the animations.
-  easings(className: 'Easings', base: 'FiberEasings'),
+  easings(className: 'Easings', base: 'BaseEasings'),
 
   /// `fonts.dart`: `Fonts`, the styles of text.
-  fonts(className: 'Fonts', base: 'FiberFonts'),
+  fonts(className: 'Fonts', base: 'BaseFonts'),
 
   /// `interaction.dart`: `Interaction`, the colors of a press, a hover, a
   /// focus, and the sizes of what the user touches.
-  interaction(className: 'Interaction', base: 'FiberInteraction'),
+  interaction(className: 'Interaction', base: 'BaseInteraction'),
 
   /// `layout.dart`: `Layout`, the paddings and the other measures that
   /// place the content on a screen.
-  layout(className: 'Layout', base: 'FiberLayout'),
+  layout(className: 'Layout', base: 'BaseLayout'),
 
   /// `opacities.dart`: `Opacities`, the opacities, from 0 to 1.
-  opacities(className: 'Opacities', base: 'FiberOpacities'),
+  opacities(className: 'Opacities', base: 'BaseOpacities'),
 
   /// `radii.dart`: `Radii`, the radii of the corners.
-  radii(className: 'Radii', base: 'FiberRadii'),
+  radii(className: 'Radii', base: 'BaseRadii'),
 
   /// `shadows.dart`: `Shadows`, the shadows, each a list of `BoxShadow`.
-  shadows(className: 'Shadows', base: 'FiberShadows'),
+  shadows(className: 'Shadows', base: 'BaseShadows'),
 
   /// `sizes.dart`: `Sizes`, and its groups of sizes, such as the sizes of
   /// the icons.
-  sizes(className: 'Sizes', base: 'FiberSizes'),
+  sizes(className: 'Sizes', base: 'BaseSizes'),
 
   /// `spacing.dart`: `Spacing`, the spaces.
-  spacing(className: 'Spacing', base: 'FiberSpacing'),
+  spacing(className: 'Spacing', base: 'BaseSpacing'),
 
   /// `springs.dart`: `Springs`, the springs a motion of the theme names,
   /// when the app gives its own.
-  springs(className: 'Springs', base: 'FiberSprings'),
+  springs(className: 'Springs', base: 'BaseSprings'),
 
   /// `surfaces.dart`: `Surfaces`, the styles `Pressable` and `Bounceable`
   /// are built on, when the app has any.
-  surfaces(className: 'Surfaces', base: 'FiberSurfaces'),
+  surfaces(className: 'Surfaces', base: 'BaseSurfaces'),
 
   /// `theme.dart`: `Theme`, which holds every other part.
-  theme(className: 'Theme', base: 'FiberTheme'),
+  theme(className: 'Theme', base: 'BaseTheme'),
 
   /// `transitions.dart`: `Transitions`, how the app moves from one look to
   /// another, such as the change of mode.
-  transitions(className: 'Transitions', base: 'FiberTransitions');
+  transitions(className: 'Transitions', base: 'BaseTransitions');
 
   /// The folder of the theme, from the package.
   static const String folder = 'lib/src/common/theme';
@@ -116,7 +116,7 @@ enum ThemePart {
   String get path => '$folder/$file';
 
   /// The parts every `Theme` holds, every part but [theme], [springs] and
-  /// [surfaces], in the order `fiber create` writes them and `FiberTheme`
+  /// [surfaces], in the order `fiber create` writes them and `BaseTheme`
   /// takes them. [springs] and [surfaces] are held when the app has them.
   static const List<ThemePart> held = <ThemePart>[
     colors,
@@ -184,9 +184,9 @@ enum ThemePart {
   }
 
   /// The part whose base [declaration] extends, such as [colors] for
-  /// `final class Colors extends FiberColors`, or `null` for any other
+  /// `final class Colors extends BaseColors`, or `null` for any other
   /// class, such as a group of colors. Once the file is resolved, the class
-  /// it extends is read through an alias, `typedef Base = FiberColors;`
+  /// it extends is read through an alias, `typedef Base = BaseColors;`
   /// included.
   static ThemePart? extendedBy(ClassDeclaration declaration) {
     final written = declaration.extendsClause?.superclass;

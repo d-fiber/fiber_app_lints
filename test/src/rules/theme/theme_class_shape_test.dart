@@ -42,7 +42,7 @@ void main() {
 }
 
 /// `radii.dart` with [members] in `Radii`, declared as [header].
-String _radii(String members, {String header = 'final class Radii extends FiberRadii'}) =>
+String _radii(String members, {String header = 'final class Radii extends BaseRadii'}) =>
     "import 'package:fiber_app/theme/mobile.dart';\n\n$header {\n$members}\n";
 
 /// `transitions.dart` whose change of mode is drawn by the static function
@@ -51,7 +51,7 @@ String _transitions({required String builder}) =>
     """
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Transitions extends FiberTransitions {
+final class Transitions extends BaseTransitions {
   const Transitions();
 
   @override
@@ -74,7 +74,7 @@ final class ThemeClassShapeTest extends ThemeRuleTest {
 
   Future<void> test_aClassThatIsNotFinal() => assertInFile(
     file: themeFile('radii.dart'),
-    code: _radii('  const Radii();\n', header: 'base class Radii extends FiberRadii'),
+    code: _radii('  const Radii();\n', header: 'base class Radii extends BaseRadii'),
     at: <String>['class ^Radii^'],
   );
 
@@ -167,7 +167,7 @@ final class ThemeClassShapeTest extends ThemeRuleTest {
     // Arrange
     newFile(
       '$testPackageLibPath/src/common/radii_extra.dart',
-      "import 'package:fiber_app/theme/mobile.dart';\n\nbase mixin RadiiExtra on FiberRadii {}\n",
+      "import 'package:fiber_app/theme/mobile.dart';\n\nbase mixin RadiiExtra on BaseRadii {}\n",
     );
 
     // Assert
@@ -175,7 +175,7 @@ final class ThemeClassShapeTest extends ThemeRuleTest {
       file: themeFile('radii.dart'),
       code: _radii(
         '  const Radii();\n',
-        header: "import '../radii_extra.dart';\n\nfinal class Radii extends FiberRadii with RadiiExtra",
+        header: "import '../radii_extra.dart';\n\nfinal class Radii extends BaseRadii with RadiiExtra",
       ),
       at: <String>['with RadiiExtra'],
     );
@@ -190,7 +190,7 @@ final class ThemeClassShapeTest extends ThemeRuleTest {
       file: themeFile('radii.dart'),
       code: _radii(
         '  const Radii();\n',
-        header: "import '../rounded.dart';\n\nfinal class Radii extends FiberRadii implements Rounded",
+        header: "import '../rounded.dart';\n\nfinal class Radii extends BaseRadii implements Rounded",
       ),
       at: <String>['implements Rounded'],
     );
@@ -253,7 +253,7 @@ final class ThemeClassShapeTest extends ThemeRuleTest {
 
   Future<void> test_fixAddsConstToAPrimaryConstructor() async {
     // Arrange
-    const code = "import 'package:fiber_app/theme/mobile.dart';\n\nfinal class Radii() extends FiberRadii;\n";
+    const code = "import 'package:fiber_app/theme/mobile.dart';\n\nfinal class Radii() extends BaseRadii;\n";
     await assertInFile(file: themeFile('radii.dart'), code: code, at: <String>['class ^Radii()^ extends']);
 
     // Act

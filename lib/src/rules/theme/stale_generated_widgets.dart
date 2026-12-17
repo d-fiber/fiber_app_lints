@@ -85,7 +85,7 @@ final class StaleGeneratedWidgets extends AnalysisRule {
   static const int _shown = 3;
 
   /// The class of Fiber the surfaces of a theme extend.
-  static const String _surfacesBase = 'FiberSurfaces';
+  static const String _surfacesBase = 'BaseSurfaces';
 
   /// The widgets built on the surfaces, each with the getter that styles
   /// its unnamed constructor.
@@ -239,7 +239,7 @@ final class StaleGeneratedWidgets extends AnalysisRule {
     return null;
   }
 
-  static bool _isSurfaceStyle(DartType type) => type is InterfaceType && type.element.name == 'FiberSurfaceStyle';
+  static bool _isSurfaceStyle(DartType type) => type is InterfaceType && type.element.name == 'SurfaceStyle';
 
   /// The names of the public getters of [type] and of the classes it
   /// extends whose type [isWanted] accepts, as the generator reads them.
