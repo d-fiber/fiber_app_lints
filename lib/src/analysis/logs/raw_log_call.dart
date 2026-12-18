@@ -31,14 +31,14 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 
 /// A call that writes a free text in the logs, `log.info(message: ...)` or
-/// `Log.info(message: ...)`, rather than a typed message of a
-/// `@LogMessages` group.
+/// `Logan.info(message: ...)`, rather than a typed message of a
+/// `@Log` group.
 ///
 /// ```dart
 /// RawLogCall.of(invocation)?.severity; // 'info'
 /// ```
 final class RawLogCall {
-  /// The methods of `LogWriter` and `Log` that write a free text, with the
+  /// The methods of `LogWriter` and `Logan` that write a free text, with the
   /// annotation of a typed message of the same severity; `log` takes its
   /// severity as an argument, so it has none.
   static const Map<String, String?> severities = <String, String?>{
@@ -51,10 +51,15 @@ final class RawLogCall {
     'log': null,
   };
 
+  /// The classes whose static methods write a log: `Logan`, and `Log` up to
+  /// fiber_log 1, where it was the name of the logger.
+  static const List<String> loggers = <String>['Logan', 'Log'];
+
   /// The call.
   final MethodInvocation node;
 
-  /// Whether it is a static call of `Log`, rather than a call of a writer.
+  /// Whether it is a static call of `Logan`, or of the `Log` of fiber_log 1,
+  /// rather than a call of a writer.
   final bool isStatic;
 
   const RawLogCall._({required this.node, required this.isStatic});
@@ -65,7 +70,10 @@ final class RawLogCall {
     final target = node.target;
     if (target is SimpleIdentifier) {
       final element = target.element;
-      if (element is ClassElement && element.name == 'Log' && _isFromFiberLog(element)) {
+      if (element is ClassElement &&
+          loggers.contains(element.name) &&
+          node.methodName.element != null &&
+          _isFromFiberLog(element)) {
         return RawLogCall._(node: node, isStatic: true);
       }
     }

@@ -41,7 +41,7 @@ import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
 /// separates it from the state.
 ///
 /// ```dart
-/// @LogMessages(tag: 'settings')
+/// @Log(tag: 'settings')
 /// abstract final class SettingsLogs { ... } // was below SettingsState
 ///
 /// final class SettingsState { ... }

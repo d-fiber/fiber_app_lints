@@ -39,7 +39,7 @@ import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 
 /// A warning on a group of log messages, a class annotated with
-/// `@LogMessages`, declared in a file that declares no provider: a view, a
+/// `@Log`, declared in a file that declares no provider: a view, a
 /// widget, a state of its own file, a helper.
 ///
 /// In the app, a view calls its provider, and the provider decides what is

@@ -32,7 +32,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 
 /// The groups of log messages of a file: the classes annotated with
-/// `@LogMessages`, and where they belong in the file of a provider.
+/// `@Log`, and where they belong in the file of a provider.
 ///
 /// A provider writes the logs of its screen, so its group sits in its
 /// file, above its state, and is read before the state and the provider
@@ -41,7 +41,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 /// ```dart
 /// part '../../../gen/log/settings/settings_provider.g.dart';
 ///
-/// @LogMessages(tag: 'settings')
+/// @Log(tag: 'settings')
 /// abstract final class SettingsLogs { ... }
 ///
 /// final class SettingsState { ... }
@@ -50,20 +50,23 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 /// ```
 final class LogGroups {
   /// The name of the annotation of a group, exported by `fiber_app`.
-  static const String annotation = 'LogMessages';
+  static const String annotation = 'Log';
+
+  /// The name of the annotation of a group up to fiber_log 1, still read in
+  /// a project that has not moved to fiber_log 2.
+  static const String legacyAnnotation = 'LogMessages';
 
   const LogGroups._();
 
-  /// The classes of [unit] annotated with `@LogMessages`, in the order of
-  /// the file.
+  /// The classes of [unit] annotated with `@Log`, in the order of the file.
   static List<ClassDeclaration> of(CompilationUnit unit) => <ClassDeclaration>[
     for (final member in unit.declarations)
-      if (member is ClassDeclaration && member.metadata.any(isLogMessages)) member,
+      if (member is ClassDeclaration && member.metadata.any(isGroup)) member,
   ];
 
-  /// Whether [meta] is `@LogMessages`, also when written through an import
-  /// prefix.
-  static bool isLogMessages(Annotation meta) {
+  /// Whether [meta] is `@Log`, or the `@LogMessages` of fiber_log 1, also
+  /// when written through an import prefix.
+  static bool isGroup(Annotation meta) {
     final element = meta.element;
     final type = switch (element) {
       ConstructorElement(:final enclosingElement) => enclosingElement.name,
@@ -73,7 +76,22 @@ final class LogGroups {
       PrefixedIdentifier(:final identifier) => identifier.name,
       final Identifier identifier => identifier.name,
     };
-    return (type ?? written) == annotation;
+    final name = type ?? written;
+    return name == annotation || name == legacyAnnotation;
+  }
+
+  /// The annotation a new group of [unit] is written with: `Log`, or
+  /// `LogMessages` when the file sees the annotation of fiber_log 1 and not
+  /// the one of fiber_log 2.
+  static String annotationOf(CompilationUnit unit) {
+    final fragment = unit.declaredFragment;
+    if (fragment == null) return annotation;
+    final current = fragment.scope.lookup(annotation).getter;
+    if (current is ClassElement && current.constructors.any((constructor) => constructor.isConst)) {
+      return annotation;
+    }
+    final legacy = fragment.scope.lookup(legacyAnnotation).getter;
+    return legacy is ClassElement ? legacyAnnotation : annotation;
   }
 
   /// The first state or provider declared in [unit], which the group of

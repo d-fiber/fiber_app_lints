@@ -35,6 +35,7 @@ import '../../../support/app_rule_test_base.dart';
 void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(UseFormatTest);
+    defineReflectiveTests(UseFormatOfFiberLog1Test);
   });
 }
 
@@ -52,6 +53,34 @@ extension on Duration {
 
 extension on double {
   String toStringAsFixed(int digits) => '';
+}
+''';
+
+/// A group of log messages, its writer and a provider that writes it.
+const String _syncLogs = r'''
+@Log(tag: 'sync')
+abstract final class SyncLogs {
+  @InfoLog('Synced on {day}.')
+  void done({required String day});
+}
+
+final class _SyncLogs implements SyncLogs {
+  const _SyncLogs();
+
+  @override
+  void done({required String day}) {}
+}
+
+extension SyncLogsExtension on LogGroups {
+  SyncLogs get sync => const _SyncLogs();
+}
+
+final class SyncProvider extends ProviderNotifier<int> {
+  SyncProvider() : super(0);
+
+  void synced(DateTime date) {
+    log.sync.done(day: '${date.day}/${date.month}');
+  }
 }
 ''';
 
@@ -120,36 +149,10 @@ void synced(DateTime date, Duration duration) {
 
   Future<void> test_inALogGroupMessage() async {
     // Arrange
-    const logs = r'''
-@LogMessages(tag: 'sync')
-abstract final class SyncLogs {
-  @InfoLog('Synced on {day}.')
-  void done({required String day});
-}
-
-final class _SyncLogs implements SyncLogs {
-  const _SyncLogs();
-
-  @override
-  void done({required String day}) {}
-}
-
-extension SyncLogsExtension on LogGroups {
-  SyncLogs get sync => const _SyncLogs();
-}
-
-final class SyncProvider extends ProviderNotifier<int> {
-  SyncProvider() : super(0);
-
-  void synced(DateTime date) {
-    log.sync.done(day: '${date.day}/${date.month}');
-  }
-}
-''';
     const text = r"'${date.day}/${date.month}'";
     const code =
         "import 'package:fiber_app/fiber_app.dart';\n"
-        '$_sdk${logs}String label(DateTime date) => $text;\n';
+        '$_sdk${_syncLogs}String label(DateTime date) => $text;\n';
 
     // Assert
     await assertDiagnostics(code, [lint(code.lastIndexOf(text), text.length)]);
@@ -292,5 +295,29 @@ String month(When when) => $aliased;
 
     // Assert
     await assertNoDiagnosticsInFile(file.path);
+  }
+}
+
+/// The group of fiber_log 1, annotated with `@LogMessages`.
+@reflectiveTest
+final class UseFormatOfFiberLog1Test extends AppRuleTest {
+  @override
+  bool get isLegacyLog => true;
+
+  @override
+  void setUp() {
+    rule = UseFormat();
+    super.setUp();
+  }
+
+  Future<void> test_inALogGroupMessage() async {
+    // Arrange
+    const text = r"'${date.day}/${date.month}'";
+    final code =
+        "import 'package:fiber_app/fiber_app.dart';\n"
+        '$_sdk${_syncLogs.replaceFirst('@Log(', '@LogMessages(')}String label(DateTime date) => $text;\n';
+
+    // Assert
+    await assertDiagnostics(code, [lint(code.lastIndexOf(text), text.length)]);
   }
 }

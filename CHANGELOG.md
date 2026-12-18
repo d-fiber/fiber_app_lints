@@ -1,3 +1,8 @@
+## 2.4.0
+
+* Follows fiber_log 2.0.0, where the logger `Log` becomes `Logan` and the annotation of a group `@LogMessages` becomes `@Log`: `typed_log_messages_only` reports `Logan.info` and the other severities of `Logan`, `log_messages_in_provider`, `log_messages_at_top` and `use_format` read the groups annotated with `@Log`, and the quick fix of `typed_log_messages_only` writes a new group with `@Log`.
+* Keeps reading a project still on fiber_log 1: `Log.info` stays reported, a group annotated with `@LogMessages` stays a group, and the quick fix writes `@LogMessages` when the file sees it and not `@Log`.
+
 ## 2.3.0
 
 * Reads typed variables in the texts of the strings CSV, written `{<type>_<name>}`: `s` for `String`, `i` for `int`, `d` for `double`, `ls` for `List<String>`, `li` for `List<int>` and `ld` for `List<double>`. A string with one variable becomes a method with one positional parameter (`add;title;{i_tasks} New task;{i_tasks} Nouvelle tâche` gives `String title(int tasks)`); two or more give named and required parameters, in the order they first appear in the fallback text. A list shows its values separated by a comma and a space (`5, 4, 3 tasks`). Any other brace, such as `{name}`, stays plain text.
