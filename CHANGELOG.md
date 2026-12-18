@@ -1,3 +1,8 @@
+## 2.1.0
+
+* Reports a log written as a free text in `lib/`, through `Log.info` and the other severities of `Log` or through a `LogWriter` (`typed_log_messages_only`): an app writes only the typed messages of the `@LogMessages` group of a provider. Inside a provider, the quick fix declares the message in the group of the file, creating the group and its `part` when there is none, turns each value of the text into a named parameter, and calls it through the `log` of the provider.
+* Requires `fiber_lint` 1.2.2.
+
 ## 2.0.0
 
 * Follows `fiber_app` 2.0.0, whose types drop the `Fiber` prefix. The theme rules read the parts of a theme by their new bases, from `BaseTheme`, `BaseColors`, `BaseFonts` and `BaseSpacing` to `BaseSurfaces` and `BaseSprings`, and the values they give, such as `SpringMotion` and `SurfaceStyle`. `no_hardcoded_theme_value` reads the size of a `RawIcon`, and `no_platform_value_in_theme` reads `DevicePlatform`. An app still on `fiber_app` 1.x keeps `fiber_app_lints` 1.2.0.

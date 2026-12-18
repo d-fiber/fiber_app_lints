@@ -462,7 +462,7 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
       )
       ..addFile(
         'lib/fiber_app.dart',
-        "export 'package:fiber_log/write.dart' show InfoLog, LogMessages;\n"
+        "export 'package:fiber_log/write.dart' show InfoLog, Log, LogMessages;\n"
             "export 'src/values/money/amounts/money.dart';\n"
             "export 'src/navigation/navigator_view.dart';\n"
             "export 'src/state/provider.dart';\n",
@@ -479,7 +479,11 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
             '  void info({required String message, Map<String, Object?>? data}) {}\n'
             '}\n'
             '\n'
-            'const LogWriter log = LogWriter();\n',
+            'const LogWriter log = LogWriter();\n'
+            '\n'
+            'abstract final class Log {\n'
+            '  static void info({required String message, Map<String, Object?>? data}) {}\n'
+            '}\n',
       );
     newPackage('services').addFile('lib/gen/services.g.dart', _services);
     super.setUp();
