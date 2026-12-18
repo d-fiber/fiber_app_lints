@@ -5,10 +5,13 @@ analyzer:
     strict-casts: true
     strict-inference: true
     strict-raw-types: true
+  errors:
+    avoid_types_on_closure_parameters: warning
 linter:
   rules:
     - always_declare_return_types
     - avoid_dynamic_calls
+    - avoid_types_on_closure_parameters
     - prefer_final_locals
     - prefer_single_quotes
     - unawaited_futures

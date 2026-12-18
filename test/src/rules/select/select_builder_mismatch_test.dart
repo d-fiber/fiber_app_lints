@@ -80,6 +80,23 @@ Widget f() => ProviderBuilder<ProviderCounter>(
     );
   }
 
+  Future<void> test_fixWritesNoTypeOnTheSelectParameter() async {
+    // Arrange
+    final code = source(r'''
+Widget f() => ProviderBuilder<ProviderCounter>(
+      select: (p) => p.state.title,
+      builder: (ProviderCounter p) => Text('${p.state.title} ${p.state.count}'),
+    );
+''');
+    await assertDiagnostics(code, [at(code: code, snippet: 'p.state.count')]);
+
+    // Act
+    final fixed = await applyFix(CompleteSelect.new);
+
+    // Assert
+    expect(fixed, contains('select: (p) => [p.state.title, p.state.count],'));
+  }
+
   Future<void> test_childConstructor() async {
     // Arrange
     final code = source(r'''
