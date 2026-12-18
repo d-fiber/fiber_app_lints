@@ -51,6 +51,10 @@ enum ThemePart {
   /// built on, when the app has any.
   buttons(className: 'Buttons', base: 'BaseButtons'),
 
+  /// `checkboxes.dart`: `Checkboxes`, the styles `Checkbox` is built on,
+  /// when the app has any.
+  checkboxes(className: 'Checkboxes', base: 'BaseCheckboxes'),
+
   /// `colors.dart`: `Colors`, and its groups of colors.
   colors(className: 'Colors', base: 'BaseColors'),
 
@@ -77,6 +81,14 @@ enum ThemePart {
   /// `radii.dart`: `Radii`, the radii of the corners.
   radii(className: 'Radii', base: 'BaseRadii'),
 
+  /// `radios.dart`: `Radios`, the styles `Radio` is built on, when the app
+  /// has any.
+  radios(className: 'Radios', base: 'BaseRadios'),
+
+  /// `segmented_controls.dart`: `SegmentedControls`, the styles
+  /// `SegmentedControl` is built on, when the app has any.
+  segmentedControls(className: 'SegmentedControls', base: 'BaseSegmentedControls'),
+
   /// `shadows.dart`: `Shadows`, the shadows, each a list of `BoxShadow`.
   shadows(className: 'Shadows', base: 'BaseShadows'),
 
@@ -94,6 +106,10 @@ enum ThemePart {
   /// `surfaces.dart`: `Surfaces`, the styles `Pressable` and `Bounceable`
   /// are built on, when the app has any.
   surfaces(className: 'Surfaces', base: 'BaseSurfaces'),
+
+  /// `switches.dart`: `Switches`, the styles `Switch` is built on, when the
+  /// app has any.
+  switches(className: 'Switches', base: 'BaseSwitches'),
 
   /// `theme.dart`: `Theme`, which holds every other part.
   theme(className: 'Theme', base: 'BaseTheme'),
@@ -113,8 +129,9 @@ enum ThemePart {
 
   const ThemePart({required this.className, required this.base});
 
-  /// The name of the file, such as `colors.dart`.
-  String get file => '$name.dart';
+  /// The name of the file, such as `colors.dart`, in snake case, such as
+  /// `segmented_controls.dart`.
+  String get file => '${name.replaceAllMapped(RegExp('[A-Z]'), (match) => '_${match[0]!.toLowerCase()}')}.dart';
 
   /// The path of the file, from the package.
   String get path => '$folder/$file';
@@ -139,8 +156,17 @@ enum ThemePart {
   ];
 
   /// The parts a `Theme` holds when the app has them: [springs],
-  /// [surfaces] and [buttons].
-  static const List<ThemePart> optional = <ThemePart>[springs, surfaces, buttons];
+  /// [surfaces], [buttons] and the controls, [switches], [checkboxes],
+  /// [radios] and [segmentedControls].
+  static const List<ThemePart> optional = <ThemePart>[
+    springs,
+    surfaces,
+    buttons,
+    switches,
+    checkboxes,
+    radios,
+    segmentedControls,
+  ];
 
   /// Whether the values of the part are a scale, smallest first: the
   /// spaces, the radii, the widths of the borders and the durations.

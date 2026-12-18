@@ -1,3 +1,8 @@
+## 2.5.0
+
+* Reads the files of the controls as parts of the theme, as `fiber_app` 5.0.0 adds them: `switches.dart` (`Switches` extends `BaseSwitches`, `SwitchStyle` values), `checkboxes.dart` (`Checkboxes`, `CheckboxStyle`), `radios.dart` (`Radios`, `RadioStyle`) and `segmented_controls.dart` (`SegmentedControls`, `SegmentedControlStyle`), each held by `Theme` when the app has it, like the buttons. `theme_file_classes`, `theme_class_shape`, `theme_static_access` and `theme_value_type` accept them, and `theme_parts_complete` does not ask for them.
+* The file of a part whose name has two words is written in snake case, such as `segmented_controls.dart`.
+
 ## 2.4.0
 
 * Follows fiber_log 2.0.0, where the logger `Log` becomes `Logan` and the annotation of a group `@LogMessages` becomes `@Log`: `typed_log_messages_only` reports `Logan.info` and the other severities of `Logan`, `log_messages_in_provider`, `log_messages_at_top` and `use_format` read the groups annotated with `@Log`, and the quick fix of `typed_log_messages_only` writes a new group with `@Log`.

@@ -289,4 +289,47 @@ final class ThemeValueTypeTest extends ThemeRuleTest {
     // Assert
     expect(result.diagnostics.single.message, contains('ButtonStyle or IconButtonStyle'));
   }
+
+  Future<void> test_aNumberInTheSegmentedControls() async {
+    // Arrange
+    writeTheme(except: <String>['segmented_controls.dart']);
+    final code = _with(
+      name: 'segmented_controls.dart',
+      after: 'const SegmentedControls();',
+      member: 'double get height => 32;',
+    );
+
+    // Act
+    await assertInFile(file: themeFile('segmented_controls.dart'), code: code, at: <String>['double get ^height^']);
+
+    // Assert
+    expect(result.diagnostics.single.message, contains('SegmentedControlStyle'));
+  }
+
+  Future<void> test_aStyleOfAnotherControlInTheSwitches() async {
+    // Arrange
+    writeTheme(except: <String>['switches.dart']);
+    final code = _with(
+      name: 'switches.dart',
+      after: 'const Switches();',
+      member: 'RadioStyle get choice => const RadioStyle();',
+    );
+
+    // Act
+    await assertInFile(file: themeFile('switches.dart'), code: code, at: <String>['RadioStyle get ^choice^']);
+
+    // Assert
+    expect(result.diagnostics.single.message, contains('SwitchStyle'));
+  }
+
+  Future<void> test_theStylesOfTheControls() async {
+    // Arrange
+    writeTheme(except: <String>['checkboxes.dart']);
+
+    // Act
+    await assertInFile(file: themeFile('checkboxes.dart'), code: themeFiles['checkboxes.dart']!);
+
+    // Assert
+    expect(result.diagnostics, isEmpty);
+  }
 }
