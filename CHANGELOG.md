@@ -1,3 +1,7 @@
+## 2.2.0
+
+* Reads `buttons.dart` as a part of the theme, as `fiber_app` 3.0.0 adds it: `Buttons` extends `BaseButtons` and gives `ButtonStyle` and `IconButtonStyle` values, and `Theme` holds it as `buttons` when the app has it, like the surfaces. `theme_file_classes`, `theme_class_shape`, `theme_static_access` and `theme_value_type` accept it, and `theme_parts_complete` does not ask for it.
+
 ## 2.1.0
 
 * Reports a log written as a free text in `lib/`, through `Log.info` and the other severities of `Log` or through a `LogWriter` (`typed_log_messages_only`): an app writes only the typed messages of the `@LogMessages` group of a provider. Inside a provider, the quick fix declares the message in the group of the file, creating the group and its `part` when there is none, turns each value of the text into a named parameter, and calls it through the `log` of the provider.

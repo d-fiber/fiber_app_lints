@@ -277,4 +277,16 @@ final class ThemeValueTypeTest extends ThemeRuleTest {
     code: _with(name: 'sizes.dart', after: 'const ControlSizes();', member: 'Color get tint => const Color(0);'),
     at: <String>['Color get ^tint^'],
   );
+
+  Future<void> test_aNumberInTheButtons() async {
+    // Arrange
+    writeTheme(except: <String>['buttons.dart']);
+    final code = _with(name: 'buttons.dart', after: 'const Buttons();', member: 'double get height => 48;');
+
+    // Act
+    await assertInFile(file: themeFile('buttons.dart'), code: code, at: <String>['double get ^height^']);
+
+    // Assert
+    expect(result.diagnostics.single.message, contains('ButtonStyle or IconButtonStyle'));
+  }
 }

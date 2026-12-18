@@ -173,6 +173,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
         ThemeValues.isFiberType(type: type, name: 'ThemeChangeAnimation') ? null : 'ThemeChangeAnimation',
       ThemePart.springs => ThemeValues.isFiberType(type: type, name: 'SpringMotion') ? null : 'SpringMotion',
       ThemePart.surfaces => ThemeValues.isFiberType(type: type, name: 'SurfaceStyle') ? null : 'SurfaceStyle',
+      ThemePart.buttons =>
+        ThemeValues.isFiberType(type: type, name: 'ButtonStyle') ||
+                ThemeValues.isFiberType(type: type, name: 'IconButtonStyle')
+            ? null
+            : 'ButtonStyle or IconButtonStyle',
       ThemePart.theme => null,
     };
   }
