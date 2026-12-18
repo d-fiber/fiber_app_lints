@@ -37,7 +37,8 @@ import 'package:fiber_app_lints/src/strings/usage/string_usage.dart';
 /// (`S.common.next`, not its start `S.common` again).
 ///
 /// `strings.S.common.next`, through one of the [importPrefixes], is reported
-/// like `S.common.next`, and so is `S.languageOf(Language.fr).common.next`,
+/// like `S.common.next`, and so is the call `S.common.title(3)` of a string
+/// with variables, and `S.languageOf(Language.fr).common.next`,
 /// which reads the same string in one language. `S.languageOf(...)` kept
 /// whole, as `final french = S.languageOf(Language.fr);`, may read any
 /// string, so it reaches them all. Comments are skipped, doc comment
@@ -76,6 +77,10 @@ final class StringChainVisitor extends RecursiveAstVisitor<void> {
   void visitMethodInvocation(MethodInvocation node) {
     if (node.methodName.name == _languageOf && _isLongestChain(node) && _chainFromS(node) != null) {
       onUsage(const EveryStringUsage());
+    } else if (_isLongestChain(node) && _isGroupChain(node.target)) {
+      final usage = StringUsage.ofChain('${_chainFromS(node.target!)}.${node.methodName.name}');
+      onUsage(usage);
+      _placeChain(node: node, end: node.methodName.token, usage: usage);
     }
     super.visitMethodInvocation(node);
   }
@@ -85,16 +90,17 @@ final class StringChainVisitor extends RecursiveAstVisitor<void> {
     if (_chainFromS(node) case final chain?) {
       final usage = StringUsage.ofChain(chain);
       onUsage(usage);
-      _placeChain(node: node, usage: usage);
+      _placeChain(node: node, end: node.endToken, usage: usage);
     }
   }
 
-  /// Whether [node] is not itself the start of a longer chain.
-  void _placeChain({required Expression node, required StringUsage usage}) {
+  /// Gives [onChain] the chain of [node], from its start to [end], read by
+  /// [usage].
+  void _placeChain({required Expression node, required Token end, required StringUsage usage}) {
     final onChain = this.onChain;
     if (onChain == null) return;
     final names = <Token>[];
-    for (Token? token = node.beginToken; token != null && token.offset <= node.endToken.offset; token = token.next) {
+    for (Token? token = node.beginToken; token != null && token.offset <= end.offset; token = token.next) {
       if (token.type == TokenType.IDENTIFIER) {
         names.add(token);
       }
@@ -109,7 +115,7 @@ final class StringChainVisitor extends RecursiveAstVisitor<void> {
       StringChain(
         usage: usage,
         offset: node.offset,
-        length: node.length,
+        length: end.end - node.offset,
         group: names[s + 1],
         id: names.length > s + 2 ? names[s + 2] : null,
       ),
@@ -121,11 +127,20 @@ final class StringChainVisitor extends RecursiveAstVisitor<void> {
   static bool _isLanguageOfCall(List<Token> names) =>
       names.length >= 2 && names.last.lexeme == _languageOf && names[names.length - 2].lexeme == _s;
 
+  /// Whether [node] is not itself the start of a longer chain: `S.home` is
+  /// the start of `S.home.title`, and of the call `S.home.title(3)`, which
+  /// reads the string `title`.
   bool _isLongestChain(Expression node) => switch (node.parent) {
     PropertyAccess(:final target) => target != node,
     PrefixedIdentifier(:final prefix) => prefix != node,
+    MethodInvocation(:final target) => target != node || !_isGroupChain(node),
     _ => true,
   };
+
+  /// Whether [node] is a chain that stops at a group, `S.home`, so that a
+  /// method called on it is a string with variables.
+  bool _isGroupChain(Expression? node) =>
+      node != null && (_chainFromS(node)?.split('.').length ?? 0) == _groupChainLength;
 
   /// The source of [node] from `S`, white space and null-aware marks
   /// removed (`S.common?.next` gives `S.common.next`), without its import
@@ -158,6 +173,9 @@ final class StringChainVisitor extends RecursiveAstVisitor<void> {
 
 /// The name of the generated class of the strings.
 const String _s = 'S';
+
+/// The parts of a chain that stops at a group: `S` and the group.
+const int _groupChainLength = 2;
 
 /// The method of `S` that gives the strings in one language.
 const String _languageOf = 'languageOf';

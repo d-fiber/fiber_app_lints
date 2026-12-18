@@ -34,6 +34,11 @@ import 'package:fiber_app_lints/src/strings/table/translated_string.dart';
 /// The getter of one string in the class of its group, documented with its
 /// fallback text.
 ///
+/// A string whose texts write variables is a method instead: one variable
+/// gives one positional parameter (`String title(int tasks)`), two or more
+/// give named and required ones, in the order they first appear in the
+/// fallback (`String summary({required int tasks, required String owner})`).
+///
 /// A string translated the same way in every language returns its text
 /// ([SameTextGetter]); any other switches on the language its group holds,
 /// else `S.current` ([LanguageSwitchGetter]). Either way, a language without its own
@@ -59,10 +64,21 @@ sealed class StringGetter {
   /// The expression the getter returns, in Dart.
   String get expression;
 
+  /// What follows `String` in the declaration: `get next` for a getter,
+  /// `title(int tasks)` for a method of one variable, and
+  /// `summary({required int tasks, required String owner})` for one of
+  /// more.
+  String get signature {
+    final variables = string.variables;
+    if (variables.isEmpty) return 'get ${string.id}';
+    if (variables.length == 1) return '${string.id}(${variables.single.parameter})';
+    return '${string.id}({${variables.map((variable) => 'required ${variable.parameter}').join(', ')}})';
+  }
+
   /// Writes the getter, its comment and a blank line at the end of [code].
   void writeTo(StringBuffer code) => code
     ..writeln('  /// ${string.fallback.replaceAll(_whiteSpaceRun, ' ').trim()}')
-    ..writeln('  String get ${string.id} => $expression;')
+    ..writeln('  String $signature => $expression;')
     ..writeln();
 }
 
@@ -73,7 +89,7 @@ final class SameTextGetter extends StringGetter {
   const SameTextGetter(TranslatedString string) : super._(string);
 
   @override
-  String get expression => dartLiteral(string.fallback);
+  String get expression => dartTemplateLiteral(string.fallback);
 }
 
 /// The getter of a string whose text depends on the language:
@@ -97,10 +113,10 @@ final class LanguageSwitchGetter extends StringGetter {
   String get expression {
     final cases = [
       for (final MapEntry(key: language, value: text) in translations.entries)
-        'Language.${language.memberName} => ${dartLiteral(text)}',
+        'Language.${language.memberName} => ${dartTemplateLiteral(text)}',
     ];
     return 'switch (_language ?? S.current) { ${cases.join(', ')}, '
-        '_ => ${dartLiteral(string.fallback)} }';
+        '_ => ${dartTemplateLiteral(string.fallback)} }';
   }
 }
 

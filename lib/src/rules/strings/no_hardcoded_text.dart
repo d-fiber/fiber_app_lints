@@ -53,9 +53,10 @@ import 'package:fiber_app_lints/src/analysis/text/written_text.dart';
 /// InputDecoration(hintText: S.tasks.search)
 /// ```
 ///
-/// A text with a value is built in the code around the words of `S`:
-/// `'${S.cart.total}: $count'`. Strings without a letter, such as `' • '`,
-/// the tests and the generated `*.g.dart` files are not reported.
+/// A text with a value writes it as a variable of the CSV file,
+/// `cart;total;Total: {d_amount}`, and the code calls
+/// `S.cart.total(amount)`. Strings without a letter, such as `' • '`, the
+/// tests and the generated `*.g.dart` files are not reported.
 final class NoHardcodedText extends AnalysisRule {
   /// The diagnostic: `{0}` is the text.
   static const LintCode code = LintCode(

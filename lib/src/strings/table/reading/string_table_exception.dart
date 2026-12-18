@@ -28,10 +28,13 @@
 // in legal action.
 
 import 'package:fiber_app_lints/src/strings/csv/rows/csv_row.dart';
+import 'package:fiber_app_lints/src/strings/languages/language_tag.dart';
 import 'package:fiber_app_lints/src/strings/languages/unsupported_language_tag.dart';
 import 'package:fiber_app_lints/src/strings/table/keys/group_name.dart';
 import 'package:fiber_app_lints/src/strings/table/keys/string_key.dart';
 import 'package:fiber_app_lints/src/strings/table/reading/key_column.dart';
+import 'package:fiber_app_lints/src/strings/table/variables/string_variable.dart';
+import 'package:fiber_app_lints/src/strings/table/variables/variable_mistake.dart';
 
 /// A CSV file whose cells are well quoted but do not describe strings the
 /// generator can write without guessing.
@@ -212,4 +215,86 @@ final class DuplicateId extends StringTableException {
         '"${KeyColumn.group.cellOf(row)}", on line ${firstRow.line}. An id '
         'can be in several groups, but only once in each.',
       );
+}
+
+/// A text whose variable cannot be generated: a prefix that names no type
+/// (`{b_isOn}`), a name that cannot name a parameter (`{s_class}`), or one
+/// name written with two types.
+final class InvalidVariable extends StringTableException {
+  /// The row holding the text.
+  final CsvRow row;
+
+  /// The string of the row.
+  final StringKey key;
+
+  /// The language of the text.
+  final LanguageTag language;
+
+  /// What is wrong with the variable.
+  final VariableMistake mistake;
+
+  /// The refusal of the [language] text of [key], on [row], for [mistake].
+  InvalidVariable({required this.row, required this.key, required this.language, required this.mistake})
+    : super('Line ${row.line}: the $language text of $key ${mistake.reason}.');
+}
+
+/// A text that does not write the same variables as the fallback text of
+/// its string: one missing, one more, or one with another type. Every
+/// language of a string gives the same parameters, in any order.
+final class MismatchedVariables extends StringTableException {
+  /// The row holding the text.
+  final CsvRow row;
+
+  /// The string of the row.
+  final StringKey key;
+
+  /// The language of the text that differs.
+  final LanguageTag language;
+
+  /// The variable that differs, as [language] writes it, or as the
+  /// fallback text writes it when [language] lacks it.
+  final StringVariable variable;
+
+  /// The language of the fallback text, which the others follow.
+  final LanguageTag reference;
+
+  /// The refusal of the [language] text of [key], which lacks [variable]
+  /// that the [reference] text writes.
+  MismatchedVariables.missing({
+    required this.row,
+    required this.key,
+    required this.language,
+    required this.variable,
+    required this.reference,
+  }) : super(
+         'Line ${row.line}: the $language text of $key does not write $variable, which the $reference text '
+         'writes: every language of a string writes the same variables.',
+       );
+
+  /// The refusal of the [language] text of [key], which writes [variable]
+  /// that the [reference] text does not.
+  MismatchedVariables.extra({
+    required this.row,
+    required this.key,
+    required this.language,
+    required this.variable,
+    required this.reference,
+  }) : super(
+         'Line ${row.line}: the $language text of $key writes $variable, which the $reference text does not: '
+         'every language of a string writes the same variables.',
+       );
+
+  /// The refusal of the [language] text of [key], which writes [variable]
+  /// with another type than the [reference] text, which writes [expected].
+  MismatchedVariables.retyped({
+    required this.row,
+    required this.key,
+    required this.language,
+    required this.variable,
+    required this.reference,
+    required StringVariable expected,
+  }) : super(
+         'Line ${row.line}: the $language text of $key writes $variable, but the $reference text writes '
+         '$expected: a variable has the same type in every language.',
+       );
 }

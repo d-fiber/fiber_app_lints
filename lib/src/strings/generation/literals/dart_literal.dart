@@ -27,14 +27,60 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_app_lints/src/strings/table/variables/string_template.dart';
+import 'package:fiber_app_lints/src/strings/table/variables/string_variable.dart';
+import 'package:fiber_app_lints/src/strings/table/variables/text_part.dart';
+
 /// [text] as a Dart string literal in single quotes, which gives back
 /// exactly [text]: `It's $5` gives `'It\'s \$5'`.
-String dartLiteral(String text) {
-  final escaped = text
-      .replaceAll(r'\', r'\\')
-      .replaceAll("'", r"\'")
-      .replaceAll(r'$', r'\$')
-      .replaceAll('\n', r'\n')
-      .replaceAll('\r', r'\r');
-  return "'$escaped'";
+String dartLiteral(String text) => "'${_escaped(text)}'";
+
+/// [text] as a Dart string literal in single quotes, each variable of the
+/// text shown by an interpolation of its parameter, and every other
+/// character kept as it is.
+///
+/// A list shows its values separated by a comma and a space; any other
+/// value shows its `toString()`. A text without variables gives the same
+/// literal as [dartLiteral].
+///
+/// ```dart
+/// dartTemplateLiteral('{i_tasks} New task'); // '$tasks New task'
+/// dartTemplateLiteral('{li_counts} tasks'); // '${counts.join(', ')} tasks'
+/// ```
+String dartTemplateLiteral(String text) {
+  final parts = StringTemplate.parse(text).parts;
+  final code = StringBuffer("'");
+  for (var index = 0; index < parts.length; index++) {
+    switch (parts[index]) {
+      case LiteralPart(:final text):
+        code.write(_escaped(text));
+      case VariablePart(:final variable):
+        final next = index + 1 < parts.length ? parts[index + 1] : null;
+        code.write(_interpolationOf(variable: variable, next: next));
+    }
+  }
+  code.write("'");
+  return code.toString();
 }
+
+/// The interpolation that shows [variable], followed by [next]: braces
+/// only where the name would otherwise run into the next characters.
+String _interpolationOf({required StringVariable variable, required TextPart? next}) {
+  final name = variable.name;
+  if (variable.type.isList) {
+    return "\${$name.join(', ')}";
+  }
+  final isRunningOn = next is LiteralPart && next.text.startsWith(_identifierCharacter);
+  return isRunningOn ? '\${$name}' : '\$$name';
+}
+
+/// [text] escaped for a literal in single quotes.
+String _escaped(String text) => text
+    .replaceAll(r'\', r'\\')
+    .replaceAll("'", r"\'")
+    .replaceAll(r'$', r'\$')
+    .replaceAll('\n', r'\n')
+    .replaceAll('\r', r'\r');
+
+/// A character that would continue the name of an interpolation.
+final RegExp _identifierCharacter = RegExp('[A-Za-z0-9_]');
