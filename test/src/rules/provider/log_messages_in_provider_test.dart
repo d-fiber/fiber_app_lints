@@ -45,7 +45,7 @@ const String _tasks = 'src/features/tasks';
 
 /// A group of log messages.
 const String _taskLogs = '''
-@LogMessages(tag: 'tasks')
+@Log(tag: 'tasks')
 abstract final class TaskLogs {
   @InfoLog('Done tasks shown.')
   void doneShown();
@@ -150,7 +150,7 @@ final class TasksState {
 import 'package:fiber_app/fiber_app.dart';
 
 $_taskLogs
-@LogMessages(tag: 'sync')
+@Log(tag: 'sync')
 abstract final class SyncLogs {
   @InfoLog('Sync asked.')
   void asked();

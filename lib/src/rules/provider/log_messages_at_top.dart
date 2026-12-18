@@ -36,7 +36,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
 
 /// A warning on a group of log messages, a class annotated with
-/// `@LogMessages`, in the file of a provider, that is declared below the
+/// `@Log`, in the file of a provider, that is declared below the
 /// state or the provider, or after another group.
 ///
 /// A provider has one group, declared above its state: the file reads top
@@ -51,11 +51,11 @@ import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
 /// // settings/settings_provider.dart
 /// final class SettingsState { ... }
 ///
-/// @LogMessages(tag: 'settings')
+/// @Log(tag: 'settings')
 /// abstract final class SettingsLogs { ... }
 ///
 /// // settings/settings_provider.dart
-/// @LogMessages(tag: 'settings')
+/// @Log(tag: 'settings')
 /// abstract final class SettingsLogs { ... }
 ///
 /// final class SettingsState { ... }

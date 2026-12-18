@@ -43,7 +43,7 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
   void setUp() {
     rule = ServicesOnlyImport();
     newPackage('fiber_log')
-      ..addFile('lib/fiber_log.dart', 'final class Log {}\n')
+      ..addFile('lib/fiber_log.dart', 'final class Logan {}\n')
       ..addFile('lib/write.dart', 'const int log = 0;\n');
     newPackage('fiber_database').addFile('lib/fiber_database.dart', 'final class Database {}\n');
     newPackage('fiber_analytika')
@@ -67,7 +67,7 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
     const code = '''
 import 'package:fiber_log/fiber_log.dart';
 
-Log? read;
+Logan? read;
 ''';
 
     // Assert

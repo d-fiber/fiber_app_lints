@@ -36,21 +36,21 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/logs/raw_log_call.dart';
 
-/// A warning on a log written as a free text in `lib/`, with `Log.info`
+/// A warning on a log written as a free text in `lib/`, with `Logan.info`
 /// and the other severities, or with a `LogWriter`: an app writes only the
-/// typed messages of the `@LogMessages` group of a provider, each declared
+/// typed messages of the `@Log` group of a provider, each declared
 /// once with its severity, its text and its values.
 ///
 /// Bad:
 ///
 /// ```dart
-/// Log.info(message: 'Paying $amountCents cents.');
+/// Logan.info(message: 'Paying $amountCents cents.');
 /// ```
 ///
 /// Good:
 ///
 /// ```dart
-/// @LogMessages(tag: 'payment')
+/// @Log(tag: 'payment')
 /// abstract final class PaymentLogs {
 ///   @InfoLog('Paying {amountCents} cents.')
 ///   void paying({required int amountCents});
@@ -66,10 +66,10 @@ import 'package:fiber_app_lints/src/analysis/logs/raw_log_call.dart';
 /// such as in a view, the log moves to the provider by hand. The generated
 /// files are not read.
 final class TypedLogMessagesOnly extends AnalysisRule {
-  /// The diagnostic: `{0}` is the call, such as `Log.info`.
+  /// The diagnostic: `{0}` is the call, such as `Logan.info`.
   static const LintCode code = LintCode(
     'typed_log_messages_only',
-    "'{0}' writes a free text: an app writes only the typed messages of the @LogMessages group of a provider.",
+    "'{0}' writes a free text: an app writes only the typed messages of the @Log group of a provider.",
     correctionMessage:
         "Declare the message in the group of the provider, such as \"@InfoLog('Paying {amountCents} cents.') "
         "void paying({required int amountCents});\", run the build, then call 'log.<group>.paying(amountCents: ...)'.",
@@ -80,7 +80,7 @@ final class TypedLogMessagesOnly extends AnalysisRule {
   TypedLogMessagesOnly()
     : super(
         name: 'typed_log_messages_only',
-        description: 'An app writes only the typed messages of the @LogMessages group of a provider.',
+        description: 'An app writes only the typed messages of the @Log group of a provider.',
       );
 
   @override

@@ -125,6 +125,18 @@ class ProviderBuilder<T> {
 /// The annotations of the log messages, declared by fiber_log and exported
 /// by `fiber_app`.
 const String _logMessages = '''
+final class Log {
+  const Log({required String tag, String? name});
+}
+
+final class InfoLog {
+  const InfoLog(String template);
+}
+''';
+
+/// The annotations of the log messages of fiber_log 1, where the group was
+/// `@LogMessages`.
+const String _legacyLogMessages = '''
 final class LogMessages {
   const LogMessages({required String tag, String? name});
 }
@@ -425,6 +437,11 @@ abstract class InlineSpan {
 /// to [_services]. The package under test depends on `fiber_app`, as an app
 /// does.
 abstract base class AppRuleTest extends AnalysisRuleTest {
+  /// Whether fiber_log is written as its version 1, where the logger was
+  /// `Log` and the annotation of a group `@LogMessages`, rather than
+  /// `Logan` and `@Log`.
+  bool get isLegacyLog => false;
+
   @override
   void setUp() {
     newPackage('flutter')
@@ -462,13 +479,13 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
       )
       ..addFile(
         'lib/fiber_app.dart',
-        "export 'package:fiber_log/write.dart' show InfoLog, Log, LogMessages;\n"
+        "export 'package:fiber_log/write.dart' show InfoLog, ${isLegacyLog ? 'Log, LogMessages' : 'Log, Logan'};\n"
             "export 'src/values/money/amounts/money.dart';\n"
             "export 'src/navigation/navigator_view.dart';\n"
             "export 'src/state/provider.dart';\n",
       );
     newPackage('fiber_log')
-      ..addFile('lib/src/annotation/log_messages.dart', _logMessages)
+      ..addFile('lib/src/annotation/log_messages.dart', isLegacyLog ? _legacyLogMessages : _logMessages)
       ..addFile(
         'lib/write.dart',
         "export 'src/annotation/log_messages.dart';\n"
@@ -481,7 +498,7 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
             '\n'
             'const LogWriter log = LogWriter();\n'
             '\n'
-            'abstract final class Log {\n'
+            'abstract final class ${isLegacyLog ? 'Log' : 'Logan'} {\n'
             '  static void info({required String message, Map<String, Object?>? data}) {}\n'
             '}\n',
       );

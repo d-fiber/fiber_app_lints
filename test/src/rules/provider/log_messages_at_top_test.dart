@@ -39,6 +39,7 @@ import '../../../support/editor_fix.dart';
 void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(LogMessagesAtTopTest);
+    defineReflectiveTests(LogMessagesAtTopOfFiberLog1Test);
   });
 }
 
@@ -50,7 +51,7 @@ const String _import = "import 'package:fiber_app/fiber_app.dart';\n";
 
 /// A group of log messages.
 const String _logs = '''
-@LogMessages(tag: 'settings')
+@Log(tag: 'settings')
 abstract final class SettingsLogs {
   @InfoLog('Sync asked.')
   void syncAsked();
@@ -141,7 +142,7 @@ final class LogMessagesAtTopTest extends AppRuleTest {
       file: _file,
       code:
           '$_import\n$_logs\n'
-          "@LogMessages(tag: 'sync')\n"
+          "@Log(tag: 'sync')\n"
           'abstract final class SyncLogs {\n'
           "  @InfoLog('Sync done.')\n"
           '  void done();\n'
@@ -194,7 +195,7 @@ final class LogMessagesAtTopTest extends AppRuleTest {
       file: _file,
       code:
           '$_import\n$_logs\n'
-          "@LogMessages(tag: 'sync')\n"
+          "@Log(tag: 'sync')\n"
           'abstract final class SyncLogs {}\n\n'
           '$_state\n$_provider',
       at: <String>['abstract final class ^SyncLogs^'],
@@ -218,5 +219,33 @@ final class LogMessagesAtTopTest extends AppRuleTest {
 
     // Assert
     await assertInFile(file: _file, code: files[result.path]!);
+  }
+}
+
+/// The group of fiber_log 1, annotated with `@LogMessages`.
+@reflectiveTest
+final class LogMessagesAtTopOfFiberLog1Test extends AppRuleTest {
+  @override
+  bool get isLegacyLog => true;
+
+  @override
+  void setUp() {
+    rule = AppOnlyRule(LogMessagesAtTop());
+    super.setUp();
+  }
+
+  Future<void> test_aboveTheState() =>
+      assertInFile(file: _file, code: '$_import\n${_logs.replaceFirst('@Log(', '@LogMessages(')}\n$_state\n$_provider');
+
+  Future<void> test_belowTheState() async {
+    // Act
+    await assertInFile(
+      file: _file,
+      code: '$_import\n$_state\n${_logs.replaceFirst('@Log(', '@LogMessages(')}\n$_provider',
+      at: <String>['abstract final class ^SettingsLogs^'],
+    );
+
+    // Assert
+    expect(result.diagnostics.single.message, "'SettingsLogs' is declared below 'SettingsState'.");
   }
 }

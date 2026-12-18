@@ -56,7 +56,7 @@ import 'package:fiber_app_lints/src/analysis/format/formatted_value.dart';
 /// ```
 ///
 /// A log is read by the developer, not the user, so what a `log` call
-/// writes stays as it is, whether a message of a `@LogMessages` group or,
+/// writes stays as it is, whether a message of a `@Log` group or,
 /// in a service, `log.info`:
 ///
 /// ```dart
@@ -158,23 +158,23 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   /// Whether [method] writes a log: a method of `LogWriter` or of
   /// `LogGroupWriter`, or a message of a class annotated with
-  /// `@LogMessages`.
+  /// `@Log`, or `@LogMessages` up to fiber_log 1.
   static bool _isLog(Element? method) {
     final owner = method?.enclosingElement;
     if (owner is! ClassElement) return false;
     if (_fromLog(owner) && (owner.name == 'LogWriter' || owner.name == 'LogGroupWriter')) {
       return true;
     }
-    return owner.metadata.annotations.any(_isLogMessages);
+    return owner.metadata.annotations.any(_isLogGroup);
   }
 
-  /// Whether [annotation] is the `@LogMessages` of fiber_log, which
-  /// `fiber_app` and `fiber_services` export.
-  static bool _isLogMessages(ElementAnnotation annotation) {
+  /// Whether [annotation] is the `@Log` of fiber_log, or its `@LogMessages`
+  /// up to fiber_log 1, which `fiber_app` and `fiber_services` export.
+  static bool _isLogGroup(ElementAnnotation annotation) {
     final constructor = annotation.element;
     if (constructor is! ConstructorElement) return false;
     final type = constructor.enclosingElement;
-    return type.name == 'LogMessages' && _fromLog(type);
+    return (type.name == 'Log' || type.name == 'LogMessages') && _fromLog(type);
   }
 
   static bool _fromLog(Element element) => element.library?.uri.toString().startsWith('package:fiber_log/') ?? false;
