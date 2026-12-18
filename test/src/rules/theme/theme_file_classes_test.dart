@@ -162,6 +162,18 @@ final class ThemeFileClassesTest extends ThemeRuleTest {
     expect(result.diagnostics.single.message, contains('brand.dart of the theme is not one of the fourteen files'));
   }
 
+  Future<void> test_aSecondClassNextToTheButtons() async {
+    // Arrange
+    writeTheme(except: <String>['buttons.dart']);
+    final code = '${themeFiles['buttons.dart']}\nfinal class Corner {\n  const Corner();\n}\n';
+
+    // Act
+    await assertInFile(file: themeFile('buttons.dart'), code: code, at: <String>['final class ^Corner^']);
+
+    // Assert
+    expect(result.diagnostics, hasLength(1));
+  }
+
   Future<void> test_aFileOfAFolderInsideTheTheme() =>
       assertInFile(file: themeFile('sub/spacing.dart'), code: '$_import$_spacing', at: <String>['^import^']);
 

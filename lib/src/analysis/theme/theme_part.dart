@@ -47,6 +47,10 @@ enum ThemePart {
   /// `borders.dart`: `Borders`, the widths of the borders.
   borders(className: 'Borders', base: 'BaseBorders'),
 
+  /// `buttons.dart`: `Buttons`, the styles `Button` and `IconButton` are
+  /// built on, when the app has any.
+  buttons(className: 'Buttons', base: 'BaseButtons'),
+
   /// `colors.dart`: `Colors`, and its groups of colors.
   colors(className: 'Colors', base: 'BaseColors'),
 
@@ -115,9 +119,9 @@ enum ThemePart {
   /// The path of the file, from the package.
   String get path => '$folder/$file';
 
-  /// The parts every `Theme` holds, every part but [theme], [springs] and
-  /// [surfaces], in the order `fiber create` writes them and `BaseTheme`
-  /// takes them. [springs] and [surfaces] are held when the app has them.
+  /// The parts every `Theme` holds, every part but [theme] and the
+  /// [optional] ones, in the order `fiber create` writes them and
+  /// `BaseTheme` takes them.
   static const List<ThemePart> held = <ThemePart>[
     colors,
     fonts,
@@ -134,8 +138,9 @@ enum ThemePart {
     transitions,
   ];
 
-  /// The parts a `Theme` holds when the app has them.
-  static const List<ThemePart> optional = <ThemePart>[springs, surfaces];
+  /// The parts a `Theme` holds when the app has them: [springs],
+  /// [surfaces] and [buttons].
+  static const List<ThemePart> optional = <ThemePart>[springs, surfaces, buttons];
 
   /// Whether the values of the part are a scale, smallest first: the
   /// spaces, the radii, the widths of the borders and the durations.

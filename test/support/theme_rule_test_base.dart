@@ -170,6 +170,18 @@ abstract base class BaseTransitions {
   ThemeChangeAnimation get themeChange;
 }
 
+abstract base class BaseButtons {
+  const BaseButtons();
+}
+
+final class ButtonStyle {
+  const ButtonStyle({double? height});
+}
+
+final class IconButtonStyle {
+  const IconButtonStyle({double? size});
+}
+
 abstract base class BaseSurfaces {
   const BaseSurfaces();
 }
@@ -212,7 +224,7 @@ abstract base class BaseTheme {
 }
 ''';
 
-/// The theme of an app, its fourteen files and its springs and surfaces, as `fiber create --families mobile`
+/// The theme of an app, its fourteen files and its springs, surfaces and buttons, as `fiber create --families mobile`
 /// writes them, each value cut to a few, by file name.
 const Map<String, String> themeFiles = <String, String>{
   'borders.dart': '''
@@ -226,6 +238,19 @@ final class Borders extends BaseBorders {
   double get thick => 2;
 
   double get focus => 3;
+}
+''',
+  'buttons.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+import 'sizes.dart';
+
+final class Buttons extends BaseButtons {
+  const Buttons();
+
+  ButtonStyle get primary => const ButtonStyle(height: 48);
+
+  IconButtonStyle get plain => IconButtonStyle(size: const Sizes().icon.medium);
 }
 ''',
   'colors.dart': '''
@@ -442,6 +467,7 @@ final class Spacing extends BaseSpacing {
 import 'package:fiber_app/theme/mobile.dart';
 
 import 'borders.dart';
+import 'buttons.dart';
 import 'colors.dart';
 import 'durations.dart';
 import 'easings.dart';
@@ -473,6 +499,7 @@ final class Theme extends BaseTheme {
   static const Transitions transitions = Transitions();
   static const Springs springs = Springs();
   static const Surfaces surfaces = Surfaces();
+  static const Buttons buttons = Buttons();
 
   const Theme()
     : super(
