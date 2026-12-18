@@ -79,6 +79,22 @@ Widget f() => ProviderBuilder<ProviderCounter>(
     );
   }
 
+  Future<void> test_fixWritesNoTypeOnTheSelectParameter() async {
+    // Arrange
+    final code = source('''
+Widget f() => ProviderBuilder<ProviderCounter>(
+      builder: (ProviderCounter p) => Text(p.state.title),
+    );
+''');
+    await assertDiagnostics(code, [at(code: code, snippet: 'ProviderBuilder<ProviderCounter>')]);
+
+    // Act
+    final fixed = await applyFix(AddSelect.new);
+
+    // Assert
+    expect(fixed, contains('select: (p) => p.state.title,'));
+  }
+
   Future<void> test_childConstructor() async {
     // Arrange
     final code = source(r'''

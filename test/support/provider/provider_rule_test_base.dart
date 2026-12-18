@@ -104,7 +104,9 @@ abstract base class ProviderRuleTest extends AnalysisRuleTest {
   /// rule under test in [result] (set by `assertDiagnostics`) and returns the
   /// fixed source.
   Future<String> applyFix(ResolvedProducerFactory producer) async {
-    final diagnostic = result.diagnostics.singleWhere((Diagnostic d) => d.diagnosticCode.lowerCaseName == rule.name);
+    final diagnostic = result.diagnostics.singleWhere(
+      (candidate) => candidate.diagnosticCode.lowerCaseName == rule.name,
+    );
     final fixed = await _apply(
       producer: producer,
       selection: SourceRange(diagnostic.offset, diagnostic.length),
