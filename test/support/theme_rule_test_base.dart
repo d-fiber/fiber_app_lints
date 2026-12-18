@@ -182,6 +182,38 @@ final class IconButtonStyle {
   const IconButtonStyle({double? size});
 }
 
+abstract base class BaseSwitches {
+  const BaseSwitches();
+}
+
+final class SwitchStyle {
+  const SwitchStyle();
+}
+
+abstract base class BaseCheckboxes {
+  const BaseCheckboxes();
+}
+
+final class CheckboxStyle {
+  const CheckboxStyle();
+}
+
+abstract base class BaseRadios {
+  const BaseRadios();
+}
+
+final class RadioStyle {
+  const RadioStyle();
+}
+
+abstract base class BaseSegmentedControls {
+  const BaseSegmentedControls();
+}
+
+final class SegmentedControlStyle {
+  const SegmentedControlStyle();
+}
+
 abstract base class BaseSurfaces {
   const BaseSurfaces();
 }
@@ -224,7 +256,7 @@ abstract base class BaseTheme {
 }
 ''';
 
-/// The theme of an app, its fourteen files and its springs, surfaces and buttons, as `fiber create --families mobile`
+/// The theme of an app, its fourteen files and its springs, surfaces, buttons and controls, as `fiber create --families mobile`
 /// writes them, each value cut to a few, by file name.
 const Map<String, String> themeFiles = <String, String>{
   'borders.dart': '''
@@ -251,6 +283,15 @@ final class Buttons extends BaseButtons {
   ButtonStyle get primary => const ButtonStyle(height: 48);
 
   IconButtonStyle get plain => IconButtonStyle(size: const Sizes().icon.medium);
+}
+''',
+  'checkboxes.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Checkboxes extends BaseCheckboxes {
+  const Checkboxes();
+
+  CheckboxStyle get standard => const CheckboxStyle();
 }
 ''',
   'colors.dart': '''
@@ -396,6 +437,24 @@ final class Radii extends BaseRadii {
   double get full => 999;
 }
 ''',
+  'radios.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Radios extends BaseRadios {
+  const Radios();
+
+  RadioStyle get standard => const RadioStyle();
+}
+''',
+  'segmented_controls.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class SegmentedControls extends BaseSegmentedControls {
+  const SegmentedControls();
+
+  SegmentedControlStyle get standard => const SegmentedControlStyle();
+}
+''',
   'shadows.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
@@ -468,6 +527,7 @@ import 'package:fiber_app/theme/mobile.dart';
 
 import 'borders.dart';
 import 'buttons.dart';
+import 'checkboxes.dart';
 import 'colors.dart';
 import 'durations.dart';
 import 'easings.dart';
@@ -476,11 +536,14 @@ import 'interaction.dart';
 import 'layout.dart';
 import 'opacities.dart';
 import 'radii.dart';
+import 'radios.dart';
+import 'segmented_controls.dart';
 import 'shadows.dart';
 import 'sizes.dart';
 import 'spacing.dart';
 import 'springs.dart';
 import 'surfaces.dart';
+import 'switches.dart';
 import 'transitions.dart';
 
 final class Theme extends BaseTheme {
@@ -500,6 +563,10 @@ final class Theme extends BaseTheme {
   static const Springs springs = Springs();
   static const Surfaces surfaces = Surfaces();
   static const Buttons buttons = Buttons();
+  static const Switches switches = Switches();
+  static const Checkboxes checkboxes = Checkboxes();
+  static const Radios radios = Radios();
+  static const SegmentedControls segmentedControls = SegmentedControls();
 
   const Theme()
     : super(
@@ -541,6 +608,15 @@ final class Surfaces extends BaseSurfaces {
   SurfaceStyle get bounceable => const SurfaceStyle(scale: ScaleFeedback(scale: 0.96));
 
   SurfaceStyle get card => pressable.merge(bounceable);
+}
+''',
+  'switches.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Switches extends BaseSwitches {
+  const Switches();
+
+  SwitchStyle get standard => const SwitchStyle();
 }
 ''',
   'transitions.dart': '''

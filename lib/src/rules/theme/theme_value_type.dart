@@ -178,6 +178,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
                 ThemeValues.isFiberType(type: type, name: 'IconButtonStyle')
             ? null
             : 'ButtonStyle or IconButtonStyle',
+      ThemePart.switches => ThemeValues.isFiberType(type: type, name: 'SwitchStyle') ? null : 'SwitchStyle',
+      ThemePart.checkboxes => ThemeValues.isFiberType(type: type, name: 'CheckboxStyle') ? null : 'CheckboxStyle',
+      ThemePart.radios => ThemeValues.isFiberType(type: type, name: 'RadioStyle') ? null : 'RadioStyle',
+      ThemePart.segmentedControls =>
+        ThemeValues.isFiberType(type: type, name: 'SegmentedControlStyle') ? null : 'SegmentedControlStyle',
       ThemePart.theme => null,
     };
   }

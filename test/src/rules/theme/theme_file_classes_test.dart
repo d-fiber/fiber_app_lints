@@ -174,6 +174,18 @@ final class ThemeFileClassesTest extends ThemeRuleTest {
     expect(result.diagnostics, hasLength(1));
   }
 
+  Future<void> test_aSecondClassNextToTheSegmentedControls() async {
+    // Arrange
+    writeTheme(except: <String>['segmented_controls.dart']);
+    final code = '${themeFiles['segmented_controls.dart']}\nfinal class Corner {\n  const Corner();\n}\n';
+
+    // Act
+    await assertInFile(file: themeFile('segmented_controls.dart'), code: code, at: <String>['final class ^Corner^']);
+
+    // Assert
+    expect(result.diagnostics, hasLength(1));
+  }
+
   Future<void> test_aFileOfAFolderInsideTheTheme() =>
       assertInFile(file: themeFile('sub/spacing.dart'), code: '$_import$_spacing', at: <String>['^import^']);
 
