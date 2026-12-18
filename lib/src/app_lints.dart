@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_app_lints/src/fixes/feature/move_constants_to_top.dart';
+import 'package:fiber_app_lints/src/fixes/logs/declare_typed_log_message.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_equality_guard.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_store.dart';
 import 'package:fiber_app_lints/src/fixes/provider/add_disposed_guard.dart';
@@ -67,6 +68,7 @@ import 'package:fiber_app_lints/src/rules/feature/widget_in_widgets_folder.dart'
 import 'package:fiber_app_lints/src/rules/format/use_format.dart';
 import 'package:fiber_app_lints/src/rules/imports/fiber_imports_only.dart';
 import 'package:fiber_app_lints/src/rules/imports/services_only_import.dart';
+import 'package:fiber_app_lints/src/rules/logs/typed_log_messages_only.dart';
 import 'package:fiber_app_lints/src/rules/navigation/use_typed_navigation.dart';
 import 'package:fiber_app_lints/src/rules/notifier/unguarded_notify.dart';
 import 'package:fiber_app_lints/src/rules/notifier/unremoved_listener.dart';
@@ -164,6 +166,7 @@ final List<Lint> providerLints = <Lint>[
 /// belong to `commonLints` of fiber_lint. The plugin checks
 /// them only in a package that depends on `fiber_app`.
 final List<Lint> appLints = <Lint>[
+  Lint(rule: TypedLogMessagesOnly(), fixes: <FixFactory>[DeclareTypedLogMessage.new]),
   Lint(rule: ServicesOnlyImport()),
   Lint(rule: NoHardcodedText()),
   Lint(rule: NoHardcodedAsset()),
