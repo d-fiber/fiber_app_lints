@@ -28,6 +28,8 @@
 // in legal action.
 
 import 'package:fiber_app_lints/src/strings/table/keys/string_id.dart';
+import 'package:fiber_app_lints/src/strings/table/variables/string_template.dart';
+import 'package:fiber_app_lints/src/strings/table/variables/string_variable.dart';
 
 /// One string of a group: its id and its text in each language.
 final class TranslatedString {
@@ -50,4 +52,16 @@ final class TranslatedString {
   ///     .fallback; // Bonjour
   /// ```
   String get fallback => texts.firstWhere((text) => text.isNotEmpty, orElse: () => '');
+
+  /// The variables of the string, in the order they first appear in its
+  /// [fallback]: the parameters of its method, none for a getter.
+  ///
+  /// Every language of the string writes the same ones, which the table
+  /// checks when it reads the row.
+  ///
+  /// ```dart
+  /// const TranslatedString(id: StringId('title'), texts: ['{i_tasks} New task'])
+  ///     .variables; // [{i_tasks}]
+  /// ```
+  List<StringVariable> get variables => StringTemplate.parse(fallback).variables;
 }

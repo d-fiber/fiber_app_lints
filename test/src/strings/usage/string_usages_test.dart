@@ -165,4 +165,48 @@ final c = strings.S.languageOf(pick(Language.fr)).profile.edit.length;
     // Assert
     expect(result, hasLength(5));
   });
+
+  test('a call of a string with variables uses that string, not its whole group', () {
+    // Arrange
+    const source = '''
+final a = S.auth.signIn(3);
+final b = S.languageOf(Language.fr).common.next(count: 2, name: 'Ana').length;
+final c = strings.S.profile.edit(1).toUpperCase();
+''';
+
+    // Act
+    final result = unused('import "strings.g.dart" as strings;\n$source');
+
+    // Assert
+    expect(result, ['common.cancel', 'auth.signUp']);
+  });
+
+  test('a call is renamed like a getter, its arguments kept', () {
+    // Arrange
+    const source = 'final a = S.tasks.title(3);\nfinal b = S.home.title(count: 2).length;\nfinal c = S.home;\n';
+    final renames = {
+      StringKey(group: GroupName('tasks'), id: StringId('title')): StringKey(
+        group: GroupName('common'),
+        id: StringId('heading'),
+      ),
+      StringKey(group: GroupName('home'), id: StringId('title')): StringKey(
+        group: GroupName('common'),
+        id: StringId('heading'),
+      ),
+    };
+
+    // Act
+    final chains = StringChains.of(source);
+
+    // Assert
+    expect(chains.chains.map((chain) => source.substring(chain.offset, chain.offset + chain.length)), [
+      'S.tasks.title',
+      'S.home.title(count: 2).length',
+      'S.home',
+    ]);
+    expect(
+      chains.renamed(renames),
+      'final a = S.common.heading(3);\nfinal b = S.common.heading(count: 2).length;\nfinal c = S.home;\n',
+    );
+  });
 }

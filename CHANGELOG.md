@@ -1,3 +1,9 @@
+## 2.3.0
+
+* Reads typed variables in the texts of the strings CSV, written `{<type>_<name>}`: `s` for `String`, `i` for `int`, `d` for `double`, `ls` for `List<String>`, `li` for `List<int>` and `ld` for `List<double>`. A string with one variable becomes a method with one positional parameter (`add;title;{i_tasks} New task;{i_tasks} Nouvelle tâche` gives `String title(int tasks)`); two or more give named and required parameters, in the order they first appear in the fallback text. A list shows its values separated by a comma and a space (`5, 4, 3 tasks`). Any other brace, such as `{name}`, stays plain text.
+* Refuses, with the line, the string, the language and the variable, a prefix that names no type (`{b_isOn}`), a name that cannot name a parameter (`{s_class}`), one name with two types, and languages of one string that do not write the same variables (`InvalidVariable`, `MismatchedVariables`).
+* Counts the call `S.tasks.title(3)` as a use of `tasks.title`, not of the whole group `tasks`, so `unused`, `clean`, `common`, `repeated_string` and its quick fix read it like a getter.
+
 ## 2.2.0
 
 * Reads `buttons.dart` as a part of the theme, as `fiber_app` 3.0.0 adds it: `Buttons` extends `BaseButtons` and gives `ButtonStyle` and `IconButtonStyle` values, and `Theme` holds it as `buttons` when the app has it, like the surfaces. `theme_file_classes`, `theme_class_shape`, `theme_static_access` and `theme_value_type` accept it, and `theme_parts_complete` does not ask for it.

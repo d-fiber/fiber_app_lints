@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_app_lints/src/strings/csv/rows/csv_row.dart';
+import 'package:fiber_app_lints/src/strings/languages/language_tag.dart';
 import 'package:fiber_app_lints/src/strings/naming/dart_identifier.dart';
 import 'package:fiber_app_lints/src/strings/naming/words.dart';
 import 'package:fiber_app_lints/src/strings/table/keys/group_name.dart';
@@ -37,6 +38,9 @@ import 'package:fiber_app_lints/src/strings/table/reading/key_column.dart';
 import 'package:fiber_app_lints/src/strings/table/reading/string_table_exception.dart';
 import 'package:fiber_app_lints/src/strings/table/reading/table_header.dart';
 import 'package:fiber_app_lints/src/strings/table/translated_string.dart';
+import 'package:fiber_app_lints/src/strings/table/variables/string_template.dart';
+import 'package:fiber_app_lints/src/strings/table/variables/string_variable.dart';
+import 'package:fiber_app_lints/src/strings/table/variables/variable_mistake.dart';
 
 /// A row of the CSV file after the header, read as one string: its key and
 /// its texts.
@@ -62,7 +66,9 @@ final class StringRow {
   /// header, a [MissingKeyCell] without a group or an id, an
   /// [InvalidKeyName] when one cannot name a Dart member, and a
   /// [GroupTakenByS] for a group named like a member of `S` or a name it
-  /// reads (`int`).
+  /// reads (`int`), an [InvalidVariable] for a variable of a text that
+  /// cannot be generated, and a [MismatchedVariables] when the languages do
+  /// not write the same variables.
   factory StringRow.read({required CsvRow row, required TableHeader header}) {
     if (row.filledCells.length > header.width) {
       throw TooManyCells(row: row, headerWidth: header.width);
@@ -72,14 +78,78 @@ final class StringRow {
       throw GroupTakenByS(row: row, group: group);
     }
     final id = StringId(_memberNameIn(row: row, column: KeyColumn.id));
+    final key = StringKey(group: group, id: id);
+    final texts = _textsIn(row: row, header: header);
+    _checkVariables(row: row, header: header, key: key, texts: texts);
     return StringRow._(
       source: row,
-      key: StringKey(group: group, id: id),
-      string: TranslatedString(
-        id: id,
-        texts: _textsIn(row: row, header: header),
-      ),
+      key: key,
+      string: TranslatedString(id: id, texts: texts),
     );
+  }
+
+  /// Checks the variables of [texts], the texts of [key] on [row]: each
+  /// can be generated, and every language writes those of the first text
+  /// that is not empty, the fallback, with the same types.
+  ///
+  /// Throws an [InvalidVariable] for a variable that cannot be generated,
+  /// and a [MismatchedVariables] for a text whose variables differ from the
+  /// fallback.
+  static void _checkVariables({
+    required CsvRow row,
+    required TableHeader header,
+    required StringKey key,
+    required List<String> texts,
+  }) {
+    final variablesOf = <LanguageTag, List<StringVariable>>{};
+    for (var index = 0; index < texts.length; index++) {
+      if (texts[index].isEmpty) continue;
+      final language = header.languages[index];
+      try {
+        variablesOf[language] = StringTemplate.parse(texts[index]).variables;
+      } on VariableMistake catch (mistake) {
+        throw InvalidVariable(row: row, key: key, language: language, mistake: mistake);
+      }
+    }
+    if (variablesOf.isEmpty) return;
+    final MapEntry(key: reference, value: expected) = variablesOf.entries.first;
+    final expectedByName = {for (final variable in expected) variable.name: variable};
+    for (final MapEntry(key: language, value: variables) in variablesOf.entries.skip(1)) {
+      for (final variable in variables) {
+        final match = expectedByName[variable.name];
+        if (match == null) {
+          throw MismatchedVariables.extra(
+            row: row,
+            key: key,
+            language: language,
+            variable: variable,
+            reference: reference,
+          );
+        }
+        if (match.type != variable.type) {
+          throw MismatchedVariables.retyped(
+            row: row,
+            key: key,
+            language: language,
+            variable: variable,
+            reference: reference,
+            expected: match,
+          );
+        }
+      }
+      final names = {for (final variable in variables) variable.name};
+      for (final variable in expected) {
+        if (!names.contains(variable.name)) {
+          throw MismatchedVariables.missing(
+            row: row,
+            key: key,
+            language: language,
+            variable: variable,
+            reference: reference,
+          );
+        }
+      }
+    }
   }
 
   /// The cell of [column] in [row], as a member name in lowerCamelCase.

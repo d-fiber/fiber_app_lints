@@ -42,12 +42,15 @@ sealed class StringUsage {
   /// A chain that stops at a group (`S.common`) reaches the whole group, since
   /// the group may be given to code that reads any of its strings. A longer
   /// chain reaches the string its second and third parts name, whatever
-  /// follows them.
+  /// follows them, the arguments of a string with variables included
+  /// (`S.home.title(3).length` reaches `home.title`).
   factory StringUsage.ofChain(String chain) {
     final parts = chain.split('.');
     final group = GroupName(parts[1]);
     if (parts.length == 2) return WholeGroupUsage(group);
-    return SingleStringUsage(StringKey(group: group, id: StringId(parts[2])));
+    final id = parts[2];
+    final call = id.indexOf('(');
+    return SingleStringUsage(StringKey(group: group, id: StringId(call < 0 ? id : id.substring(0, call))));
   }
 }
 
