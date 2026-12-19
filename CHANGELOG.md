@@ -1,3 +1,7 @@
+## 2.5.1
+
+* Requires `fiber_lint` 1.2.8, whose fix command no longer writes two members of the same name in one pass, and which leaves alone the services of `fiber_web_services` with `fields_first`.
+
 ## 2.5.0
 
 * Reads the files of the controls as parts of the theme, as `fiber_app` 5.0.0 adds them: `switches.dart` (`Switches` extends `BaseSwitches`, `SwitchStyle` values), `checkboxes.dart` (`Checkboxes`, `CheckboxStyle`), `radios.dart` (`Radios`, `RadioStyle`) and `segmented_controls.dart` (`SegmentedControls`, `SegmentedControlStyle`), each held by `Theme` when the app has it, like the buttons. `theme_file_classes`, `theme_class_shape`, `theme_static_access` and `theme_value_type` accept them, and `theme_parts_complete` does not ask for them.
