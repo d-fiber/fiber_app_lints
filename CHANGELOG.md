@@ -1,3 +1,11 @@
+## 2.9.0
+
+Every name written as text is in snake_case, and the build writes the Dart members it gives in lowerCamelCase.
+
+* Adds `log_name_format`, a warning with a quick fix: the `tag` and the `name` of a `@Log` are in snake_case, as fiber_log 3.0.0 requires. The fix writes them in snake_case; the getter on `log` stays the same. The entries written before keep their old tag.
+* Adds `analytika_id_name_format`, a warning without a fix: the name of an `AnalytikaId` is in snake_case, such as `AnalytikaId('save_task')`. The analytics keep the taps and the errors under the id, so a new id starts a new series and the rows recorded before stay under the old one: the message says so, and the id is changed by hand.
+* Adds `requireKeysInSnakeCase`, which refuses a group or an id of a strings file that is not in snake_case, such as `signIn` or `sign-in`, with an `InvalidKeyName` whose message gives the snake_case form, and `keysInSnakeCase`, which rewrites them. fiber_app 6 calls both, in its build of the strings and in its `fix`. The getter is the same for both forms (`S.auth.signIn`), so no code changes. `StringTable.parse` still reads either form.
+
 ## 2.8.0
 
 * The styles of the generated widgets, `Surfaces`, `Buttons`, `Switches`, `Checkboxes`, `Radios` and `SegmentedControls`, live in `lib/gen/widgets/styles/<name>.g.dart`, where fiber forge generates them from the values of the theme, and `Theme` no longer holds them. `ThemePart` gives their new path, `ThemePart.styles` lists them, and `ThemePart.optional` keeps only the springs.

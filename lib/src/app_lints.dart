@@ -30,6 +30,7 @@
 import 'package:fiber_app_lints/src/fixes/feature/move_constants_to_top.dart';
 import 'package:fiber_app_lints/src/fixes/feature/write_view_name_in_snake_case.dart';
 import 'package:fiber_app_lints/src/fixes/logs/declare_typed_log_message.dart';
+import 'package:fiber_app_lints/src/fixes/naming/write_name_in_snake_case.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_equality_guard.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_store.dart';
 import 'package:fiber_app_lints/src/fixes/provider/add_disposed_guard.dart';
@@ -51,6 +52,7 @@ import 'package:fiber_app_lints/src/fixes/theme/sort_theme_scale.dart';
 import 'package:fiber_app_lints/src/fixes/theme/use_theme_static.dart';
 import 'package:fiber_app_lints/src/fixes/theme/use_theme_value.dart';
 import 'package:fiber_app_lints/src/fixes/view/convert_to_block_body.dart';
+import 'package:fiber_app_lints/src/rules/analytics/analytika_id_name_format.dart';
 import 'package:fiber_app_lints/src/rules/architecture/jobs_write_in_app.dart';
 import 'package:fiber_app_lints/src/rules/architecture/no_service_in_view.dart';
 import 'package:fiber_app_lints/src/rules/assets/no_hardcoded_asset.dart';
@@ -71,6 +73,7 @@ import 'package:fiber_app_lints/src/rules/feature/widget_in_widgets_folder.dart'
 import 'package:fiber_app_lints/src/rules/format/use_format.dart';
 import 'package:fiber_app_lints/src/rules/imports/fiber_imports_only.dart';
 import 'package:fiber_app_lints/src/rules/imports/services_only_import.dart';
+import 'package:fiber_app_lints/src/rules/logs/log_name_format.dart';
 import 'package:fiber_app_lints/src/rules/logs/typed_log_messages_only.dart';
 import 'package:fiber_app_lints/src/rules/navigation/use_typed_navigation.dart';
 import 'package:fiber_app_lints/src/rules/notifier/unguarded_notify.dart';
@@ -170,6 +173,8 @@ final List<Lint> providerLints = <Lint>[
 /// them only in a package that depends on `fiber_app`.
 final List<Lint> appLints = <Lint>[
   Lint(rule: TypedLogMessagesOnly(), fixes: <FixFactory>[DeclareTypedLogMessage.new]),
+  Lint(rule: LogNameFormat(), fixes: <FixFactory>[WriteNameInSnakeCase.new]),
+  Lint(rule: AnalytikaIdNameFormat()),
   Lint(rule: ServicesOnlyImport()),
   Lint(rule: NoHardcodedText()),
   Lint(rule: NoHardcodedAsset()),
