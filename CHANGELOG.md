@@ -1,3 +1,14 @@
+## 2.9.0
+
+* Adds six warnings for the helpers of `fiber_app` 5.3.0 for values that may be `null`, each with a quick fix that `dart run fiber_app:fix` applies to a whole package. They only run in a file that sees the helpers, through `package:fiber_app/fiber_app.dart`.
+  * `use_or_empty`: `text ?? ''` and `list ?? const []` become `text.orEmpty` and `list.orEmpty`. Any other fallback stays, and so does `?? []` without `const`, which gives a list that can be added to.
+  * `use_or_zero`: `count ?? 0` and `ratio ?? 0.0` become `.orZero`, on an `int?` or a `double?`.
+  * `use_null_or_empty_check`: `text == null || text.isEmpty`, `text?.isEmpty ?? true` and their opposites become `isNullOrEmpty` and `isNotNullOrEmpty`, on a text or a list.
+  * `use_blank_check`: `text.trim().isEmpty` becomes `text.isBlank`, and `text == null || text.trim().isEmpty` becomes `text.isNullOrBlank`, with their opposites.
+  * `null_aware_helper_chain`: `task?.title.orEmpty` is `null` when `task` is, since `?.` skips the rest of the chain; the fix writes `(task?.title).orEmpty`.
+  * `unnecessary_null_helper`: `title.orEmpty` on a `String` becomes `title`, `title.isNullOrBlank` becomes `title.isBlank`, and so on.
+* A check stays as it is when the code after it reads the value as one that cannot be `null`, since the helpers do not tell Dart that it is not. After `?.`, the fixes of `use_or_empty` and `use_or_zero` wrap the chain: `task?.title ?? ''` becomes `(task?.title).orEmpty`.
+
 ## 2.8.0
 
 * The styles of the generated widgets, `Surfaces`, `Buttons`, `Switches`, `Checkboxes`, `Radios` and `SegmentedControls`, live in `lib/gen/widgets/styles/<name>.g.dart`, where fiber forge generates them from the values of the theme, and `Theme` no longer holds them. `ThemePart` gives their new path, `ThemePart.styles` lists them, and `ThemePart.optional` keeps only the springs.

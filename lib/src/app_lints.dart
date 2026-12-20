@@ -32,6 +32,7 @@ import 'package:fiber_app_lints/src/fixes/feature/write_view_name_in_snake_case.
 import 'package:fiber_app_lints/src/fixes/logs/declare_typed_log_message.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_equality_guard.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_store.dart';
+import 'package:fiber_app_lints/src/fixes/null_helpers/write_null_helper.dart';
 import 'package:fiber_app_lints/src/fixes/provider/add_disposed_guard.dart';
 import 'package:fiber_app_lints/src/fixes/provider/move_log_messages_to_top.dart';
 import 'package:fiber_app_lints/src/fixes/provider/move_to_init_state.dart';
@@ -76,6 +77,12 @@ import 'package:fiber_app_lints/src/rules/navigation/use_typed_navigation.dart';
 import 'package:fiber_app_lints/src/rules/notifier/unguarded_notify.dart';
 import 'package:fiber_app_lints/src/rules/notifier/unremoved_listener.dart';
 import 'package:fiber_app_lints/src/rules/notifier/unstored_subscription.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/null_aware_helper_chain.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/unnecessary_null_helper.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/use_blank_check.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/use_null_or_empty_check.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/use_or_empty.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/use_or_zero.dart';
 import 'package:fiber_app_lints/src/rules/provider/context_in_provider_field.dart';
 import 'package:fiber_app_lints/src/rules/provider/controller_disposed_by_provider.dart';
 import 'package:fiber_app_lints/src/rules/provider/disposed_after_await.dart';
@@ -177,6 +184,12 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: NoServiceInView()),
   Lint(rule: JobsWriteInApp()),
   Lint(rule: UseFormat()),
+  Lint(rule: UseOrEmpty(), fixes: <FixFactory>[WriteNullHelper.new]),
+  Lint(rule: UseOrZero(), fixes: <FixFactory>[WriteNullHelper.new]),
+  Lint(rule: UseNullOrEmptyCheck(), fixes: <FixFactory>[WriteNullHelper.new]),
+  Lint(rule: UseBlankCheck(), fixes: <FixFactory>[WriteNullHelper.new]),
+  Lint(rule: NullAwareHelperChain(), fixes: <FixFactory>[WriteNullHelper.new]),
+  Lint(rule: UnnecessaryNullHelper(), fixes: <FixFactory>[WriteNullHelper.new]),
   Lint(rule: ProviderFileName()),
   Lint(rule: ProviderNaming()),
   Lint(rule: ProviderParameterName()),
