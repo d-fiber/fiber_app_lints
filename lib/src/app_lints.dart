@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_app_lints/src/fixes/feature/move_constants_to_top.dart';
+import 'package:fiber_app_lints/src/fixes/feature/write_view_name_in_snake_case.dart';
 import 'package:fiber_app_lints/src/fixes/logs/declare_typed_log_message.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_equality_guard.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_store.dart';
@@ -59,6 +60,7 @@ import 'package:fiber_app_lints/src/rules/feature/app_layout.dart';
 import 'package:fiber_app_lints/src/rules/feature/constants_at_top.dart';
 import 'package:fiber_app_lints/src/rules/feature/extension_in_common_extensions.dart';
 import 'package:fiber_app_lints/src/rules/feature/navigator_view_annotation.dart';
+import 'package:fiber_app_lints/src/rules/feature/navigator_view_name_format.dart';
 import 'package:fiber_app_lints/src/rules/feature/no_nested_feature.dart';
 import 'package:fiber_app_lints/src/rules/feature/one_class_per_view.dart';
 import 'package:fiber_app_lints/src/rules/feature/one_provider_per_feature.dart';
@@ -227,6 +229,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ViewProviderPair()),
   Lint(rule: NoNestedFeature()),
   Lint(rule: NavigatorViewAnnotation()),
+  Lint(rule: NavigatorViewNameFormat(), fixes: <FixFactory>[WriteViewNameInSnakeCase.new]),
   Lint(rule: WidgetInWidgetsFolder()),
   Lint(rule: ExtensionInCommonExtensions()),
   Lint(rule: CallbackNaming()),
