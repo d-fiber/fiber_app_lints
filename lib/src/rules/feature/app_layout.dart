@@ -49,12 +49,14 @@ import 'package:path/path.dart' as p;
 ///       extensions/               the extensions the screens share
 ///       strings/strings.csv       the texts
 ///       theme/                    the theme, one file for each part
+///       widgets/                  the widgets the screens share
 ///     features/                   one folder for each screen
 ///   main.dart                     the start, and the app on its router
 /// ```
 ///
 /// A view or a provider lives in a folder of `lib/src/features/`, any
-/// other file of `lib/` in one of those places, and the CSV file of the
+/// other file of `lib/` in one of those places, such as a widget two
+/// features share in `lib/src/common/widgets/`, and the CSV file of the
 /// texts in `lib/src/common/strings/strings.csv`, never anywhere else. Every
 /// app is then read the same way, and the commands of Fiber find what they
 /// generate from. A CSV file still at `lib/src/common/strings.csv`, where

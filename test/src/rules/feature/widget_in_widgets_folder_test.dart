@@ -94,6 +94,9 @@ final class $name extends StatelessWidget {
   Future<void> test_aWidgetSharedInCommon() =>
       assertInFile(file: 'src/common/money_text.dart', code: _widget('MoneyText'));
 
+  Future<void> test_aWidgetInCommonWidgets() =>
+      assertInFile(file: 'src/common/widgets/choice_control.dart', code: _widget('ChoiceControl'));
+
   Future<void> test_aWidgetOutOfTheLayout() => assertInFile(file: 'tasks/task_tile.dart', code: _widget('TaskTile'));
 
   Future<void> test_notAWidget() =>
