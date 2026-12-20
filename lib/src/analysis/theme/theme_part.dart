@@ -32,8 +32,10 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 
-/// A file of the theme of an app, in `lib/src/common/theme/`, and the class
-/// it holds, as `fiber create` writes them.
+/// A file of the theme of an app and the class it holds, as `fiber create`
+/// writes them: the values in `lib/src/common/theme/`, and the styles of the
+/// widgets, which fiber forge generates from them, in
+/// `lib/gen/widgets/styles/`.
 ///
 /// The rules of the theme read a file through its part, so they agree on
 /// what each file holds and on how a screen reads it:
@@ -47,12 +49,12 @@ enum ThemePart {
   /// `borders.dart`: `Borders`, the widths of the borders.
   borders(className: 'Borders', base: 'BaseBorders'),
 
-  /// `buttons.dart`: `Buttons`, the styles `Button` and `IconButton` are
-  /// built on, when the app has any.
+  /// `buttons.g.dart`, in [stylesFolder]: `Buttons`, the styles `Button`
+  /// and `IconButton` are built on, when the app has any.
   buttons(className: 'Buttons', base: 'BaseButtons'),
 
-  /// `checkboxes.dart`: `Checkboxes`, the styles `Checkbox` is built on,
-  /// when the app has any.
+  /// `checkboxes.g.dart`, in [stylesFolder]: `Checkboxes`, the styles
+  /// `Checkbox` is built on, when the app has any.
   checkboxes(className: 'Checkboxes', base: 'BaseCheckboxes'),
 
   /// `colors.dart`: `Colors`, and its groups of colors.
@@ -81,12 +83,12 @@ enum ThemePart {
   /// `radii.dart`: `Radii`, the radii of the corners.
   radii(className: 'Radii', base: 'BaseRadii'),
 
-  /// `radios.dart`: `Radios`, the styles `Radio` is built on, when the app
-  /// has any.
+  /// `radios.g.dart`, in [stylesFolder]: `Radios`, the styles `Radio` is
+  /// built on, when the app has any.
   radios(className: 'Radios', base: 'BaseRadios'),
 
-  /// `segmented_controls.dart`: `SegmentedControls`, the styles
-  /// `SegmentedControl` is built on, when the app has any.
+  /// `segmented_controls.g.dart`, in [stylesFolder]: `SegmentedControls`,
+  /// the styles `SegmentedControl` is built on, when the app has any.
   segmentedControls(className: 'SegmentedControls', base: 'BaseSegmentedControls'),
 
   /// `shadows.dart`: `Shadows`, the shadows, each a list of `BoxShadow`.
@@ -103,23 +105,29 @@ enum ThemePart {
   /// when the app gives its own.
   springs(className: 'Springs', base: 'BaseSprings'),
 
-  /// `surfaces.dart`: `Surfaces`, the styles `Pressable` and `Bounceable`
-  /// are built on, when the app has any.
+  /// `surfaces.g.dart`, in [stylesFolder]: `Surfaces`, the styles
+  /// `Pressable` and `Bounceable` are built on, when the app has any.
   surfaces(className: 'Surfaces', base: 'BaseSurfaces'),
 
-  /// `switches.dart`: `Switches`, the styles `Switch` is built on, when the
-  /// app has any.
+  /// `switches.g.dart`, in [stylesFolder]: `Switches`, the styles `Switch`
+  /// is built on, when the app has any.
   switches(className: 'Switches', base: 'BaseSwitches'),
 
-  /// `theme.dart`: `Theme`, which holds every other part.
+  /// `theme.dart`: `Theme`, which holds every part of values.
   theme(className: 'Theme', base: 'BaseTheme'),
 
   /// `transitions.dart`: `Transitions`, how the app moves from one look to
   /// another, such as the change of mode.
   transitions(className: 'Transitions', base: 'BaseTransitions');
 
-  /// The folder of the theme, from the package.
+  /// The folder of the theme, from the package: its values and `Theme`.
   static const String folder = 'lib/src/common/theme';
+
+  /// The folder of the styles of the widgets, from the package, which
+  /// fiber forge generates from the values of the theme. `Theme` does not
+  /// hold them: the generated widgets read them here, so that `lib/gen/`
+  /// imports the theme and the theme never imports `lib/gen/widgets/`.
+  static const String stylesFolder = 'lib/gen/widgets/styles';
 
   /// The name of the class of the file.
   final String className;
@@ -130,11 +138,23 @@ enum ThemePart {
   const ThemePart({required this.className, required this.base});
 
   /// The name of the file, such as `colors.dart`, in snake case, such as
-  /// `segmented_controls.dart`.
-  String get file => '${name.replaceAllMapped(RegExp('[A-Z]'), (match) => '_${match[0]!.toLowerCase()}')}.dart';
+  /// `segmented_controls.g.dart`, which ends with `.g.dart` for a style.
+  String get file => '$_snakeName${isStyle ? '.g.dart' : '.dart'}';
 
-  /// The path of the file, from the package.
-  String get path => '$folder/$file';
+  /// The name the part held in [folder] before its styles moved to
+  /// [stylesFolder], such as `buttons.dart`.
+  String get formerFile => '$_snakeName.dart';
+
+  /// The path of the file, from the package: in [stylesFolder] for a style,
+  /// in [folder] for any other part.
+  String get path => '${isStyle ? stylesFolder : folder}/$file';
+
+  /// Whether the part holds the styles of generated widgets, one of
+  /// [styles], generated in [stylesFolder].
+  bool get isStyle => styles.contains(this);
+
+  /// The name of the part in snake case, such as `segmented_controls`.
+  String get _snakeName => name.replaceAllMapped(RegExp('[A-Z]'), (match) => '_${match[0]!.toLowerCase()}');
 
   /// The parts every `Theme` holds, every part but [theme] and the
   /// [optional] ones, in the order `fiber create` writes them and
@@ -155,18 +175,23 @@ enum ThemePart {
     transitions,
   ];
 
-  /// The parts a `Theme` holds when the app has them: [springs],
-  /// [surfaces], [buttons] and the controls, [switches], [checkboxes],
-  /// [radios] and [segmentedControls].
-  static const List<ThemePart> optional = <ThemePart>[
-    springs,
-    surfaces,
-    buttons,
-    switches,
-    checkboxes,
-    radios,
-    segmentedControls,
-  ];
+  /// The part a `Theme` holds when the app has it: [springs].
+  static const List<ThemePart> optional = <ThemePart>[springs];
+
+  /// The styles of the generated widgets, in [stylesFolder], which `Theme`
+  /// does not hold: [surfaces], [buttons] and the controls, [switches],
+  /// [checkboxes], [radios] and [segmentedControls].
+  static const List<ThemePart> styles = <ThemePart>[surfaces, buttons, switches, checkboxes, radios, segmentedControls];
+
+  /// The style whose former file, in [folder], is [path], such as
+  /// [buttons] for `lib/src/common/theme/buttons.dart`, or `null` for any
+  /// other file.
+  static ThemePart? formerStyleAt(String? path) {
+    for (final part in styles) {
+      if ('$folder/${part.formerFile}' == path) return part;
+    }
+    return null;
+  }
 
   /// Whether the values of the part are a scale, smallest first: the
   /// spaces, the radii, the widths of the borders and the durations.
@@ -207,11 +232,13 @@ enum ThemePart {
   }
 
   /// The part of the file [context] analyzes, or `null` when it is not a
-  /// file of the theme of `lib/`.
+  /// file of the theme of `lib/`, or is a generated style, which the rules
+  /// never read.
   static ThemePart? of(RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return null;
     final file = context.currentUnit?.file;
-    return file == null ? null : atPath(FeatureFolder.pathInPackage(file));
+    final part = file == null ? null : atPath(FeatureFolder.pathInPackage(file));
+    return part == null || part.isStyle ? null : part;
   }
 
   /// The part whose base [declaration] extends, such as [colors] for

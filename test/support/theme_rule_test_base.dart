@@ -256,8 +256,8 @@ abstract base class BaseTheme {
 }
 ''';
 
-/// The theme of an app, its fourteen files and its springs, surfaces, buttons and controls, as `fiber create --families mobile`
-/// writes them, each value cut to a few, by file name.
+/// The theme of an app, its fourteen files and its springs, as `fiber create --families mobile` writes them, each value
+/// cut to a few, by file name.
 const Map<String, String> themeFiles = <String, String>{
   'borders.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
@@ -270,28 +270,6 @@ final class Borders extends BaseBorders {
   double get thick => 2;
 
   double get focus => 3;
-}
-''',
-  'buttons.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
-
-import 'sizes.dart';
-
-final class Buttons extends BaseButtons {
-  const Buttons();
-
-  ButtonStyle get primary => const ButtonStyle(height: 48);
-
-  IconButtonStyle get plain => IconButtonStyle(size: const Sizes().icon.medium);
-}
-''',
-  'checkboxes.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
-
-final class Checkboxes extends BaseCheckboxes {
-  const Checkboxes();
-
-  CheckboxStyle get standard => const CheckboxStyle();
 }
 ''',
   'colors.dart': '''
@@ -437,24 +415,6 @@ final class Radii extends BaseRadii {
   double get full => 999;
 }
 ''',
-  'radios.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
-
-final class Radios extends BaseRadios {
-  const Radios();
-
-  RadioStyle get standard => const RadioStyle();
-}
-''',
-  'segmented_controls.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
-
-final class SegmentedControls extends BaseSegmentedControls {
-  const SegmentedControls();
-
-  SegmentedControlStyle get standard => const SegmentedControlStyle();
-}
-''',
   'shadows.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
@@ -526,8 +486,6 @@ final class Spacing extends BaseSpacing {
 import 'package:fiber_app/theme/mobile.dart';
 
 import 'borders.dart';
-import 'buttons.dart';
-import 'checkboxes.dart';
 import 'colors.dart';
 import 'durations.dart';
 import 'easings.dart';
@@ -536,14 +494,10 @@ import 'interaction.dart';
 import 'layout.dart';
 import 'opacities.dart';
 import 'radii.dart';
-import 'radios.dart';
-import 'segmented_controls.dart';
 import 'shadows.dart';
 import 'sizes.dart';
 import 'spacing.dart';
 import 'springs.dart';
-import 'surfaces.dart';
-import 'switches.dart';
 import 'transitions.dart';
 
 final class Theme extends BaseTheme {
@@ -561,12 +515,6 @@ final class Theme extends BaseTheme {
   static const Layout layout = Layout();
   static const Transitions transitions = Transitions();
   static const Springs springs = Springs();
-  static const Surfaces surfaces = Surfaces();
-  static const Buttons buttons = Buttons();
-  static const Switches switches = Switches();
-  static const Checkboxes checkboxes = Checkboxes();
-  static const Radios radios = Radios();
-  static const SegmentedControls segmentedControls = SegmentedControls();
 
   const Theme()
     : super(
@@ -597,7 +545,62 @@ final class Springs extends BaseSprings {
   SpringMotion get fastSpatial => const SpringMotion(duration: Duration(milliseconds: 150), bounce: 0.1);
 }
 ''',
-  'surfaces.dart': '''
+  'transitions.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Transitions extends BaseTransitions {
+  const Transitions();
+
+  @override
+  ThemeChangeAnimation get themeChange => const ThemeChangeAnimation.circle(duration: Duration(milliseconds: 300));
+}
+''',
+};
+
+/// The styles of the generated widgets of the app, as fiber forge writes them in `lib/gen/widgets/styles/` from
+/// [themeFiles], each cut to a few values, by file name.
+const Map<String, String> styleFiles = <String, String>{
+  'buttons.g.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+import '../../../src/common/theme/sizes.dart';
+
+final class Buttons extends BaseButtons {
+  const Buttons();
+
+  ButtonStyle get primary => const ButtonStyle(height: 48);
+
+  IconButtonStyle get plain => IconButtonStyle(size: const Sizes().icon.medium);
+}
+''',
+  'checkboxes.g.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Checkboxes extends BaseCheckboxes {
+  const Checkboxes();
+
+  CheckboxStyle get standard => const CheckboxStyle();
+}
+''',
+  'radios.g.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Radios extends BaseRadios {
+  const Radios();
+
+  RadioStyle get standard => const RadioStyle();
+}
+''',
+  'segmented_controls.g.dart': '''
+import 'package:fiber_app/theme/mobile.dart';
+
+final class SegmentedControls extends BaseSegmentedControls {
+  const SegmentedControls();
+
+  SegmentedControlStyle get standard => const SegmentedControlStyle();
+}
+''',
+  'surfaces.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Surfaces extends BaseSurfaces {
@@ -610,23 +613,13 @@ final class Surfaces extends BaseSurfaces {
   SurfaceStyle get card => pressable.merge(bounceable);
 }
 ''',
-  'switches.dart': '''
+  'switches.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Switches extends BaseSwitches {
   const Switches();
 
   SwitchStyle get standard => const SwitchStyle();
-}
-''',
-  'transitions.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
-
-final class Transitions extends BaseTransitions {
-  const Transitions();
-
-  @override
-  ThemeChangeAnimation get themeChange => const ThemeChangeAnimation.circle(duration: Duration(milliseconds: 300));
 }
 ''',
 };
@@ -650,18 +643,27 @@ abstract base class ThemeRuleTest extends AppRuleTest {
   /// The path of the file [name] of the theme, from `lib/`.
   String themeFile(String name) => 'src/common/theme/$name';
 
-  /// Writes every file of [themeFiles] but those of [except].
+  /// The path of the generated style [name], from `lib/`.
+  String styleFile(String name) => 'gen/widgets/styles/$name';
+
+  /// Writes every file of [themeFiles] but those of [except], and every style of [styleFiles].
   void writeTheme({List<String> except = const <String>[]}) {
     for (final MapEntry(key: name, value: code) in themeFiles.entries) {
       if (!except.contains(name)) newFile('$testPackageLibPath/${themeFile(name)}', code);
     }
+    for (final MapEntry(key: name, value: code) in styleFiles.entries) {
+      newFile('$testPackageLibPath/${styleFile(name)}', code);
+    }
   }
 
-  /// Asserts that [rule] reports nothing on any file of [themeFiles].
+  /// Asserts that [rule] reports nothing on any file of [themeFiles] nor of [styleFiles].
   Future<void> assertThemeIsClean() async {
     writeTheme();
     for (final name in themeFiles.keys) {
       await assertDiagnosticsInFile('$testPackageLibPath/${themeFile(name)}', <ExpectedDiagnostic>[]);
+    }
+    for (final name in styleFiles.keys) {
+      await assertDiagnosticsInFile('$testPackageLibPath/${styleFile(name)}', <ExpectedDiagnostic>[]);
     }
   }
 }
