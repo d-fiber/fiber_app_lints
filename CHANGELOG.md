@@ -1,3 +1,7 @@
+## 2.6.0
+
+* Adds `jobs_write_in_app`, a warning: an app only reads the jobs of fiber_services. `Jobs.enqueue`, `Jobs.cancel`, `Jobs.retry`, `Jobs.pause`, `Jobs.resume`, the `initialize` calls and `Jobs.dispose` are reported outside the tests; the screen calls a method of the service that owns the job, which writes through its `jobs`, as fiber_services 4.0.0 sets them. `Jobs.byId`, `Jobs.pending` and the other reads are left alone.
+
 ## 2.5.1
 
 * Requires `fiber_lint` 1.2.8, whose fix command no longer writes two members of the same name in one pass, and which leaves alone the services of `fiber_web_services` with `fields_first`.

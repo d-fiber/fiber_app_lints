@@ -50,6 +50,7 @@ import 'package:fiber_app_lints/src/fixes/theme/sort_theme_scale.dart';
 import 'package:fiber_app_lints/src/fixes/theme/use_theme_static.dart';
 import 'package:fiber_app_lints/src/fixes/theme/use_theme_value.dart';
 import 'package:fiber_app_lints/src/fixes/view/convert_to_block_body.dart';
+import 'package:fiber_app_lints/src/rules/architecture/jobs_write_in_app.dart';
 import 'package:fiber_app_lints/src/rules/architecture/no_service_in_view.dart';
 import 'package:fiber_app_lints/src/rules/assets/no_hardcoded_asset.dart';
 import 'package:fiber_app_lints/src/rules/builder/stale_provider_read.dart';
@@ -172,6 +173,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: NoHardcodedAsset()),
   Lint(rule: UseTypedNavigation()),
   Lint(rule: NoServiceInView()),
+  Lint(rule: JobsWriteInApp()),
   Lint(rule: UseFormat()),
   Lint(rule: ProviderFileName()),
   Lint(rule: ProviderNaming()),
