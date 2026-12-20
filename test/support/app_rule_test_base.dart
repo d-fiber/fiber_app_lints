@@ -112,6 +112,16 @@ abstract class ProviderNotifier<S> {
 
   void notifyListeners() {}
 
+  void addListener(void Function() listener) {}
+
+  void Function() listenTo<S, V>({
+    required S source,
+    required void Function(V value) onChange,
+    required V Function(S source) select,
+  }) => () {};
+
+  void dispose() {}
+
   void initState(BuildContext context) {}
 
   void ready(BuildContext context) {}

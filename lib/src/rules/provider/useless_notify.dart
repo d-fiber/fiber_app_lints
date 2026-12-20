@@ -34,6 +34,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/provider/notify_flow.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
 import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
@@ -53,7 +54,8 @@ import 'package:path/path.dart' as p;
 /// `onChanged: (_) => notifyListeners()`, forwards a change made
 /// elsewhere, and a notify after an `await` or inside an `await for` may
 /// follow a change read
-/// through a service: neither is reported.
+/// through a service: neither is reported. A notify right after another
+/// one is left to `duplicate_notify`.
 ///
 /// Bad, then good:
 ///
@@ -111,10 +113,13 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (!p.basename(path).endsWith(ProviderFile.suffix)) return;
     for (final provider in ProviderFile.providersOf(node)) {
       final members = ProviderMembers(provider: provider, unit: node);
+      final repeated = NotifyFlow.of(members).repeated;
       final notifies = _Notifies();
       provider.declaration.accept(notifies);
       for (final notify in notifies.found) {
-        if (_forwards(notify) || _followsChange(members: members, notify: notify, visited: <Element>{})) {
+        if (repeated.contains(notify) ||
+            _forwards(notify) ||
+            _followsChange(members: members, notify: notify, visited: <Element>{})) {
           continue;
         }
         rule.reportAtNode(notify);
