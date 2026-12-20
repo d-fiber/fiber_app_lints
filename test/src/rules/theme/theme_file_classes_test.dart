@@ -162,28 +162,46 @@ final class ThemeFileClassesTest extends ThemeRuleTest {
     expect(result.diagnostics.single.message, contains('brand.dart of the theme is not one of the fourteen files'));
   }
 
-  Future<void> test_aSecondClassNextToTheButtons() async {
+  Future<void> test_buttonsLeftInTheTheme() async {
     // Arrange
-    writeTheme(except: <String>['buttons.dart']);
-    final code = '${themeFiles['buttons.dart']}\nfinal class Corner {\n  const Corner();\n}\n';
+    writeTheme();
+    final code = (styleFiles['buttons.g.dart'] ?? '').replaceAll('../../../src/common/theme/', '');
 
     // Act
-    await assertInFile(file: themeFile('buttons.dart'), code: code, at: <String>['final class ^Corner^']);
+    await assertInFile(file: themeFile('buttons.dart'), code: code, at: <String>['^import^']);
 
     // Assert
-    expect(result.diagnostics, hasLength(1));
+    expect(
+      result.diagnostics.single.message,
+      contains(
+        'buttons.dart of the theme holds styles of the widgets, which fiber forge generates in '
+        'lib/gen/widgets/styles/buttons.g.dart',
+      ),
+    );
   }
 
-  Future<void> test_aSecondClassNextToTheSegmentedControls() async {
+  Future<void> test_segmentedControlsLeftInTheTheme() async {
     // Arrange
-    writeTheme(except: <String>['segmented_controls.dart']);
-    final code = '${themeFiles['segmented_controls.dart']}\nfinal class Corner {\n  const Corner();\n}\n';
+    writeTheme();
+    final code = styleFiles['segmented_controls.g.dart'] ?? '';
 
     // Act
-    await assertInFile(file: themeFile('segmented_controls.dart'), code: code, at: <String>['final class ^Corner^']);
+    await assertInFile(file: themeFile('segmented_controls.dart'), code: code, at: <String>['^import^']);
 
     // Assert
-    expect(result.diagnostics, hasLength(1));
+    expect(result.diagnostics.single.message, contains('lib/gen/widgets/styles/segmented_controls.g.dart'));
+  }
+
+  Future<void> test_aSecondClassInAGeneratedStyle() async {
+    // Arrange
+    writeTheme();
+    final code = '${styleFiles['buttons.g.dart']}\nfinal class Corner {\n  const Corner();\n}\n';
+
+    // Act
+    await assertInFile(file: styleFile('buttons.g.dart'), code: code);
+
+    // Assert
+    expect(result.diagnostics, isEmpty);
   }
 
   Future<void> test_aFileOfAFolderInsideTheTheme() =>

@@ -47,11 +47,13 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// `Text`, `RichText` and `LinkText` one for each style of the fonts, and
 /// they read their colors from it. `Separator` draws its line in the first
 /// width of the borders, and `Icon` draws at the `standard` size of the
-/// group of icon sizes, when the theme has them. `Pressable` and
-/// `Bounceable` take the surfaces of the theme: the getter `pressable`
-/// styles `Pressable(...)`, `bounceable` styles `Bounceable(...)`, and
-/// every other getter, such as `card`, gives both a constructor of its
-/// name. A value added to the theme has no
+/// group of icon sizes, when the theme has them. When `Theme` still holds
+/// its surfaces, `Pressable` and `Bounceable` take them: the getter
+/// `pressable` styles `Pressable(...)`, `bounceable` styles
+/// `Bounceable(...)`, and every other getter, such as `card`, gives both a
+/// constructor of its name; the surfaces fiber forge generates in
+/// `lib/gen/widgets/styles/` are written with their widgets, and are not
+/// compared. A value added to the theme has no
 /// widget until the next build, and a value renamed or removed leaves a
 /// generated file that reads it and no longer compiles:
 ///
@@ -157,9 +159,9 @@ final class StaleGeneratedWidgets extends AnalysisRule {
     required GeneratedWidgets widgets,
   }) {
     final surfaces = _fieldExtending(theme: theme, base: _surfacesBase);
-    final part = surfaces?.name;
-    final type = surfaces?.type;
-    final getters = type == null ? const <String>[] : _valuesOf(type: type, isWanted: _isSurfaceStyle);
+    if (surfaces == null) return const <String>[];
+    final part = surfaces.name;
+    final getters = _valuesOf(type: surfaces.type, isWanted: _isSurfaceStyle);
     final differences = <String>[];
     for (final MapEntry(key: widget, value: own) in _surfaceWidgets.entries) {
       final named = <String>[

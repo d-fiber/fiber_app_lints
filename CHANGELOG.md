@@ -1,6 +1,6 @@
-## 2.8.0
+## 2.9.0
 
-* Adds six warnings for the helpers of `fiber_app` 5.2.0 for values that may be `null`, each with a quick fix that `dart run fiber_app:fix` applies to a whole package. They only run in a file that sees the helpers, through `package:fiber_app/fiber_app.dart`.
+* Adds six warnings for the helpers of `fiber_app` 5.3.0 for values that may be `null`, each with a quick fix that `dart run fiber_app:fix` applies to a whole package. They only run in a file that sees the helpers, through `package:fiber_app/fiber_app.dart`.
   * `use_or_empty`: `text ?? ''` and `list ?? const []` become `text.orEmpty` and `list.orEmpty`. Any other fallback stays, and so does `?? []` without `const`, which gives a list that can be added to.
   * `use_or_zero`: `count ?? 0` and `ratio ?? 0.0` become `.orZero`, on an `int?` or a `double?`.
   * `use_null_or_empty_check`: `text == null || text.isEmpty`, `text?.isEmpty ?? true` and their opposites become `isNullOrEmpty` and `isNotNullOrEmpty`, on a text or a list.
@@ -8,6 +8,12 @@
   * `null_aware_helper_chain`: `task?.title.orEmpty` is `null` when `task` is, since `?.` skips the rest of the chain; the fix writes `(task?.title).orEmpty`.
   * `unnecessary_null_helper`: `title.orEmpty` on a `String` becomes `title`, `title.isNullOrBlank` becomes `title.isBlank`, and so on.
 * A check stays as it is when the code after it reads the value as one that cannot be `null`, since the helpers do not tell Dart that it is not. After `?.`, the fixes of `use_or_empty` and `use_or_zero` wrap the chain: `task?.title ?? ''` becomes `(task?.title).orEmpty`.
+
+## 2.8.0
+
+* The styles of the generated widgets, `Surfaces`, `Buttons`, `Switches`, `Checkboxes`, `Radios` and `SegmentedControls`, live in `lib/gen/widgets/styles/<name>.g.dart`, where fiber forge generates them from the values of the theme, and `Theme` no longer holds them. `ThemePart` gives their new path, `ThemePart.styles` lists them, and `ThemePart.optional` keeps only the springs.
+* `theme_file_classes` reports a style left in `lib/src/common/theme/`, such as `buttons.dart`, and says where fiber forge now writes it; `fiber forge` moves it. `theme_class_shape` reports a `static const` style in `Theme`.
+* The generated styles are read by no rule: `theme_static_access` leaves `const Buttons()` alone, `stale_generated_widgets` compares the surfaces only when `Theme` still holds them, and `fiber theme unused` never lists a style.
 
 ## 2.7.0
 
