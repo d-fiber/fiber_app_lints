@@ -68,7 +68,9 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// ```
 /// A creation through an
 /// alias, `typedef C = Colors;`, and a tear-off, `Colors.new`, are
-/// reported too. Only the theme of the package itself is read: a class of
+/// reported too. The styles of the generated widgets, such as `Buttons`,
+/// are not held by `Theme` and are left alone. Only the theme of the
+/// package itself is read: a class of
 /// the theme of another package keeps its own rules. The tests and the
 /// generated files are not read. The quick fix reads the value through
 /// `Theme`, and imports `theme.dart` when the file does not.
@@ -157,7 +159,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
     final library = context.libraryElement?.uri;
     final package = library != null && library.isScheme('package') ? library.pathSegments.first : null;
     final declared = ThemeStaticAccess.partOf(element: element, package: package);
-    if (declared == null || declared == ThemePart.theme) return;
+    if (declared == null || declared == ThemePart.theme || declared.isStyle) return;
     final part = ThemePart.atPath(path);
     final isPart = ThemeStaticAccess.isPart(element: element, part: declared);
     if (isPart ? part == ThemePart.theme : part == declared) return;
