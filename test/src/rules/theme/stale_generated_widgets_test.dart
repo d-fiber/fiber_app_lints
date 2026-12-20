@@ -175,10 +175,14 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
         '}\n',
   );
 
-  /// The `Theme` of [themeFiles] without its surfaces.
-  static final String _themeWithoutSurfaces = (themeFiles['theme.dart'] ?? '')
-      .replaceFirst("import 'surfaces.dart';\n", '')
-      .replaceFirst('  static const Surfaces surfaces = Surfaces();\n', '');
+  /// The `Theme` of [themeFiles] that still holds the surfaces of `surfaces.dart`, as before fiber forge generated
+  /// them in `lib/gen/widgets/styles/`.
+  static final String _themeWithSurfaces = (themeFiles['theme.dart'] ?? '')
+      .replaceFirst("import 'spacing.dart';\n", "import 'spacing.dart';\nimport 'surfaces.dart';\n")
+      .replaceFirst(
+        '  static const Springs springs = Springs();\n',
+        '  static const Springs springs = Springs();\n  static const Surfaces surfaces = Surfaces();\n',
+      );
 
   Future<void> test_aPressableAndABounceableThatTakeTheSurfaces() {
     // Arrange
@@ -202,13 +206,12 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
     );
 
     // Assert
-    return assertInFile(file: themeFile('theme.dart'), code: themeFiles['theme.dart'] ?? '');
+    return assertInFile(file: themeFile('theme.dart'), code: _themeWithSurfaces);
   }
 
   Future<void> test_aPressableAndABounceableWithoutSurfaces() {
     // Arrange
     _generate(spaces: _spaces, styles: _styles);
-    deleteFile('$testPackageLibPath/${themeFile('surfaces.dart')}');
     newFile(
       '$testPackageLibPath/gen/widgets/interaction/pressable.g.dart',
       _widget(widget: 'Pressable', names: const <String>[]),
@@ -219,7 +222,19 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
     );
 
     // Assert
-    return assertInFile(file: themeFile('theme.dart'), code: _themeWithoutSurfaces);
+    return assertInFile(file: themeFile('theme.dart'), code: themeFiles['theme.dart'] ?? '');
+  }
+
+  Future<void> test_surfacesGeneratedWithTheirWidgets() {
+    // Arrange
+    _generate(spaces: _spaces, styles: _styles);
+    newFile(
+      '$testPackageLibPath/gen/widgets/interaction/pressable.g.dart',
+      _widget(widget: 'Pressable', names: const <String>['card']),
+    );
+
+    // Assert
+    return assertInFile(file: themeFile('theme.dart'), code: themeFiles['theme.dart'] ?? '');
   }
 
   Future<void> test_aPressableAndABounceableGeneratedBeforeTheirSurfaces() async {
@@ -238,7 +253,7 @@ final class StaleGeneratedWidgetsTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: themeFile('theme.dart'),
-      code: themeFiles['theme.dart'] ?? '',
+      code: _themeWithSurfaces,
       at: <String>['final class ^Theme^ extends'],
     );
 

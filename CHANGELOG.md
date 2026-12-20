@@ -1,3 +1,9 @@
+## 2.7.0
+
+* The styles of the generated widgets, `Surfaces`, `Buttons`, `Switches`, `Checkboxes`, `Radios` and `SegmentedControls`, live in `lib/gen/widgets/styles/<name>.g.dart`, where fiber forge generates them from the values of the theme, and `Theme` no longer holds them. `ThemePart` gives their new path, `ThemePart.styles` lists them, and `ThemePart.optional` keeps only the springs.
+* `theme_file_classes` reports a style left in `lib/src/common/theme/`, such as `buttons.dart`, and says where fiber forge now writes it; `fiber forge` moves it. `theme_class_shape` reports a `static const` style in `Theme`.
+* The generated styles are read by no rule: `theme_static_access` leaves `const Buttons()` alone, `stale_generated_widgets` compares the surfaces only when `Theme` still holds them, and `fiber theme unused` never lists a style.
+
 ## 2.6.0
 
 * Adds `jobs_write_in_app`, a warning: an app only reads the jobs of fiber_services. `Jobs.enqueue`, `Jobs.cancel`, `Jobs.retry`, `Jobs.pause`, `Jobs.resume`, the `initialize` calls and `Jobs.dispose` are reported outside the tests; the screen calls a method of the service that owns the job, which writes through its `jobs`, as fiber_services 4.0.0 sets them. `Jobs.byId`, `Jobs.pending` and the other reads are left alone.

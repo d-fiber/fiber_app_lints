@@ -39,16 +39,13 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 
 /// An error on a declaration of a file of the theme that is not the class
 /// of the file, and on a file of `lib/src/common/theme/` that is not one of
-/// the fourteen files of the theme, or `springs.dart`, `surfaces.dart`,
-/// `buttons.dart` and the files of the controls when the app has them.
+/// the fourteen files of the theme, or `springs.dart` when the app has it.
 ///
 /// Each file of `lib/src/common/theme/` holds the class of its part, and
 /// nothing else, so a value is always found where its name says:
 ///
 /// ```text
 /// borders.dart       Borders extends BaseBorders
-/// buttons.dart       Buttons extends BaseButtons, when the app has it
-/// checkboxes.dart    Checkboxes extends BaseCheckboxes, when the app has it
 /// colors.dart        Colors extends BaseColors, and its groups of colors
 /// durations.dart     Durations extends BaseDurations
 /// easings.dart       Easings extends BaseEasings
@@ -57,18 +54,19 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// layout.dart        Layout extends BaseLayout
 /// opacities.dart     Opacities extends BaseOpacities
 /// radii.dart         Radii extends BaseRadii
-/// radios.dart        Radios extends BaseRadios, when the app has it
-/// segmented_controls.dart  SegmentedControls extends BaseSegmentedControls,
-///                    when the app has it
 /// shadows.dart       Shadows extends BaseShadows
 /// sizes.dart         Sizes extends BaseSizes, and its groups of sizes
 /// spacing.dart       Spacing extends BaseSpacing
 /// springs.dart       Springs extends BaseSprings, when the app has it
-/// surfaces.dart      Surfaces extends BaseSurfaces, when the app has it
-/// switches.dart      Switches extends BaseSwitches, when the app has it
 /// theme.dart         Theme extends BaseTheme
 /// transitions.dart   Transitions extends BaseTransitions
 /// ```
+///
+/// The styles of the generated widgets, such as `Buttons` or `Surfaces`,
+/// are not part of this folder: fiber forge generates them from these
+/// values in `lib/gen/widgets/styles/`, such as
+/// `lib/gen/widgets/styles/buttons.g.dart`. A `buttons.dart` or another
+/// style left in the folder is reported, until `fiber forge` moves it.
 ///
 /// An enum, a mixin, an extension, a function or a variable outside the
 /// class is reported, and so is a second class, or a class that extends
@@ -195,8 +193,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 }
 
 /// Reports a Dart file of the folder of the theme that is not one of its
-/// fourteen files, `springs.dart`, `surfaces.dart`, `buttons.dart` or a
-/// file of the controls.
+/// fourteen files or `springs.dart`, a former file of the styles included.
 final class _OtherFileVisitor extends SimpleAstVisitor<void> {
   final ThemeFileClasses rule;
   final RuleContext context;
@@ -210,16 +207,18 @@ final class _OtherFileVisitor extends SimpleAstVisitor<void> {
     final path = file == null ? null : FeatureFolder.pathInPackage(file);
     if (path == null || !path.startsWith('${ThemePart.folder}/') || ThemePart.atPath(path) != null) return;
     final token = ThemeFileClasses.firstTokenOf(node);
+    final style = ThemePart.formerStyleAt(path);
     rule.reportAtOffset(
       token?.offset ?? 0,
       token?.length ?? 0,
       arguments: <Object>[
         path.substring(ThemePart.folder.length + 1),
-        'is not one of the fourteen files of the theme: borders.dart, colors.dart, durations.dart, '
-            'easings.dart, fonts.dart, interaction.dart, layout.dart, opacities.dart, radii.dart, shadows.dart, '
-            'sizes.dart, spacing.dart, theme.dart and transitions.dart, with springs.dart, surfaces.dart, '
-            'buttons.dart, switches.dart, checkboxes.dart, radios.dart and segmented_controls.dart when the app has '
-            'them',
+        style != null
+            ? 'holds styles of the widgets, which fiber forge generates in ${style.path}: run fiber forge, which '
+                  'moves them'
+            : 'is not one of the fourteen files of the theme: borders.dart, colors.dart, durations.dart, '
+                  'easings.dart, fonts.dart, interaction.dart, layout.dart, opacities.dart, radii.dart, shadows.dart, '
+                  'sizes.dart, spacing.dart, theme.dart and transitions.dart, with springs.dart when the app has it',
       ],
     );
   }
