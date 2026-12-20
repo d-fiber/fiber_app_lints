@@ -35,6 +35,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/analysis/view/view_name.dart';
 
 /// A warning on a view without `@NavigatorView`: every view is a screen of
 /// the generated navigation.
@@ -51,7 +52,8 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// final class SettingsView extends StatelessWidget { ... }
 /// ```
 final class NavigatorViewAnnotation extends AnalysisRule {
-  /// The diagnostic: `{0}` is the view, `{1}` the route name to suggest.
+  /// The diagnostic: `{0}` is the view, `{1}` the name to suggest, in
+  /// snake_case: `add_task` for `AddTaskView`.
   static const LintCode code = LintCode(
     'navigator_view_annotation',
     "The view '{0}' has no @NavigatorView.",
@@ -108,12 +110,6 @@ final class _Visitor extends SimpleAstVisitor<void> {
         node.metadata.any(NavigatorViewAnnotation.isNavigatorView)) {
       return;
     }
-    rule.reportAtToken(name, arguments: <Object>[name.lexeme, _routeOf(name.lexeme)]);
-  }
-
-  /// The route a view suggests: `addTask` for `AddTaskView`.
-  static String _routeOf(String view) {
-    final base = view.replaceFirst(RegExp(r'View$'), '');
-    return base.isEmpty ? base : '${base[0].toLowerCase()}${base.substring(1)}';
+    rule.reportAtToken(name, arguments: <Object>[name.lexeme, ViewName.ofView(name.lexeme).text]);
   }
 }

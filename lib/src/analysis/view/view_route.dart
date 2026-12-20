@@ -30,6 +30,7 @@
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
+import 'package:fiber_app_lints/src/analysis/view/view_name.dart';
 import 'package:path/path.dart' as p;
 
 /// The route that opens a view, as the folders of the view name it:
@@ -40,7 +41,7 @@ import 'package:path/path.dart' as p;
 /// `context.navigator`, `replace`, `reset` or `AppLocations`.
 ///
 /// ```dart
-/// final route = ViewRoute.of(path: 'lib/src/features/tasks/add_task/add_task_view.dart', name: 'addTask');
+/// final route = ViewRoute.of(path: 'lib/src/features/tasks/add_task/add_task_view.dart', name: 'add_task');
 /// route.members; // [tasks, addTask]
 /// route.isOpenedIn('void open(BuildContext context) => context.navigator.tasks.addTask();'); // true
 /// ```
@@ -51,7 +52,7 @@ final class ViewRoute {
   const ViewRoute._(this.members);
 
   /// The route of the view [name] of the file at [path], from the package:
-  /// `[tasks, addTask]` for `addTask` in `tasks/add_task/add_task_view.dart`,
+  /// `[tasks, addTask]` for `add_task` in `tasks/add_task/add_task_view.dart`,
   /// and `[settings]` for `settings` in `settings/settings_view.dart`, the
   /// main view of its folder.
   factory ViewRoute.of({required String path, required String name}) {
@@ -60,8 +61,9 @@ final class ViewRoute {
         .where((folder) => folder != '.')
         .map(_camelCase)
         .toList();
-    final isMain = folders.isNotEmpty && folders.last == name;
-    return ViewRoute._(<String>[...folders, if (!isMain) name]);
+    final member = ViewName(name).member;
+    final isMain = folders.isNotEmpty && folders.last == member;
+    return ViewRoute._(<String>[...folders, if (!isMain) member]);
   }
 
   /// The route as the code writes it: `context.navigator.tasks.addTask`.

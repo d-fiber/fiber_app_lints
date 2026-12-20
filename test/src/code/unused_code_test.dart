@@ -108,14 +108,16 @@ void main() {
   group('routes', () {
     test('the route follows the folders of the view', () {
       // Act
-      final add = ViewRoute.of(path: _addTask, name: 'addTask').members;
+      final add = ViewRoute.of(path: _addTask, name: 'add_task').members;
       final settings = ViewRoute.of(path: _settingsView, name: 'settings').members;
       final cart = ViewRoute.of(path: 'lib/src/features/shop/shop_view.dart', name: 'cart').members;
+      final review = ViewRoute.of(path: 'lib/src/features/cart_review/cart_review_view.dart', name: 'cart_review');
 
       // Assert
       expect(add, <String>['tasks', 'addTask']);
       expect(settings, <String>['settings']);
       expect(cart, <String>['shop', 'cart']);
+      expect(review.members, <String>['cartReview']);
     });
 
     const opened = <String, String>{
@@ -214,7 +216,7 @@ void main() {
         _settingsView: _settings(''),
         'lib/src/features/tasks/widgets/task_view.dart':
             "import 'package:fiber_app/fiber_app.dart';\n\n"
-            "@NavigatorView(name: 'taskView')\n"
+            "@NavigatorView(name: 'task_view')\n"
             'final class TaskView extends StatelessWidget {\n'
             '  const TaskView();\n'
             '}\n',
