@@ -13,7 +13,7 @@ dependencies:
   analyzer: ^14.8.0
   analyzer_plugin: ^0.14.21
   dart_style: ^3.1.14
-  fiber_lint: ^1.2.8
+  fiber_lint: ^1.2.9
   fiber_parity: ^1.0.1
   meta: ^1.19.0
   path: ^1.9.1
