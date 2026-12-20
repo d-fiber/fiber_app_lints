@@ -139,8 +139,41 @@ final class _Visitor extends SimpleAstVisitor<void> {
   }
 
   void _report({required AstNode node, required FormattedValue value}) {
-    if (_isLogged(node)) return;
+    if (_isLogged(node) || _isEditedText(node)) return;
     rule.reportAtNode(node, arguments: <Object>[value.kind, value.formatter]);
+  }
+
+  /// Whether [node] is the text a user then edits: the `text` of a
+  /// `TextEditingController` or of a `TextEditingValue`, a text written to
+  /// `controller.text`, or the `initialValue` of a field. The user types it
+  /// back, so it is written the way it is parsed, not formatted for reading.
+  ///
+  /// ```dart
+  /// TextEditingController(text: '${initial.inMinutes}')
+  /// ```
+  static bool _isEditedText(AstNode node) {
+    for (var parent = node.parent; parent != null; parent = parent.parent) {
+      if (parent is NamedArgument) {
+        final name = parent.name.lexeme;
+        final call = parent.parent?.parent;
+        if (name == 'initialValue') return true;
+        return name == 'text' && call is InstanceCreationExpression && _isEditingText(call.staticType?.element);
+      }
+      if (parent is AssignmentExpression) {
+        final target = parent.writeElement;
+        return target is SetterElement && target.name == 'text' && _isEditingText(target.enclosingElement);
+      }
+      if (parent is FunctionBody || parent is Declaration || parent is ArgumentList) return false;
+    }
+    return false;
+  }
+
+  /// Whether [element] is `TextEditingController` or `TextEditingValue`, or
+  /// a subclass of them.
+  static bool _isEditingText(Element? element) {
+    if (element is! InterfaceElement) return false;
+    const names = <String>{'TextEditingController', 'TextEditingValue'};
+    return names.contains(element.name) || element.allSupertypes.any((type) => names.contains(type.element.name));
   }
 
   /// Whether [node] is a part of what a `log` call writes, such as

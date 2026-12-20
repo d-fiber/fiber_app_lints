@@ -645,4 +645,125 @@ final class TasksCache {
     // Assert
     expect(files, isEmpty);
   }
+
+  Future<void> test_checkedByAMethodOfTheProvider() {
+    // Arrange
+    final code = _provider('''
+  int _generation = 0;
+
+  bool _isStale(int generation) {
+    if (isDisposed) {
+      return true;
+    }
+    return generation != _generation;
+  }
+
+  bool get _isGone => isDisposed || _generation > 3;
+
+  bool _isLate() => _generation > 3;
+
+  Future<void> byMethod() async {
+    final generation = ++_generation;
+    final tasks = await _load();
+    if (_isStale(generation)) return;
+    state.tasks = tasks;
+    notifyListeners();
+  }
+
+  Future<void> byGetter() async {
+    await _load();
+    if (_isGone) return;
+    notifyListeners();
+  }
+
+  Future<void> byAMethodThatDoesNotCheck() async {
+    await _load();
+    if (_isLate()) return;
+    state.count = 1;
+  }
+''');
+
+    // Assert
+    return assertInFile(file: _file, code: code, at: <String>['state.count = 1']);
+  }
+
+  Future<void> test_loopCheckedAfterItsAwait() {
+    // Arrange
+    final code = _provider('''
+  Future<void> retry() async {
+    while (true) {
+      state.count++;
+      try {
+        final tasks = await _load();
+        if (isDisposed) return;
+        state.tasks = tasks;
+        return;
+      } on Exception {
+        if (isDisposed) return;
+        notifyListeners();
+        await _load();
+        if (isDisposed) return;
+      }
+    }
+  }
+
+  Future<void> unchecked() async {
+    while (true) {
+      state.count = 2;
+      await _load();
+      if (state.count > 3) return;
+    }
+  }
+''');
+
+    // Assert
+    return assertInFile(file: _file, code: code, at: <String>['state.count = 2']);
+  }
+
+  Future<void> test_theAwaitOfTheWriteItself() {
+    // Arrange
+    final code = _provider('''
+  Future<void> _save() async {
+    await _load();
+    if (isDisposed) return;
+    notifyListeners();
+  }
+
+  Future<void> first() async {
+    await _save();
+  }
+
+  Future<void> second() async {
+    await _load();
+    await _save();
+  }
+''');
+
+    // Assert
+    return assertInFile(file: _file, code: code, at: <String>['await _load();\n    await ^_save()^;']);
+  }
+
+  Future<void> test_aMemberCheckedAtItsStart() {
+    // Arrange
+    final code = _provider('''
+  void _markSlow() {
+    if (isDisposed || state.count > 2) return;
+    state.count = 3;
+    notifyListeners();
+  }
+
+  void _markFast() {
+    state.count = 1;
+    notifyListeners();
+  }
+
+  void schedule() {
+    _load().then((_) => _markSlow());
+    _load().then((_) => _markFast());
+  }
+''');
+
+    // Assert
+    return assertInFile(file: _file, code: code, at: <String>['_load().then((_) => ^_markFast()^);']);
+  }
 }

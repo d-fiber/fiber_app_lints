@@ -117,6 +117,7 @@ import 'package:fiber_app_lints/src/rules/strings/repeated_string.dart';
 import 'package:fiber_app_lints/src/rules/style/annotate_overrides_outside_theme.dart';
 import 'package:fiber_app_lints/src/rules/style/literal_family_in_enum.dart';
 import 'package:fiber_app_lints/src/rules/style/no_comment_in_app.dart';
+import 'package:fiber_app_lints/src/rules/style/one_member_abstracts_outside_logs.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_logic_in_theme.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_platform_value_in_theme.dart';
@@ -233,6 +234,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ProviderBuilderInView()),
   Lint(rule: NoCommentInApp(), fixes: <FixFactory>[RemoveComment.new]),
   Lint(rule: AnnotateOverridesOutsideTheme(), fixes: <FixFactory>[AddOverride.new]),
+  Lint(rule: OneMemberAbstractsOutsideLogs()),
   Lint(rule: NavigationInWidget()),
   Lint(rule: ViewWithoutLoops()),
   Lint(rule: ProviderOutsideView()),

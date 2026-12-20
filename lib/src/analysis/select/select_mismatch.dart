@@ -75,6 +75,10 @@ SelectMismatch? selectMismatch(ScopeConsumer consumer) {
     isNotifier: refersToConsumerNotifier(parameter: selectParameter, type: type),
   );
   if (selected.isEscapedOutsideCalls) return null;
+  final selectedPaths = [
+    for (final path in selected.paths)
+      if (!isCallReceiver(path)) path,
+  ];
 
   final read = scanReads(
     body: builder.body,
@@ -83,29 +87,37 @@ SelectMismatch? selectMismatch(ScopeConsumer consumer) {
   final missedKeys = <String>{};
   final missed = <ReadPath>[];
   for (final path in read.paths) {
-    if (path.isStableValue) continue;
-    if (selected.paths.any((selectedPath) => selectedPath.covers(path))) continue;
+    if (path.isStableValue || isCallReceiver(path)) continue;
+    if (selectedPaths.any((selectedPath) => selectedPath.covers(path))) continue;
     if (missedKeys.add(path.key)) missed.add(path);
   }
 
   final selectedCalls = callReads(scan: selected, closure: select);
   final selectedCallKeys = {for (final call in selectedCalls) call.key};
-  final missedCallKeys = <String>{};
   final missedCalls = <CallRead>[];
+  final entries = <String>[];
+  final name = selectParameter.name ?? 'p';
   for (final call in callReads(scan: read, closure: builder)) {
     final receiver = call.receiver;
     if (selectedCallKeys.contains(call.key) ||
-        (receiver != null && selected.paths.any((selectedPath) => selectedPath.covers(receiver)))) {
+        (receiver != null && selectedPaths.any((selectedPath) => selectedPath.covers(receiver))) ||
+        selectedPaths.any(call.isEntryOf)) {
       continue;
     }
+    if (call.isWritable) {
+      missedCalls.add(call);
+      continue;
+    }
+    final entry = call.entriesRootedAt(name);
+    if (entry == null) continue;
     missedCalls.add(call);
-    missedCallKeys.add(call.key);
+    if (!entries.contains(entry)) entries.add(entry);
   }
   if (missed.isEmpty && missedCalls.isEmpty) return null;
 
-  final name = selectParameter.name ?? 'p';
   final calls = <String>[];
   for (final call in [...selectedCalls, ...missedCalls]) {
+    if (!call.isWritable) continue;
     final written = call.rootedAt(name);
     if (!calls.contains(written)) calls.add(written);
   }
@@ -119,8 +131,8 @@ SelectMismatch? selectMismatch(ScopeConsumer consumer) {
     parameterName: name,
     expression: selectExpression(
       parameterName: name,
-      paths: minimalPaths([...selected.paths, ...missed]),
-      calls: calls,
+      paths: minimalPaths([...selectedPaths, ...missed]),
+      calls: [...calls, ...entries],
     ),
   );
 }
