@@ -1,3 +1,9 @@
+## 2.7.0
+
+* Adds `navigator_view_name_format`, a warning with a quick fix: the `name` of a `@NavigatorView` is written in snake_case, starting with a letter, like the name of a `@Job`, such as `@NavigatorView(name: 'cart_review')`. The build of `fiber_app` 6.0.0 writes it in lowerCamelCase wherever it becomes Dart code (`context.navigator.cartReview()`, `AppLocations.cartReview()`) and in kebab-case in the path (`/cart-review`), so the quick fix changes neither the code that opens the view nor its path. A name in camelCase, PascalCase or kebab-case, with two underscores in a row or one at the end, starting with a digit, or giving a reserved word of Dart (`switch`) is reported, with the name to write instead. `dart run fiber_app:fix` rewrites every name the fix can.
+* `navigator_view_annotation` suggests the name in snake_case: `@NavigatorView(name: 'add_task')` for `AddTaskView`.
+* `fiber code unused` reads the name of a view in snake_case as the member that opens it: `cart_review` is `context.navigator.cartReview()`.
+
 ## 2.6.0
 
 * Adds `jobs_write_in_app`, a warning: an app only reads the jobs of fiber_services. `Jobs.enqueue`, `Jobs.cancel`, `Jobs.retry`, `Jobs.pause`, `Jobs.resume`, the `initialize` calls and `Jobs.dispose` are reported outside the tests; the screen calls a method of the service that owns the job, which writes through its `jobs`, as fiber_services 4.0.0 sets them. `Jobs.byId`, `Jobs.pending` and the other reads are left alone.
