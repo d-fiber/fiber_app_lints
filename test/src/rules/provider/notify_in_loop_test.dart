@@ -297,4 +297,63 @@ $body
     // Assert
     expect(files, isEmpty);
   }
+
+  Future<void> test_aLoopWithAnAwaitFor() => _assert('''
+  Future<void> follow(List<Stream<Task>> streams) async {
+    for (final stream in streams) {
+      await for (final task in stream) {
+        state.tasks.add(task);
+      }
+      notifyListeners();
+    }
+  }
+''');
+
+  Future<void> test_fixMovesTheNotifyAfterAWhile() async {
+    // Arrange
+    final code = _provider('''
+  void popDone() {
+    while (state.tasks.isNotEmpty) {
+      state.tasks.removeLast();
+      notifyListeners();
+    }
+  }
+''');
+    await assertInFile(file: _file, code: code, at: <String>['notifyListeners()']);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: MoveNotifyAfterLoop.new, provider: resourceProvider);
+
+    // Assert
+    expect(
+      files[result.path],
+      code.replaceFirst(
+        '      state.tasks.removeLast();\n      notifyListeners();\n    }\n',
+        '      state.tasks.removeLast();\n    }\n    notifyListeners();\n',
+      ),
+    );
+  }
+
+  Future<void> test_noFixWhenTheLoopThrowsOrJumpsOut() async {
+    // Arrange
+    final code = _provider('''
+  void markAll() {
+    outer:
+    for (final task in state.tasks) {
+      if (task.id < 0) throw 'negative';
+      if (task.id == 0) continue outer;
+      if (task.id > 100) break outer;
+      task.isDone = true;
+      notifyListeners();
+    }
+  }
+''');
+    await assertInFile(file: _file, code: code, at: <String>['notifyListeners()']);
+
+    // Act
+    final files = await EditorFix(result).apply(factory: MoveNotifyAfterLoop.new, provider: resourceProvider);
+
+    // Assert
+    expect(files, isEmpty);
+  }
 }

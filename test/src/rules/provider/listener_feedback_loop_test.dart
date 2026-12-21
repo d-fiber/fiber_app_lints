@@ -78,6 +78,7 @@ final class MarksState {
 final class MarksProvider extends ProviderNotifier<MarksState> {
   final Value<int> _count = Value<int>(0);
   final Value<int> _total = Value<int>(0);
+  late final Stream<int> numbers;
 
 $body
 }
@@ -215,6 +216,83 @@ $body
       state.count = 10;
       notifyListeners();
     }
+  }
+''');
+
+  Future<void> test_listenToItself() => _assert(
+    '''
+  MarksProvider() : super(MarksState()) {
+    listenTo<MarksProvider, int>(source: this, select: (provider) => provider.state.count, onChange: (_) => notifyListeners());
+  }
+''',
+    at: <String>[
+      'listenTo<MarksProvider, int>(source: this, select: (provider) => provider.state.count, onChange: (_) => notifyListeners())',
+    ],
+  );
+
+  Future<void> test_writtenThroughThis() => _assert(
+    '''
+  MarksProvider() : super(MarksState()) {
+    this._count.stream.listen(this._onCount);
+  }
+
+  void _onCount(int count) {
+    this._count.value = count;
+  }
+''',
+    at: <String>['this._count.stream.listen(this._onCount)'],
+  );
+
+  Future<void> test_writtenThroughASetter() => _assert(
+    '''
+  MarksProvider() : super(MarksState()) {
+    _count.stream.listen((count) => total = count);
+    _total.stream.listen((total) => (() => _count.value = total)());
+  }
+
+  set total(int value) => _total.value = value;
+''',
+    at: <String>['_count.stream.listen((count) => total = count)'],
+  );
+
+  Future<void> test_writesBehindEveryKindOfCondition() => _assert('''
+  MarksProvider() : super(MarksState()) {
+    _count.stream.listen(_inALoop);
+    _count.stream.listen(_inATry);
+    _count.stream.listen((count) => count > 0 ? _count.value = 0 : null);
+    _count.stream.listen((count) => count > 0 && _reset());
+    _count.stream.listen(_afterAnExit);
+    _count.stream.listen((count) => Future<void>.delayed(Duration.zero, () => _count.value = 0));
+    numbers.listen((number) => _count.value = number);
+  }
+
+  void _inALoop(int count) {
+    for (var index = 0; index < count; index++) {
+      _count.value = index;
+    }
+  }
+
+  void _inATry(int count) {
+    try {
+      _count.value = count;
+    } catch (error) {
+      print(error);
+    }
+  }
+
+  bool _reset() {
+    _count.value = 0;
+    return true;
+  }
+
+  void _afterAnExit(int count) {
+    for (final _ in <int>[count]) {
+      break;
+    }
+    if (count > 5) {
+      return;
+    }
+    _count.value = 0;
   }
 ''');
 }

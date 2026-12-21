@@ -66,6 +66,8 @@ final class CartState {
   String title = '';
 
   List<int> lines = <int>[];
+
+  String? note;
 }
 
 final class CartProvider extends ProviderNotifier<CartState> {
@@ -325,6 +327,126 @@ $body
     state.title = 'following';
     notifyListeners();
   }
+''');
+
+  Future<void> test_aTernary() => _assert(
+    '''
+  void toggle(bool isOn) {
+    state.count = 1;
+    notifyListeners();
+    isOn ? notifyListeners() : print('off');
+  }
+''',
+    at: <String>['isOn ? ^notifyListeners()^'],
+  );
+
+  Future<void> test_aShortCircuitThatMayChange() => _assert(
+    '''
+  void save(bool isOn) {
+    state.count = 1;
+    notifyListeners();
+    final isSaved = isOn || _save();
+    print(isSaved);
+    notifyListeners();
+  }
+
+  bool _save() {
+    state.title = 'saved';
+    return true;
+  }
+''',
+    at: <String>['notifyListeners()'],
+  );
+
+  Future<void> test_labeledLoops() => _assert(
+    '''
+  void walk() {
+    state.count = 0;
+    outer:
+    for (var index = 0; index < 3; index++) {
+      do {
+        if (index == 1) continue outer;
+        if (index == 2) break outer;
+      } while (state.count < 0);
+    }
+    notifyListeners();
+    notifyListeners();
+  }
+''',
+    at: <String>['notifyListeners();\n    ^notifyListeners()^'],
+  );
+
+  Future<void> test_aSwitchExpressionAndCollections() => _assert(
+    '''
+  void pick(int count) {
+    state.lines = <int>[if (count > 0) count else 0, for (final line in state.lines) line];
+    state.title = switch (count) {
+      0 => 'none',
+      _ => 'some',
+    };
+    notifyListeners();
+    notifyListeners();
+  }
+''',
+    at: <String>['notifyListeners();\n    ^notifyListeners()^'],
+  );
+
+  Future<void> test_aThrowARethrowAndAFinally() => _assert(
+    '''
+  void check(int count) {
+    try {
+      if (count < 0) throw 'negative';
+      state.count = count;
+      notifyListeners();
+    } catch (error) {
+      rethrow;
+    } finally {
+      print('checked');
+    }
+    notifyListeners();
+  }
+''',
+    at: <String>["print('checked');\n    }\n    ^notifyListeners()^"],
+  );
+
+  Future<void> test_cascadesAndANullAwareWrite() => _assert(
+    '''
+  void update(List<int> lines) {
+    state
+      ..lines = lines
+      ..count = lines.length;
+    notifyListeners();
+    state.note ??= 'note';
+    notifyListeners();
+  }
+''',
+    at: <String>['notifyListeners()'],
+  );
+
+  Future<void> test_aLocalFunction() => _assert(
+    '''
+  void later() {
+    void tick() {
+      state.count++;
+      notifyListeners();
+      notifyListeners();
+    }
+
+    tick();
+  }
+''',
+    at: <String>['notifyListeners();\n      ^notifyListeners()^'],
+  );
+
+  Future<void> test_aHelperThatAlwaysThrows() => _assert('''
+  void fail() {
+    state.count = 1;
+    notifyListeners();
+    _fail();
+    notifyListeners();
+  }
+
+  void _fail() => throw 'failed';
 ''');
 
   Future<void> test_fixRemovesTheRepeatedNotify() async {

@@ -390,6 +390,15 @@ final class _Run {
     exit = exit.merge(state.copyWith(pending: const <Object>[], looping: const <AstNode>[]));
   }
 
+  /// Ends the paths of [current] with an exception: their pending notifies
+  /// were needed, and the caller does not go on after the call.
+  void _throw() {
+    if (current.isReachable) {
+      _escape(current.pending);
+    }
+    current = _State.unreachable;
+  }
+
   void _escape(List<Object> pending) {
     for (final notify in pending) {
       if (!escaped.contains(notify)) {
@@ -681,9 +690,9 @@ final class _Run {
         _await();
       case ThrowExpression():
         _node(node.expression);
-        _leave();
+        _throw();
       case RethrowExpression():
-        _leave();
+        _throw();
       case CascadeExpression():
         _node(node.target);
         if (node.isNullAware) {

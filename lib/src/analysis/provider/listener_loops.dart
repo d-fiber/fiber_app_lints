@@ -305,9 +305,19 @@ final class _Writes extends RecursiveAstVisitor<void> {
 
   @override
   void visitFunctionExpression(FunctionExpression node) {
-    if (node.parent is FunctionExpressionInvocation) {
+    if (_isCalledAtOnce(node)) {
       super.visitFunctionExpression(node);
     }
+  }
+
+  /// Whether [closure] is called where it is written, such as
+  /// `(() => _count.value = 0)()`.
+  static bool _isCalledAtOnce(FunctionExpression closure) {
+    var parent = closure.parent;
+    while (parent is ParenthesizedExpression) {
+      parent = parent.parent;
+    }
+    return parent is FunctionExpressionInvocation;
   }
 
   @override
@@ -368,7 +378,7 @@ final class _Writes extends RecursiveAstVisitor<void> {
           return false;
         case CascadeExpression() when parent.isNullAware && parent.target != child:
           return false;
-        case FunctionExpression() when parent.parent is! FunctionExpressionInvocation:
+        case FunctionExpression() when !_isCalledAtOnce(parent):
           return false;
         case Block():
           for (final statement in parent.statements) {
