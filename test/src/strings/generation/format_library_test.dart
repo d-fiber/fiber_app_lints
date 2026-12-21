@@ -40,7 +40,7 @@ void main() {
 
     // Assert
     expect(library, FormatLibrary.fiberApp);
-    expect(library.uri, 'package:fiber_app/fiber_app.dart');
+    expect(library.uri, 'package:fiber_app/strings.dart');
   });
 
   test('gives none without format', () {

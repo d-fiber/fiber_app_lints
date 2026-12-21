@@ -67,9 +67,23 @@ final class FiberAppProject {
   /// none.
   static String? familyOf(RuleContext context) => _answerOf(context)?.family;
 
+  /// The family of devices the package in [root] is made for, such as
+  /// `mobile`, or null when its `pubspec.yaml` names none or is missing.
+  ///
+  /// A quick fix, which has a file and no [RuleContext], reads it so:
+  ///
+  /// ```dart
+  /// final package = FeatureFolder.packageOf(resourceProvider.getFile(file));
+  /// final family = package == null ? null : FiberAppProject.familyOfPackage(package);
+  /// ```
+  static String? familyOfPackage(Folder root) => _answerOfPackage(root)?.family;
+
   static _Answer? _answerOf(RuleContext context) {
     final root = context.package?.root;
-    if (root == null) return null;
+    return root == null ? null : _answerOfPackage(root);
+  }
+
+  static _Answer? _answerOfPackage(Folder root) {
     final pubspec = root.getFile('pubspec.yaml');
     if (!pubspec.exists) return null;
     final stamp = pubspec.modificationStamp;
