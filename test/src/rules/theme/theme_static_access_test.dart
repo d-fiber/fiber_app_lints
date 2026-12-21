@@ -62,7 +62,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
   @override
   void setUp() {
     rule = ThemeStaticAccess();
-    newPackage('shared').addFile('lib/src/common/theme/spacing.dart', 'final class Spacing {\n  const Spacing();\n}\n');
+    newPackage('shared').addFile('lib/gen/theme/spacing.g.dart', 'final class Spacing {\n  const Spacing();\n}\n');
     super.setUp();
     writeTheme();
   }
@@ -73,7 +73,10 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewReading(value: 'const Colors().action.primary', imports: "import '../../common/theme/colors.dart';\n"),
+      code: _viewReading(
+        value: 'const Colors().action.primary',
+        imports: "import '../../../gen/theme/colors.g.dart';\n",
+      ),
       at: <String>['=> ^const Colors()^.'],
     );
 
@@ -85,7 +88,10 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewReading(value: 'const FeedbackColors().error', imports: "import '../../common/theme/colors.dart';\n"),
+      code: _viewReading(
+        value: 'const FeedbackColors().error',
+        imports: "import '../../../gen/theme/colors.g.dart';\n",
+      ),
       at: <String>['=> ^const FeedbackColors()^.'],
     );
 
@@ -94,30 +100,33 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
   }
 
   Future<void> test_aPartCreatedInAnotherPartToAvoidACycle() => assertInFile(
-    file: themeFile('radii.dart'),
-    code: (themeFiles['radii.dart'] ?? '')
+    file: themeFile('radii.g.dart'),
+    code: (themeFiles['radii.g.dart'] ?? '')
         .replaceFirst('double get medium => 8;', 'double get medium => const Spacing().small;')
         .replaceFirst(
           "import 'package:fiber_app/theme/mobile.dart';",
-          "import 'package:fiber_app/theme/mobile.dart';\n\nimport 'spacing.dart';",
+          "import 'package:fiber_app/theme/mobile.dart';\n\nimport 'spacing.g.dart';",
         ),
   );
 
   Future<void> test_theThemeGivenToTheApp() => assertInFile(
     file: 'main.dart',
-    code: "import 'src/common/theme/theme.dart';\n\nfinal Object theme = const Theme();\n\nvoid main() {}\n",
+    code: "import 'gen/theme/theme.g.dart';\n\nfinal Object theme = const Theme();\n\nvoid main() {}\n",
   );
 
   Future<void> test_aGeneratedFile() => assertInFile(
     file: 'gen/widgets/gap.g.dart',
-    code: "import '../../src/common/theme/spacing.dart';\n\nfinal double small = const Spacing().small;\n",
+    code: "import '../theme/spacing.g.dart';\n\nfinal double small = const Spacing().small;\n",
   );
 
   Future<void> test_fixReadsThroughThemeAndImportsIt() async {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewReading(value: 'const FeedbackColors().error', imports: "import '../../common/theme/colors.dart';\n"),
+      code: _viewReading(
+        value: 'const FeedbackColors().error',
+        imports: "import '../../../gen/theme/colors.g.dart';\n",
+      ),
       at: <String>['=> ^const FeedbackColors()^.'],
     );
 
@@ -127,7 +136,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewReading(value: 'Theme.colors.feedback.error', imports: "import '../../common/theme/theme.dart';\n"),
+      _viewReading(value: 'Theme.colors.feedback.error', imports: "import '../../../gen/theme/theme.g.dart';\n"),
     );
   }
 
@@ -135,27 +144,26 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
     file: _view,
     code: _viewReading(
       value: 'const C().action.primary',
-      imports: "import '../../common/theme/colors.dart';\n\ntypedef C = Colors;\n\nfinal Object make = Colors.new;\n",
+      imports: "import '../../../gen/theme/colors.g.dart';\n\ntypedef C = Colors;\n\nfinal Object make = Colors.new;\n",
     ),
     at: <String>['= ^Colors.new^;', '=> ^const C()^.'],
   );
 
-  Future<void> test_aPartCreatedInItsOwnFile() => assertInFile(
-    file: themeFile('spacing.dart'),
-    code: '${themeFiles['spacing.dart']}\nconst Object spacing = Spacing();\n',
-    at: <String>['= ^Spacing()^;'],
+  Future<void> test_aPartCreatedInTheGeneratedTheme() => assertInFile(
+    file: themeFile('spacing.g.dart'),
+    code: '${themeFiles['spacing.g.dart']}\nconst Object spacing = Spacing();\n',
   );
 
   Future<void> test_aGroupCreatedInColors() => assertInFile(
-    file: themeFile('colors.dart'),
-    code: '${themeFiles['colors.dart']}\nconst Object feedback = FeedbackColors();\n',
+    file: themeFile('colors.g.dart'),
+    code: '${themeFiles['colors.g.dart']}\nconst Object feedback = FeedbackColors();\n',
   );
 
   Future<void> test_aGroupNoGetterGives() async {
     // Arrange
     newFile(
-      '$testPackageLibPath/${themeFile('colors.dart')}',
-      '${themeFiles['colors.dart']}\nfinal class ChartColors {\n  const ChartColors();\n}\n',
+      '$testPackageLibPath/${themeFile('colors.g.dart')}',
+      '${themeFiles['colors.g.dart']}\nfinal class ChartColors {\n  const ChartColors();\n}\n',
     );
 
     // Act
@@ -163,7 +171,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
       file: _view,
       code: _viewReading(
         value: 'const ChartColors().hashCode',
-        imports: "import '../../common/theme/colors.dart';\n",
+        imports: "import '../../../gen/theme/colors.g.dart';\n",
       ).replaceFirst('Color get tint', 'int get tint'),
       at: <String>['=> ^const ChartColors()^.'],
     );
@@ -176,7 +184,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
     file: _view,
     code: _viewReading(
       value: 'Color(const Spacing().hashCode)',
-      imports: "import 'package:shared/src/common/theme/spacing.dart';\n",
+      imports: "import 'package:shared/gen/theme/spacing.g.dart';\n",
     ),
   );
 
@@ -186,7 +194,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
       file: _view,
       code: _viewReading(
         value: 'Color(0)',
-        imports: "import '../../common/theme/colors.dart';\n",
+        imports: "import '../../../gen/theme/colors.g.dart';\n",
       ).replaceFirst('Color get tint', 'List<Object> get all => const <Object>[Colors()];\n\n  Color get tint'),
       at: <String>['^Colors()^'],
     );
@@ -199,7 +207,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
       files[result.path],
       _viewReading(
         value: 'Color(0)',
-        imports: "import '../../common/theme/theme.dart';\n",
+        imports: "import '../../../gen/theme/theme.g.dart';\n",
       ).replaceFirst('Color get tint', 'List<Object> get all => const <Object>[Theme.colors];\n\n  Color get tint'),
     );
   }
@@ -210,7 +218,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
       file: _view,
       code: _viewReading(
         value: 'Color(0)',
-        imports: "import '../../common/theme/colors.dart';\n",
+        imports: "import '../../../gen/theme/colors.g.dart';\n",
       ).replaceFirst('Color get tint', 'List<Object> get all => const <Object>[FeedbackColors()];\n\n  Color get tint'),
       at: <String>['^FeedbackColors()^'],
     );
@@ -228,7 +236,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
       '$testPackageLibPath/$_view',
       _viewReading(
         value: 'const Colors().action.primary',
-        imports: "import '../../common/theme/colors.dart';\nimport '../../common/theme/theme.dart' as th;\n",
+        imports: "import '../../../gen/theme/colors.g.dart';\nimport '../../../gen/theme/theme.g.dart' as th;\n",
       ),
     );
     result = await resolveFile(written.path);
@@ -239,7 +247,10 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewReading(value: 'th.Theme.colors.action.primary', imports: "import '../../common/theme/theme.dart' as th;\n"),
+      _viewReading(
+        value: 'th.Theme.colors.action.primary',
+        imports: "import '../../../gen/theme/theme.g.dart' as th;\n",
+      ),
     );
   }
 
@@ -249,7 +260,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
       file: _view,
       code: _viewReading(
         value: 'const Colors().action.primary',
-        imports: "import '../../common/theme/colors.dart';\n",
+        imports: "import '../../../gen/theme/colors.g.dart';\n",
       ).replaceFirst('Color get tint', 'FeedbackColors? get group => null;\n\n  Color get tint'),
       at: <String>['=> ^const Colors()^.'],
     );
@@ -262,7 +273,7 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
       files[result.path],
       _viewReading(
         value: 'Theme.colors.action.primary',
-        imports: "import '../../common/theme/colors.dart';\nimport '../../common/theme/theme.dart';\n",
+        imports: "import '../../../gen/theme/colors.g.dart';\nimport '../../../gen/theme/theme.g.dart';\n",
       ).replaceFirst('Color get tint', 'FeedbackColors? get group => null;\n\n  Color get tint'),
     );
   }

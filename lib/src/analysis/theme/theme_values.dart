@@ -67,13 +67,6 @@ final class ThemeValues {
     );
   }
 
-  /// The getters of [declaration] the app adds, those Fiber asks for left
-  /// out.
-  static List<MethodDeclaration> addedOf(ClassDeclaration declaration) => <MethodDeclaration>[
-    for (final getter in gettersOf(declaration))
-      if (!isOverride(getter)) getter,
-  ];
-
   /// The expression [getter] gives, or `null` when its body is not
   /// `=> value`.
   static Expression? valueOf(MethodDeclaration getter) => switch (getter.body) {
@@ -179,13 +172,6 @@ final class ThemeValues {
       element is InterfaceElement &&
       element.name == name &&
       (FlutterElement.isFlutter(element) || element.library.uri.toString() == 'dart:ui');
-
-  /// Whether [type] is the class [name] of `fiber_app`, such as
-  /// `ThemeChangeAnimation`.
-  static bool isFiberType({required DartType? type, required String name}) =>
-      type is InterfaceType &&
-      type.element.name == name &&
-      type.element.library.uri.toString().startsWith('package:fiber_app/');
 
   /// Whether [type] is the class [name] of `dart:core`, such as `Duration`.
   static bool isCoreType({required DartType? type, required String name}) =>

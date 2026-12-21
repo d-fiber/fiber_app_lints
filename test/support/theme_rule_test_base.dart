@@ -170,63 +170,6 @@ abstract base class BaseTransitions {
   ThemeChangeAnimation get themeChange;
 }
 
-abstract base class BaseButtons {
-  const BaseButtons();
-}
-
-final class ButtonStyle {
-  const ButtonStyle({double? height});
-}
-
-final class IconButtonStyle {
-  const IconButtonStyle({double? size});
-}
-
-abstract base class BaseSwitches {
-  const BaseSwitches();
-}
-
-final class SwitchStyle {
-  const SwitchStyle();
-}
-
-abstract base class BaseCheckboxes {
-  const BaseCheckboxes();
-}
-
-final class CheckboxStyle {
-  const CheckboxStyle();
-}
-
-abstract base class BaseRadios {
-  const BaseRadios();
-}
-
-final class RadioStyle {
-  const RadioStyle();
-}
-
-abstract base class BaseSegmentedControls {
-  const BaseSegmentedControls();
-}
-
-final class SegmentedControlStyle {
-  const SegmentedControlStyle();
-}
-
-abstract base class BaseSurfaces {
-  const BaseSurfaces();
-}
-
-final class SurfaceStyle {
-  const SurfaceStyle({ScaleFeedback? scale});
-  SurfaceStyle merge(SurfaceStyle? other) => this;
-}
-
-final class ScaleFeedback {
-  const ScaleFeedback({required double scale});
-}
-
 final class SpringMotion {
   const SpringMotion({required Duration duration, double bounce = 0});
 }
@@ -256,10 +199,10 @@ abstract base class BaseTheme {
 }
 ''';
 
-/// The theme of an app, its fourteen files and its springs, as `fiber create --families mobile` writes them, each value
+/// The theme of an app, its fourteen files and its springs, as fiber forge generates them for `--families mobile`, each value
 /// cut to a few, by file name.
 const Map<String, String> themeFiles = <String, String>{
-  'borders.dart': '''
+  'borders.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Borders extends BaseBorders {
@@ -272,7 +215,7 @@ final class Borders extends BaseBorders {
   double get focus => 3;
 }
 ''',
-  'colors.dart': '''
+  'colors.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Colors extends BaseColors {
@@ -319,7 +262,7 @@ final class FeedbackColors {
   Color get error => const ThemeColor(light: Color(0xFFE34F45), dark: Color(0xFFE34F45)).color;
 }
 ''',
-  'durations.dart': '''
+  'durations.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Durations extends BaseDurations {
@@ -332,7 +275,7 @@ final class Durations extends BaseDurations {
   Duration get slow => const Duration(milliseconds: 500);
 }
 ''',
-  'easings.dart': '''
+  'easings.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Easings extends BaseEasings {
@@ -345,7 +288,7 @@ final class Easings extends BaseEasings {
   Curve get exit => const Cubic(0.3, 0, 1, 1);
 }
 ''',
-  'fonts.dart': '''
+  'fonts.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Fonts extends BaseFonts {
@@ -363,7 +306,7 @@ final class Fonts extends BaseFonts {
       const ThemeFont.all(Font(size: 18, weight: FontWeight.w400, height: 24 / 18, letterSpacing: 0)).style;
 }
 ''',
-  'interaction.dart': '''
+  'interaction.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Interaction extends BaseInteraction {
@@ -378,7 +321,7 @@ final class Interaction extends BaseInteraction {
   Color get focused => brandAt(0.12);
 }
 ''',
-  'layout.dart': '''
+  'layout.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Layout extends BaseLayout {
@@ -389,7 +332,7 @@ final class Layout extends BaseLayout {
   EdgeInsets get content => const EdgeInsets.all(10);
 }
 ''',
-  'opacities.dart': '''
+  'opacities.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Opacities extends BaseOpacities {
@@ -402,7 +345,7 @@ final class Opacities extends BaseOpacities {
   double get highlight => 0.5;
 }
 ''',
-  'radii.dart': '''
+  'radii.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Radii extends BaseRadii {
@@ -415,7 +358,7 @@ final class Radii extends BaseRadii {
   double get full => 999;
 }
 ''',
-  'shadows.dart': '''
+  'shadows.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Shadows extends BaseShadows {
@@ -438,7 +381,7 @@ final class Shadows extends BaseShadows {
   ];
 }
 ''',
-  'sizes.dart': '''
+  'sizes.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Sizes extends BaseSizes {
@@ -467,7 +410,7 @@ final class ControlSizes {
   double get medium => 48;
 }
 ''',
-  'spacing.dart': '''
+  'spacing.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Spacing extends BaseSpacing {
@@ -482,23 +425,23 @@ final class Spacing extends BaseSpacing {
   double get massive => 64;
 }
 ''',
-  'theme.dart': '''
+  'theme.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
-import 'borders.dart';
-import 'colors.dart';
-import 'durations.dart';
-import 'easings.dart';
-import 'fonts.dart';
-import 'interaction.dart';
-import 'layout.dart';
-import 'opacities.dart';
-import 'radii.dart';
-import 'shadows.dart';
-import 'sizes.dart';
-import 'spacing.dart';
-import 'springs.dart';
-import 'transitions.dart';
+import 'borders.g.dart';
+import 'colors.g.dart';
+import 'durations.g.dart';
+import 'easings.g.dart';
+import 'fonts.g.dart';
+import 'interaction.g.dart';
+import 'layout.g.dart';
+import 'opacities.g.dart';
+import 'radii.g.dart';
+import 'shadows.g.dart';
+import 'sizes.g.dart';
+import 'spacing.g.dart';
+import 'springs.g.dart';
+import 'transitions.g.dart';
 
 final class Theme extends BaseTheme {
   static const Colors colors = Colors();
@@ -535,7 +478,7 @@ final class Theme extends BaseTheme {
       );
 }
 ''',
-  'springs.dart': '''
+  'springs.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Springs extends BaseSprings {
@@ -545,7 +488,7 @@ final class Springs extends BaseSprings {
   SpringMotion get fastSpatial => const SpringMotion(duration: Duration(milliseconds: 150), bounce: 0.1);
 }
 ''',
-  'transitions.dart': '''
+  'transitions.g.dart': '''
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Transitions extends BaseTransitions {
@@ -557,80 +500,13 @@ final class Transitions extends BaseTransitions {
 ''',
 };
 
-/// The styles of the generated widgets of the app, as fiber forge writes them in `lib/gen/widgets/styles/` from
-/// [themeFiles], each cut to a few values, by file name.
-const Map<String, String> styleFiles = <String, String>{
-  'buttons.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
-
-import '../../../src/common/theme/sizes.dart';
-
-final class Buttons extends BaseButtons {
-  const Buttons();
-
-  ButtonStyle get primary => const ButtonStyle(height: 48);
-
-  IconButtonStyle get plain => IconButtonStyle(size: const Sizes().icon.medium);
-}
-''',
-  'checkboxes.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
-
-final class Checkboxes extends BaseCheckboxes {
-  const Checkboxes();
-
-  CheckboxStyle get standard => const CheckboxStyle();
-}
-''',
-  'radios.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
-
-final class Radios extends BaseRadios {
-  const Radios();
-
-  RadioStyle get standard => const RadioStyle();
-}
-''',
-  'segmented_controls.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
-
-final class SegmentedControls extends BaseSegmentedControls {
-  const SegmentedControls();
-
-  SegmentedControlStyle get standard => const SegmentedControlStyle();
-}
-''',
-  'surfaces.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
-
-final class Surfaces extends BaseSurfaces {
-  const Surfaces();
-
-  SurfaceStyle get pressable => const SurfaceStyle();
-
-  SurfaceStyle get bounceable => const SurfaceStyle(scale: ScaleFeedback(scale: 0.96));
-
-  SurfaceStyle get card => pressable.merge(bounceable);
-}
-''',
-  'switches.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
-
-final class Switches extends BaseSwitches {
-  const Switches();
-
-  SwitchStyle get standard => const SwitchStyle();
-}
-''',
-};
-
 /// A test of one rule of the theme: the package under test is an app,
-/// with `lib/main.dart`, its theme in `lib/src/common/theme/` as
-/// [themeFiles] writes it, and `package:fiber_app/theme/mobile.dart`
-/// reduced to the classes the theme reads.
+/// with `lib/main.dart`, its theme in `lib/gen/theme/` as [themeFiles]
+/// writes it, and `package:fiber_app/theme/mobile.dart` reduced to the
+/// classes the theme reads.
 ///
 /// ```dart
-/// await assertInFile(file: themeFile('spacing.dart'), code: '...', at: <String>['^size16^']);
+/// await assertInFile(file: themeFile('spacing.g.dart'), code: '...', at: <String>['^size16^']);
 /// ```
 abstract base class ThemeRuleTest extends AppRuleTest {
   @override
@@ -641,29 +517,20 @@ abstract base class ThemeRuleTest extends AppRuleTest {
   }
 
   /// The path of the file [name] of the theme, from `lib/`.
-  String themeFile(String name) => 'src/common/theme/$name';
+  String themeFile(String name) => 'gen/theme/$name';
 
-  /// The path of the generated style [name], from `lib/`.
-  String styleFile(String name) => 'gen/widgets/styles/$name';
-
-  /// Writes every file of [themeFiles] but those of [except], and every style of [styleFiles].
+  /// Writes every file of [themeFiles] but those of [except].
   void writeTheme({List<String> except = const <String>[]}) {
     for (final MapEntry(key: name, value: code) in themeFiles.entries) {
       if (!except.contains(name)) newFile('$testPackageLibPath/${themeFile(name)}', code);
     }
-    for (final MapEntry(key: name, value: code) in styleFiles.entries) {
-      newFile('$testPackageLibPath/${styleFile(name)}', code);
-    }
   }
 
-  /// Asserts that [rule] reports nothing on any file of [themeFiles] nor of [styleFiles].
+  /// Asserts that [rule] reports nothing on any file of [themeFiles].
   Future<void> assertThemeIsClean() async {
     writeTheme();
     for (final name in themeFiles.keys) {
       await assertDiagnosticsInFile('$testPackageLibPath/${themeFile(name)}', <ExpectedDiagnostic>[]);
-    }
-    for (final name in styleFiles.keys) {
-      await assertDiagnosticsInFile('$testPackageLibPath/${styleFile(name)}', <ExpectedDiagnostic>[]);
     }
   }
 }

@@ -366,7 +366,10 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewGiving('BorderRadius.circular(Theme.radii.medium)', imports: "\nimport '../../common/theme/theme.dart';\n"),
+      _viewGiving(
+        'BorderRadius.circular(Theme.radii.medium)',
+        imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
+      ),
     );
   }
 
@@ -386,7 +389,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
       files[result.path],
       _viewGiving(
         'BorderRadius.all(Radius.circular(Theme.radii.medium))',
-        imports: "\nimport '../../common/theme/theme.dart';\n",
+        imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
       ),
     );
   }
@@ -407,7 +410,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
       files[result.path],
       _viewGiving(
         'EdgeInsets.symmetric(vertical: Theme.spacing.small, horizontal: Theme.spacing.medium)',
-        imports: "\nimport '../../common/theme/theme.dart';\n",
+        imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
       ),
     );
   }
@@ -426,7 +429,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewGiving('Theme.layout.page', imports: "\nimport '../../common/theme/theme.dart';\n"),
+      _viewGiving('Theme.layout.page', imports: "\nimport '../../../gen/theme/theme.g.dart';\n"),
     );
   }
 
@@ -444,7 +447,10 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewGiving('animate(duration: Theme.durations.normal)', imports: "\nimport '../../common/theme/theme.dart';\n"),
+      _viewGiving(
+        'animate(duration: Theme.durations.normal)',
+        imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
+      ),
     );
   }
 
@@ -452,7 +458,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     final written = newFile(
       '$testPackageLibPath/$_view',
-      _viewGiving('BorderRadius.circular(8)', imports: "import '../../common/theme/theme.dart' as th;\n"),
+      _viewGiving('BorderRadius.circular(8)', imports: "import '../../../gen/theme/theme.g.dart' as th;\n"),
     );
     result = await resolveFile(written.path);
 
@@ -464,7 +470,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
       files[result.path],
       _viewGiving(
         'BorderRadius.circular(th.Theme.radii.medium)',
-        imports: "import '../../common/theme/theme.dart' as th;\n",
+        imports: "import '../../../gen/theme/theme.g.dart' as th;\n",
       ),
     );
   }
@@ -543,7 +549,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewGiving('animate(curve: Theme.easings.standard)', imports: "\nimport '../../common/theme/theme.dart';\n"),
+      _viewGiving('animate(curve: Theme.easings.standard)', imports: "\nimport '../../../gen/theme/theme.g.dart';\n"),
     );
   }
 
@@ -578,7 +584,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewGiving('BorderSide(width: Theme.borders.thick)', imports: "\nimport '../../common/theme/theme.dart';\n"),
+      _viewGiving('BorderSide(width: Theme.borders.thick)', imports: "\nimport '../../../gen/theme/theme.g.dart';\n"),
     );
   }
 
@@ -607,7 +613,10 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewGiving('Opacity(opacity: Theme.opacities.disabled)', imports: "\nimport '../../common/theme/theme.dart';\n"),
+      _viewGiving(
+        'Opacity(opacity: Theme.opacities.disabled)',
+        imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
+      ),
     );
   }
 
@@ -621,7 +630,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewFading('Theme.opacities.scrim', imports: "\nimport '../../common/theme/theme.dart';\n"),
+      _viewFading('Theme.opacities.scrim', imports: "\nimport '../../../gen/theme/theme.g.dart';\n"),
     );
   }
 
@@ -646,7 +655,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
       files[result.path],
       _viewGiving(
         'Icon.heart(size: Theme.sizes.icon.large)',
-        imports: "import '../../../gen/widgets/icon.g.dart';\nimport '../../common/theme/theme.dart';\n",
+        imports: "import '../../../gen/theme/theme.g.dart';\nimport '../../../gen/widgets/icon.g.dart';\n",
       ),
     );
   }

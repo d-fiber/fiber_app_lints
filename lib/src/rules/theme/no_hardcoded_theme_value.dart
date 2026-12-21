@@ -44,7 +44,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// the theme has a value.
 ///
 /// A screen reads the look of the app from the theme, so a change of the
-/// design is one line of `lib/src/common/theme/`, the dark mode follows,
+/// design is one line of `lib/gen/theme/`, the dark mode follows,
 /// and two screens never drift apart by a pixel:
 ///
 /// ```dart
@@ -89,11 +89,11 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// of a `ThemeChangeAnimation` is not reported apart from it. An easing
 /// is matched by its curve: a `Cubic` by its four numbers, a curve of
 /// `Curves` by its name. The size of an icon is read from the group of icon
-/// sizes, the class of `sizes.dart` that extends `BaseIconSizes`.
+/// sizes, the class of `sizes.g.dart` that extends `BaseIconSizes`.
 ///
 /// The message names the value of the theme that gives the same number,
 /// or says that none does. The quick fix writes it, and imports what it
-/// reads; for a space, it writes a `Gap` only once `fiber build` has
+/// reads; for a space, it writes a `Gap` only once fiber forge has
 /// generated its constructor. A shadow, whose color cannot be matched, has
 /// no quick fix.
 final class NoHardcodedThemeValue extends AnalysisRule {

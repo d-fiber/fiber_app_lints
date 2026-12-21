@@ -51,7 +51,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// is gone. A quick fix adds it.
 ///
 /// ```dart
-/// // lib/src/common/theme/interaction.dart
+/// // lib/gen/theme/interaction.g.dart
 /// Color get pressed => brandAt(0.16); // fine: Fiber gives pressed a default
 ///
 /// // lib/src/features/home/widgets/task_tile.dart

@@ -29,7 +29,8 @@
 
 /// Whether the file at [path], from its package, is generated: a `.g.dart`
 /// or `.freezed.dart` file, or any file of `lib/gen/`, where `fiber build`
-/// writes the routes, the strings, the assets and the widgets.
+/// writes the routes, the strings and the assets, and fiber forge the theme
+/// and the widgets.
 ///
 /// The rules of an app never read a generated file: it is written again at
 /// the next build, so what they would report there is fixed in its source.

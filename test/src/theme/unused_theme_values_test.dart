@@ -83,7 +83,7 @@ class SizedBox extends Widget {
 /// its space, as `fiber build` writes it.
 String _gap(List<String> names) =>
     "import 'package:flutter/widgets.dart';\n\n"
-    "import '../../../src/common/theme/theme.dart';\n\n"
+    "import '../../theme/theme.g.dart';\n\n"
     'final class Gap extends Widget {\n'
     '${names.map((name) => '  const Gap.$name({super.key});\n').join()}'
     '}\n\n'
@@ -114,7 +114,7 @@ Directory _app({Map<String, String> screens = const <String, String>{}, Map<Stri
     }),
   );
   for (final MapEntry(key: name, value: code) in theme.entries) {
-    write('app/lib/src/common/theme/$name', code);
+    write('app/lib/gen/theme/$name', code);
   }
   write('app/lib/gen/widgets/layout/gap.g.dart', _gap(const <String>['none', 'small', 'medium', 'massive']));
   for (final MapEntry(key: path, value: code) in screens.entries) {
@@ -126,7 +126,7 @@ Directory _app({Map<String, String> screens = const <String, String>{}, Map<Stri
 
 /// A screen that reads [reads], each a statement of its function.
 String _screen(List<String> reads, {String imports = ''}) =>
-    "import '../../common/theme/theme.dart';\n"
+    "import '../../../gen/theme/theme.g.dart';\n"
     '$imports\n'
     'void look() {\n'
     '${reads.map((read) => '  $read;\n').join()}'
@@ -230,7 +230,7 @@ void main() {
   test('a group none of whose colors is read is unused whole, and removed with its class', () async {
     // Arrange
     final app = _app();
-    final colors = File(p.join(app.path, 'lib/src/common/theme/colors.dart'));
+    final colors = File(p.join(app.path, 'lib/gen/theme/colors.g.dart'));
 
     // Act
     final unused = await UnusedThemeValues.find(package: app.path);
@@ -248,13 +248,13 @@ void main() {
     final app = _app(
       theme: <String, String>{
         ...themeFiles,
-        'radii.dart': (themeFiles['radii.dart'] ?? '').replaceFirst(
+        'radii.g.dart': (themeFiles['radii.g.dart'] ?? '').replaceFirst(
           'double get small => 4;',
           'double get small => 4; // the smallest',
         ),
       },
     );
-    final radii = File(p.join(app.path, 'lib/src/common/theme/radii.dart'));
+    final radii = File(p.join(app.path, 'lib/gen/theme/radii.g.dart'));
 
     // Act
     final unused = await UnusedThemeValues.find(package: app.path);
@@ -289,7 +289,7 @@ void main() {
     // Arrange
     final theme = <String, String>{
       ...themeFiles,
-      'sizes.dart': (themeFiles['sizes.dart'] ?? '').replaceFirst(
+      'sizes.g.dart': (themeFiles['sizes.g.dart'] ?? '').replaceFirst(
         'ControlSizes get control => const ControlSizes();',
         'ControlSizes get control => const ControlSizes();\n\n  double get content => 720;\n\n  double get gutter => 24;',
       ),

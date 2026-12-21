@@ -35,7 +35,7 @@ import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 
 /// The imports the quick fixes of the theme add, such as
-/// `src/common/theme/theme.dart` for `Theme`, written as the app writes
+/// `gen/theme/theme.g.dart` for `Theme`, written as the app writes
 /// them: a path relative to the file, among its other relative imports in
 /// the order of `directives_ordering`.
 ///
@@ -44,9 +44,9 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dar
 ///
 /// ```dart
 /// final imports = ThemeImports(unit: unit, file: file);
-/// imports.prefixOf(themeFile); // 'th.' after import '...theme.dart' as th;
+/// imports.prefixOf(themeFile); // 'th.' after import '...theme.g.dart' as th;
 /// imports.add(builder: builder, target: themeFile);
-/// // import '../../common/theme/theme.dart';
+/// // import '../../../gen/theme/theme.g.dart';
 /// ```
 final class ThemeImports {
   /// The unit the import is added to.

@@ -74,7 +74,7 @@ final class AnnotateOverridesOutsideThemeTest extends ThemeRuleTest {
   );
 
   Future<void> test_aRequiredValueOfTheThemeWithoutAnnotation() => assertInFile(
-    file: themeFile('fonts.dart'),
+    file: themeFile('fonts.g.dart'),
     code:
         "import 'package:fiber_app/theme/mobile.dart';\n\n"
         'final class Fonts extends BaseFonts {\n  const Fonts();\n\n'
