@@ -41,7 +41,7 @@ import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_static_access.dart';
 
 /// The quick fix of `theme_static_access`: reads the class of the theme
-/// through `Theme` instead of creating it, and imports `theme.dart` when
+/// through `Theme` instead of creating it, and imports `theme.g.dart` when
 /// the file does not.
 ///
 /// ```dart
@@ -49,9 +49,9 @@ import 'package:fiber_app_lints/src/rules/theme/theme_static_access.dart';
 /// const FeedbackColors().error   // Theme.colors.feedback.error
 /// ```
 ///
-/// A file that imports `theme.dart` with a prefix gets it, `th.Theme`. The
-/// import of the file of the part, such as `colors.dart`, goes once nothing
-/// else reads it, or becomes the import of `theme.dart`. Inside a constant,
+/// A file that imports `theme.g.dart` with a prefix gets it, `th.Theme`.
+/// The import of the file of the part, such as `colors.g.dart`, goes once
+/// nothing else reads it, or becomes the import of `theme.g.dart`. Inside a constant,
 /// such as `const Text('Hi', style: ...)` or a default value, a group of
 /// colors cannot be read, so the fix is not offered there; a part can,
 /// since `Theme.colors` is itself a constant. A tear-off, `Colors.new`, is

@@ -59,11 +59,11 @@ import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
 /// Icon.heart(size: 32)                // Icon.heart(size: Theme.sizes.icon.large)
 /// ```
 ///
-/// A file that imports `theme.dart` with a prefix gets it, `th.Theme`. It is
+/// A file that imports `theme.g.dart` with a prefix gets it, `th.Theme`. It is
 /// not offered for a color, a style of text, a change of mode or a shadow,
 /// whose value cannot be matched, for a number no value of the theme gives, inside a constant,
 /// where a value of `Theme` cannot be read, or for a `Gap` whose
-/// constructor `fiber build` has not generated yet.
+/// constructor fiber forge has not generated yet.
 final class UseThemeValue extends ResolvedCorrectionProducer {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.useThemeValue', DartFixKindPriority.standard, "Use '{0}'");

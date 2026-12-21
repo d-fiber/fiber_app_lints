@@ -1,3 +1,17 @@
+## 3.0.0
+
+Follows `fiber_app` 7.0.0: fiber forge generates the theme of an app in `lib/gen/theme/`, one `<part>.g.dart` file for each part and `theme.g.dart` for `Theme`, and the widgets of the app in `lib/gen/widgets/`, each built on a raw widget of `fiber_app` with a private style of its own.
+
+* **Breaking**: removes the rules that checked a theme written by hand, which the generator of fiber forge now guarantees and which never run on a generated file: `theme_file_classes`, `theme_class_naming`, `theme_class_shape`, `theme_value_getter`, `theme_value_type`, `theme_color_groups_linked`, `theme_color_light_dark`, `theme_font_style`, `theme_scale_name_not_value`, `theme_scale_order`, `theme_parts_complete`, `theme_override_only_required`, `no_logic_in_theme` and `no_platform_value_in_theme`, with their quick fixes. An `analysis_options.yaml` that still names one of them under `diagnostics:` can drop the line.
+* **Breaking**: removes `stale_generated_widgets`: fiber forge writes the widgets again from the design of the project, and `fiber doctor` checks its version.
+* **Breaking**: `theme_files_in_common_theme` becomes `theme_in_gen`, an error on a class that extends a part of the theme of `fiber_app`, such as `BaseColors` or `BaseTheme`, written outside `lib/gen/theme/`, and on `lib/main.dart` while a `lib/src/common/theme/` folder is left. `fiber migrate` moves the theme.
+* **Breaking**: `ThemePart` reads the theme in `lib/gen/theme/`, its files named `<part>.g.dart`, and no longer knows the styles of the widgets, `Surfaces`, `Buttons`, `Switches`, `Checkboxes`, `Radios` and `SegmentedControls`, which `fiber_app` 7.0.0 removes.
+* Adds `gen_imports_src`, an error on an import or an export of a file of `lib/src/` by a file of `lib/gen/` of the same package, written as `package:` or as a relative path: `lib/src/` reads `lib/gen/`, never the other way round.
+* Adds `raw_widget_in_app`, a warning on a raw widget of `fiber_app`, such as `RawButton`, built in the code of an app whose `lib/gen/widgets/` declares the widget of the same name without `Raw`, such as `Button`. A raw widget the app has no widget for is not reported. It has no quick fix: the generated widget takes the variants of the design rather than the styles of the raw one.
+* `app_layout` lists `lib/gen/theme/` and `lib/gen/widgets/`, and reports a file left in `lib/src/common/theme/`, which `fiber migrate` moves to `lib/gen/theme/`.
+* `theme_static_access`, `no_hardcoded_theme_value` and their quick fixes read the theme in `lib/gen/theme/`, and import `theme.g.dart`.
+* `UnusedThemeValues`, which `fiber theme unused` and `fiber theme clean` call through `package:fiber_app_lints/theme.dart`, reads the theme in `lib/gen/theme/`; its API is the same.
+
 ## 2.14.0
 
 * Adds `events_in_app`, a warning on the events between services, which come with `fiber_services` 6.0.0: the app neither sends nor listens to them. An `@Event`, `EventsWriter`, `EventStream`, `EventName`, `EventHub`, `FakeEvents`, a `listen` or `send` on an event, or an import of a `gen/events/` file is reported outside the tests. An event goes from one service to the others; a service that listens to one keeps what it learns in an `Observable` of its contract, which a provider reads.

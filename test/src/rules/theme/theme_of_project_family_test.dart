@@ -80,18 +80,18 @@ final class ThemeOfProjectFamilyTest extends AppRuleTest {
   }
 
   Future<void> test_theThemeOfTheFamily() => assertInFile(
-    file: 'src/common/theme/theme.dart',
+    file: 'src/features/home/home_view.dart',
     code: "import 'package:fiber_app/theme/mobile.dart';\n\nBaseTheme? theme;\n",
   );
 
   Future<void> test_theThemeOfAnotherFamily() => assertInFile(
-    file: 'src/common/theme/theme.dart',
+    file: 'src/features/home/home_view.dart',
     code: "import 'package:fiber_app/theme/desktop.dart';\n\nBaseTheme? theme;\n",
     at: <String>["'package:fiber_app/theme/desktop.dart'"],
   );
 
   Future<void> test_anExportOfAnotherFamily() => assertInFile(
-    file: 'src/common/theme/theme.dart',
+    file: 'src/features/home/home_view.dart',
     code: "export 'package:fiber_app/theme/web.dart';\n",
     at: <String>["'package:fiber_app/theme/web.dart'"],
   );
@@ -99,7 +99,7 @@ final class ThemeOfProjectFamilyTest extends AppRuleTest {
   Future<void> test_aWebApp() {
     _madeFor('web');
     return assertInFile(
-      file: 'src/common/theme/theme.dart',
+      file: 'src/features/home/home_view.dart',
       code: "import 'package:fiber_app/theme/mobile.dart';\n\nBaseTheme? theme;\n",
       at: <String>["'package:fiber_app/theme/mobile.dart'"],
     );
@@ -108,7 +108,7 @@ final class ThemeOfProjectFamilyTest extends AppRuleTest {
   Future<void> test_anAppThatNamesNoFamily() {
     newPubspecYamlFile(testPackageRootPath, pubspecYamlContent(name: 'test', dependencies: <String>['fiber_app']));
     return assertInFile(
-      file: 'src/common/theme/theme.dart',
+      file: 'src/features/home/home_view.dart',
       code: "import 'package:fiber_app/theme/desktop.dart';\n\nBaseTheme? theme;\n",
     );
   }

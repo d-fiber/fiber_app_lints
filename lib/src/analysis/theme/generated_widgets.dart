@@ -29,41 +29,31 @@
 
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/code/code_names.dart';
 
-/// What the generated widgets of an app, in `lib/gen/widgets/`, declare and
-/// read: the named constructors of each widget, such as `Gap.medium`, and
-/// the chains they read from the theme, such as `Theme.colors.action.link`.
+/// What the generated widgets of an app, in `lib/gen/widgets/`, declare:
+/// the widgets, such as `Button`, and the named constructors of each, such
+/// as `Gap.medium`.
 ///
-/// `fiber build` writes them from the theme, one constructor for each
-/// style of the fonts and each space, so the rules compare them with the
-/// theme to tell when they are stale, and the quick fixes write only a
-/// constructor that exists. The files are read again only when one of them
-/// changes.
+/// fiber forge writes them from the design of the project, one file for
+/// each widget, and a file written by hand there counts too. The rules
+/// tell from them when the app has its own widget for a raw widget of
+/// `fiber_app`, and the quick fixes write only a constructor that exists.
+/// The files are read again only when one of them changes.
 ///
 /// ```dart
 /// final widgets = GeneratedWidgets.of(package);
+/// widgets.declares('Button'); // true
 /// widgets.constructorsOf('Gap'); // [none, tiny, small, ...]
-/// widgets.readsFrom('Theme'); // [[spacing, none], ..., [colors, action, link]]
 /// ```
 final class GeneratedWidgets {
   /// The folder of the generated widgets, from the package.
   static const String folder = 'lib/gen/widgets';
 
-  /// Whether the folder holds at least one generated file.
-  final bool isExisting;
-
   final Map<String, List<String>> _constructors;
-  final Map<String, List<List<String>>> _reads;
 
-  const GeneratedWidgets._({
-    required this.isExisting,
-    required Map<String, List<String>> constructors,
-    required Map<String, List<List<String>>> reads,
-  }) : _constructors = constructors,
-       _reads = reads;
+  const GeneratedWidgets._(this._constructors);
 
   static final Map<String, _Cached> _cache = <String, _Cached>{};
 
@@ -78,12 +68,11 @@ final class GeneratedWidgets {
     final cached = _cache[key];
     if (cached != null && _same(cached.stamps, stamps)) return cached.widgets;
     final constructors = <String, List<String>>{};
-    final reads = <String, List<List<String>>>{};
     for (final file in files) {
       final code = CodeNames.read(file);
-      if (code != null) _read(code: code, constructors: constructors, reads: reads);
+      if (code != null) _read(code: code, constructors: constructors);
     }
-    final widgets = GeneratedWidgets._(isExisting: files.isNotEmpty, constructors: constructors, reads: reads);
+    final widgets = GeneratedWidgets._(constructors);
     _cache[key] = _Cached(stamps: stamps, widgets: widgets);
     return widgets;
   }
@@ -95,16 +84,7 @@ final class GeneratedWidgets {
   /// `medium` of `Gap.medium`, none when it is not generated.
   List<String> constructorsOf(String widget) => _constructors[widget] ?? const <String>[];
 
-  /// The chains the generated widgets read from [owner], each without
-  /// [owner] itself: `[colors, action, link]` for
-  /// `Theme.colors.action.link`.
-  List<List<String>> readsFrom(String owner) => _reads[owner] ?? const <List<String>>[];
-
-  static void _read({
-    required String code,
-    required Map<String, List<String>> constructors,
-    required Map<String, List<List<String>>> reads,
-  }) {
+  static void _read({required String code, required Map<String, List<String>> constructors}) {
     final unit = parseString(content: code, throwIfDiagnostics: false).unit;
     for (final declaration in unit.declarations.whereType<ClassDeclaration>()) {
       final names = constructors.putIfAbsent(declaration.namePart.typeName.lexeme, () => <String>[]);
@@ -113,19 +93,6 @@ final class GeneratedWidgets {
         if (name != null && !names.contains(name.lexeme)) names.add(name.lexeme);
       }
     }
-    for (var token = unit.beginToken; !token.isEof; token = token.next ?? unit.endToken) {
-      final previous = token.previous;
-      if (!token.isIdentifier || (previous != null && previous.type == TokenType.PERIOD)) continue;
-      final chain = <String>[];
-      var next = token.next;
-      while (next != null && next.type == TokenType.PERIOD && (next.next?.isIdentifier ?? false)) {
-        final name = next.next;
-        if (name == null) break;
-        chain.add(name.lexeme);
-        next = name.next;
-      }
-      if (chain.isNotEmpty) reads.putIfAbsent(token.lexeme, () => <List<String>>[]).add(chain);
-    }
   }
 
   static List<File> _generatedFilesOf(Folder folder) {
@@ -133,7 +100,7 @@ final class GeneratedWidgets {
     for (final child in folder.getChildren()) {
       if (child is Folder) {
         files.addAll(_generatedFilesOf(child));
-      } else if (child is File && child.path.endsWith('.g.dart')) {
+      } else if (child is File && child.path.endsWith('.dart')) {
         files.add(child);
       }
     }

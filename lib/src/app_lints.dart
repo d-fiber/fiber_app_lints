@@ -46,12 +46,6 @@ import 'package:fiber_app_lints/src/fixes/select/use_list_in_select.dart';
 import 'package:fiber_app_lints/src/fixes/strings/move_to_common.dart';
 import 'package:fiber_app_lints/src/fixes/style/add_override.dart';
 import 'package:fiber_app_lints/src/fixes/style/remove_comment.dart';
-import 'package:fiber_app_lints/src/fixes/theme/add_theme_keyword.dart';
-import 'package:fiber_app_lints/src/fixes/theme/complete_theme_parts.dart';
-import 'package:fiber_app_lints/src/fixes/theme/remove_color_group.dart';
-import 'package:fiber_app_lints/src/fixes/theme/remove_override.dart';
-import 'package:fiber_app_lints/src/fixes/theme/rename_theme_class.dart';
-import 'package:fiber_app_lints/src/fixes/theme/sort_theme_scale.dart';
 import 'package:fiber_app_lints/src/fixes/theme/use_theme_static.dart';
 import 'package:fiber_app_lints/src/fixes/theme/use_theme_value.dart';
 import 'package:fiber_app_lints/src/fixes/view/convert_to_block_body.dart';
@@ -77,6 +71,7 @@ import 'package:fiber_app_lints/src/rules/feature/view_provider_pair.dart';
 import 'package:fiber_app_lints/src/rules/feature/widget_in_widgets_folder.dart';
 import 'package:fiber_app_lints/src/rules/format/use_format.dart';
 import 'package:fiber_app_lints/src/rules/imports/fiber_imports_only.dart';
+import 'package:fiber_app_lints/src/rules/imports/gen_imports_src.dart';
 import 'package:fiber_app_lints/src/rules/imports/services_only_import.dart';
 import 'package:fiber_app_lints/src/rules/logs/log_name_format.dart';
 import 'package:fiber_app_lints/src/rules/logs/typed_log_messages_only.dart';
@@ -130,30 +125,16 @@ import 'package:fiber_app_lints/src/rules/style/literal_family_in_enum.dart';
 import 'package:fiber_app_lints/src/rules/style/no_comment_in_app.dart';
 import 'package:fiber_app_lints/src/rules/style/one_member_abstracts_outside_logs.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_hardcoded_theme_value.dart';
-import 'package:fiber_app_lints/src/rules/theme/no_logic_in_theme.dart';
-import 'package:fiber_app_lints/src/rules/theme/no_platform_value_in_theme.dart';
-import 'package:fiber_app_lints/src/rules/theme/stale_generated_widgets.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_class_naming.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_class_shape.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_color_groups_linked.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_color_light_dark.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_file_classes.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_files_in_common_theme.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_font_style.dart';
+import 'package:fiber_app_lints/src/rules/theme/theme_in_gen.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_of_project_family.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_override_only_required.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_parts_complete.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_scale_name_not_value.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_scale_order.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_static_access.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_value_getter.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_value_type.dart';
 import 'package:fiber_app_lints/src/rules/view/callback_naming.dart';
 import 'package:fiber_app_lints/src/rules/view/controller_in_view.dart';
 import 'package:fiber_app_lints/src/rules/view/lazy_list_for_dynamic_data.dart';
 import 'package:fiber_app_lints/src/rules/view/navigation_in_widget.dart';
 import 'package:fiber_app_lints/src/rules/view/provider_builder_in_view.dart';
 import 'package:fiber_app_lints/src/rules/view/provider_outside_view.dart';
+import 'package:fiber_app_lints/src/rules/view/raw_widget_in_app.dart';
 import 'package:fiber_app_lints/src/rules/view/state_computed_in_view.dart';
 import 'package:fiber_app_lints/src/rules/view/stateless_view.dart';
 import 'package:fiber_app_lints/src/rules/view/unused_view_parameter.dart';
@@ -245,7 +226,8 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: LoadInConstructor(), fixes: <FixFactory>[MoveToInitState.new]),
   Lint(rule: LiteralFamilyInEnum()),
   Lint(rule: AppLayout()),
-  Lint(rule: ThemeFilesInCommonTheme()),
+  Lint(rule: ThemeInGen()),
+  Lint(rule: GenImportsSrc()),
   Lint(rule: RepeatedString(), fixes: <FixFactory>[MoveToCommon.new]),
   Lint(rule: OneWidgetPerFile()),
   Lint(rule: ProviderBuilderInView()),
@@ -271,23 +253,9 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ExtensionInCommonExtensions()),
   Lint(rule: CallbackNaming()),
   Lint(rule: ConstantsAtTop(), fixes: <FixFactory>[MoveConstantsToTop.new]),
-  Lint(rule: ThemeFileClasses()),
-  Lint(rule: ThemeClassNaming(), fixes: <FixFactory>[RenameThemeClass.new]),
-  Lint(rule: ThemeClassShape(), fixes: <FixFactory>[AddThemeKeyword.new]),
-  Lint(rule: ThemeOverrideOnlyRequired(), fixes: <FixFactory>[RemoveOverride.new]),
-  Lint(rule: ThemeValueGetter()),
-  Lint(rule: ThemeValueType()),
-  Lint(rule: ThemeColorGroupsLinked(), fixes: <FixFactory>[RemoveColorGroup.new]),
-  Lint(rule: ThemeColorLightDark()),
-  Lint(rule: ThemeFontStyle()),
-  Lint(rule: NoPlatformValueInTheme()),
-  Lint(rule: NoLogicInTheme()),
-  Lint(rule: ThemeScaleNameNotValue()),
-  Lint(rule: ThemeScaleOrder(), fixes: <FixFactory>[SortThemeScale.new]),
-  Lint(rule: ThemePartsComplete(), fixes: <FixFactory>[CompleteThemeParts.new]),
   Lint(rule: ThemeStaticAccess(), fixes: <FixFactory>[UseThemeStatic.new]),
   Lint(rule: NoHardcodedThemeValue(), fixes: <FixFactory>[UseThemeValue.new]),
-  Lint(rule: StaleGeneratedWidgets()),
+  Lint(rule: RawWidgetInApp()),
   Lint(rule: ProviderDependsOnProvider()),
   Lint(rule: ProviderDomainLogic()),
   Lint(rule: DuplicateWidgetAcrossFeatures()),

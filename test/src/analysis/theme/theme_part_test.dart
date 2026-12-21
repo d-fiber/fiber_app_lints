@@ -31,46 +31,24 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('names the file of a part in snake case', () {
+  test('names the generated file of a part in lib/gen/theme', () {
     // Arrange
-    const parts = <ThemePart>[ThemePart.colors, ThemePart.segmentedControls, ThemePart.switches];
+    const parts = <ThemePart>[ThemePart.colors, ThemePart.theme];
 
     // Act
     final paths = parts.map((part) => part.path).toList();
 
     // Assert
-    expect(paths, <String>[
-      'lib/src/common/theme/colors.dart',
-      'lib/gen/widgets/styles/segmented_controls.g.dart',
-      'lib/gen/widgets/styles/switches.g.dart',
-    ]);
-    expect(ThemePart.atPath('lib/gen/widgets/styles/segmented_controls.g.dart'), ThemePart.segmentedControls);
-    expect(ThemePart.atPath('lib/src/common/theme/segmented_controls.dart'), isNull);
+    expect(paths, <String>['lib/gen/theme/colors.g.dart', 'lib/gen/theme/theme.g.dart']);
   });
 
-  test('the surfaces, the buttons and the controls are styles that Theme does not hold', () {
+  test('finds a part by its path, and none in the former folder of the theme', () {
     // Act
-    const styles = ThemePart.styles;
+    final part = ThemePart.atPath('lib/gen/theme/spacing.g.dart');
 
     // Assert
-    expect(styles, <ThemePart>[
-      ThemePart.surfaces,
-      ThemePart.buttons,
-      ThemePart.switches,
-      ThemePart.checkboxes,
-      ThemePart.radios,
-      ThemePart.segmentedControls,
-    ]);
-    expect(ThemePart.optional, <ThemePart>[ThemePart.springs]);
-    expect(ThemePart.held, isNot(contains(ThemePart.switches)));
-  });
-
-  test('finds a style left in the folder of the theme by its former file', () {
-    // Act
-    final part = ThemePart.formerStyleAt('lib/src/common/theme/buttons.dart');
-
-    // Assert
-    expect(part, ThemePart.buttons);
-    expect(ThemePart.formerStyleAt('lib/src/common/theme/colors.dart'), isNull);
+    expect(part, ThemePart.spacing);
+    expect(ThemePart.atPath('lib/src/common/theme/spacing.dart'), isNull);
+    expect(ThemePart.atPath('lib/gen/widgets/button/button.g.dart'), isNull);
   });
 }
