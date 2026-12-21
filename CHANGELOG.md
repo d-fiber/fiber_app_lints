@@ -1,3 +1,14 @@
+## 2.11.0
+
+* `select_builder_mismatch` compares the whole call of a method read on a state that a `select` cannot return, such as `provider.state.labelAt(index)`: a `select` of `provider.state.inCartAt(index)` no longer covers `labelAt(index)` and `priceAt(index)`, which are reported. A method that reads one entry by its name, `xxxAt(index)` or `xxxOf(key)`, is covered by a `select` that returns the list, the map or the count it reads on the same value, such as `provider.state.count` for the rows of an `itemBuilder`, `provider.state.errors` for `errorOf(CheckoutField.name)`, so a footer in last position needs nothing more. When an entry read with the `index` of an `itemBuilder` is not covered, the correction adds the count, never `select: (p) => p.state`, which `select_mutable_object` refuses. The `final` controllers and focus nodes of a state are never asked for.
+* `disposed_after_await` follows a check of `isDisposed` made by a method or a getter of the provider that gives `true` when it is disposed, such as `if (_isStale(generation)) return;`; knows that a loop whose `await` is followed by `if (isDisposed) return;` starts again checked; no longer reports the call of `await _save()` that runs before its own `await`; and leaves alone a call of a member that starts with `if (isDisposed) return;`, from a callback that runs later as well.
+* `stale_provider_read`, and the other rules that tell a value that never changes, read a getter written by hand that only reads `final` fields of its object, and the getters and methods such as it, as a `final` field: `provider.state.amount`, computed from `final int amountCents`, is no longer reported in `Provider.builder`.
+* `view_primitive_parameters` accepts an extension type on a `String`, a number, a `bool` or an enum, such as `extension type const TaskId(int value)`, as the navigator recommends.
+* `use_format` leaves alone the text the user then edits: the `text` of a `TextEditingController` or of a `TextEditingValue`, a text written to `controller.text`, and the `initialValue` of a field.
+* `repeated_string` first proposes to read the string that already says it, the row of `common` when there is one, or the other row, and only then to move the rows to `common`.
+* Adds `one_member_abstracts_outside_logs`, which takes the place of the `one_member_abstracts` of Dart: an abstract class with one method is still reported, but not a group of log messages annotated with `@Log`, which may hold one message.
+* Depends on fiber_lint 1.2.9, whose `boolean_name_is` accepts the words of a domain that start like a negation, such as `isUnread`.
+
 ## 2.10.0
 
 Every name written as text is in snake_case, and the build writes the Dart members it gives in lowerCamelCase.
