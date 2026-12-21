@@ -601,4 +601,46 @@ Widget f() => Provider(
     // Assert
     await assertDiagnostics(code, [at(code: code, snippet: 'provider.state.logs')]);
   }
+
+  Future<void> test_getterComputedFromFinalFields() async {
+    // Arrange
+    final code = source(r'''
+final class ReceiptState {
+  final int amountCents;
+  final List<int> lines = [];
+  int tip = 0;
+  ReceiptState(this.amountCents);
+  String get label => _money(amountCents);
+  String _money(int cents) => '${cents / 100}';
+}
+
+extension ReceiptStateLabels on ReceiptState {
+  String get amount => 'Total ${this.amountCents} $label';
+  String get withTip => '${amountCents + tip}';
+  String get lineCount => '${lines.length}';
+}
+
+final class ProviderReceipt extends ProviderNotifier<ReceiptState> {
+  ProviderReceipt() : super(ReceiptState(100));
+}
+
+Widget f() => Provider(
+      create: (_) => ProviderReceipt(),
+      builder: (context, provider, child) => Column(
+        children: [
+          Text(provider.state.amount),
+          Text(provider.state.label),
+          Text(provider.state.withTip),
+          Text(provider.state.lineCount),
+        ],
+      ),
+    );
+''');
+
+    // Assert
+    await assertDiagnostics(code, [
+      at(code: code, snippet: 'provider.state.withTip'),
+      at(code: code, snippet: 'provider.state.lineCount'),
+    ]);
+  }
 }

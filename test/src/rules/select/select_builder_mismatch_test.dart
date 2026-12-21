@@ -496,4 +496,173 @@ Widget local() => ProviderBuilder<ProviderCounter>(
     // Assert
     await assertNoDiagnostics(code);
   }
+
+  Future<void> test_entryMethods_coveredByTheCountOrTheList() async {
+    // Arrange
+    final code = _shop(r'''
+Widget byCount() => ProviderBuilder<ProviderShop>(
+      select: (p) => p.state.count,
+      builder: (p) => ListView.builder(
+        itemCount: p.state.count,
+        itemBuilder: (_, index) => Text('${p.state.labelAt(index)} ${p.state.priceAt(index)}'),
+      ),
+    );
+
+Widget byList() => ProviderBuilder<ProviderShop>(
+      select: (p) => p.state.labels,
+      builder: (p) => ListView.builder(
+        itemCount: p.state.labels.length,
+        itemBuilder: (_, index) => Text(p.state.labelAt(index)),
+      ),
+    );
+''');
+
+    // Assert
+    await assertNoDiagnostics(code);
+  }
+
+  Future<void> test_entryMethods_footerAtTheLastPosition() async {
+    // Arrange
+    final code = _shop(r'''
+Widget f() => ProviderBuilder<ProviderShop>(
+      select: (p) => [p.state.count, p.state.footer],
+      builder: (p) => ListView.builder(
+        itemCount: p.state.count + 1,
+        itemBuilder: (_, index) {
+          if (index == p.state.count) return Text(p.state.footer);
+          return Text(p.state.labelAt(index));
+        },
+      ),
+    );
+''');
+
+    // Assert
+    await assertNoDiagnostics(code);
+  }
+
+  Future<void> test_entryMethods_notCovered_proposeTheCountNotTheState() async {
+    // Arrange
+    final code = _shop(r'''
+Widget f() => ProviderBuilder<ProviderShop>(
+      select: (p) => p.state.footer,
+      builder: (p) => ListView.builder(
+        itemCount: 3,
+        itemBuilder: (_, index) => Text('${p.state.footer} ${p.state.labelAt(index)}'),
+      ),
+    );
+''');
+
+    // Assert
+    await assertDiagnostics(code, [
+      at(
+        code: code,
+        snippet: 'p.state.labelAt(index)',
+        messageContainsAll: ["'p.state.labelAt(index)'"],
+        correctionContains: "'select: (p) => [p.state.footer, p.state.count]'",
+      ),
+    ]);
+  }
+
+  Future<void> test_entryMethods_selectedOneByOne_comparesTheWholeCall() async {
+    // Arrange
+    final code = _shop(r'''
+Widget f(int index) => ProviderBuilder<ProviderShop>(
+      select: (p) => [p.state.inCartAt(index)],
+      builder: (p) => Text('${p.state.labelAt(index)} ${p.state.priceAt(index)} ${p.state.inCartAt(index)}'),
+    );
+''');
+
+    // Assert
+    await assertDiagnostics(code, [
+      at(
+        code: code,
+        snippet: 'p.state.labelAt(index)',
+        correctionContains:
+            "'select: (p) => [p.state.inCartAt(index), p.state.labelAt(index), p.state.priceAt(index)]'",
+      ),
+      at(code: code, snippet: 'p.state.priceAt(index)'),
+    ]);
+  }
+
+  Future<void> test_entryMethods_selectedOneByOne_allCovered() async {
+    // Arrange
+    final code = _shop(r'''
+Widget f(int index) => ProviderBuilder<ProviderShop>(
+      select: (p) => [p.state.labelAt(index), p.state.priceAt(index)],
+      builder: (p) => Text('${p.state.labelAt(index)} ${p.state.priceAt(index)}'),
+    );
+''');
+
+    // Assert
+    await assertNoDiagnostics(code);
+  }
+
+  Future<void> test_keyedMethod_coveredByItsMap_controllersNeedNoSelect() async {
+    // Arrange
+    final code = _shop(r'''
+Widget f() => ProviderBuilder<ProviderShop>(
+      select: (p) => [p.state.footer, p.state.errors],
+      builder: (p) => Column(
+        children: [
+          Text(p.state.footer),
+          TextField(controller: p.state.name),
+          Text(p.state.errorOf(Field.name) ?? ''),
+          Text(p.state.errorOf(Field.street) ?? ''),
+        ],
+      ),
+    );
+''');
+
+    // Assert
+    await assertNoDiagnostics(code);
+  }
+
+  Future<void> test_keyedMethod_notCovered_selectsTheCall() async {
+    // Arrange
+    final code = _shop(r'''
+Widget f() => ProviderBuilder<ProviderShop>(
+      select: (p) => p.state.footer,
+      builder: (p) => Column(
+        children: [
+          TextField(controller: p.state.name),
+          Text(p.state.errorOf(Field.name) ?? ''),
+        ],
+      ),
+    );
+''');
+
+    // Assert
+    await assertDiagnostics(code, [
+      at(
+        code: code,
+        snippet: 'p.state.errorOf(Field.name)',
+        correctionContains: "'select: (p) => [p.state.footer, p.state.errorOf(Field.name)]'",
+      ),
+    ]);
+  }
+
+  /// [body] after a provider whose mutable state gives its entries by
+  /// index (`labelAt`) and by key (`errorOf`).
+  String _shop(String body) => source('''
+enum Field { name, street }
+
+final class ShopState {
+  final TextEditingController name = TextEditingController();
+  final Map<Field, String> errors = {};
+  List<String> labels = [];
+  List<int> prices = [];
+  List<int> inCart = [];
+  String footer = '';
+  int get count => labels.length;
+  String labelAt(int index) => labels[index];
+  int priceAt(int index) => prices[index];
+  int inCartAt(int index) => inCart[index];
+  String? errorOf(Field field) => errors[field];
+}
+
+final class ProviderShop extends ProviderNotifier<ShopState> {
+  ProviderShop() : super(ShopState());
+}
+
+$body''');
 }

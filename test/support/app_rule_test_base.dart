@@ -217,7 +217,14 @@ class ChangeNotifier {
   void dispose() {}
 }
 
-class TextEditingController extends ChangeNotifier {}
+class TextEditingController extends ChangeNotifier {
+  TextEditingController({String? text});
+  String text = '';
+}
+
+class TextFormField extends Widget {
+  const TextFormField({String? initialValue});
+}
 
 class FocusNode extends ChangeNotifier {}
 

@@ -206,4 +206,28 @@ final class TasksView extends StatelessWidget {
 ''');
     return assertInFile(file: 'tasks/tasks_view.dart', code: code, at: <String>['Task ^task^)']);
   }
+
+  Future<void> test_extensionTypesOnAPrimitive() {
+    // Arrange
+    final code = source('''
+final class Task {}
+
+extension type const TaskId(int value) implements int {}
+
+extension type const Slug(String value) {}
+
+extension type const TaskRef(Task task) {}
+
+final class TaskView extends StatelessWidget {
+  final TaskId taskId;
+  final Slug? slug;
+  final TaskRef ref;
+
+  const TaskView({required this.taskId, required this.slug, required this.ref});
+}
+''');
+
+    // Assert
+    return assertInFile(file: 'task/task_view.dart', code: code, at: <String>['required this.^ref^']);
+  }
 }

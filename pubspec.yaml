@@ -2,7 +2,7 @@ name: fiber_app_lints
 description: >-
   The analyzer plugin of fiber_app: the lint rules of a Fiber app and of provider,
   with their quick fixes, and the reading of assets and strings.
-version: 2.10.0
+version: 2.11.0
 repository: https://github.com/d-fiber/fiber_app_lints
 
 environment:
@@ -13,7 +13,7 @@ dependencies:
   analyzer: ^14.8.0
   analyzer_plugin: ^0.14.21
   dart_style: ^3.1.14
-  fiber_lint: ^1.2.8
+  fiber_lint: ^1.2.9
   fiber_parity: ^1.0.1
   meta: ^1.19.0
   path: ^1.9.1

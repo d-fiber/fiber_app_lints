@@ -30,6 +30,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:fiber_app_lints/src/analysis/mutability/in_place_mutation.dart';
+import 'package:fiber_app_lints/src/analysis/reads/computed_getter.dart';
 import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
 import 'package:fiber_app_lints/src/analysis/types/type_predicates.dart';
 
@@ -98,8 +99,10 @@ final class ReadPath {
 /// Whether [getter] reads a `final` field.
 ///
 /// An explicit `get x => ...` has a synthetic variable: its value can
-/// change, so it does not count.
+/// change, so it does not count, unless it only reads `final` fields
+/// ([isComputedFromFinals]).
 bool _isFinalField(GetterElement getter) {
   final variable = getter.variable;
-  return variable.isOriginDeclaration && variable.isFinal;
+  if (variable.isOriginDeclaration) return variable.isFinal;
+  return isComputedFromFinals(getter);
 }

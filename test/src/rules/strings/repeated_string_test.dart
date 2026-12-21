@@ -127,4 +127,32 @@ final class RepeatedStringTest extends AppRuleTest {
     );
     return assertInFile(file: 'src/features/tasks/tasks_view.dart', code: '// S.tasks.settings\nfinal a = 1;\n');
   }
+
+  Future<void> test_theCorrectionReadsAnExistingStringFirst() {
+    // Arrange
+    _csv(
+      'tasks;settings;Settings;Réglages\n'
+      'settings;title;Settings;Réglages\n'
+      'common;cancel;Cancel;Annuler\n'
+      'tasks;cancel;Cancel;Annuler\n',
+    );
+    const code =
+        "import '../../../gen/app/strings.g.dart';\n"
+        'final a = S.tasks.settings;\nfinal b = S.tasks.cancel;\n';
+    final written = newFile('$testPackageLibPath/src/features/tasks/tasks_view.dart', code);
+
+    // Assert
+    return assertDiagnosticsInFile(written.path, [
+      lint(
+        code.indexOf('S.tasks.settings'),
+        'S.tasks.settings'.length,
+        correctionContains: RegExp(r'^Read S\.settings\.title in place of this row and remove it, or, when .*common'),
+      ),
+      lint(
+        code.indexOf('S.tasks.cancel'),
+        'S.tasks.cancel'.length,
+        correctionContains: 'Read S.common.cancel, which already says it, and remove this row.',
+      ),
+    ]);
+  }
 }
