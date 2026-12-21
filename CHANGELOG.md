@@ -1,3 +1,13 @@
+## 2.12.0
+
+Each method of a provider, and each closure that runs later, is read path by path, through `if`, `switch`, `try`, `return`, loops and `await`, and through the members of the file it calls, to find the notifies that tell the view nothing new.
+
+* Adds `duplicate_notify`, a warning with a quick fix that removes the notify: a `notifyListeners()` with nothing changed since the previous one, or one that a later notify always follows before any `await`. The view is built once per frame with the last state, so two notifies with no `await` in between are one rebuild; a notify before an `await`, such as the one that shows a loader, is kept.
+* Adds `notify_in_loop`, a warning with a quick fix that moves the notify after the loop: a notify, or a call to a member that notifies, that a `for`, a `while`, a `do` or a `forEach` runs on every turn with no `await` in between. A notify followed by `return` or `break` is left alone.
+* Adds `notify_in_dispose`, a warning with a quick fix that removes the notify: a notify, or a call to a member that notifies, in the `dispose` of a provider.
+* Adds `listener_feedback_loop`, a warning: a listener added with `listen`, `addListener` or `listenTo` that always writes the source it listens to, two listeners that always write each other's source, or a listener of the provider itself that notifies. A write behind a condition is not reported.
+* `useless_notify` leaves a notify right after another one to `duplicate_notify`, so it gets one diagnostic.
+
 ## 2.11.0
 
 * `select_builder_mismatch` compares the whole call of a method read on a state that a `select` cannot return, such as `provider.state.labelAt(index)`: a `select` of `provider.state.inCartAt(index)` no longer covers `labelAt(index)` and `priceAt(index)`, which are reported. A method that reads one entry by its name, `xxxAt(index)` or `xxxOf(key)`, is covered by a `select` that returns the list, the map or the count it reads on the same value, such as `provider.state.count` for the rows of an `itemBuilder`, `provider.state.errors` for `errorOf(CheckoutField.name)`, so a footer in last position needs nothing more. When an entry read with the `index` of an `itemBuilder` is not covered, the correction adds the count, never `select: (p) => p.state`, which `select_mutable_object` refuses. The `final` controllers and focus nodes of a state are never asked for.
@@ -19,7 +29,7 @@ Every name written as text is in snake_case, and the build writes the Dart membe
 
 ## 2.9.0
 
-* Adds six warnings for the helpers of `fiber_app` 5.3.0 for values that may be `null`, each with a quick fix that `dart run fiber_app:fix` applies to a whole package. They only run in a file that sees the helpers, through `package:fiber_app/fiber_app.dart`.
+* Adds six warnings for the helpers of `fiber_app` 6.1.0 for values that may be `null`, each with a quick fix that `dart run fiber_app:fix` applies to a whole package. They only run in a file that sees the helpers, through `package:fiber_app/fiber_app.dart`.
   * `use_or_empty`: `text ?? ''` and `list ?? const []` become `text.orEmpty` and `list.orEmpty`. Any other fallback stays, and so does `?? []` without `const`, which gives a list that can be added to.
   * `use_or_zero`: `count ?? 0` and `ratio ?? 0.0` become `.orZero`, on an `int?` or a `double?`.
   * `use_null_or_empty_check`: `text == null || text.isEmpty`, `text?.isEmpty ?? true` and their opposites become `isNullOrEmpty` and `isNotNullOrEmpty`, on a text or a list.
