@@ -134,6 +134,19 @@ final class DisplayedText {
     }
   }
 
+  /// Whether [parameter] takes a text shown to the user: a `String`
+  /// parameter of a widget or of Flutter named after a text, such as the
+  /// `data` of `Text` or the `tooltip` of a button.
+  static bool isTextParameter(FormalParameterElement parameter) => _isTextParameter(parameter);
+
+  /// Whether [parameter] takes a callback whose `String` is shown to the
+  /// user, such as the `validator` of a `TextFormField`.
+  static bool isTextCallback(FormalParameterElement parameter) => _isTextCallback(parameter);
+
+  /// Whether the camelCase [name] names something for the code, such as
+  /// `routeKey` or `heroTagOf`, rather than a text.
+  static bool isNameForTheCode(String name) => _isNameForTheCode(name);
+
   static bool _isTextParameter(FormalParameterElement parameter) {
     if (!parameter.type.isDartCoreString || !parameterNames.contains(parameter.name)) {
       return false;

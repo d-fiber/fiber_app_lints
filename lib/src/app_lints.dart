@@ -63,6 +63,7 @@ import 'package:fiber_app_lints/src/rules/builder/stale_provider_read.dart';
 import 'package:fiber_app_lints/src/rules/builder/untyped_provider_builder.dart';
 import 'package:fiber_app_lints/src/rules/feature/app_layout.dart';
 import 'package:fiber_app_lints/src/rules/feature/constants_at_top.dart';
+import 'package:fiber_app_lints/src/rules/feature/duplicate_widget_across_features.dart';
 import 'package:fiber_app_lints/src/rules/feature/extension_in_common_extensions.dart';
 import 'package:fiber_app_lints/src/rules/feature/navigator_view_annotation.dart';
 import 'package:fiber_app_lints/src/rules/feature/navigator_view_name_format.dart';
@@ -101,6 +102,8 @@ import 'package:fiber_app_lints/src/rules/provider/no_silent_catch.dart';
 import 'package:fiber_app_lints/src/rules/provider/notify_after_write.dart';
 import 'package:fiber_app_lints/src/rules/provider/notify_in_dispose.dart';
 import 'package:fiber_app_lints/src/rules/provider/notify_in_loop.dart';
+import 'package:fiber_app_lints/src/rules/provider/provider_depends_on_provider.dart';
+import 'package:fiber_app_lints/src/rules/provider/provider_domain_logic.dart';
 import 'package:fiber_app_lints/src/rules/provider/provider_file_name.dart';
 import 'package:fiber_app_lints/src/rules/provider/provider_member_order.dart';
 import 'package:fiber_app_lints/src/rules/provider/provider_naming.dart';
@@ -118,6 +121,7 @@ import 'package:fiber_app_lints/src/rules/provider/widget_in_provider.dart';
 import 'package:fiber_app_lints/src/rules/select/prefer_provider_select.dart';
 import 'package:fiber_app_lints/src/rules/select/select_builder_mismatch.dart';
 import 'package:fiber_app_lints/src/rules/select/select_mutable_object.dart';
+import 'package:fiber_app_lints/src/rules/strings/displayed_enum_literal.dart';
 import 'package:fiber_app_lints/src/rules/strings/no_hardcoded_text.dart';
 import 'package:fiber_app_lints/src/rules/strings/repeated_string.dart';
 import 'package:fiber_app_lints/src/rules/style/annotate_overrides_outside_theme.dart';
@@ -145,6 +149,7 @@ import 'package:fiber_app_lints/src/rules/theme/theme_value_getter.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_value_type.dart';
 import 'package:fiber_app_lints/src/rules/view/callback_naming.dart';
 import 'package:fiber_app_lints/src/rules/view/controller_in_view.dart';
+import 'package:fiber_app_lints/src/rules/view/lazy_list_for_dynamic_data.dart';
 import 'package:fiber_app_lints/src/rules/view/navigation_in_widget.dart';
 import 'package:fiber_app_lints/src/rules/view/provider_builder_in_view.dart';
 import 'package:fiber_app_lints/src/rules/view/provider_outside_view.dart';
@@ -281,4 +286,9 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ThemeStaticAccess(), fixes: <FixFactory>[UseThemeStatic.new]),
   Lint(rule: NoHardcodedThemeValue(), fixes: <FixFactory>[UseThemeValue.new]),
   Lint(rule: StaleGeneratedWidgets()),
+  Lint(rule: ProviderDependsOnProvider()),
+  Lint(rule: ProviderDomainLogic()),
+  Lint(rule: DuplicateWidgetAcrossFeatures()),
+  Lint(rule: DisplayedEnumLiteral()),
+  Lint(rule: LazyListForDynamicData()),
 ];
