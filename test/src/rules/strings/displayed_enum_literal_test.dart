@@ -159,6 +159,27 @@ extension ForecastStateExtension on ForecastState {
     );
   }
 
+  Future<void> test_throughASwitchOrAList() {
+    // Arrange
+    final code = source('''
+enum TaskStatus { todo, inProgress }
+
+Widget label(TaskStatus status, bool isShort) => Text(switch (isShort) {
+  true => 'short',
+  false => status.name,
+});
+
+Widget tooltip(TaskStatus status) => Tooltip(message: [status.name].first);
+''');
+
+    // Assert
+    return assertInFile(
+      file: 'src/features/tasks/widgets/label.dart',
+      code: code,
+      at: <String>['false => ^status.name^'],
+    );
+  }
+
   Future<void> test_usesThatAreNotShown() {
     // Arrange
     final code = source(r'''

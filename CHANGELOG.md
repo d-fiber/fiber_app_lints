@@ -1,4 +1,4 @@
-## 2.10.0
+## 2.13.0
 
 * Adds `provider_depends_on_provider`, a warning: a provider is created by the view of its own feature only. A provider created inside the file of another provider, or by the view of another feature, is a second copy that listens to the services again and holds another state; the provider that depends on another one receives it, read with `context.read` and followed with `listenTo`, or reads the observable of its service.
 * Adds `provider_domain_logic`, a warning without a quick fix: a rule of the business computed in the file of a provider, one warning for each function, method or getter. A `RegExp` anchored at both ends (a validation pattern), two functions of `dart:math` among `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sqrt`, `pow`, `exp` and `log` (a formula), a loop with two compound assignments next to a `%` by a number (a checksum), or a comparison or a computation with a constant named after money (a price). The message names the service it moves to: the one whose folder declares the types the function reads, or else the services the provider reads. A ratio for a bar, a `Format`, a count, `math.min`, `math.max` and a `RegExp` that splits a text are not reported.
@@ -7,9 +7,38 @@
 * Adds `lazy_list_for_dynamic_data`, a warning: the `children` of a `ListView`, or of a `Column` that is the list itself (returned by `build` or a builder, or the child of a `SingleChildScrollView`), built with `.map` or a `for` from a collection whose size the code does not fix. The values of an enum, a literal, a constant, a collection cut by `take` with a constant, and a `Row` are not reported.
 * `app_layout` lists `lib/src/common/widgets/`, where the widgets the features share live.
 
+## 2.12.0
+
+Each method of a provider, and each closure that runs later, is read path by path, through `if`, `switch`, `try`, `return`, loops and `await`, and through the members of the file it calls, to find the notifies that tell the view nothing new.
+
+* Adds `duplicate_notify`, a warning with a quick fix that removes the notify: a `notifyListeners()` with nothing changed since the previous one, or one that a later notify always follows before any `await`. The view is built once per frame with the last state, so two notifies with no `await` in between are one rebuild; a notify before an `await`, such as the one that shows a loader, is kept.
+* Adds `notify_in_loop`, a warning with a quick fix that moves the notify after the loop: a notify, or a call to a member that notifies, that a `for`, a `while`, a `do` or a `forEach` runs on every turn with no `await` in between. A notify followed by `return` or `break` is left alone.
+* Adds `notify_in_dispose`, a warning with a quick fix that removes the notify: a notify, or a call to a member that notifies, in the `dispose` of a provider.
+* Adds `listener_feedback_loop`, a warning: a listener added with `listen`, `addListener` or `listenTo` that always writes the source it listens to, two listeners that always write each other's source, or a listener of the provider itself that notifies. A write behind a condition is not reported.
+* `useless_notify` leaves a notify right after another one to `duplicate_notify`, so it gets one diagnostic.
+
+## 2.11.0
+
+* `select_builder_mismatch` compares the whole call of a method read on a state that a `select` cannot return, such as `provider.state.labelAt(index)`: a `select` of `provider.state.inCartAt(index)` no longer covers `labelAt(index)` and `priceAt(index)`, which are reported. A method that reads one entry by its name, `xxxAt(index)` or `xxxOf(key)`, is covered by a `select` that returns the list, the map or the count it reads on the same value, such as `provider.state.count` for the rows of an `itemBuilder`, `provider.state.errors` for `errorOf(CheckoutField.name)`, so a footer in last position needs nothing more. When an entry read with the `index` of an `itemBuilder` is not covered, the correction adds the count, never `select: (p) => p.state`, which `select_mutable_object` refuses. The `final` controllers and focus nodes of a state are never asked for.
+* `disposed_after_await` follows a check of `isDisposed` made by a method or a getter of the provider that gives `true` when it is disposed, such as `if (_isStale(generation)) return;`; knows that a loop whose `await` is followed by `if (isDisposed) return;` starts again checked; no longer reports the call of `await _save()` that runs before its own `await`; and leaves alone a call of a member that starts with `if (isDisposed) return;`, from a callback that runs later as well.
+* `stale_provider_read`, and the other rules that tell a value that never changes, read a getter written by hand that only reads `final` fields of its object, and the getters and methods such as it, as a `final` field: `provider.state.amount`, computed from `final int amountCents`, is no longer reported in `Provider.builder`.
+* `view_primitive_parameters` accepts an extension type on a `String`, a number, a `bool` or an enum, such as `extension type const TaskId(int value)`, as the navigator recommends.
+* `use_format` leaves alone the text the user then edits: the `text` of a `TextEditingController` or of a `TextEditingValue`, a text written to `controller.text`, and the `initialValue` of a field.
+* `repeated_string` first proposes to read the string that already says it, the row of `common` when there is one, or the other row, and only then to move the rows to `common`.
+* Adds `one_member_abstracts_outside_logs`, which takes the place of the `one_member_abstracts` of Dart: an abstract class with one method is still reported, but not a group of log messages annotated with `@Log`, which may hold one message.
+* Depends on fiber_lint 1.2.9, whose `boolean_name_is` accepts the words of a domain that start like a negation, such as `isUnread`.
+
+## 2.10.0
+
+Every name written as text is in snake_case, and the build writes the Dart members it gives in lowerCamelCase.
+
+* Adds `log_name_format`, a warning with a quick fix: the `tag` and the `name` of a `@Log` are in snake_case, as fiber_log 3.0.0 requires. The fix writes them in snake_case; the getter on `log` stays the same. The entries written before keep their old tag.
+* Adds `analytika_id_name_format`, a warning without a fix: the name of an `AnalytikaId` is in snake_case, such as `AnalytikaId('save_task')`. The analytics keep the taps and the errors under the id, so a new id starts a new series and the rows recorded before stay under the old one: the message says so, and the id is changed by hand.
+* Adds `requireKeysInSnakeCase`, which refuses a group or an id of a strings file that is not in snake_case, such as `signIn` or `sign-in`, with an `InvalidKeyName` whose message gives the snake_case form, and `keysInSnakeCase`, which rewrites them. fiber_app 6 calls both, in its build of the strings and in its `fix`. The getter is the same for both forms (`S.auth.signIn`), so no code changes. `StringTable.parse` still reads either form.
+
 ## 2.9.0
 
-* Adds six warnings for the helpers of `fiber_app` 5.3.0 for values that may be `null`, each with a quick fix that `dart run fiber_app:fix` applies to a whole package. They only run in a file that sees the helpers, through `package:fiber_app/fiber_app.dart`.
+* Adds six warnings for the helpers of `fiber_app` 6.1.0 for values that may be `null`, each with a quick fix that `dart run fiber_app:fix` applies to a whole package. They only run in a file that sees the helpers, through `package:fiber_app/fiber_app.dart`.
   * `use_or_empty`: `text ?? ''` and `list ?? const []` become `text.orEmpty` and `list.orEmpty`. Any other fallback stays, and so does `?? []` without `const`, which gives a list that can be added to.
   * `use_or_zero`: `count ?? 0` and `ratio ?? 0.0` become `.orZero`, on an `int?` or a `double?`.
   * `use_null_or_empty_check`: `text == null || text.isEmpty`, `text?.isEmpty ?? true` and their opposites become `isNullOrEmpty` and `isNotNullOrEmpty`, on a text or a list.

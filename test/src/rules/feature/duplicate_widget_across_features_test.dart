@@ -52,7 +52,11 @@ final class $name extends StatelessWidget {
   const $name({required this.$field});
 
   Widget build(BuildContext context) {
-    return Tooltip(message: $field.first, child: SizedBox(child: Text($field.map(($item) => $item).first)));
+    String firstOf(List<String> values) => values.first;
+    for (final $item in $field) {
+      if ($item.isEmpty) return Text($item);
+    }
+    return Tooltip(message: firstOf($field), child: SizedBox(child: Text($field.map(($item) => $item).first)));
   }
 }
 ''');

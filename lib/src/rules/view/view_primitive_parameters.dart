@@ -39,7 +39,8 @@ import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 
 /// A warning on a parameter of a view that is not a `String`, an `int`, a
-/// `double`, a `num`, a `bool` or an enum.
+/// `double`, a `num`, a `bool`, an enum, or an extension type on one of
+/// them, such as `extension type const TaskId(int value)`.
 ///
 /// A view is a screen the navigation opens, from a link as well as from
 /// the code: what it receives fits in a route, such as the id of a task.
@@ -67,9 +68,9 @@ final class ViewPrimitiveParameters extends AnalysisRule {
     'view_primitive_parameters',
     "The view receives '{0}', of type {1}.",
     correctionMessage:
-        'Pass a String, an int, a double, a bool or an enum, such as the '
-        'id of the model, and let the provider read the model from '
-        'Services.',
+        'Pass a String, an int, a double, a bool, an enum or an extension '
+        'type on one of them, such as the id of the model, and let the '
+        'provider read the model from Services.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -123,5 +124,13 @@ final class _Visitor extends SimpleAstVisitor<void> {
       type.isDartCoreNum ||
       type.isDartCoreBool ||
       (type is InterfaceType &&
-          (type.element is EnumElement || FlutterElement.isFlutterClass(element: type.element, name: 'Key')));
+          (type.element is EnumElement ||
+              FlutterElement.isFlutterClass(element: type.element, name: 'Key') ||
+              _isPrimitiveExtensionType(type.element)));
+
+  /// Whether [element] is an extension type on an allowed type, such as
+  /// `extension type const TaskId(int value) implements int`: an id of the
+  /// model, typed so it is not mixed with another one.
+  static bool _isPrimitiveExtensionType(InterfaceElement element) =>
+      element is ExtensionTypeElement && _isAllowed(element.representation.type);
 }

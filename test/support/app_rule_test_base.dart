@@ -112,6 +112,16 @@ abstract class ProviderNotifier<S> {
 
   void notifyListeners() {}
 
+  void addListener(void Function() listener) {}
+
+  void Function() listenTo<S, V>({
+    required S source,
+    required void Function(V value) onChange,
+    required V Function(S source) select,
+  }) => () {};
+
+  void dispose() {}
+
   void initState(BuildContext context) {}
 
   void ready(BuildContext context) {}
@@ -217,7 +227,14 @@ class ChangeNotifier {
   void dispose() {}
 }
 
-class TextEditingController extends ChangeNotifier {}
+class TextEditingController extends ChangeNotifier {
+  TextEditingController({String? text});
+  String text = '';
+}
+
+class TextFormField extends Widget {
+  const TextFormField({String? initialValue});
+}
 
 class FocusNode extends ChangeNotifier {}
 
@@ -502,6 +519,8 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
             '  static void info({required String message, Map<String, Object?>? data}) {}\n'
             '}\n',
       );
+    newPackage('fiber_analytika')
+        .addFile('lib/fiber_analytika.dart', 'extension type const AnalytikaId(String name) implements Object {}\n');
     newPackage('services').addFile('lib/gen/services.g.dart', _services);
     super.setUp();
     dependOnFiberApp(true);

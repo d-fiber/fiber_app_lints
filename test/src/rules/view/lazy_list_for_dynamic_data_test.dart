@@ -124,6 +124,26 @@ Widget recent(Iterable<String> recent) => SingleChildScrollView(
     );
   }
 
+  Future<void> test_columnReturnedByABuilder() {
+    // Arrange
+    final code = source('''
+final class Lists {
+  final Widget Function(int) itemBuilder;
+
+  const Lists({required this.itemBuilder});
+}
+
+Lists lists(List<String> items) => Lists(
+  itemBuilder: (index) {
+    return Column(children: items.map((item) => Text(item)).toList());
+  },
+);
+''');
+
+    // Assert
+    return assertInFile(file: _file, code: code, at: <String>['Column(^children^: items']);
+  }
+
   Future<void> test_columnThatIsAPartOfTheScreen() {
     // Arrange
     final code = source('''

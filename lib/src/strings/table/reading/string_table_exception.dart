@@ -149,7 +149,9 @@ final class MissingKeyCell extends StringTableException {
 }
 
 /// A group or an id that cannot name a Dart member, even in lowerCamelCase:
-/// a keyword (`class`), a leading digit (`1st`), accents (`café`).
+/// a keyword (`class`), a leading digit (`1st`), accents (`café`), or,
+/// for `requireKeysInSnakeCase`, that is not written in snake_case
+/// (`signIn`, `sign-in`).
 final class InvalidKeyName extends StringTableException {
   /// The refused row.
   final CsvRow row;
@@ -163,6 +165,18 @@ final class InvalidKeyName extends StringTableException {
         'Line ${row.line}: the ${column.name} "${column.cellOf(row)}" cannot '
         'name a Dart member: use letters, digits and _, starting with a '
         'letter, and no Dart keyword.',
+      );
+
+  /// The refusal of [row], whose [column] is not written in snake_case,
+  /// such as `signIn`: the getter is the lowerCamelCase form of
+  /// [snakeCase], so `dart run fiber_app:fix` rewrites the file and no code
+  /// changes.
+  InvalidKeyName.notSnakeCase({required this.row, required this.column, required String snakeCase})
+    : super(
+        'Line ${row.line}: the ${column.name} "${column.cellOf(row)}" is not '
+        'in snake_case: write "$snakeCase" (lowercase letters, digits and _, '
+        'starting with a letter), or run dart run fiber_app:fix. Its getter '
+        'stays the same.',
       );
 }
 

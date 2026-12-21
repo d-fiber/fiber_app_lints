@@ -181,6 +181,55 @@ final class ProviderDomainLogicTest extends AppRuleTest {
     return assertInFile(file: _file, code: code, at: <String>['int ^feeOf^']);
   }
 
+  Future<void> test_otherLoopsAndDeclarations() {
+    // Arrange
+    final code = _provider(
+      '''
+  int ignored() => 0;
+''',
+      top: '''
+const Money _deliveryFee = Money(499);
+
+int digitSum(int value) {
+  var sum = 0;
+  var rest = value;
+  while (rest > 0) {
+    sum += rest % 10;
+    rest ~/= 10;
+  }
+  return sum % 9;
+}
+
+enum Speed {
+  standard,
+  express;
+
+  int feeOf(Money total) => total.minorUnits > _deliveryFee.minorUnits ? 0 : 499;
+}
+
+mixin Checks {
+  int check(int value) {
+    var sum = 0;
+    var rest = value;
+    do {
+      sum *= 3;
+      rest -= 1;
+    } while (rest > 0);
+    return sum % 7;
+  }
+}
+
+extension on int {
+  bool get isEven2 => this % 2 == 0;
+}
+
+''',
+    );
+
+    // Assert
+    return assertInFile(file: _file, code: code, at: <String>['int ^digitSum^', 'int ^check^']);
+  }
+
   Future<void> test_presentation() {
     // Arrange
     final code = _provider(r'''

@@ -211,7 +211,10 @@ final class _Writes extends RecursiveAstVisitor<void> {
     }
     final known = members;
     final callee = known?.calleeOf(node);
-    if (known != null && callee != null && (known.notifies(callee) || _writes(known, callee: callee))) {
+    if (known == null || callee == null) return;
+    final body = known.bodies[callee];
+    if (body != null && DisposedGuard.startsWithCheck(body)) return;
+    if (known.notifies(callee) || _writes(known, callee: callee)) {
       nodes.add(node);
     }
   }

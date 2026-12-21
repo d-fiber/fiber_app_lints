@@ -138,12 +138,16 @@ final class DisposedGuard {
 
   /// Whether [expression] is true when the provider is disposed: `isDisposed`,
   /// `isDisposed == true`, or one side of `||` that is.
-  static bool meansDisposed(Expression expression) {
+  static bool meansDisposed(Expression expression) => _meansDisposed(expression, depth: 0);
+
+  /// [meansDisposed], [depth] members deep.
+  static bool _meansDisposed(Expression expression, {required int depth}) {
     final inner = expression.unParenthesized;
-    if (_isDisposed(inner)) return true;
+    if (_isDisposed(inner) || _isDisposedCheck(inner, depth: depth)) return true;
     if (inner is! BinaryExpression) return false;
     return switch (inner.operator.type) {
-      TokenType.BAR_BAR => meansDisposed(inner.leftOperand) || meansDisposed(inner.rightOperand),
+      TokenType.BAR_BAR =>
+        _meansDisposed(inner.leftOperand, depth: depth) || _meansDisposed(inner.rightOperand, depth: depth),
       TokenType.EQ_EQ => _compares(inner, isTrue: true),
       _ => false,
     };
@@ -168,6 +172,9 @@ final class DisposedGuard {
   /// [node] never runs before [write]: it comes after it, sits in another
   /// branch, or leaves the function first.
   static int? _runsFrom(AstNode node, {required AstNode write}) {
+    if (node is AwaitExpression && node.offset <= write.offset && write.end <= node.end) {
+      return null;
+    }
     final shared = _sharedAncestor(node, other: write);
     if (shared == null || _inOtherBranches(shared, first: node, second: write)) {
       return null;
@@ -190,7 +197,7 @@ final class DisposedGuard {
         _ => null,
       };
       if (loopBody != null && loopBody.offset <= write.offset && write.end <= loopBody.end) {
-        return loopBody.offset;
+        return _isCheckedAfter(node, until: loopBody) ? null : loopBody.offset;
       }
     }
     return null;
@@ -226,6 +233,40 @@ final class DisposedGuard {
       child = parent;
     }
     return false;
+  }
+
+  /// Whether an `if (isDisposed) return;` follows [node] before the end of
+  /// [until], in a block that holds [node]: the loop that [until] is the
+  /// body of never starts again after [node] without a check.
+  static bool _isCheckedAfter(AstNode node, {required AstNode until}) {
+    var child = node;
+    for (var parent = node.parent; parent != null; parent = parent.parent) {
+      if (parent is Block) {
+        for (final statement in parent.statements) {
+          if (statement.offset < child.end) continue;
+          if (statement is IfStatement &&
+              statement.elseStatement == null &&
+              meansDisposed(statement.expression) &&
+              _leaves(statement.thenStatement)) {
+            return true;
+          }
+        }
+      }
+      if (identical(parent, until)) return false;
+      child = parent;
+    }
+    return false;
+  }
+
+  /// Whether [body] starts with `if (isDisposed) return;`: a call of the
+  /// member it belongs to writes nothing once the provider is disposed.
+  static bool startsWithCheck(FunctionBody body) {
+    if (body is! BlockFunctionBody) return false;
+    final first = body.block.statements.firstOrNull;
+    return first is IfStatement &&
+        first.elseStatement == null &&
+        meansDisposed(first.expression) &&
+        _leaves(first.thenStatement);
   }
 
   /// Whether [condition] reads `isDisposed` after [from], such as
@@ -293,6 +334,64 @@ final class DisposedGuard {
     return (_isDisposed(left) && isValue(right)) || (_isDisposed(right) && isValue(left));
   }
 
+  /// Whether [expression] calls a method, or reads a getter, of the same
+  /// class that gives `true` when the provider is disposed:
+  ///
+  /// ```dart
+  /// bool _isStale(int generation) {
+  ///   if (isDisposed) return true;
+  ///   return generation != state.generation;
+  /// }
+  /// ```
+  ///
+  /// [depth] counts the members followed so far, so that a member that
+  /// calls itself ends.
+  static bool _isDisposedCheck(Expression expression, {int depth = 0}) {
+    final target = switch (expression) {
+      MethodInvocation() => expression.target,
+      PropertyAccess() => expression.target,
+      _ => null,
+    };
+    final element = switch (expression) {
+      MethodInvocation() => expression.methodName.element,
+      SimpleIdentifier() => expression.element,
+      PropertyAccess() => expression.propertyName.element,
+      _ => null,
+    };
+    if (depth > 3 || element == null || (target != null && target is! ThisExpression)) return false;
+    if (element is! MethodElement && element is! GetterElement) return false;
+    return switch (_bodyOf(element: element, from: expression)) {
+      ExpressionFunctionBody(:final expression) => _meansDisposed(expression, depth: depth + 1),
+      BlockFunctionBody(:final block) => _startsWithDisposedTrue(block, depth: depth + 1),
+      _ => false,
+    };
+  }
+
+  /// The body of [element], declared in the class that holds [from].
+  static FunctionBody? _bodyOf({required Element element, required AstNode from}) {
+    final type = from.thisOrAncestorOfType<ClassDeclaration>();
+    if (type == null) return null;
+    for (final member in type.body.members) {
+      if (member is MethodDeclaration && member.declaredFragment?.element == element) {
+        final returnType = member.returnType;
+        if (returnType is! NamedType || returnType.name.lexeme != 'bool') return null;
+        return member.body;
+      }
+    }
+    return null;
+  }
+
+  /// Whether [block] starts with `if (isDisposed) ... return true;`.
+  static bool _startsWithDisposedTrue(Block block, {required int depth}) {
+    final first = block.statements.firstOrNull;
+    if (first is! IfStatement || first.elseStatement != null || !_meansDisposed(first.expression, depth: depth)) {
+      return false;
+    }
+    final then = first.thenStatement;
+    final last = then is Block ? then.statements.lastOrNull : then;
+    return last is ReturnStatement && last.expression is BooleanLiteral && (last.expression! as BooleanLiteral).value;
+  }
+
   /// Whether [expression] reads the `isDisposed` of `ProviderNotifier`.
   static bool _isDisposed(Expression expression) {
     final element = switch (expression) {
@@ -317,6 +416,14 @@ final class _DisposedReads extends RecursiveAstVisitor<void> {
       offsets.add(node.offset);
     }
     super.visitSimpleIdentifier(node);
+  }
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    if (DisposedGuard.meansDisposed(node)) {
+      offsets.add(node.offset);
+    }
+    super.visitMethodInvocation(node);
   }
 }
 

@@ -55,22 +55,33 @@ import 'package:fiber_app_lints/src/strings/usage/string_usage.dart';
 /// Text(S.common.settings)  // common;settings;Settings;Réglages
 /// ```
 ///
-/// The quick fix moves the rows to `common`, renames every chain of `lib/`
+/// The correction first proposes to read a string that already says it:
+/// the row of `common` when there is one, or the other row. When several
+/// features say it, the quick fix moves the rows to `common`, renames every chain of `lib/`
 /// and `test/` that read them, and writes `lib/gen/app/strings.g.dart` again;
 /// `fiber strings common` does it for every repeated text. Rows whose
 /// texts differ in one language are not repeated: the same English word
 /// may need two translations.
 final class RepeatedString extends AnalysisRule {
   /// The diagnostic: `{0}` is the chain, `{1}` the others with its texts,
-  /// `{2}` the chain of `common`.
+  /// `{2}` the correction: read a string that already exists first, and
+  /// move them to `common` only when several features say it.
   static const LintCode code = LintCode(
     'repeated_string',
     '{0} has the same texts as {1}.',
-    correctionMessage:
-        'Move them to one row of common, {2}, with the quick fix or fiber '
-        'strings common: every use is renamed.',
+    correctionMessage: '{2}',
     severity: DiagnosticSeverity.WARNING,
   );
+
+  /// The correction when [target], a row of `common`, already says it.
+  static String reuseCommon(String target) => 'Read $target, which already says it, and remove this row.';
+
+  /// The correction when no row of `common` says it yet: [others] are the
+  /// rows that say it, [target] the row of `common` they would move to.
+  static String reuseOrMove({required String others, required String target}) =>
+      'Read $others in place of this row and remove it, or, when several '
+      'features say it, move them to one row of common, $target, with the '
+      'quick fix or fiber strings common: every use is renamed.';
 
   /// The rule, as the plugin registers it.
   RepeatedString() : super(name: 'repeated_string', description: 'A text of the app is written on one row only.');
@@ -108,13 +119,17 @@ final class _Visitor extends SimpleAstVisitor<void> {
       final usage = chain.usage;
       if (usage is! SingleStringUsage) continue;
       final family = families[usage.key]!;
+      final others = family.keys.where((key) => key != usage.key).map((key) => key.chain).join(', ');
       rule.reportAtOffset(
         chain.offset,
         chain.length,
         arguments: <Object>[
           usage.key.chain,
-          family.keys.where((key) => key != usage.key).map((key) => key.chain).join(', '),
-          family.target.chain,
+          others,
+          if (family.keys.contains(family.target))
+            RepeatedString.reuseCommon(family.target.chain)
+          else
+            RepeatedString.reuseOrMove(others: others, target: family.target.chain),
         ],
       );
     }
