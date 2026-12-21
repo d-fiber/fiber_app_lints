@@ -41,21 +41,36 @@ void main() {
     // Assert
     expect(paths, <String>[
       'lib/src/common/theme/colors.dart',
-      'lib/src/common/theme/segmented_controls.dart',
-      'lib/src/common/theme/switches.dart',
+      'lib/gen/widgets/styles/segmented_controls.g.dart',
+      'lib/gen/widgets/styles/switches.g.dart',
     ]);
-    expect(ThemePart.atPath('lib/src/common/theme/segmented_controls.dart'), ThemePart.segmentedControls);
+    expect(ThemePart.atPath('lib/gen/widgets/styles/segmented_controls.g.dart'), ThemePart.segmentedControls);
+    expect(ThemePart.atPath('lib/src/common/theme/segmented_controls.dart'), isNull);
   });
 
-  test('the controls are optional parts of the theme', () {
+  test('the surfaces, the buttons and the controls are styles that Theme does not hold', () {
     // Act
-    const optional = ThemePart.optional;
+    const styles = ThemePart.styles;
 
     // Assert
-    expect(
-      optional,
-      containsAll(<ThemePart>[ThemePart.switches, ThemePart.checkboxes, ThemePart.radios, ThemePart.segmentedControls]),
-    );
+    expect(styles, <ThemePart>[
+      ThemePart.surfaces,
+      ThemePart.buttons,
+      ThemePart.switches,
+      ThemePart.checkboxes,
+      ThemePart.radios,
+      ThemePart.segmentedControls,
+    ]);
+    expect(ThemePart.optional, <ThemePart>[ThemePart.springs]);
     expect(ThemePart.held, isNot(contains(ThemePart.switches)));
+  });
+
+  test('finds a style left in the folder of the theme by its former file', () {
+    // Act
+    final part = ThemePart.formerStyleAt('lib/src/common/theme/buttons.dart');
+
+    // Assert
+    expect(part, ThemePart.buttons);
+    expect(ThemePart.formerStyleAt('lib/src/common/theme/colors.dart'), isNull);
   });
 }

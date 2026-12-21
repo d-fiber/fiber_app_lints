@@ -189,6 +189,24 @@ String synced(SyncTexts texts, DateTime date) =>
     await assertDiagnostics(code, [lint(code.indexOf(text), text.length, correctionContains: 'Format.duration')]);
   }
 
+  Future<void> test_textTheUserEdits() async {
+    // Arrange
+    const reported = r"'${duration.inMinutes} min'";
+    const code =
+        "import 'package:flutter/widgets.dart';\n"
+        '${_sdk}TextEditingController controller(Duration duration) =>\n'
+        "    TextEditingController(text: '\${duration.inMinutes}');\n"
+        'Widget field(Duration duration) =>\n'
+        "    TextFormField(initialValue: '\${duration.inMinutes}');\n"
+        'void write(TextEditingController controller, Duration duration) {\n'
+        "  controller.text = '\${duration.inMinutes}';\n"
+        '}\n'
+        'Text label(Duration duration) => Text($reported);\n';
+
+    // Assert
+    await assertDiagnostics(code, [lint(code.indexOf(reported), reported.length)]);
+  }
+
   Future<void> test_toStringAsFixed() async {
     // Arrange
     const call = 'ratio.toStringAsFixed(2)';

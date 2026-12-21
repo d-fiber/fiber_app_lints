@@ -30,8 +30,10 @@
 import 'package:fiber_app_lints/src/fixes/feature/move_constants_to_top.dart';
 import 'package:fiber_app_lints/src/fixes/feature/write_view_name_in_snake_case.dart';
 import 'package:fiber_app_lints/src/fixes/logs/declare_typed_log_message.dart';
+import 'package:fiber_app_lints/src/fixes/naming/write_name_in_snake_case.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_equality_guard.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_store.dart';
+import 'package:fiber_app_lints/src/fixes/null_helpers/write_null_helper.dart';
 import 'package:fiber_app_lints/src/fixes/provider/add_disposed_guard.dart';
 import 'package:fiber_app_lints/src/fixes/provider/move_log_messages_to_top.dart';
 import 'package:fiber_app_lints/src/fixes/provider/move_notify_after_loop.dart';
@@ -53,6 +55,7 @@ import 'package:fiber_app_lints/src/fixes/theme/sort_theme_scale.dart';
 import 'package:fiber_app_lints/src/fixes/theme/use_theme_static.dart';
 import 'package:fiber_app_lints/src/fixes/theme/use_theme_value.dart';
 import 'package:fiber_app_lints/src/fixes/view/convert_to_block_body.dart';
+import 'package:fiber_app_lints/src/rules/analytics/analytika_id_name_format.dart';
 import 'package:fiber_app_lints/src/rules/architecture/jobs_write_in_app.dart';
 import 'package:fiber_app_lints/src/rules/architecture/no_service_in_view.dart';
 import 'package:fiber_app_lints/src/rules/assets/no_hardcoded_asset.dart';
@@ -73,11 +76,18 @@ import 'package:fiber_app_lints/src/rules/feature/widget_in_widgets_folder.dart'
 import 'package:fiber_app_lints/src/rules/format/use_format.dart';
 import 'package:fiber_app_lints/src/rules/imports/fiber_imports_only.dart';
 import 'package:fiber_app_lints/src/rules/imports/services_only_import.dart';
+import 'package:fiber_app_lints/src/rules/logs/log_name_format.dart';
 import 'package:fiber_app_lints/src/rules/logs/typed_log_messages_only.dart';
 import 'package:fiber_app_lints/src/rules/navigation/use_typed_navigation.dart';
 import 'package:fiber_app_lints/src/rules/notifier/unguarded_notify.dart';
 import 'package:fiber_app_lints/src/rules/notifier/unremoved_listener.dart';
 import 'package:fiber_app_lints/src/rules/notifier/unstored_subscription.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/null_aware_helper_chain.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/unnecessary_null_helper.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/use_blank_check.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/use_null_or_empty_check.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/use_or_empty.dart';
+import 'package:fiber_app_lints/src/rules/null_helpers/use_or_zero.dart';
 import 'package:fiber_app_lints/src/rules/provider/context_in_provider_field.dart';
 import 'package:fiber_app_lints/src/rules/provider/controller_disposed_by_provider.dart';
 import 'package:fiber_app_lints/src/rules/provider/disposed_after_await.dart';
@@ -113,6 +123,7 @@ import 'package:fiber_app_lints/src/rules/strings/repeated_string.dart';
 import 'package:fiber_app_lints/src/rules/style/annotate_overrides_outside_theme.dart';
 import 'package:fiber_app_lints/src/rules/style/literal_family_in_enum.dart';
 import 'package:fiber_app_lints/src/rules/style/no_comment_in_app.dart';
+import 'package:fiber_app_lints/src/rules/style/one_member_abstracts_outside_logs.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_logic_in_theme.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_platform_value_in_theme.dart';
@@ -176,6 +187,8 @@ final List<Lint> providerLints = <Lint>[
 /// them only in a package that depends on `fiber_app`.
 final List<Lint> appLints = <Lint>[
   Lint(rule: TypedLogMessagesOnly(), fixes: <FixFactory>[DeclareTypedLogMessage.new]),
+  Lint(rule: LogNameFormat(), fixes: <FixFactory>[WriteNameInSnakeCase.new]),
+  Lint(rule: AnalytikaIdNameFormat()),
   Lint(rule: ServicesOnlyImport()),
   Lint(rule: NoHardcodedText()),
   Lint(rule: NoHardcodedAsset()),
@@ -183,6 +196,12 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: NoServiceInView()),
   Lint(rule: JobsWriteInApp()),
   Lint(rule: UseFormat()),
+  Lint(rule: UseOrEmpty(), fixes: <FixFactory>[WriteNullHelper.new]),
+  Lint(rule: UseOrZero(), fixes: <FixFactory>[WriteNullHelper.new]),
+  Lint(rule: UseNullOrEmptyCheck(), fixes: <FixFactory>[WriteNullHelper.new]),
+  Lint(rule: UseBlankCheck(), fixes: <FixFactory>[WriteNullHelper.new]),
+  Lint(rule: NullAwareHelperChain(), fixes: <FixFactory>[WriteNullHelper.new]),
+  Lint(rule: UnnecessaryNullHelper(), fixes: <FixFactory>[WriteNullHelper.new]),
   Lint(rule: ProviderFileName()),
   Lint(rule: ProviderNaming()),
   Lint(rule: ProviderParameterName()),
@@ -225,6 +244,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ProviderBuilderInView()),
   Lint(rule: NoCommentInApp(), fixes: <FixFactory>[RemoveComment.new]),
   Lint(rule: AnnotateOverridesOutsideTheme(), fixes: <FixFactory>[AddOverride.new]),
+  Lint(rule: OneMemberAbstractsOutsideLogs()),
   Lint(rule: NavigationInWidget()),
   Lint(rule: ViewWithoutLoops()),
   Lint(rule: ProviderOutsideView()),

@@ -1,3 +1,39 @@
+## 2.11.0
+
+* `select_builder_mismatch` compares the whole call of a method read on a state that a `select` cannot return, such as `provider.state.labelAt(index)`: a `select` of `provider.state.inCartAt(index)` no longer covers `labelAt(index)` and `priceAt(index)`, which are reported. A method that reads one entry by its name, `xxxAt(index)` or `xxxOf(key)`, is covered by a `select` that returns the list, the map or the count it reads on the same value, such as `provider.state.count` for the rows of an `itemBuilder`, `provider.state.errors` for `errorOf(CheckoutField.name)`, so a footer in last position needs nothing more. When an entry read with the `index` of an `itemBuilder` is not covered, the correction adds the count, never `select: (p) => p.state`, which `select_mutable_object` refuses. The `final` controllers and focus nodes of a state are never asked for.
+* `disposed_after_await` follows a check of `isDisposed` made by a method or a getter of the provider that gives `true` when it is disposed, such as `if (_isStale(generation)) return;`; knows that a loop whose `await` is followed by `if (isDisposed) return;` starts again checked; no longer reports the call of `await _save()` that runs before its own `await`; and leaves alone a call of a member that starts with `if (isDisposed) return;`, from a callback that runs later as well.
+* `stale_provider_read`, and the other rules that tell a value that never changes, read a getter written by hand that only reads `final` fields of its object, and the getters and methods such as it, as a `final` field: `provider.state.amount`, computed from `final int amountCents`, is no longer reported in `Provider.builder`.
+* `view_primitive_parameters` accepts an extension type on a `String`, a number, a `bool` or an enum, such as `extension type const TaskId(int value)`, as the navigator recommends.
+* `use_format` leaves alone the text the user then edits: the `text` of a `TextEditingController` or of a `TextEditingValue`, a text written to `controller.text`, and the `initialValue` of a field.
+* `repeated_string` first proposes to read the string that already says it, the row of `common` when there is one, or the other row, and only then to move the rows to `common`.
+* Adds `one_member_abstracts_outside_logs`, which takes the place of the `one_member_abstracts` of Dart: an abstract class with one method is still reported, but not a group of log messages annotated with `@Log`, which may hold one message.
+* Depends on fiber_lint 1.2.9, whose `boolean_name_is` accepts the words of a domain that start like a negation, such as `isUnread`.
+
+## 2.10.0
+
+Every name written as text is in snake_case, and the build writes the Dart members it gives in lowerCamelCase.
+
+* Adds `log_name_format`, a warning with a quick fix: the `tag` and the `name` of a `@Log` are in snake_case, as fiber_log 3.0.0 requires. The fix writes them in snake_case; the getter on `log` stays the same. The entries written before keep their old tag.
+* Adds `analytika_id_name_format`, a warning without a fix: the name of an `AnalytikaId` is in snake_case, such as `AnalytikaId('save_task')`. The analytics keep the taps and the errors under the id, so a new id starts a new series and the rows recorded before stay under the old one: the message says so, and the id is changed by hand.
+* Adds `requireKeysInSnakeCase`, which refuses a group or an id of a strings file that is not in snake_case, such as `signIn` or `sign-in`, with an `InvalidKeyName` whose message gives the snake_case form, and `keysInSnakeCase`, which rewrites them. fiber_app 6 calls both, in its build of the strings and in its `fix`. The getter is the same for both forms (`S.auth.signIn`), so no code changes. `StringTable.parse` still reads either form.
+
+## 2.9.0
+
+* Adds six warnings for the helpers of `fiber_app` 5.3.0 for values that may be `null`, each with a quick fix that `dart run fiber_app:fix` applies to a whole package. They only run in a file that sees the helpers, through `package:fiber_app/fiber_app.dart`.
+  * `use_or_empty`: `text ?? ''` and `list ?? const []` become `text.orEmpty` and `list.orEmpty`. Any other fallback stays, and so does `?? []` without `const`, which gives a list that can be added to.
+  * `use_or_zero`: `count ?? 0` and `ratio ?? 0.0` become `.orZero`, on an `int?` or a `double?`.
+  * `use_null_or_empty_check`: `text == null || text.isEmpty`, `text?.isEmpty ?? true` and their opposites become `isNullOrEmpty` and `isNotNullOrEmpty`, on a text or a list.
+  * `use_blank_check`: `text.trim().isEmpty` becomes `text.isBlank`, and `text == null || text.trim().isEmpty` becomes `text.isNullOrBlank`, with their opposites.
+  * `null_aware_helper_chain`: `task?.title.orEmpty` is `null` when `task` is, since `?.` skips the rest of the chain; the fix writes `(task?.title).orEmpty`.
+  * `unnecessary_null_helper`: `title.orEmpty` on a `String` becomes `title`, `title.isNullOrBlank` becomes `title.isBlank`, and so on.
+* A check stays as it is when the code after it reads the value as one that cannot be `null`, since the helpers do not tell Dart that it is not. After `?.`, the fixes of `use_or_empty` and `use_or_zero` wrap the chain: `task?.title ?? ''` becomes `(task?.title).orEmpty`.
+
+## 2.8.0
+
+* The styles of the generated widgets, `Surfaces`, `Buttons`, `Switches`, `Checkboxes`, `Radios` and `SegmentedControls`, live in `lib/gen/widgets/styles/<name>.g.dart`, where fiber forge generates them from the values of the theme, and `Theme` no longer holds them. `ThemePart` gives their new path, `ThemePart.styles` lists them, and `ThemePart.optional` keeps only the springs.
+* `theme_file_classes` reports a style left in `lib/src/common/theme/`, such as `buttons.dart`, and says where fiber forge now writes it; `fiber forge` moves it. `theme_class_shape` reports a `static const` style in `Theme`.
+* The generated styles are read by no rule: `theme_static_access` leaves `const Buttons()` alone, `stale_generated_widgets` compares the surfaces only when `Theme` still holds them, and `fiber theme unused` never lists a style.
+
 ## 2.7.0
 
 * Adds `navigator_view_name_format`, a warning with a quick fix: the `name` of a `@NavigatorView` is written in snake_case, starting with a letter, like the name of a `@Job`, such as `@NavigatorView(name: 'cart_review')`. The build of `fiber_app`, from its next major version, writes it in lowerCamelCase wherever it becomes Dart code (`context.navigator.cartReview()`, `AppLocations.cartReview()`) and in kebab-case in the path (`/cart-review`), so the quick fix changes neither the code that opens the view nor its path. A name in camelCase, PascalCase or kebab-case, with two underscores in a row or one at the end, starting with a digit, or giving a reserved word of Dart (`switch`) is reported, with the name to write instead. `dart run fiber_app:fix` rewrites every name the fix can.

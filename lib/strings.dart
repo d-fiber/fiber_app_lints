@@ -65,6 +65,7 @@ export 'package:fiber_app_lints/src/strings/table/keys/group_name.dart';
 export 'package:fiber_app_lints/src/strings/table/keys/string_id.dart';
 export 'package:fiber_app_lints/src/strings/table/keys/string_key.dart';
 export 'package:fiber_app_lints/src/strings/table/reading/key_column.dart';
+export 'package:fiber_app_lints/src/strings/table/reading/keys_in_snake_case.dart';
 export 'package:fiber_app_lints/src/strings/table/reading/string_row.dart';
 export 'package:fiber_app_lints/src/strings/table/reading/string_table_exception.dart';
 export 'package:fiber_app_lints/src/strings/table/reading/table_header.dart';

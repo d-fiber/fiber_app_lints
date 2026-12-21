@@ -166,17 +166,24 @@ abstract base class ProviderMulti extends StatelessWidget {
 
 final class ProviderMulti2<P1 extends ChangeNotifier, P2 extends ChangeNotifier>
     extends ProviderMulti {
-  final P1 Function() create1;
-  final P2 Function() create2;
+  final P1 Function()? create1;
+  final P2 Function()? create2;
   final Widget Function(BuildContext context, P1 provider1, P2 provider2)
       builder;
 
   const ProviderMulti2({
     super.key,
-    required this.create1,
-    required this.create2,
+    required P1 Function() this.create1,
+    required P2 Function() this.create2,
     required this.builder,
   });
+
+  const ProviderMulti2.withContext({
+    super.key,
+    required P1 Function(BuildContext context) create1,
+    required P2 Function(BuildContext context) create2,
+    required this.builder,
+  }) : create1 = null, create2 = null;
 
   @override
   Widget build(BuildContext context) => throw UnimplementedError();
@@ -184,18 +191,26 @@ final class ProviderMulti2<P1 extends ChangeNotifier, P2 extends ChangeNotifier>
 
 final class ProviderMulti3<P1 extends ChangeNotifier, P2 extends ChangeNotifier,
     P3 extends ChangeNotifier> extends ProviderMulti {
-  final P1 Function() create1;
-  final P2 Function() create2;
-  final P3 Function() create3;
+  final P1 Function()? create1;
+  final P2 Function()? create2;
+  final P3 Function()? create3;
   final Widget Function(BuildContext context, P1 provider1, P2 provider2, P3 provider3) builder;
 
   const ProviderMulti3({
     super.key,
-    required this.create1,
-    required this.create2,
-    required this.create3,
+    required P1 Function() this.create1,
+    required P2 Function() this.create2,
+    required P3 Function() this.create3,
     required this.builder,
   });
+
+  const ProviderMulti3.withContext({
+    super.key,
+    required P1 Function(BuildContext context) create1,
+    required P2 Function(BuildContext context) create2,
+    required P3 Function(BuildContext context) create3,
+    required this.builder,
+  }) : create1 = null, create2 = null, create3 = null;
 
   @override
   Widget build(BuildContext context) => throw UnimplementedError();
@@ -206,20 +221,29 @@ final class ProviderMulti4<
     P2 extends ChangeNotifier,
     P3 extends ChangeNotifier,
     P4 extends ChangeNotifier> extends ProviderMulti {
-  final P1 Function() create1;
-  final P2 Function() create2;
-  final P3 Function() create3;
-  final P4 Function() create4;
+  final P1 Function()? create1;
+  final P2 Function()? create2;
+  final P3 Function()? create3;
+  final P4 Function()? create4;
   final Widget Function(BuildContext context, P1 provider1, P2 provider2, P3 provider3, P4 provider4) builder;
 
   const ProviderMulti4({
     super.key,
-    required this.create1,
-    required this.create2,
-    required this.create3,
-    required this.create4,
+    required P1 Function() this.create1,
+    required P2 Function() this.create2,
+    required P3 Function() this.create3,
+    required P4 Function() this.create4,
     required this.builder,
   });
+
+  const ProviderMulti4.withContext({
+    super.key,
+    required P1 Function(BuildContext context) create1,
+    required P2 Function(BuildContext context) create2,
+    required P3 Function(BuildContext context) create3,
+    required P4 Function(BuildContext context) create4,
+    required this.builder,
+  }) : create1 = null, create2 = null, create3 = null, create4 = null;
 
   @override
   Widget build(BuildContext context) => throw UnimplementedError();
@@ -231,22 +255,32 @@ final class ProviderMulti5<
     P3 extends ChangeNotifier,
     P4 extends ChangeNotifier,
     P5 extends ChangeNotifier> extends ProviderMulti {
-  final P1 Function() create1;
-  final P2 Function() create2;
-  final P3 Function() create3;
-  final P4 Function() create4;
-  final P5 Function() create5;
+  final P1 Function()? create1;
+  final P2 Function()? create2;
+  final P3 Function()? create3;
+  final P4 Function()? create4;
+  final P5 Function()? create5;
   final Widget Function(BuildContext context, P1 provider1, P2 provider2, P3 provider3, P4 provider4, P5 provider5) builder;
 
   const ProviderMulti5({
     super.key,
-    required this.create1,
-    required this.create2,
-    required this.create3,
-    required this.create4,
-    required this.create5,
+    required P1 Function() this.create1,
+    required P2 Function() this.create2,
+    required P3 Function() this.create3,
+    required P4 Function() this.create4,
+    required P5 Function() this.create5,
     required this.builder,
   });
+
+  const ProviderMulti5.withContext({
+    super.key,
+    required P1 Function(BuildContext context) create1,
+    required P2 Function(BuildContext context) create2,
+    required P3 Function(BuildContext context) create3,
+    required P4 Function(BuildContext context) create4,
+    required P5 Function(BuildContext context) create5,
+    required this.builder,
+  }) : create1 = null, create2 = null, create3 = null, create4 = null, create5 = null;
 
   @override
   Widget build(BuildContext context) => throw UnimplementedError();
@@ -259,24 +293,35 @@ final class ProviderMulti6<
     P4 extends ChangeNotifier,
     P5 extends ChangeNotifier,
     P6 extends ChangeNotifier> extends ProviderMulti {
-  final P1 Function() create1;
-  final P2 Function() create2;
-  final P3 Function() create3;
-  final P4 Function() create4;
-  final P5 Function() create5;
-  final P6 Function() create6;
+  final P1 Function()? create1;
+  final P2 Function()? create2;
+  final P3 Function()? create3;
+  final P4 Function()? create4;
+  final P5 Function()? create5;
+  final P6 Function()? create6;
   final Widget Function(BuildContext context, P1 provider1, P2 provider2, P3 provider3, P4 provider4, P5 provider5, P6 provider6) builder;
 
   const ProviderMulti6({
     super.key,
-    required this.create1,
-    required this.create2,
-    required this.create3,
-    required this.create4,
-    required this.create5,
-    required this.create6,
+    required P1 Function() this.create1,
+    required P2 Function() this.create2,
+    required P3 Function() this.create3,
+    required P4 Function() this.create4,
+    required P5 Function() this.create5,
+    required P6 Function() this.create6,
     required this.builder,
   });
+
+  const ProviderMulti6.withContext({
+    super.key,
+    required P1 Function(BuildContext context) create1,
+    required P2 Function(BuildContext context) create2,
+    required P3 Function(BuildContext context) create3,
+    required P4 Function(BuildContext context) create4,
+    required P5 Function(BuildContext context) create5,
+    required P6 Function(BuildContext context) create6,
+    required this.builder,
+  }) : create1 = null, create2 = null, create3 = null, create4 = null, create5 = null, create6 = null;
 
   @override
   Widget build(BuildContext context) => throw UnimplementedError();
