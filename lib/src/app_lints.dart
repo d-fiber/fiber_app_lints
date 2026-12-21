@@ -36,8 +36,10 @@ import 'package:fiber_app_lints/src/fixes/notifier/add_store.dart';
 import 'package:fiber_app_lints/src/fixes/null_helpers/write_null_helper.dart';
 import 'package:fiber_app_lints/src/fixes/provider/add_disposed_guard.dart';
 import 'package:fiber_app_lints/src/fixes/provider/move_log_messages_to_top.dart';
+import 'package:fiber_app_lints/src/fixes/provider/move_notify_after_loop.dart';
 import 'package:fiber_app_lints/src/fixes/provider/move_to_init_state.dart';
 import 'package:fiber_app_lints/src/fixes/provider/move_to_ready.dart';
+import 'package:fiber_app_lints/src/fixes/provider/remove_notify.dart';
 import 'package:fiber_app_lints/src/fixes/select/add_select.dart';
 import 'package:fiber_app_lints/src/fixes/select/complete_select.dart';
 import 'package:fiber_app_lints/src/fixes/select/use_list_in_select.dart';
@@ -89,12 +91,16 @@ import 'package:fiber_app_lints/src/rules/null_helpers/use_or_zero.dart';
 import 'package:fiber_app_lints/src/rules/provider/context_in_provider_field.dart';
 import 'package:fiber_app_lints/src/rules/provider/controller_disposed_by_provider.dart';
 import 'package:fiber_app_lints/src/rules/provider/disposed_after_await.dart';
+import 'package:fiber_app_lints/src/rules/provider/duplicate_notify.dart';
+import 'package:fiber_app_lints/src/rules/provider/listener_feedback_loop.dart';
 import 'package:fiber_app_lints/src/rules/provider/load_in_constructor.dart';
 import 'package:fiber_app_lints/src/rules/provider/log_messages_at_top.dart';
 import 'package:fiber_app_lints/src/rules/provider/log_messages_in_provider.dart';
 import 'package:fiber_app_lints/src/rules/provider/navigation_in_init_state.dart';
 import 'package:fiber_app_lints/src/rules/provider/no_silent_catch.dart';
 import 'package:fiber_app_lints/src/rules/provider/notify_after_write.dart';
+import 'package:fiber_app_lints/src/rules/provider/notify_in_dispose.dart';
+import 'package:fiber_app_lints/src/rules/provider/notify_in_loop.dart';
 import 'package:fiber_app_lints/src/rules/provider/provider_file_name.dart';
 import 'package:fiber_app_lints/src/rules/provider/provider_member_order.dart';
 import 'package:fiber_app_lints/src/rules/provider/provider_naming.dart';
@@ -223,6 +229,10 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: WidgetInProvider()),
   Lint(rule: NotifyAfterWrite()),
   Lint(rule: UselessNotify()),
+  Lint(rule: DuplicateNotify(), fixes: <FixFactory>[RemoveNotify.new]),
+  Lint(rule: NotifyInLoop(), fixes: <FixFactory>[MoveNotifyAfterLoop.new]),
+  Lint(rule: NotifyInDispose(), fixes: <FixFactory>[RemoveNotify.new]),
+  Lint(rule: ListenerFeedbackLoop()),
   Lint(rule: DisposedAfterAwait(), fixes: <FixFactory>[AddDisposedGuard.new]),
   Lint(rule: NavigationInInitState(), fixes: <FixFactory>[MoveToReady.new]),
   Lint(rule: LoadInConstructor(), fixes: <FixFactory>[MoveToInitState.new]),
