@@ -1,3 +1,11 @@
+## 2.10.0
+
+Every name written as text is in snake_case, and the build writes the Dart members it gives in lowerCamelCase.
+
+* Adds `log_name_format`, a warning with a quick fix: the `tag` and the `name` of a `@Log` are in snake_case, as fiber_log 3.0.0 requires. The fix writes them in snake_case; the getter on `log` stays the same. The entries written before keep their old tag.
+* Adds `analytika_id_name_format`, a warning without a fix: the name of an `AnalytikaId` is in snake_case, such as `AnalytikaId('save_task')`. The analytics keep the taps and the errors under the id, so a new id starts a new series and the rows recorded before stay under the old one: the message says so, and the id is changed by hand.
+* Adds `requireKeysInSnakeCase`, which refuses a group or an id of a strings file that is not in snake_case, such as `signIn` or `sign-in`, with an `InvalidKeyName` whose message gives the snake_case form, and `keysInSnakeCase`, which rewrites them. fiber_app 6 calls both, in its build of the strings and in its `fix`. The getter is the same for both forms (`S.auth.signIn`), so no code changes. `StringTable.parse` still reads either form.
+
 ## 2.9.0
 
 * Adds six warnings for the helpers of `fiber_app` 5.3.0 for values that may be `null`, each with a quick fix that `dart run fiber_app:fix` applies to a whole package. They only run in a file that sees the helpers, through `package:fiber_app/fiber_app.dart`.

@@ -502,6 +502,8 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
             '  static void info({required String message, Map<String, Object?>? data}) {}\n'
             '}\n',
       );
+    newPackage('fiber_analytika')
+        .addFile('lib/fiber_analytika.dart', 'extension type const AnalytikaId(String name) implements Object {}\n');
     newPackage('services').addFile('lib/gen/services.g.dart', _services);
     super.setUp();
     dependOnFiberApp(true);
