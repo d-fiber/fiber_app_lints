@@ -1,3 +1,12 @@
+## 3.1.0
+
+Prepares for `fiber_app` 7.0.0, which replaces `package:fiber_app/fiber_app.dart` and the theme libraries `package:fiber_app/theme/<family>.dart` with one entry library per family: `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart` and `package:fiber_app/web.dart`, each with the root widget of its family, `App`, `Desktop` or `Web`, and its theme.
+
+* Adds `family_entry_import`, an error on an import or an export of the entry library of another family than the one written under `fiber: family:` in `pubspec.yaml`, such as `package:fiber_app/desktop.dart` in a mobile app, so a mobile app cannot use `Desktop` or `Web`. A file that imports two different entry libraries always has one of another family, which is reported. Its quick fix writes the entry library of the family of the app in place of the other one, or removes the other one when the file already imports the right one the same way. An app whose `pubspec.yaml` names no family, or one Fiber does not know, is not reported.
+* `fiber_imports_only` accepts the three entry libraries, and still accepts `package:fiber_app/fiber_app.dart` and the theme libraries. Its correction names the entry library of the family of the app once the file imports an entry library, and `package:fiber_app/fiber_app.dart` otherwise.
+* `services_only_import` names the entry library of the family in its correction, besides `package:fiber_app/fiber_app.dart`.
+* `theme_of_project_family` is unchanged: it keeps checking the theme libraries of `fiber_app` 6.
+
 ## 3.0.0
 
 Follows `fiber_app` 7.0.0: fiber forge generates the theme of an app in `lib/gen/theme/`, one `<part>.g.dart` file for each part and `theme.g.dart` for `Theme`, and the widgets of the app in `lib/gen/widgets/`, each built on a raw widget of `fiber_app` with a private style of its own.

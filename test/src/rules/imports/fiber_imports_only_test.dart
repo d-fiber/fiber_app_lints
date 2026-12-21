@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:analyzer_testing/utilities/utilities.dart';
 import 'package:fiber_app_lints/src/rules/imports/fiber_imports_only.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
@@ -43,6 +44,9 @@ void main() {
       // Act
       final allowed = <String>[
         'package:fiber_app/fiber_app.dart',
+        'package:fiber_app/mobile.dart',
+        'package:fiber_app/desktop.dart',
+        'package:fiber_app/web.dart',
         'package:fiber_app/theme/mobile.dart',
         'package:fiber_app/theme/desktop.dart',
         'package:fiber_app/theme/web.dart',
@@ -76,6 +80,31 @@ void main() {
       expect(allowed, everyElement(isFalse));
     });
   });
+
+  group('FiberImportsOnly.libraryToImport', () {
+    test('names the entry library of the family once the file imports one', () {
+      // Act
+      final library = FiberImportsOnly.libraryToImport(
+        family: 'mobile',
+        imported: <String>['package:material_ui/material_ui.dart', 'package:fiber_app/web.dart'],
+      );
+
+      // Assert
+      expect(library, 'package:fiber_app/mobile.dart');
+    });
+
+    test('names fiber_app.dart without an entry library, or without a known family', () {
+      // Act
+      final libraries = <String>[
+        FiberImportsOnly.libraryToImport(family: 'mobile', imported: <String>['package:fiber_app/fiber_app.dart']),
+        FiberImportsOnly.libraryToImport(family: null, imported: <String>['package:fiber_app/mobile.dart']),
+        FiberImportsOnly.libraryToImport(family: 'Mobile', imported: <String>['package:fiber_app/mobile.dart']),
+      ];
+
+      // Assert
+      expect(libraries, everyElement(FiberImportsOnly.fiberApp));
+    });
+  });
 }
 
 @reflectiveTest
@@ -85,7 +114,43 @@ final class FiberImportsOnlyTest extends AppRuleTest {
     rule = FiberImportsOnly();
     super.setUp();
     newPackage('fiber_app')
-        .addFile('lib/fiber_app.dart', "export 'src/state/provider.dart';\n\nfinal class AppRoot {}\n");
+      ..addFile('lib/fiber_app.dart', "export 'src/state/provider.dart';\n\nfinal class AppRoot {}\n")
+      ..addFile('lib/mobile.dart', "export 'src/state/provider.dart';\n\nfinal class App {}\n");
+  }
+
+  Future<void> test_throughTheEntryOfTheFamily() =>
+      assertInFile(file: 'tasks/tasks_view.dart', code: "import 'package:fiber_app/mobile.dart';\n\nApp? app;\n");
+
+  Future<void> test_theMessageNamesTheEntryOfTheFamily() async {
+    // Arrange
+    _madeFor('mobile');
+    const code = '''
+import 'package:fiber_app/mobile.dart';
+import 'package:material_ui/material_ui.dart';
+
+App? app;
+Widget? view;
+''';
+    final written = newFile('$testPackageLibPath/tasks/tasks_view.dart', code);
+
+    // Act
+    final unit = await resolveFile(written.path);
+
+    // Assert
+    expect(unit.diagnostics.single.correctionMessage, contains("Import 'package:fiber_app/mobile.dart' instead."));
+  }
+
+  Future<void> test_theMessageNamesFiberAppBeforeFiberApp7() async {
+    // Arrange
+    _madeFor('mobile');
+    const code = "import 'package:material_ui/material_ui.dart';\n\nWidget? view;\n";
+    final written = newFile('$testPackageLibPath/tasks/tasks_view.dart', code);
+
+    // Act
+    final unit = await resolveFile(written.path);
+
+    // Assert
+    expect(unit.diagnostics.single.correctionMessage, contains("Import 'package:fiber_app/fiber_app.dart' instead."));
   }
 
   Future<void> test_throughTheDoor() {
@@ -167,5 +232,11 @@ Object? stub = Stub;
     file: 'tasks/tasks_view.dart',
     code: "import 'file:///package/flutter/lib/material.dart';\n\nWidget? view;\n",
     at: <String>["'file:///package/flutter/lib/material.dart'"],
+  );
+
+  /// Writes a `pubspec.yaml` of an app made for [family].
+  void _madeFor(String family) => newPubspecYamlFile(
+    testPackageRootPath,
+    '${pubspecYamlContent(name: 'test', dependencies: <String>['fiber_app'])}\nfiber:\n  family: $family\n',
   );
 }

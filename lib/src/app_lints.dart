@@ -29,6 +29,7 @@
 
 import 'package:fiber_app_lints/src/fixes/feature/move_constants_to_top.dart';
 import 'package:fiber_app_lints/src/fixes/feature/write_view_name_in_snake_case.dart';
+import 'package:fiber_app_lints/src/fixes/imports/import_family_entry.dart';
 import 'package:fiber_app_lints/src/fixes/logs/declare_typed_log_message.dart';
 import 'package:fiber_app_lints/src/fixes/naming/write_name_in_snake_case.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_equality_guard.dart';
@@ -70,6 +71,7 @@ import 'package:fiber_app_lints/src/rules/feature/one_widget_per_file.dart';
 import 'package:fiber_app_lints/src/rules/feature/view_provider_pair.dart';
 import 'package:fiber_app_lints/src/rules/feature/widget_in_widgets_folder.dart';
 import 'package:fiber_app_lints/src/rules/format/use_format.dart';
+import 'package:fiber_app_lints/src/rules/imports/family_entry_import.dart';
 import 'package:fiber_app_lints/src/rules/imports/fiber_imports_only.dart';
 import 'package:fiber_app_lints/src/rules/imports/gen_imports_src.dart';
 import 'package:fiber_app_lints/src/rules/imports/services_only_import.dart';
@@ -241,6 +243,7 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: StatelessView()),
   Lint(rule: FiberImportsOnly()),
   Lint(rule: ThemeOfProjectFamily()),
+  Lint(rule: FamilyEntryImport(), fixes: <FixFactory>[ImportFamilyEntry.new]),
   Lint(rule: WidgetBuilderBlockBody(), fixes: <FixFactory>[ConvertToBlockBody.new]),
   Lint(rule: OneClassPerView()),
   Lint(rule: OneViewPerFeature()),

@@ -48,6 +48,12 @@ import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 /// same, `BaseTheme`, `BaseFonts`, `ThemeFont`, so a wrong import would
 /// still compile, with the fonts and the sizes of other devices.
 ///
+/// These theme libraries are those of fiber_app 6. fiber_app 7 replaces
+/// them, and `package:fiber_app/fiber_app.dart`, with one entry library per
+/// family, `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart`
+/// and `package:fiber_app/web.dart`, which `family_entry_import` checks the
+/// same way.
+///
 /// Bad, then good, in an app whose `pubspec.yaml` holds
 /// `fiber: family: mobile`:
 ///
