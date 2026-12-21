@@ -55,6 +55,8 @@ import 'package:fiber_app_lints/src/rules/theme/theme_of_project_family.dart';
 ///   `package:fiber_app/desktop.dart` and `package:fiber_app/web.dart`, of
 ///   which `family_entry_import` keeps only the one of the family of the
 ///   app;
+/// - `package:fiber_app/strings.dart`, the same for every family, which the
+///   generated strings import;
 /// - the theme library of its family, such as
 ///   `package:fiber_app/theme/mobile.dart`, which
 ///   `theme_of_project_family` checks;
@@ -93,6 +95,7 @@ final class FiberImportsOnly extends AnalysisRule {
     'package:fiber_app/desktop.dart',
     'package:fiber_app/fiber_app.dart',
     'package:fiber_app/mobile.dart',
+    'package:fiber_app/strings.dart',
     'package:fiber_app/theme/desktop.dart',
     'package:fiber_app/theme/mobile.dart',
     'package:fiber_app/theme/web.dart',

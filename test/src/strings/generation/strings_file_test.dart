@@ -208,7 +208,7 @@ void main() {
     expect(
       code,
       contains(
-        "import 'package:fiber_app/fiber_app.dart' show Currency, BaseStringsDelegate, Format, TaggedLanguage;\n"
+        "import 'package:fiber_app/strings.dart' show Currency, BaseStringsDelegate, Format, TaggedLanguage;\n"
         "import 'package:flutter/foundation.dart';",
       ),
     );

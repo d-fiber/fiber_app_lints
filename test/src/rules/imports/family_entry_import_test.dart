@@ -60,6 +60,7 @@ void main() {
       // Act
       final families = <String?>[
         FamilyEntryImport.familyOfEntry('package:fiber_app/fiber_app.dart'),
+        FamilyEntryImport.familyOfEntry('package:fiber_app/strings.dart'),
         FamilyEntryImport.familyOfEntry('package:fiber_app/theme/mobile.dart'),
         FamilyEntryImport.familyOfEntry('package:fiber_app/tv.dart'),
         FamilyEntryImport.familyOfEntry('mobile.dart'),
@@ -81,6 +82,7 @@ final class FamilyEntryImportTest extends AppRuleTest {
     super.setUp();
     newPackage('fiber_app')
       ..addFile('lib/fiber_app.dart', 'final class AppRoot {}\n')
+      ..addFile('lib/strings.dart', 'final class Format {}\n')
       ..addFile('lib/mobile.dart', 'final class App {}\n\nfinal class BaseTheme {}\n')
       ..addFile('lib/desktop.dart', 'final class Desktop {}\n\nfinal class BaseTheme {}\n')
       ..addFile('lib/web.dart', 'final class Web {}\n\nfinal class BaseTheme {}\n');
@@ -140,6 +142,11 @@ final class FamilyEntryImportTest extends AppRuleTest {
 
   Future<void> test_theLibrariesOfFiberApp6() =>
       assertInFile(file: _file, code: "import 'package:fiber_app/fiber_app.dart';\n\nAppRoot? app;\n");
+
+  Future<void> test_theStringsLibrary() => assertInFile(
+    file: _file,
+    code: "import 'package:fiber_app/mobile.dart';\nimport 'package:fiber_app/strings.dart';\n\nApp? app;\nFormat? format;\n",
+  );
 
   Future<void> test_anAppThatNamesNoFamily() {
     newPubspecYamlFile(testPackageRootPath, pubspecYamlContent(name: 'test', dependencies: <String>['fiber_app']));

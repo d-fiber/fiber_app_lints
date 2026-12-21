@@ -40,8 +40,10 @@
 /// FormatLibrary.ofDependencies(['flutter']);              // FormatLibrary.none
 /// ```
 enum FormatLibrary {
-  /// The package depends on `fiber_app`, which exports `format`.
-  fiberApp(package: 'fiber_app', uri: 'package:fiber_app/fiber_app.dart'),
+  /// The package depends on `fiber_app`, whose library
+  /// `package:fiber_app/strings.dart`, the same for every family of devices,
+  /// exports `format`. It comes with fiber_app 7.
+  fiberApp(package: 'fiber_app', uri: 'package:fiber_app/strings.dart'),
 
   /// The package sees no `format`: `Language` implements nothing.
   none(package: '', uri: '');

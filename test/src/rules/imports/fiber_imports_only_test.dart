@@ -47,6 +47,7 @@ void main() {
         'package:fiber_app/mobile.dart',
         'package:fiber_app/desktop.dart',
         'package:fiber_app/web.dart',
+        'package:fiber_app/strings.dart',
         'package:fiber_app/theme/mobile.dart',
         'package:fiber_app/theme/desktop.dart',
         'package:fiber_app/theme/web.dart',
