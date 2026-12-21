@@ -1,3 +1,7 @@
+## 2.14.0
+
+* Adds `events_in_app`, a warning on the events between services, which come with `fiber_services` 6.0.0: the app neither sends nor listens to them. An `@Event`, `EventsWriter`, `EventStream`, `EventName`, `EventHub`, `FakeEvents`, a `listen` or `send` on an event, or an import of a `gen/events/` file is reported outside the tests. An event goes from one service to the others; a service that listens to one keeps what it learns in an `Observable` of its contract, which a provider reads.
+
 ## 2.13.0
 
 * Adds `provider_depends_on_provider`, a warning: a provider is created by the view of its own feature only. A provider created inside the file of another provider, or by the view of another feature, is a second copy that listens to the services again and holds another state; the provider that depends on another one receives it, read with `context.read` and followed with `listenTo`, or reads the observable of its service.
