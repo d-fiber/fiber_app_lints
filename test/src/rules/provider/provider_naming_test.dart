@@ -50,7 +50,7 @@ final class ProviderNamingTest extends AppRuleTest {
   Future<void> test_namedAfterTheFile() => assertInFile(
     file: 'add_task_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class AddTaskState {
   String title = '';
@@ -65,7 +65,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
   Future<void> test_providerNamedOtherwise() => assertInFile(
     file: 'counter_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class CounterState {
   int count = 0;
@@ -81,7 +81,7 @@ final class ProviderCounter extends ProviderNotifier<CounterState> {
   Future<void> test_stateNamedOtherwise() => assertInFile(
     file: 'counter_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class CounterProvider extends ProviderNotifier<Tally> {
   CounterProvider() : super(Tally());
@@ -96,7 +96,7 @@ final class Tally {
   Future<void> test_fileWithoutAName() => assertInFile(
     file: 'counter/_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class CounterState {}
 
@@ -108,7 +108,7 @@ final class CounterProvider extends ProviderNotifier<CounterState> {
 
   Future<void> test_stateRenamedByATypedef() async {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 typedef CounterState = Tally;
 

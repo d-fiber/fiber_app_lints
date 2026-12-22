@@ -49,7 +49,7 @@ final class OneMemberAbstractsOutsideLogsTest extends AppRuleTest {
   Future<void> test_aGroupOfLogMessages() => assertInFile(
     file: 'src/features/catalog/catalog/catalog_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 @Log(tag: 'catalog')
 abstract final class CatalogLogs {

@@ -50,7 +50,7 @@ extension CostMoneyExtension on int {
 /// The state `CounterState`, its provider `CounterProvider` and the
 /// extension of the state its view reads.
 const String _counter = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class CounterState {
   int count = 0;

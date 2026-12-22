@@ -123,7 +123,7 @@ Widget label(TaskStatus status) => Tooltip(message: 'Status: $status', child: Te
   Future<void> test_literalFieldInTheExtensionOfTheState() {
     // Arrange
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 enum WeatherCity {
   paris('Paris'),
@@ -205,7 +205,7 @@ Widget label(TaskStatus status, String text) => Text(text, semanticsLabel: null)
   Future<void> test_privateExtensionOfTheState() {
     // Arrange
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 enum Mode { light, dark }
 

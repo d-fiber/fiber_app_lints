@@ -41,7 +41,7 @@ import 'package:fiber_app_lints/src/rules/feature/constants_at_top.dart';
 /// annotations. A blank line separates each of them.
 ///
 /// ```dart
-/// import 'package:fiber_app/fiber_app.dart';
+/// import 'package:fiber_app/mobile.dart';
 ///
 /// const double _gap = 8; // was below SettingsView
 ///

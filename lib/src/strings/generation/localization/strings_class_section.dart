@@ -50,7 +50,7 @@ final class StringsClassSection implements GeneratedSection {
   /// which tells how the app gives `S.delegate` its language.
   final FormatLibrary format;
 
-  /// The class `S` of [table], given to the app through `AppRoot` when
+  /// The class `S` of [table], given to the app through `App` when
   /// [format] is `fiber_app`.
   const StringsClassSection({required this.table, required this.format});
 
@@ -189,12 +189,12 @@ ${table.groups.map(_fieldOf).join('\n')}
   /// The doc of `S.delegate`: how the app gives it its language.
   String _delegateDoc() => _isFiberApp
       ? '''
-  /// Gives the language of the app to the strings: `AppRoot` shows the
+  /// Gives the language of the app to the strings: `App` shows the
   /// language of the device among them, and builds every widget again when
   /// it changes, so that the strings read with no context follow it.
   ///
   /// ```dart
-  /// AppRoot(router: router(), title: () => S.app.title, strings: S.delegate);
+  /// App(router: router(), title: () => S.app.title, theme: const Theme(), strings: S.delegate);
   /// ```'''
       : '''
   /// Gives the language of the app to the strings, and rebuilds the
@@ -215,7 +215,7 @@ ${table.groups.map(_fieldOf).join('\n')}
   String _currentDoc() => _isFiberApp
       ? '''
   ///
-  /// `AppRoot` follows the language of the device.'''
+  /// `App` follows the language of the device.'''
       : '''
   ///
   /// To show another language, give its locale to `MaterialApp.locale`.''';

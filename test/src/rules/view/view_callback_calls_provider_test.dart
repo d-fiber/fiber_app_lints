@@ -69,7 +69,7 @@ final class ViewCallbackCallsProviderTest extends AppRuleTest {
   @override
   void setUp() {
     newFile('$testPackageLibPath/tasks/tasks_provider.dart', '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TasksState {
   int count = 0;

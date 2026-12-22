@@ -45,8 +45,7 @@ import 'package:analyzer/error/error.dart';
 /// records the custom events, and
 /// `fiber_analytika` holds their tables, so every library of
 /// both is reported, and an app gets only the app side of the analytics,
-/// from the entry library of `fiber_app`, `package:fiber_app/fiber_app.dart`
-/// or, from fiber_app 7, the one of its family such as
+/// from the entry library of its family in `fiber_app`, such as
 /// `package:fiber_app/mobile.dart`, which brings
 /// `fiber_app_analytika`. A provider that wants an event recorded calls a
 /// service, which writes it with its `analytika` getter.
@@ -64,7 +63,7 @@ import 'package:analyzer/error/error.dart';
 /// ```dart
 /// import 'package:fiber_log/fiber_log.dart';
 ///
-/// import 'package:fiber_app/fiber_app.dart';
+/// import 'package:fiber_app/mobile.dart';
 /// ```
 ///
 /// Only apps include `package:fiber_app/lints.yaml`, so the services package
@@ -76,9 +75,8 @@ final class ServicesOnlyImport extends AnalysisRule {
     "'{0}' belongs to the services side: the app reads it through its "
         'services package, and writes logs from a provider, with its log getter.',
     correctionMessage:
-        'Import the entry library of fiber_app, package:fiber_app/fiber_app.dart or, from fiber_app 7, '
-        'the one of the family of the app such as package:fiber_app/mobile.dart, or move this code to the '
-        'services package.',
+        'Import the entry library of the family of the app, such as package:fiber_app/mobile.dart, or move '
+        'this code to the services package.',
     severity: DiagnosticSeverity.WARNING,
   );
 

@@ -96,7 +96,7 @@ export 'src/state/provider.dart';
 ''';
 
 /// An app in a temporary folder that holds [files], by path from its root,
-/// and resolves `package:fiber_app/fiber_app.dart` and
+/// and resolves `package:fiber_app/mobile.dart` and
 /// `package:flutter/widgets.dart`. Its package is `app`.
 Directory codeApp(Map<String, String> files) {
   final root = Directory.systemTemp.createTempSync('unused_code');
@@ -105,7 +105,7 @@ Directory codeApp(Map<String, String> files) {
     ..createSync(recursive: true)
     ..writeAsStringSync(content);
   write('flutter/lib/widgets.dart', _flutter);
-  write('fiber_app/lib/fiber_app.dart', _fiberApp);
+  write('fiber_app/lib/mobile.dart', _fiberApp);
   write('fiber_app/lib/src/state/provider.dart', _provider);
   write('fiber_app/lib/src/navigator/navigator_view.dart', _navigatorView);
   write('app/pubspec.yaml', 'name: app\n');

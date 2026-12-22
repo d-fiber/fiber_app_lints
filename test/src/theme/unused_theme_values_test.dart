@@ -97,7 +97,7 @@ Directory _app({Map<String, String> screens = const <String, String>{}, Map<Stri
     ..createSync(recursive: true)
     ..writeAsStringSync(content);
   write('flutter/lib/widgets.dart', _flutter);
-  write('fiber_app/lib/theme/mobile.dart', themeLibrary);
+  write('fiber_app/lib/mobile.dart', themeLibrary);
   write('app/pubspec.yaml', 'name: app\n');
   write(
     'app/.dart_tool/package_config.json',

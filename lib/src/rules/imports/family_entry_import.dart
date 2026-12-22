@@ -36,12 +36,11 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_of_project_family.dart';
 
 /// An error on an import of the entry library of another family of devices
 /// than the one the app is made for.
 ///
-/// From fiber_app 7, an app reaches Fiber through the entry library of its
+/// An app reaches Fiber through the entry library of its
 /// family: `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart`
 /// or `package:fiber_app/web.dart`. Each exports what every app uses, plus
 /// the root widget of its family, `App`, `Desktop` or `Web`, and the theme
@@ -71,6 +70,10 @@ import 'package:fiber_app_lints/src/rules/theme/theme_of_project_family.dart';
 /// `tool/` and the generated files, those of `lib/gen/` included, are not
 /// reported.
 final class FamilyEntryImport extends AnalysisRule {
+  /// The families of devices a Fiber app is made for, each with its entry
+  /// library.
+  static const List<String> families = <String>['mobile', 'desktop', 'web'];
+
   /// The diagnostic: `{0}` is the import, `{1}` the family of its library
   /// and `{2}` the family of the app.
   static const LintCode code = LintCode(
@@ -96,7 +99,7 @@ final class FamilyEntryImport extends AnalysisRule {
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     final family = FiberAppProject.familyOf(context);
-    if (family == null || !ThemeOfProjectFamily.families.contains(family)) return;
+    if (family == null || !families.contains(family)) return;
     final visitor = _Visitor(rule: this, context: context, family: family);
     registry
       ..addImportDirective(this, visitor)
@@ -110,7 +113,7 @@ final class FamilyEntryImport extends AnalysisRule {
   /// The family whose entry library [uri] is, such as `desktop` for
   /// `package:fiber_app/desktop.dart`, or null when it is no entry library.
   static String? familyOfEntry(String uri) {
-    for (final family in ThemeOfProjectFamily.families) {
+    for (final family in families) {
       if (uri == entryOf(family)) return family;
     }
     return null;

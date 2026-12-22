@@ -53,7 +53,7 @@ final class UnstoredSubscriptionTest extends ProviderRuleTest {
       '''
 import 'dart:async';
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 class Counter {
   int value = 0;
@@ -387,7 +387,7 @@ class Bus {
   Future<void> test_indirectSubclassAndMixin() async {
     // Arrange
     final code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 abstract class ProviderBase<T> extends ProviderNotifier<T> {
   ProviderBase(super.state);
@@ -552,7 +552,7 @@ mixin Ticking on ProviderNotifier<int> {
   Future<void> test_notAProviderNotifier() async {
     // Arrange
     final code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 class Plain {
   Plain(Stream<int> s) {

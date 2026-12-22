@@ -55,7 +55,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// ```
 ///
 /// `Theme` itself is created anywhere, such as in `lib/main.dart`, which
-/// gives it to `AppRoot`. A creation through an alias,
+/// gives it to `App`. A creation through an alias,
 /// `typedef C = Colors;`, and a tear-off, `Colors.new`, are reported too.
 /// Only the theme of the package itself, in `lib/gen/theme/`, is read: a
 /// class of the theme of another package keeps its own rules. The tests

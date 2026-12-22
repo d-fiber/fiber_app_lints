@@ -68,7 +68,7 @@ extension AppRouterContextExtension on BuildContext {
   String _provider(String members) => source('''
 import 'dart:async';
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import '../gen/app/routes.g.dart';
 

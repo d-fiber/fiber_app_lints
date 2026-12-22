@@ -50,7 +50,7 @@ final class ThemeInGenTest extends ThemeRuleTest {
   Future<void> test_theTheme() => assertThemeIsClean();
 
   Future<void> test_aPartOutOfTheGeneratedTheme() => assertInFile(
-    file: 'src/common/theme/colors.dart',
+    file: 'src/common/widgets/colors.dart',
     code: themeFiles['colors.g.dart'] ?? '',
     at: <String>['final class ^Colors^ extends'],
   );
@@ -58,7 +58,7 @@ final class ThemeInGenTest extends ThemeRuleTest {
   Future<void> test_aPartInAFeatureThroughAnAlias() => assertInFile(
     file: 'src/features/home/home_spacing.dart',
     code:
-        "import 'package:fiber_app/theme/mobile.dart';\n\n"
+        "import 'package:fiber_app/mobile.dart';\n\n"
         'typedef Base = BaseSpacing;\n\n'
         'final class HomeSpacing extends Base {\n'
         '  const HomeSpacing();\n'
@@ -76,32 +76,15 @@ final class ThemeInGenTest extends ThemeRuleTest {
     code: 'abstract base class BaseColors {}\n\nfinal class Colors extends BaseColors {}\n',
   );
 
-  Future<void> test_mainWhenTheFormerFolderIsLeft() async {
-    // Arrange
-    newFile('$testPackageLibPath/src/common/theme/colors.dart', '');
-    const code = 'void main() {}\n';
-
+  Future<void> test_aPartOutOfTheGeneratedThemeShowsHowToChangeIt() async {
     // Act
-    await assertInFile(file: 'main.dart', code: code, at: <String>['^void^ main']);
+    await assertInFile(
+      file: 'src/common/widgets/colors.dart',
+      code: themeFiles['colors.g.dart'] ?? '',
+      at: <String>['final class ^Colors^ extends'],
+    );
 
     // Assert
-    expect(result.diagnostics.single.message, contains('The folder lib/src/common/theme/'));
-    expect(result.diagnostics.single.correctionMessage, contains('fiber migrate'));
-  }
-
-  Future<void> test_mainWithTheGeneratedTheme() async {
-    // Arrange
-    writeTheme();
-
-    // Assert
-    await assertInFile(file: 'main.dart', code: 'void main() {}\n');
-  }
-
-  Future<void> test_anEmptyMainWhenTheFormerFolderIsLeft() async {
-    // Arrange
-    newFile('$testPackageLibPath/src/common/theme/colors.dart', '');
-
-    // Assert
-    await assertInFile(file: 'main.dart', code: '', at: <String>['^^']);
+    expect(result.diagnostics.single.correctionMessage, contains('fiber forge, which writes lib/gen/theme/'));
   }
 }

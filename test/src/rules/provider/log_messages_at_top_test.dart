@@ -47,7 +47,7 @@ void main() {
 const String _file = 'src/features/settings/settings_provider.dart';
 
 /// The import of the tests.
-const String _import = "import 'package:fiber_app/fiber_app.dart';\n";
+const String _import = "import 'package:fiber_app/mobile.dart';\n";
 
 /// A group of log messages.
 const String _logs = '''

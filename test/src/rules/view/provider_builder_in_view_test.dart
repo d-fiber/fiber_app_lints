@@ -41,7 +41,7 @@ void main() {
 @reflectiveTest
 final class ProviderBuilderInViewTest extends AppRuleTest {
   static const String _code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 Object build() => ProviderBuilder<int>(select: (provider) => provider);
 ''';
@@ -59,7 +59,7 @@ Object build() => ProviderBuilder<int>(select: (provider) => provider);
 
   Future<void> test_throughATypedef() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 typedef CountBuilder = ProviderBuilder<int>;
 
@@ -70,7 +70,7 @@ Object build() => CountBuilder(select: (provider) => provider);
 
   Future<void> test_throughADotShorthand() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 ProviderBuilder<int> build() => .new(select: (provider) => provider);
 ''';
@@ -79,7 +79,7 @@ ProviderBuilder<int> build() => .new(select: (provider) => provider);
 
   Future<void> test_throughAPrefixedImport() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart' as fiber;
+import 'package:fiber_app/mobile.dart' as fiber;
 
 Object build() => fiber.ProviderBuilder<int>(select: (provider) => provider);
 ''';
@@ -107,7 +107,7 @@ Object build() => ProviderBuilder();
   Future<void> test_aPartOfAViewAndATearOff() {
     newFile(
       '$testPackageLibPath/tasks/tasks_view.dart',
-      "import 'package:fiber_app/fiber_app.dart';\n\npart 'tasks_body.dart';\n",
+      "import 'package:fiber_app/mobile.dart';\n\npart 'tasks_body.dart';\n",
     );
     newFile('$testPackageLibPath/tasks/tasks_body.dart', '''
 part of 'tasks_view.dart';
@@ -117,7 +117,7 @@ Object build() => ProviderBuilder<int>(select: (provider) => provider);
     return assertInFile(
       file: 'tasks/widgets/total_tile.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 Object make() => ProviderBuilder<int>.new;
 ''',

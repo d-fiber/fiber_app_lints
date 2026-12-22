@@ -51,7 +51,7 @@ final class StateTypesInProviderFileTest extends AppRuleTest {
     return assertInFile(
       file: 'add_task_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'add_task_error.dart';
 
@@ -72,7 +72,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
     return assertInFile(
       file: 'tasks_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'tasks_filter.dart';
 
@@ -91,7 +91,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> test_enumBelowTheState() => assertInFile(
     file: 'add_task_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class AddTaskState {
   AddTaskError? error;
@@ -109,7 +109,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
   Future<void> test_enumAboveTheState() => assertInFile(
     file: 'add_task_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 enum AddTaskError { emptyTitle }
 
@@ -129,7 +129,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
     return assertInFile(
       file: 'settings_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'tasks_provider.dart';
 
@@ -149,7 +149,7 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
     return assertInFile(
       file: 'settings_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'gen/app/strings.g.dart';
 
@@ -169,7 +169,7 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
     return assertInFile(
       file: 'tasks_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'tasks_filter.dart';
 
@@ -190,7 +190,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     return assertInFile(
       file: 'tasks_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'tasks_filter.dart';
 

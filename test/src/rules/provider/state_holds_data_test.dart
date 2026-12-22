@@ -48,7 +48,7 @@ final class StateHoldsDataTest extends AppRuleTest {
 
   Future<void> test_notData() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {
@@ -77,7 +77,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
   Future<void> test_dataOrAWidgetLeftToWidgetInProvider() => assertInFile(
     file: 'form/form_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 enum FormError { empty }
@@ -100,7 +100,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
     const code = '''
 import 'dart:async';
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 typedef Counts = Stream<int>;
@@ -140,7 +140,7 @@ final class FormProvider extends ProviderNotifier<FormState<Counts>> {
 
   Future<void> test_notDataInAMixinOfTheState() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 mixin Saves {
   Future<void>? saving;
@@ -160,7 +160,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
   Future<void> test_typeParameterThatRefersToItself() => assertInFile(
     file: 'form/form_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 abstract class Ordered<T> {}
 
@@ -183,7 +183,7 @@ final class FormProvider extends ProviderNotifier<FormState<Rank>> {
     code: '''
 import 'dart:async';
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class FormState {
   Completer<void>? saved;
@@ -199,7 +199,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
   Future<void> test_aGeneratedFile() => assertInFile(
     file: 'form/form_provider.g.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class FormState {
   Stream<int>? counts;

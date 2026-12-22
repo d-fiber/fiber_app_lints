@@ -49,7 +49,7 @@ final class NavigatorViewAnnotationTest extends AppRuleTest {
   Future<void> test_annotated() => assertInFile(
     file: 'settings/settings_view.dart',
     code:
-        "import 'package:fiber_app/fiber_app.dart';\n${source('''
+        "import 'package:fiber_app/mobile.dart';\n${source('''
 @NavigatorView(name: 'settings')
 final class SettingsView extends StatelessWidget {
   const SettingsView();
@@ -60,7 +60,7 @@ final class SettingsView extends StatelessWidget {
   Future<void> test_annotatedThroughAPrefix() => assertInFile(
     file: 'settings/settings_view.dart',
     code:
-        "import 'package:fiber_app/fiber_app.dart' as nav;\n${source('''
+        "import 'package:fiber_app/mobile.dart' as nav;\n${source('''
 @nav.NavigatorView(name: 'settings')
 final class SettingsView extends StatelessWidget {
   const SettingsView();
@@ -71,7 +71,7 @@ final class SettingsView extends StatelessWidget {
   Future<void> test_annotatedThroughATypedef() => assertInFile(
     file: 'settings/settings_view.dart',
     code:
-        "import 'package:fiber_app/fiber_app.dart';\n${source('''
+        "import 'package:fiber_app/mobile.dart';\n${source('''
 typedef Screen = NavigatorView;
 
 @Screen(name: 'settings')
@@ -116,7 +116,7 @@ final class SyncResultTile extends StatelessWidget {
   Future<void> test_annotatedThroughAConstant() => assertInFile(
     file: 'settings/settings_view.dart',
     code:
-        "import 'package:fiber_app/fiber_app.dart';\n${source('''
+        "import 'package:fiber_app/mobile.dart';\n${source('''
 const NavigatorView route = NavigatorView(name: 'settings');
 
 @route

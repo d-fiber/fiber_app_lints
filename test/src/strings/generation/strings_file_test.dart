@@ -217,7 +217,7 @@ void main() {
     expect(code, contains('`Format.languageOf(Language.fr)` takes it too'));
   });
 
-  test('with fiber_app, the delegate is the strings AppRoot takes', () {
+  test('with fiber_app, the delegate is the strings App takes', () {
     // Arrange
     const csv = 'group;id;en;fr\ncommon;next;Next;Suivant\n';
 
@@ -227,7 +227,10 @@ void main() {
     // Assert
     expect(code, contains('final class StringsDelegate extends BaseStringsDelegate<S> {'));
     expect(code, contains('  @override\n  List<Locale> get supportedLocales'));
-    expect(code, contains('/// AppRoot(router: router(), title: () => S.app.title, strings: S.delegate);'));
+    expect(
+      code,
+      contains('/// App(router: router(), title: () => S.app.title, theme: const Theme(), strings: S.delegate);'),
+    );
   });
 
   test('without format, the delegate is a LocalizationsDelegate for any root', () {

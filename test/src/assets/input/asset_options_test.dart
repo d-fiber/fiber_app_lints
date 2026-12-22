@@ -62,7 +62,7 @@ void main() {
       '--output',
       'lib//gen/assets.g.dart',
       '--import',
-      'package:fiber_app/fiber_app.dart',
+      'package:fiber_app/mobile.dart',
       '--include-test',
       '--fail',
     ];
@@ -73,7 +73,7 @@ void main() {
     // Assert
     expect(options.root, 'resources');
     expect(options.output, 'lib/gen/assets.g.dart');
-    expect(options.runtimeImport, 'package:fiber_app/fiber_app.dart');
+    expect(options.runtimeImport, 'package:fiber_app/mobile.dart');
     expect(options.isIncludingTests, isTrue);
     expect(options.isFailingOnUnused, isTrue);
     expect(options.codeFolders, ['lib', 'test', 'integration_test']);
@@ -101,11 +101,11 @@ void main() {
       '--verbose': 'Unknown option: --verbose.',
       '--root': '--root needs a value.',
       '--import lib/a.dart':
-          '--import takes the package: URI of a Dart library, such as package:fiber_app/fiber_app.dart, '
+          '--import takes the package: URI of a Dart library, such as package:fiber_app/mobile.dart, '
           'not lib/a.dart.',
       '--import package:a':
           '--import takes the package: URI of a Dart library, such as '
-          'package:fiber_app/fiber_app.dart, not package:a.',
+          'package:fiber_app/mobile.dart, not package:a.',
     };
 
     // Act

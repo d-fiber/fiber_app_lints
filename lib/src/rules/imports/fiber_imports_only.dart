@@ -35,12 +35,10 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 import 'package:fiber_app_lints/src/rules/imports/family_entry_import.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_of_project_family.dart';
 
 /// A warning on an import of the app that does not go through the entry
 /// library of `fiber_app`: the code of an app, in `lib/`, sees Flutter and
-/// Fiber only through `package:fiber_app/fiber_app.dart` or, from
-/// fiber_app 7, the entry library of its family, such as
+/// Fiber only through the entry library of its family, such as
 /// `package:fiber_app/mobile.dart`.
 ///
 /// Fiber then decides what an app may use: the part of Flutter it exports,
@@ -50,25 +48,20 @@ import 'package:fiber_app_lints/src/rules/theme/theme_of_project_family.dart';
 ///
 /// An app may import:
 ///
-/// - `package:fiber_app/fiber_app.dart`;
-/// - the entry libraries of fiber_app 7, `package:fiber_app/mobile.dart`,
+/// - the entry libraries of fiber_app, `package:fiber_app/mobile.dart`,
 ///   `package:fiber_app/desktop.dart` and `package:fiber_app/web.dart`, of
 ///   which `family_entry_import` keeps only the one of the family of the
 ///   app;
 /// - `package:fiber_app/strings.dart`, the same for every family, which the
 ///   generated strings import;
-/// - the theme library of its family, such as
-///   `package:fiber_app/theme/mobile.dart`, which
-///   `theme_of_project_family` checks;
 /// - its own files, by `package:` or by a relative path;
 /// - its services, `package:services/services.dart`;
 /// - `dart:async`, `dart:collection`, `dart:convert`, `dart:core`,
 ///   `dart:math` and `dart:typed_data`.
 ///
 /// The message names the library to import instead: the entry library of
-/// the family of the app when the file already imports an entry library of
-/// fiber_app 7 and the `pubspec.yaml` names the family,
-/// `package:fiber_app/fiber_app.dart` otherwise.
+/// the family the `pubspec.yaml` of the app names, under `fiber: family:`,
+/// or `package:fiber_app/mobile.dart` when it names none.
 ///
 /// Bad, then good:
 ///
@@ -81,31 +74,23 @@ import 'package:fiber_app_lints/src/rules/theme/theme_of_project_family.dart';
 /// The generated files, `*.g.dart`, and the tests are not reported.
 final class FiberImportsOnly extends AnalysisRule {
   /// The libraries of the SDK an app may import.
-  static const Set<String> allowedSdk = <String>{
+  static const List<String> allowedSdk = <String>[
     'dart:async',
     'dart:collection',
     'dart:convert',
     'dart:core',
     'dart:math',
     'dart:typed_data',
-  };
+  ];
 
   /// The libraries of other packages an app may import.
-  static const Set<String> allowedPackages = <String>{
+  static const List<String> allowedPackages = <String>[
     'package:fiber_app/desktop.dart',
-    'package:fiber_app/fiber_app.dart',
     'package:fiber_app/mobile.dart',
     'package:fiber_app/strings.dart',
-    'package:fiber_app/theme/desktop.dart',
-    'package:fiber_app/theme/mobile.dart',
-    'package:fiber_app/theme/web.dart',
     'package:fiber_app/web.dart',
     'package:services/services.dart',
-  };
-
-  /// The library of fiber_app an app imports when it uses no entry library
-  /// of a family yet.
-  static const String fiberApp = 'package:fiber_app/fiber_app.dart';
+  ];
 
   /// The diagnostic: `{0}` is the import and `{1}` the library of
   /// fiber_app to import instead.
@@ -149,24 +134,16 @@ final class FiberImportsOnly extends AnalysisRule {
   }
 
   /// The library of fiber_app to import in place of a library an app may
-  /// not import, in a package made for [family] whose file imports
-  /// [imported].
-  ///
-  /// It is the entry library of [family] once the file imports any entry
-  /// library of a family, which fiber_app 7 brings, and
-  /// [fiberApp] otherwise:
+  /// not import, in a package made for [family]: the entry library of
+  /// [family], or the one of `mobile` when the family is unknown:
   ///
   /// ```dart
-  /// FiberImportsOnly.libraryToImport(family: 'mobile', imported: ['package:fiber_app/web.dart']);
-  /// // 'package:fiber_app/mobile.dart'
-  /// FiberImportsOnly.libraryToImport(family: null, imported: ['package:fiber_app/web.dart']);
-  /// // 'package:fiber_app/fiber_app.dart'
+  /// FiberImportsOnly.libraryToImport('desktop'); // 'package:fiber_app/desktop.dart'
+  /// FiberImportsOnly.libraryToImport(null); // 'package:fiber_app/mobile.dart'
   /// ```
-  static String libraryToImport({required String? family, required List<String> imported}) {
-    final isUsingEntries = imported.any((uri) => FamilyEntryImport.familyOfEntry(uri) != null);
-    final isKnown = family != null && ThemeOfProjectFamily.families.contains(family);
-    return isUsingEntries && isKnown ? FamilyEntryImport.entryOf(family) : fiberApp;
-  }
+  static String libraryToImport(String? family) => FamilyEntryImport.entryOf(
+    family != null && FamilyEntryImport.families.contains(family) ? family : FamilyEntryImport.families.first,
+  );
 }
 
 /// Reports the directives that break [FiberImportsOnly].
@@ -192,22 +169,12 @@ final class _Visitor extends SimpleAstVisitor<void> {
     ]) {
       final uri = written.stringValue;
       if (uri != null && !FiberImportsOnly.isAllowed(uri: uri, own: _ownPackage)) {
-        rule.reportAtNode(written, arguments: <Object>[uri, _libraryToImport(node)]);
+        rule.reportAtNode(
+          written,
+          arguments: <Object>[uri, FiberImportsOnly.libraryToImport(FiberAppProject.familyOf(context))],
+        );
       }
     }
-  }
-
-  /// The library of fiber_app the message of a directive of the unit of
-  /// [node] names.
-  String _libraryToImport(NamespaceDirective node) {
-    final unit = node.thisOrAncestorOfType<CompilationUnit>();
-    return FiberImportsOnly.libraryToImport(
-      family: FiberAppProject.familyOf(context),
-      imported: <String>[
-        for (final directive in unit?.directives.whereType<NamespaceDirective>() ?? <NamespaceDirective>[])
-          ?directive.uri.stringValue,
-      ],
-    );
   }
 
   /// The name of the package of the analyzed library, from its

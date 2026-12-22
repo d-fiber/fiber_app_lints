@@ -48,7 +48,7 @@ final class NoSilentCatchTest extends AppRuleTest {
 
   String _provider(String body) =>
       '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TaskLogs {
   const TaskLogs();
@@ -126,7 +126,7 @@ const LogWriter log = LogWriter();
     return assertInFile(
       file: 'tasks/tasks_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import '../log.dart' as log;
 
@@ -150,7 +150,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> test_inTheStateOtherwise() => assertInFile(
     file: 'tasks/tasks_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Offline implements Exception {}
 
@@ -189,7 +189,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> test_handledByAHelper() => assertInFile(
     file: 'tasks/tasks_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TaskLogs {
   const TaskLogs();
@@ -242,7 +242,7 @@ catch (error) {
 
   Future<void> test_silentInAClosure() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TasksState {}
 
@@ -264,7 +264,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 
   Future<void> test_silentInAPartOfAProvider() {
     newFile('$testPackageLibPath/tasks/tasks_provider.dart', '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 part 'tasks_saving.dart';
 

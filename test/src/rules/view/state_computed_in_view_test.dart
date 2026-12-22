@@ -40,7 +40,7 @@ void main() {
 
 /// The provider of a form, alone in its file.
 const String _provider = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 enum FormError { empty }
 
@@ -262,7 +262,7 @@ mixin Saving {
 }
 ''');
     newFile('$testPackageLibPath/list/list_provider.dart', '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import '../common/saving.dart';
 

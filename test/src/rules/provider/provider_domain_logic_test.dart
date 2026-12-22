@@ -104,7 +104,7 @@ final class ProviderDomainLogicTest extends AppRuleTest {
 
   String _provider(String members, {String top = ''}) =>
       "${members.contains('math.') ? "import 'dart:math' as math;\n\n" : ''}"
-      "import 'package:fiber_app/fiber_app.dart';\n"
+      "import 'package:fiber_app/mobile.dart';\n"
       "import 'package:services/domain.dart';\n"
       '\n'
       '$top'

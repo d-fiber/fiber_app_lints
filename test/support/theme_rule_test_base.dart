@@ -33,7 +33,7 @@ import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart' 
 
 import 'app_rule_test_base.dart';
 
-/// The theme library of a family of `fiber_app`, reduced to the classes
+/// The theme of the mobile family of `fiber_app`, reduced to the classes
 /// the files of the theme extend and build their values with.
 const String themeLibrary = '''
 import 'package:flutter/widgets.dart';
@@ -203,7 +203,7 @@ abstract base class BaseTheme {
 /// cut to a few, by file name.
 const Map<String, String> themeFiles = <String, String>{
   'borders.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Borders extends BaseBorders {
   const Borders();
@@ -216,7 +216,7 @@ final class Borders extends BaseBorders {
 }
 ''',
   'colors.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Colors extends BaseColors {
   const Colors();
@@ -263,7 +263,7 @@ final class FeedbackColors {
 }
 ''',
   'durations.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Durations extends BaseDurations {
   const Durations();
@@ -276,7 +276,7 @@ final class Durations extends BaseDurations {
 }
 ''',
   'easings.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Easings extends BaseEasings {
   const Easings();
@@ -289,7 +289,7 @@ final class Easings extends BaseEasings {
 }
 ''',
   'fonts.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Fonts extends BaseFonts {
   const Fonts();
@@ -307,7 +307,7 @@ final class Fonts extends BaseFonts {
 }
 ''',
   'interaction.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Interaction extends BaseInteraction {
   const Interaction();
@@ -322,7 +322,7 @@ final class Interaction extends BaseInteraction {
 }
 ''',
   'layout.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Layout extends BaseLayout {
   const Layout();
@@ -333,7 +333,7 @@ final class Layout extends BaseLayout {
 }
 ''',
   'opacities.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Opacities extends BaseOpacities {
   const Opacities();
@@ -346,7 +346,7 @@ final class Opacities extends BaseOpacities {
 }
 ''',
   'radii.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Radii extends BaseRadii {
   const Radii();
@@ -359,7 +359,7 @@ final class Radii extends BaseRadii {
 }
 ''',
   'shadows.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Shadows extends BaseShadows {
   const Shadows();
@@ -382,7 +382,7 @@ final class Shadows extends BaseShadows {
 }
 ''',
   'sizes.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Sizes extends BaseSizes {
   const Sizes();
@@ -411,7 +411,7 @@ final class ControlSizes {
 }
 ''',
   'spacing.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Spacing extends BaseSpacing {
   const Spacing();
@@ -426,7 +426,7 @@ final class Spacing extends BaseSpacing {
 }
 ''',
   'theme.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'borders.g.dart';
 import 'colors.g.dart';
@@ -479,7 +479,7 @@ final class Theme extends BaseTheme {
 }
 ''',
   'springs.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Springs extends BaseSprings {
   const Springs();
@@ -489,7 +489,7 @@ final class Springs extends BaseSprings {
 }
 ''',
   'transitions.g.dart': '''
-import 'package:fiber_app/theme/mobile.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Transitions extends BaseTransitions {
   const Transitions();
@@ -502,8 +502,8 @@ final class Transitions extends BaseTransitions {
 
 /// A test of one rule of the theme: the package under test is an app,
 /// with `lib/main.dart`, its theme in `lib/gen/theme/` as [themeFiles]
-/// writes it, and `package:fiber_app/theme/mobile.dart` reduced to the
-/// classes the theme reads.
+/// writes it, and `package:fiber_app/mobile.dart` exporting the classes
+/// the theme reads.
 ///
 /// ```dart
 /// await assertInFile(file: themeFile('spacing.g.dart'), code: '...', at: <String>['^size16^']);
@@ -512,7 +512,9 @@ abstract base class ThemeRuleTest extends AppRuleTest {
   @override
   void setUp() {
     super.setUp();
-    newPackage('fiber_app').addFile('lib/theme/mobile.dart', themeLibrary);
+    newPackage('fiber_app')
+      ..addFile('lib/src/theme/theme.dart', themeLibrary)
+      ..addFile('lib/mobile.dart', "${fiberAppEntry}export 'src/theme/theme.dart';\n");
     newFile('$testPackageLibPath/main.dart', 'void main() {}\n');
   }
 

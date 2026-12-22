@@ -50,7 +50,7 @@ final class ProviderMemberOrderTest extends AppRuleTest {
   Future<void> test_inOrder() => assertInFile(
     file: 'tasks/tasks_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TasksState {
   int count = 0;
@@ -75,7 +75,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 
   Future<void> test_outOfOrder() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TasksState {
   int count = 0;
@@ -106,7 +106,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 import 'dart:core' as core;
 import 'dart:core';
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TasksState {
   int count = 0;
@@ -135,7 +135,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 
   Future<void> test_constructorsOutOfOrder() async {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TasksState {
   int count = 0;
@@ -162,7 +162,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> test_anAbstractProvider() => assertInFile(
     file: 'tasks/tasks_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TasksState {}
 
@@ -181,7 +181,7 @@ abstract class BaseProvider extends ProviderNotifier<TasksState> {
     await assertInFile(
       file: 'tasks/tasks_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TasksState {}
 

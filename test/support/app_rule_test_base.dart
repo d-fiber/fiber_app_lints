@@ -445,7 +445,7 @@ abstract class InlineSpan {
 /// A test of one rule of app_lints, with `package:flutter/widgets.dart` and
 /// `package:material_ui/material_ui.dart`, which the deprecated
 /// `package:flutter/material.dart` exports, reduced to the few classes the
-/// rules read, `package:fiber_app/fiber_app.dart` to the `Money` of money
+/// rules read, `package:fiber_app/mobile.dart` to the `Money` of money
 /// ([_money]), provider ([_provider], with the `LogGroups` of its `log`),
 /// the `NavigatorView` annotation of navigator and the annotations of the
 /// log messages ([_logMessages]) it exports from fiber_log,
@@ -458,6 +458,14 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
   /// `Log` and the annotation of a group `@LogMessages`, rather than
   /// `Logan` and `@Log`.
   bool get isLegacyLog => false;
+
+  /// The entry library of the mobile family of `fiber_app`,
+  /// `package:fiber_app/mobile.dart`, reduced to what the rules read.
+  String get fiberAppEntry =>
+      "export 'package:fiber_log/write.dart' show InfoLog, ${isLegacyLog ? 'Log, LogMessages' : 'Log, Logan'};\n"
+      "export 'src/values/money/amounts/money.dart';\n"
+      "export 'src/navigation/navigator_view.dart';\n"
+      "export 'src/state/provider.dart';\n";
 
   @override
   void setUp() {
@@ -494,13 +502,7 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
             '  const NavigatorView({required String name, bool isInitial = false});\n'
             '}\n',
       )
-      ..addFile(
-        'lib/fiber_app.dart',
-        "export 'package:fiber_log/write.dart' show InfoLog, ${isLegacyLog ? 'Log, LogMessages' : 'Log, Logan'};\n"
-            "export 'src/values/money/amounts/money.dart';\n"
-            "export 'src/navigation/navigator_view.dart';\n"
-            "export 'src/state/provider.dart';\n",
-      );
+      ..addFile('lib/mobile.dart', fiberAppEntry);
     newPackage('fiber_log')
       ..addFile('lib/src/annotation/log_messages.dart', isLegacyLog ? _legacyLogMessages : _logMessages)
       ..addFile(

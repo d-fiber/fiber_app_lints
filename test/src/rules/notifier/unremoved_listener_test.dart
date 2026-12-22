@@ -48,7 +48,7 @@ final class UnremovedListenerTest extends ProviderRuleTest {
 
   String notifier(String members) =>
       '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 class Form {
   String name = '';
@@ -169,7 +169,7 @@ $members
   Future<void> test_eachNotifierUsesItsOwnDispose() async {
     // Arrange
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Removing extends ProviderNotifier<int> {
   Removing(this.shared) : super(0) {
@@ -213,7 +213,7 @@ final class Keeping extends ProviderNotifier<int> {
   Future<void> test_notApplicable() async {
     // Arrange
     final code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 class Vm extends ChangeNotifier {
   Vm(ValueNotifier<int> n) {
@@ -236,7 +236,7 @@ final class P extends ProviderNotifier<int> {
   Future<void> test_removedByAHelperOfDispose() async {
     // Arrange
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class ProviderClock extends ProviderNotifier<int> {
   ProviderClock(this.zone, this.other) : super(0) {

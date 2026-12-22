@@ -54,7 +54,7 @@ final class NotifyInLoopTest extends AppRuleTest {
   /// A provider whose class holds [body].
   String _provider(String body) =>
       '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class Task {
   int id = 0;

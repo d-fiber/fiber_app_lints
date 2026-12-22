@@ -125,7 +125,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     file: _view,
     code: _viewGiving(
       'const ThemeFont.all(Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0)).style',
-      imports: "import 'package:fiber_app/theme/mobile.dart' hide TextStyle, Color, FontWeight;\n",
+      imports: "import 'package:fiber_app/mobile.dart' hide TextStyle, Color, FontWeight;\n",
     ),
     at: <String>['^const ThemeFont.all(Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0))^'],
   );
@@ -238,7 +238,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
       file: _view,
       code: _viewGiving(
         'const ThemeChangeAnimation.fade(duration: Duration(milliseconds: 300))',
-        imports: "import 'package:fiber_app/theme/mobile.dart' hide TextStyle, Color, FontWeight, EdgeInsets;\n",
+        imports: "import 'package:fiber_app/mobile.dart' hide TextStyle, Color, FontWeight, EdgeInsets;\n",
       ),
       at: <String>['^const ThemeChangeAnimation.fade(duration: Duration(milliseconds: 300))^'],
     );

@@ -50,7 +50,7 @@ final class UnguardedNotifyTest extends ProviderRuleTest {
 
   String vm(String members) =>
       '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 class FormViewModel extends ChangeNotifier {
 $members
@@ -128,7 +128,7 @@ $members
   Future<void> test_mixin() async {
     // Arrange
     final code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 class Base {}
 class SearchViewModel extends Base with ChangeNotifier {
@@ -249,7 +249,7 @@ class SearchViewModel extends Base with ChangeNotifier {
   Future<void> test_notApplicable() async {
     // Arrange
     final code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 class Plain {
   int _x = 0;
@@ -302,7 +302,7 @@ class FormViewModel extends ChangeNotifier {
   Future<void> test_notifyInHooks() async {
     // Arrange
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TitleState {
   String title = '';
@@ -333,7 +333,7 @@ final class TitleViewModel extends ProviderNotifier<TitleState> {
   Future<void> test_onlyAComparisonBeforeTheNotifyGuards() async {
     // Arrange
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class ProviderFilter extends ChangeNotifier {
   String _filter = '';

@@ -73,14 +73,14 @@ extension NullableDoubleExtension on double? {
 ''';
 
 /// A test of a rule of the helpers for values that may be `null`, in a
-/// package that sees `package:fiber_app/fiber_app.dart`, which exports the
+/// package that sees `package:fiber_app/mobile.dart`, which exports the
 /// helpers.
 abstract base class NullHelperRuleTest extends AnalysisRuleTest {
   @override
   void setUp() {
     newPackage('fiber_app')
       ..addFile('lib/src/values/extensions/helpers.dart', _helpers)
-      ..addFile('lib/fiber_app.dart', "export 'src/values/extensions/helpers.dart';\n");
+      ..addFile('lib/mobile.dart', "export 'src/values/extensions/helpers.dart';\n");
     newPackage('other').addFile('lib/other.dart', _helpers);
     super.setUp();
   }
@@ -88,7 +88,7 @@ abstract base class NullHelperRuleTest extends AnalysisRuleTest {
   /// [body] after the import of fiber_app, with a `Task` to read, and the
   /// `trim` of the SDK, missing from the SDK of the tests.
   String source(String body) => '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 class Task {
   Task(this.title, {this.note, this.tags, this.count, this.ratio});
