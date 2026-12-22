@@ -104,8 +104,8 @@ final class ThemeStaticAccessTest extends ThemeRuleTest {
     code: (themeFiles['radii.g.dart'] ?? '')
         .replaceFirst('double get medium => 8;', 'double get medium => const Spacing().small;')
         .replaceFirst(
-          "import 'package:fiber_app/theme/mobile.dart';",
-          "import 'package:fiber_app/theme/mobile.dart';\n\nimport 'spacing.g.dart';",
+          "import 'package:fiber_app/mobile.dart';",
+          "import 'package:fiber_app/mobile.dart';\n\nimport 'spacing.g.dart';",
         ),
   );
 

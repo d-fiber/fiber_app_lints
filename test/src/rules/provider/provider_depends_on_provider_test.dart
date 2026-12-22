@@ -40,7 +40,7 @@ void main() {
 @reflectiveTest
 final class ProviderDependsOnProviderTest extends AppRuleTest {
   static const String _dashboard =
-      "import 'package:fiber_app/fiber_app.dart';\n"
+      "import 'package:fiber_app/mobile.dart';\n"
       '\n'
       'final class DashboardState {}\n'
       '\n'
@@ -49,7 +49,7 @@ final class ProviderDependsOnProviderTest extends AppRuleTest {
       '}\n';
 
   static const String _cacheMeter =
-      "import 'package:fiber_app/fiber_app.dart';\n"
+      "import 'package:fiber_app/mobile.dart';\n"
       '\n'
       "import '../dashboard/dashboard_provider.dart';\n"
       '\n'
@@ -89,7 +89,7 @@ final class CacheMeterView {
   Future<void> test_providerCreatesAnotherProvider() {
     // Arrange
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import '../dashboard/dashboard_provider.dart';
 

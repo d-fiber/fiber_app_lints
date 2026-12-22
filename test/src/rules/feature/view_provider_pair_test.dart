@@ -85,7 +85,7 @@ final class SettingsProvider {}
   Future<void> test_anAbstractProviderSharedByFeatures() => assertInFile(
     file: 'common/base_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class BaseState {}
 

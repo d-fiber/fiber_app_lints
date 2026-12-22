@@ -55,7 +55,7 @@ abstract final class TaskLogs {
 /// The file of the provider of the feature, its group at the top.
 const String _provider =
     '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 $_taskLogs
 final class TasksState {
@@ -82,7 +82,7 @@ final class LogMessagesInProviderTest extends AppRuleTest {
     await assertInFile(
       file: '$_tasks/tasks_view.dart',
       code: source('''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 $_taskLogs
 final class TasksView extends StatelessWidget {
@@ -108,7 +108,7 @@ final class TasksView extends StatelessWidget {
     await assertInFile(
       file: '$_tasks/widgets/task_row.dart',
       code: source('''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 $_taskLogs
 final class TaskRow extends StatelessWidget {
@@ -126,7 +126,7 @@ final class TaskRow extends StatelessWidget {
       file: '$_tasks/tasks_state.dart',
       code:
           '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 $_taskLogs
 final class TasksState {
@@ -147,7 +147,7 @@ final class TasksState {
     file: 'src/common/task_logs.dart',
     code:
         '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 $_taskLogs
 @Log(tag: 'sync')
@@ -165,13 +165,13 @@ abstract final class SyncLogs {
       assertInFile(file: '$_tasks/tasks_view.dart', code: 'abstract final class TaskLogs {}\n');
 
   Future<void> test_aGeneratedFile() =>
-      assertInFile(file: '$_tasks/tasks_view.g.dart', code: "import 'package:fiber_app/fiber_app.dart';\n\n$_taskLogs");
+      assertInFile(file: '$_tasks/tasks_view.g.dart', code: "import 'package:fiber_app/mobile.dart';\n\n$_taskLogs");
 
   Future<void> test_aTest() async {
     // Arrange
     final file = newFile(
       '$testPackageRootPath/test/tasks/task_logs.dart',
-      "import 'package:fiber_app/fiber_app.dart';\n\n$_taskLogs",
+      "import 'package:fiber_app/mobile.dart';\n\n$_taskLogs",
     );
 
     // Assert
@@ -183,9 +183,6 @@ abstract final class SyncLogs {
     dependOnFiberApp(false);
 
     // Assert
-    return assertInFile(
-      file: '$_tasks/tasks_view.dart',
-      code: "import 'package:fiber_app/fiber_app.dart';\n\n$_taskLogs",
-    );
+    return assertInFile(file: '$_tasks/tasks_view.dart', code: "import 'package:fiber_app/mobile.dart';\n\n$_taskLogs");
   }
 }

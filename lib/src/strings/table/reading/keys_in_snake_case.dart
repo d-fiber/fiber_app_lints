@@ -76,8 +76,8 @@ String keysInSnakeCase(String csv) {
 }
 
 /// Checks that every group and every id of [csv], the text of a strings
-/// file, is written in snake_case, as the build of the strings of
-/// fiber_app 6 wants them, before the file is read as a `StringTable`.
+/// file, is written in snake_case, as the build of the strings wants them,
+/// before the file is read as a `StringTable`.
 ///
 /// Throws an [InvalidKeyName] for the first key that is not, whose message
 /// gives its snake_case form, and like `parseCsv` when the quoting of [csv]

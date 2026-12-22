@@ -51,7 +51,7 @@ final class StateInProviderFileTest extends AppRuleTest {
     return assertInFile(
       file: 'tasks_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'tasks_state.dart';
 
@@ -66,7 +66,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> test_stateInTheFile() => assertInFile(
     file: 'tasks_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TasksState {
   int count = 0;
@@ -81,7 +81,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> test_stateOfTheSdk() => assertInFile(
     file: 'count_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class CountProvider extends ProviderNotifier<Duration> {
   CountProvider() : super(Duration.zero);
@@ -92,7 +92,7 @@ final class CountProvider extends ProviderNotifier<Duration> {
   Future<void> test_stateOfAnotherPackage() => assertInFile(
     file: 'price_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class PriceProvider extends ProviderNotifier<Money> {
   PriceProvider() : super(const Money(0));
@@ -105,7 +105,7 @@ final class PriceProvider extends ProviderNotifier<Money> {
     return assertInFile(
       file: 'tasks_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'tasks_state.dart';
 

@@ -58,7 +58,7 @@ final class NavigatorViewNameFormatTest extends AppRuleTest {
   }
 
   String _viewNamed(String name, {String annotation = 'NavigatorView', String import = ''}) =>
-      "import 'package:fiber_app/fiber_app.dart'$import;\n${source('''
+      "import 'package:fiber_app/mobile.dart'$import;\n${source('''
 @$annotation(name: $name)
 final class CartReviewView extends StatelessWidget {
   const CartReviewView();

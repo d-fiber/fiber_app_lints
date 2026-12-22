@@ -43,7 +43,7 @@ import '../support/provider/provider_rule_test_base.dart';
 /// screen with StreamBuilder, ListView.builder, callbacks, tear-offs,
 /// dialogs, menus and routes. No rule may report anything on it.
 const chatScreen = r'''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 class Message {
   const Message(this.id, this.text);

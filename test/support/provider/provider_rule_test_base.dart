@@ -60,7 +60,7 @@ abstract base class ProviderRuleTest extends AnalysisRuleTest {
     newPackage('fiber_app')
       ..addFile('lib/src/state/flutter.dart', flutterStub)
       ..addFile('lib/src/state/api.dart', providerApiStub)
-      ..addFile('lib/fiber_app.dart', "export 'src/state/api.dart';\nexport 'src/state/flutter.dart';\n");
+      ..addFile('lib/mobile.dart', "export 'src/state/api.dart';\nexport 'src/state/flutter.dart';\n");
     super.setUp();
   }
 

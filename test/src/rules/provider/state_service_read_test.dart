@@ -40,7 +40,7 @@ void main() {
 
 /// The imports, the state and the provider, before the tested extension.
 const String _counter = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:services/gen/services.g.dart';
 
 final class CounterState {
@@ -96,7 +96,7 @@ ${_counter}extension on CounterState {
   Future<void> test_prefixedImport() => assertInFile(
     file: 'counter_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:services/gen/services.g.dart' as gen;
 
 final class CounterState {
@@ -149,7 +149,7 @@ ${_counter}extension on CounterState {
   Future<void> test_streamInTheState() => assertInFile(
     file: 'counter_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:services/gen/services.g.dart';
 
 final class CounterState {
@@ -183,7 +183,7 @@ ${_counter}extension CounterStateExtension on CounterState {
   Future<void> test_aWholeServiceGivenByTheProvider() => assertInFile(
     file: 'counter_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:services/gen/services.g.dart';
 
 final class CounterState {

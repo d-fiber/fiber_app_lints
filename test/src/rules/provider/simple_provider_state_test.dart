@@ -41,7 +41,7 @@ void main() {
 /// [state], then its provider `CounterProvider`.
 String _counter(String state) =>
     '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 $state
 final class CounterProvider extends ProviderNotifier<CounterState> {
@@ -85,7 +85,7 @@ final class CounterState {
   Future<void> test_constructorFieldChangedByTheProvider() => assertInFile(
     file: 'counter_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class CounterState {
   CounterState({required this.step});
@@ -155,7 +155,7 @@ extension on CounterProvider {
     return assertInFile(
       file: 'counter_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 part 'counter_steps.dart';
 
@@ -175,7 +175,7 @@ final class CounterProvider extends ProviderNotifier<CounterState> {
   Future<void> test_constructorFieldChangedInACascade() => assertInFile(
     file: 'counter_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class CounterState {
   CounterState({required this.step});

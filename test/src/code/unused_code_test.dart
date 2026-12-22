@@ -54,7 +54,7 @@ const String _settingsView = 'lib/src/features/settings/settings_view.dart';
 
 /// The view `AddTaskView`, annotated with [annotation].
 String _view([String annotation = "name: 'addTask'"]) =>
-    "import 'package:fiber_app/fiber_app.dart';\n\n"
+    "import 'package:fiber_app/mobile.dart';\n\n"
     '@NavigatorView($annotation)\n'
     'final class AddTaskView extends StatelessWidget {\n'
     '  const AddTaskView();\n'
@@ -62,7 +62,7 @@ String _view([String annotation = "name: 'addTask'"]) =>
 
 /// A file with the widget `TaskTile`, and [more] after it.
 String _tileCode([String more = '']) =>
-    "import 'package:fiber_app/fiber_app.dart';\n\n"
+    "import 'package:fiber_app/mobile.dart';\n\n"
     'final class TaskTile extends StatelessWidget {\n'
     '  const TaskTile();\n'
     '}\n'
@@ -70,7 +70,7 @@ String _tileCode([String more = '']) =>
 
 /// A provider of a counter, alone in its file.
 const String _counter = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class CounterState {
   CounterState({required this.count});
@@ -85,7 +85,7 @@ final class CounterProvider extends ProviderNotifier<CounterState> {
 
 /// A view that creates the provider of the counter, so it is used.
 const String _counterViewCode = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'counter_provider.dart';
 
@@ -98,7 +98,7 @@ final class CounterView extends StatelessWidget {
 
 /// A view of the settings with [constants] above it.
 String _settings(String constants) =>
-    "import 'package:fiber_app/fiber_app.dart';\n\n"
+    "import 'package:fiber_app/mobile.dart';\n\n"
     '$constants\n'
     'final class SettingsView extends StatelessWidget {\n'
     '  const SettingsView();\n'
@@ -215,7 +215,7 @@ void main() {
         _addTask: _view("name: 'addTask', isInitial: true"),
         _settingsView: _settings(''),
         'lib/src/features/tasks/widgets/task_view.dart':
-            "import 'package:fiber_app/fiber_app.dart';\n\n"
+            "import 'package:fiber_app/mobile.dart';\n\n"
             "@NavigatorView(name: 'task_view')\n"
             'final class TaskView extends StatelessWidget {\n'
             '  const TaskView();\n'
@@ -324,7 +324,7 @@ void main() {
 
   group('members of providers', () {
     const provider = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class FormState {
   String title = '';
@@ -416,7 +416,7 @@ int limit() => FormProvider.maxLength;
       // Act
       final unused = await membersWith(<String, String>{
         _formView: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'form_provider.dart';
 
@@ -480,7 +480,7 @@ Object build() => [
         'lib/src/features/tasks/tasks/tasks_view.dart':
             "import '../widgets/task_tile.dart';\n\nObject build() => const TaskTile();\n",
         'lib/src/features/tasks/widgets/task_badge.dart':
-            "import 'package:fiber_app/fiber_app.dart';\n\n"
+            "import 'package:fiber_app/mobile.dart';\n\n"
             'final class TaskBadge extends StatelessWidget {\n  const TaskBadge();\n}\n',
         'lib/src/features/tasks/widgets/task_list.dart':
             "import 'task_badge.dart';\n\nfinal List<TaskBadge> badges = <TaskBadge>[];\n",
@@ -581,7 +581,7 @@ Object build() => [
       // Arrange
       final app = codeApp(<String, String>{
         _tile:
-            "import 'package:fiber_app/fiber_app.dart';\n\n"
+            "import 'package:fiber_app/mobile.dart';\n\n"
             'final class _Badge extends StatelessWidget {\n  const _Badge();\n}\n\n'
             'final class TaskTileState extends State<StatefulWidget> {}\n\n'
             'const Object _badge = _Badge();\n',
@@ -628,7 +628,7 @@ Object build() => [
       expect(unused.single.listed, '$_settingsView:4 supportEmail: a constant no code reads');
       expect(
         readIn(app: app, path: _settingsView),
-        "import 'package:fiber_app/fiber_app.dart';\n\nfinal class SettingsView extends StatelessWidget {\n  const SettingsView();\n}\n",
+        "import 'package:fiber_app/mobile.dart';\n\nfinal class SettingsView extends StatelessWidget {\n  const SettingsView();\n}\n",
       );
     });
 

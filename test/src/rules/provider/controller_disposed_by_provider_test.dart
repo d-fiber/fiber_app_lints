@@ -48,7 +48,7 @@ final class ControllerDisposedByProviderTest extends AppRuleTest {
 
   String _provider(String dispose) =>
       """
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {
@@ -82,7 +82,7 @@ $dispose  }
   Future<void> test_disposedByAHelper() => assertInFile(
     file: 'form/form_provider.dart',
     code: """
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {
@@ -109,7 +109,7 @@ extension on FormState {
 
   Future<void> test_helperThatDisposesNothing() {
     const code = """
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {
@@ -137,7 +137,7 @@ extension on TextEditingController {
   Future<void> test_nullableAndLate() => assertInFile(
     file: 'form/form_provider.dart',
     code: """
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {
@@ -158,7 +158,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
 
   Future<void> test_controllersInACollection() {
     const code = """
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {
@@ -186,7 +186,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
 
   Future<void> test_controllerOfAMixinOfTheState() {
     const code = """
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 mixin FormFields {
@@ -206,7 +206,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
 
   Future<void> test_aControllerOfTheProvider() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {

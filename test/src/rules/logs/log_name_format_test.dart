@@ -45,7 +45,7 @@ final class LogNameFormatTest extends AppRuleTest {
   static const String _file = 'src/features/tasks/task_list/task_list_provider.dart';
 
   static String _groupOf(String annotation) =>
-      "import 'package:fiber_app/fiber_app.dart';\n"
+      "import 'package:fiber_app/mobile.dart';\n"
       '\n'
       '$annotation\n'
       'abstract final class TaskListLogs {\n'

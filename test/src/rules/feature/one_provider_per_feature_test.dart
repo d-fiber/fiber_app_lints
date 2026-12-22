@@ -47,7 +47,7 @@ final class OneProviderPerFeatureTest extends AppRuleTest {
   }
 
   String _provider(String name) =>
-      "import 'package:fiber_app/fiber_app.dart';\n\n"
+      "import 'package:fiber_app/mobile.dart';\n\n"
       'final class ${name}State {}\n\n'
       'final class ${name}Provider extends ProviderNotifier<${name}State> {\n'
       '  ${name}Provider() : super(${name}State());\n'
@@ -84,8 +84,8 @@ final class OneProviderPerFeatureTest extends AppRuleTest {
     return assertInFile(
       file: 'tasks/tasks_provider.dart',
       code: _provider('Tasks').replaceFirst(
-        "import 'package:fiber_app/fiber_app.dart';\n",
-        "import 'package:fiber_app/fiber_app.dart';\n\n"
+        "import 'package:fiber_app/mobile.dart';\n",
+        "import 'package:fiber_app/mobile.dart';\n\n"
             "part 'tasks_state_provider.dart';\n",
       ),
     );

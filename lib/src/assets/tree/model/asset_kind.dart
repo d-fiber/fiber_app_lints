@@ -30,7 +30,8 @@
 import 'package:path/path.dart' as p;
 
 /// What a file of the assets folder is, and so what its getter gives: a
-/// typed asset of `package:fiber_app/fiber_app.dart`.
+/// typed asset of the entry library of `fiber_app`, such as
+/// `package:fiber_app/mobile.dart`.
 ///
 /// The extension tells most kinds. A `.json` file is told by its content
 /// too: an animation exported for Lottie is a [lottie], a data file a

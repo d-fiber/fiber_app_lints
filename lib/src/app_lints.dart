@@ -128,7 +128,6 @@ import 'package:fiber_app_lints/src/rules/style/no_comment_in_app.dart';
 import 'package:fiber_app_lints/src/rules/style/one_member_abstracts_outside_logs.dart';
 import 'package:fiber_app_lints/src/rules/theme/no_hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_in_gen.dart';
-import 'package:fiber_app_lints/src/rules/theme/theme_of_project_family.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_static_access.dart';
 import 'package:fiber_app_lints/src/rules/view/callback_naming.dart';
 import 'package:fiber_app_lints/src/rules/view/controller_in_view.dart';
@@ -242,7 +241,6 @@ final List<Lint> appLints = <Lint>[
   Lint(rule: ViewNaming()),
   Lint(rule: StatelessView()),
   Lint(rule: FiberImportsOnly()),
-  Lint(rule: ThemeOfProjectFamily()),
   Lint(rule: FamilyEntryImport(), fixes: <FixFactory>[ImportFamilyEntry.new]),
   Lint(rule: WidgetBuilderBlockBody(), fixes: <FixFactory>[ConvertToBlockBody.new]),
   Lint(rule: OneClassPerView()),

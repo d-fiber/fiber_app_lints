@@ -40,17 +40,13 @@ void main() {
   });
 
   group('FiberImportsOnly.isAllowed', () {
-    test('lets the door, the theme libraries, the services and the own files through', () {
+    test('lets the entry libraries, the strings, the services and the own files through', () {
       // Act
       final allowed = <String>[
-        'package:fiber_app/fiber_app.dart',
         'package:fiber_app/mobile.dart',
         'package:fiber_app/desktop.dart',
         'package:fiber_app/web.dart',
         'package:fiber_app/strings.dart',
-        'package:fiber_app/theme/mobile.dart',
-        'package:fiber_app/theme/desktop.dart',
-        'package:fiber_app/theme/web.dart',
         'package:services/services.dart',
         'package:app/tasks/tasks_provider.dart',
         'tasks_provider.dart',
@@ -70,6 +66,8 @@ void main() {
         'package:fiber_observable/fiber_observable.dart',
         'package:fiber_app_lints/main.dart',
         'package:fiber_app/testing.dart',
+        'package:fiber_app/fiber_app.dart',
+        'package:fiber_app/theme/mobile.dart',
         'package:services/gen/services.g.dart',
         'dart:io',
         'dart:ui',
@@ -83,27 +81,26 @@ void main() {
   });
 
   group('FiberImportsOnly.libraryToImport', () {
-    test('names the entry library of the family once the file imports one', () {
-      // Act
-      final library = FiberImportsOnly.libraryToImport(
-        family: 'mobile',
-        imported: <String>['package:material_ui/material_ui.dart', 'package:fiber_app/web.dart'],
-      );
-
-      // Assert
-      expect(library, 'package:fiber_app/mobile.dart');
-    });
-
-    test('names fiber_app.dart without an entry library, or without a known family', () {
+    test('names the entry library of the family of the app', () {
       // Act
       final libraries = <String>[
-        FiberImportsOnly.libraryToImport(family: 'mobile', imported: <String>['package:fiber_app/fiber_app.dart']),
-        FiberImportsOnly.libraryToImport(family: null, imported: <String>['package:fiber_app/mobile.dart']),
-        FiberImportsOnly.libraryToImport(family: 'Mobile', imported: <String>['package:fiber_app/mobile.dart']),
+        for (final family in <String>['mobile', 'desktop', 'web']) FiberImportsOnly.libraryToImport(family),
       ];
 
       // Assert
-      expect(libraries, everyElement(FiberImportsOnly.fiberApp));
+      expect(libraries, <String>[
+        'package:fiber_app/mobile.dart',
+        'package:fiber_app/desktop.dart',
+        'package:fiber_app/web.dart',
+      ]);
+    });
+
+    test('names the entry library of mobile without a known family', () {
+      // Act
+      final libraries = <String>[FiberImportsOnly.libraryToImport(null), FiberImportsOnly.libraryToImport('Mobile')];
+
+      // Assert
+      expect(libraries, everyElement('package:fiber_app/mobile.dart'));
     });
   });
 }
@@ -115,8 +112,8 @@ final class FiberImportsOnlyTest extends AppRuleTest {
     rule = FiberImportsOnly();
     super.setUp();
     newPackage('fiber_app')
-      ..addFile('lib/fiber_app.dart', "export 'src/state/provider.dart';\n\nfinal class AppRoot {}\n")
-      ..addFile('lib/mobile.dart', "export 'src/state/provider.dart';\n\nfinal class App {}\n");
+      ..addFile('lib/mobile.dart', "export 'src/state/provider.dart';\n\nfinal class App {}\n")
+      ..addFile('lib/fiber_app.dart', "export 'src/state/provider.dart';\n\nfinal class Former {}\n");
   }
 
   Future<void> test_throughTheEntryOfTheFamily() =>
@@ -141,9 +138,9 @@ Widget? view;
     expect(unit.diagnostics.single.correctionMessage, contains("Import 'package:fiber_app/mobile.dart' instead."));
   }
 
-  Future<void> test_theMessageNamesFiberAppBeforeFiberApp7() async {
+  Future<void> test_theMessageNamesTheEntryOfTheFamilyWithoutAnEntryImported() async {
     // Arrange
-    _madeFor('mobile');
+    _madeFor('desktop');
     const code = "import 'package:material_ui/material_ui.dart';\n\nWidget? view;\n";
     final written = newFile('$testPackageLibPath/tasks/tasks_view.dart', code);
 
@@ -151,21 +148,27 @@ Widget? view;
     final unit = await resolveFile(written.path);
 
     // Assert
-    expect(unit.diagnostics.single.correctionMessage, contains("Import 'package:fiber_app/fiber_app.dart' instead."));
+    expect(unit.diagnostics.single.correctionMessage, contains("Import 'package:fiber_app/desktop.dart' instead."));
   }
 
-  Future<void> test_throughTheDoor() {
+  Future<void> test_formerEntryLibrary() => assertInFile(
+    file: 'tasks/tasks_view.dart',
+    code: "import 'package:fiber_app/fiber_app.dart';\n\nFormer? former;\n",
+    at: <String>["'package:fiber_app/fiber_app.dart'"],
+  );
+
+  Future<void> test_throughTheEntryWithTheOwnFiles() {
     newFile('$testPackageLibPath/tasks/tasks_provider.dart', 'final class TasksProvider {}\n');
     return assertInFile(
       file: 'tasks/tasks_view.dart',
       code: '''
 import 'dart:async';
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'tasks_provider.dart';
 
-AppRoot? app;
+App? app;
 Completer<void>? done;
 TasksProvider? provider;
 ''',
@@ -204,12 +207,12 @@ Widget? view;
   Future<void> test_prefixesAndCombinators() => assertInFile(
     file: 'tasks/tasks_view.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart' as fiber show AppRoot;
+import 'package:fiber_app/mobile.dart' as fiber show App;
 import 'dart:math' hide Random;
 
-export 'package:fiber_app/fiber_app.dart' show AppRoot;
+export 'package:fiber_app/mobile.dart' show App;
 
-fiber.AppRoot? app;
+fiber.App? app;
 double? pi2 = pi;
 ''',
   );

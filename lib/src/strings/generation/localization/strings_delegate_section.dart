@@ -37,7 +37,7 @@ import 'package:fiber_app_lints/src/strings/languages/language_tag.dart';
 /// the app, and lists the locales of the languages.
 ///
 /// When the package sees `format`, the delegate is the
-/// `BaseStringsDelegate` that `AppRoot(strings: S.delegate)` takes, so
+/// `BaseStringsDelegate` that `App(strings: S.delegate)` takes, so
 /// the app gives its strings in one value. It also ties `Format` to that
 /// language, and `Currency.current` to the region of the phone and that
 /// language, so the app sets up neither in `main`. The region is read from
@@ -85,15 +85,15 @@ final class StringsDelegate extends ${_isFollowingFormat ? 'BaseStringsDelegate<
 
 ''');
 
-  /// How the app gives the delegate its language: through `AppRoot` when
+  /// How the app gives the delegate its language: through `App` when
   /// the package depends on `fiber_app`, else through the root widget.
   String _usageDoc() => _isFollowingFormat
-      ? '/// Gives the language of the app to [S]: give it to `AppRoot`, which\n'
+      ? '/// Gives the language of the app to [S]: give it to `App`, which\n'
             '/// shows the language of the device among [supportedLocales] and follows\n'
             '/// it when it changes:\n'
             '///\n'
             '/// ```dart\n'
-            '/// AppRoot(router: router(), title: () => S.app.title, strings: S.delegate);\n'
+            '/// App(router: router(), title: () => S.app.title, theme: const Theme(), strings: S.delegate);\n'
             '/// ```'
       : '/// Gives the language of the app to [S]: put [S.delegate] in the\n'
             '/// `localizationsDelegates` of the app, and [supportedLocales] in its\n'

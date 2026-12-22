@@ -56,7 +56,7 @@ final class LoadInConstructorTest extends AppRuleTest {
   String _provider(String members) => source('''
 import 'dart:async';
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:services/gen/services.g.dart';
 
 final class TasksState {

@@ -51,7 +51,7 @@ final class CounterProvider extends ProviderNotifier<CounterState> {
 ''';
 
 /// The import of `ProviderNotifier`.
-const String _import = "import 'package:fiber_app/fiber_app.dart';\n\n";
+const String _import = "import 'package:fiber_app/mobile.dart';\n\n";
 
 @reflectiveTest
 final class ProviderStateExtensionTest extends AppRuleTest {
@@ -141,7 +141,7 @@ extension CounterStateExtension on CounterState {
   Future<void> test_extensionOfAStateOfAnotherPackage() => assertInFile(
     file: 'price_view.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 extension on Money {
   bool get isFree => minorUnits == 0;

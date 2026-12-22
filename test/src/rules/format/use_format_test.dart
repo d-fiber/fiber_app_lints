@@ -97,7 +97,7 @@ final class UseFormatTest extends AppRuleTest {
     const text = r"'${price.amount} €'";
     const code =
         '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 String label(Money price) => $text;
 ''';
@@ -111,7 +111,7 @@ String label(Money price) => $text;
     const text = r"'Total: $price'";
     const code =
         '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 String label(Money price) => $text;
 ''';
@@ -151,7 +151,7 @@ void synced(DateTime date, Duration duration) {
     // Arrange
     const text = r"'${date.day}/${date.month}'";
     const code =
-        "import 'package:fiber_app/fiber_app.dart';\n"
+        "import 'package:fiber_app/mobile.dart';\n"
         '$_sdk${_syncLogs}String label(DateTime date) => $text;\n';
 
     // Assert
@@ -258,7 +258,7 @@ String label(DateTime date) => $text;
     const amount = 'price.amount.toString()';
     const code =
         '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 $_sdk
 String day(DateTime date) => $date;
 String amount(Money price) => $amount;
@@ -332,7 +332,7 @@ final class UseFormatOfFiberLog1Test extends AppRuleTest {
     // Arrange
     const text = r"'${date.day}/${date.month}'";
     final code =
-        "import 'package:fiber_app/fiber_app.dart';\n"
+        "import 'package:fiber_app/mobile.dart';\n"
         '$_sdk${_syncLogs.replaceFirst('@Log(', '@LogMessages(')}String label(DateTime date) => $text;\n';
 
     // Assert

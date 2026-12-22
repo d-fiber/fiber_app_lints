@@ -41,7 +41,7 @@ void main() {
 
 /// A provider named `TasksProvider`, with its state.
 const String _tasks = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class TasksState {
   int count = 0;
@@ -70,7 +70,7 @@ final class ProviderFileNameTest extends AppRuleTest {
   Future<void> test_otherClasses() => assertInFile(file: 'tasks/task_tile.dart', code: 'final class TaskTile {}\n');
   Future<void> test_acronymAndPrivateNames() async {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class ClientState {}
 
@@ -97,7 +97,7 @@ _CacheViewModel cache() => _CacheViewModel();
 
   Future<void> test_generatedOrAbstract() async {
     const base = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 abstract class BaseProvider<S> extends ProviderNotifier<S> {
   BaseProvider(super.state);

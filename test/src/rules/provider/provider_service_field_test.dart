@@ -40,7 +40,7 @@ void main() {
 
 /// The imports and the state of the tested providers.
 const String _state = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:services/gen/services.g.dart';
 
 final class NetworkState {
@@ -152,7 +152,7 @@ ${_state}final class NetworkProvider extends ProviderNotifier<NetworkState> {
   Future<void> test_prefixedImport() => assertInFile(
     file: 'network_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:services/gen/services.g.dart' as gen;
 
 final class NetworkState {

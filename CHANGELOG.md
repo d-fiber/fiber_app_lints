@@ -1,3 +1,16 @@
+## 4.0.0
+
+Drops what served `fiber_app` 6: an app reaches Fiber through the entry library of its family, `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart` or `package:fiber_app/web.dart`, and its theme lives in `lib/gen/theme/`.
+
+### Breaking changes
+
+* Removes `theme_of_project_family`, which checked the theme libraries `package:fiber_app/theme/<family>.dart` of `fiber_app` 6. `family_entry_import` checks the entry libraries the same way, and `FamilyEntryImport.families` lists the families.
+* `fiber_imports_only` reports `package:fiber_app/fiber_app.dart` and `package:fiber_app/theme/<family>.dart`. Its correction always names the entry library of the family of the app, or `package:fiber_app/mobile.dart` when the `pubspec.yaml` names none.
+* `FiberImportsOnly.libraryToImport` takes the family alone, `FiberImportsOnly.fiberApp` is removed, and `allowedSdk` and `allowedPackages` are lists.
+* `theme_in_gen` no longer reports a `lib/src/common/theme/` folder on `lib/main.dart`, and `app_layout` no longer reports a file in it: `ThemePart.formerFolder`, `ThemeInGen.main`, `ThemeInGen.hasFormerFolder`, `AppLayout.formerTheme` and `AppLayout.formerThemePlace` are removed. The correction of `theme_in_gen` says to change the theme in fiber forge.
+* `services_only_import` names only the entry library of the family in its correction.
+* The strings files that `dart run fiber_app:strings` generates show `App`, the root widget of `fiber_app` 7, in their docs, in place of `AppRoot`.
+
 ## 3.1.0
 
 Prepares for `fiber_app` 7.0.0, which replaces `package:fiber_app/fiber_app.dart` and the theme libraries `package:fiber_app/theme/<family>.dart` with one entry library per family: `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart` and `package:fiber_app/web.dart`, each with the root widget of its family, `App`, `Desktop` or `Web`, and its theme.

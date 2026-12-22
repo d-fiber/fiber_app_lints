@@ -45,7 +45,7 @@ final class ProviderOutsideViewTest extends AppRuleTest {
     rule = ProviderOutsideView();
     super.setUp();
     newFile('$testPackageLibPath/counter_provider.dart', '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class CounterState {
   CounterState({required this.count});
@@ -122,7 +122,7 @@ int count() => read<CounterProvider?>()?.state.count ?? 0;
   Future<void> test_partsOfAViewAndOfAProvider() {
     newFile('$testPackageLibPath/counter_view.dart', "import 'counter_provider.dart';\n\npart 'counter_body.dart';\n");
     newFile('$testPackageLibPath/settings_provider.dart', '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 part 'settings_state.dart';
 

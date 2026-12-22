@@ -33,7 +33,6 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:path/path.dart' as p;
@@ -48,29 +47,21 @@ import 'package:path/path.dart' as p;
 /// anywhere else would be a second theme, which fiber forge never updates:
 ///
 /// ```dart
-/// // lib/src/common/theme/colors.dart
+/// // lib/src/common/widgets/brand_colors.dart
 /// final class Colors extends BaseColors { ... } // in lib/gen/theme/colors.g.dart
 /// ```
 ///
-/// A `lib/src/common/theme/` folder, where apps kept their theme before,
-/// is reported on `lib/main.dart`, which gives the theme to `AppRoot`,
-/// since a folder cannot be highlighted. `fiber migrate` moves the theme to
-/// `lib/gen/theme/` and rewrites its imports. The tests are not read.
-///
-/// In the editor, the folder is looked for when `lib/main.dart` is
-/// analyzed: the error clears once `lib/main.dart` is analyzed again, at
-/// its next edit or at the next `dart analyze`.
+/// A color, a font or a spacing the app needs is added to the theme in
+/// fiber forge, which writes it in `lib/gen/theme/`. The tests are not
+/// read.
 final class ThemeInGen extends AnalysisRule {
   /// The diagnostic: `{0}` is what is out of place.
   static const LintCode code = LintCode(
     'theme_in_gen',
     '{0} belongs to the theme, which fiber forge generates in ${ThemePart.folder}/.',
-    correctionMessage: 'Run fiber migrate, which moves the theme to ${ThemePart.folder}/.',
+    correctionMessage: 'Remove it, and change the theme in fiber forge, which writes ${ThemePart.folder}/.',
     severity: DiagnosticSeverity.ERROR,
   );
-
-  /// The start of the app, from the package.
-  static const String main = 'lib/main.dart';
 
   /// The library of `fiber_app` the parts of the theme come from.
   static const String _fiberApp = 'package:fiber_app/';
@@ -89,9 +80,7 @@ final class ThemeInGen extends AnalysisRule {
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
     final visitor = _Visitor(rule: this, context: context);
-    registry
-      ..addCompilationUnit(this, visitor)
-      ..addClassDeclaration(this, visitor);
+    registry.addClassDeclaration(this, visitor);
   }
 
   /// The part of the theme of `fiber_app` that [declaration] extends, such
@@ -104,17 +93,9 @@ final class ThemeInGen extends AnalysisRule {
     final isFromFiber = base != null && base.library.uri.toString().startsWith(_fiberApp);
     return isFromFiber ? part : null;
   }
-
-  /// Whether [package] still holds the folder [ThemePart.formerFolder].
-  static bool hasFormerFolder(Folder package) {
-    final context = package.provider.pathContext;
-    return package.provider
-        .getFolder(context.joinAll(<String>[package.path, ...ThemePart.formerFolder.split('/')]))
-        .exists;
-  }
 }
 
-/// Reports the classes and the `lib/main.dart` that break [ThemeInGen].
+/// Reports the classes that break [ThemeInGen].
 final class _Visitor extends SimpleAstVisitor<void> {
   final ThemeInGen rule;
   final RuleContext context;
@@ -128,20 +109,5 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (path == null || p.posix.isWithin(ThemePart.folder, path) || ThemeInGen.partExtendedBy(node) == null) return;
     final name = node.namePart.typeName;
     rule.reportAtToken(name, arguments: <Object>["The class '${name.lexeme}'"]);
-  }
-
-  @override
-  void visitCompilationUnit(CompilationUnit node) {
-    final file = context.currentUnit?.file;
-    final package = file == null ? null : FeatureFolder.packageOf(file);
-    final path = file == null ? null : FeatureFolder.pathInPackage(file);
-    if (package == null || path != ThemeInGen.main || !ThemeInGen.hasFormerFolder(package)) return;
-    final first = node.beginToken;
-    final isEmpty = first.isEof;
-    rule.reportAtOffset(
-      isEmpty ? 0 : first.offset,
-      isEmpty ? 0 : first.length,
-      arguments: <Object>['The folder ${ThemePart.formerFolder}/'],
-    );
   }
 }

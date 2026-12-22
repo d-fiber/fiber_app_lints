@@ -51,7 +51,7 @@ final class WidgetInProviderTest extends AppRuleTest {
 
   Future<void> test_fieldsOfTheState() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class TasksState {
@@ -86,7 +86,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 
   Future<void> test_membersOfTheProvider() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class TasksState {
@@ -116,7 +116,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 
   Future<void> test_insideOtherTypes() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class TasksState {
@@ -144,7 +144,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> test_theMessageNamesTheExtension() async {
     // Arrange
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class TasksState {
@@ -168,7 +168,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> test_extensionOfTheStateAllowed() => assertInFile(
     file: _file,
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class TasksState {
@@ -192,7 +192,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> test_leftToStateHoldsData() => assertInFile(
     file: _file,
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class TasksState {
@@ -209,7 +209,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> test_otherFiles() => assertInFile(
     file: 'tasks/tasks_view.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class TasksState {
@@ -229,7 +229,7 @@ final class TaskColors {
   Future<void> test_otherClassesOfAProviderFile() => assertInFile(
     file: _file,
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class TaskColors {
@@ -249,7 +249,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> test_privateExtensionAndMixinOfTheProvider() => assertInFile(
     file: _file,
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class TasksState {

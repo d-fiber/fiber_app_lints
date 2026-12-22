@@ -99,6 +99,6 @@ final class GenImportsSrcTest extends AppRuleTest {
 
   Future<void> test_anImportOfAnotherPackageInGen() => assertInFile(
     file: 'gen/widgets/button/button.g.dart',
-    code: "import 'package:fiber_app/fiber_app.dart';\n\nMoney? money;\n",
+    code: "import 'package:fiber_app/mobile.dart';\n\nMoney? money;\n",
   );
 }

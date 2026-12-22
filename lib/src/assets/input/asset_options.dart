@@ -142,7 +142,7 @@ final class AssetOptions {
     }
     throw FormatException(
       '--import takes the package: URI of a Dart library, such as '
-      'package:fiber_app/fiber_app.dart, not $uri.',
+      'package:fiber_app/mobile.dart, not $uri.',
     );
   }
 }

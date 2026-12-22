@@ -48,7 +48,7 @@ final class ContextInProviderFieldTest extends AppRuleTest {
 
   Future<void> test_keptContext() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {}
@@ -67,7 +67,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
   Future<void> test_contextAsParameter() => assertInFile(
     file: 'form/form_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {}
@@ -81,7 +81,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
   );
   Future<void> test_contextInsideATypeOrAFunction() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {}
@@ -111,7 +111,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
 
   Future<void> test_subtypeOfContext() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 abstract class ScreenContext implements BuildContext {}
@@ -129,7 +129,7 @@ final class FormProvider extends ProviderNotifier<FormState> {
 
   Future<void> test_contextInAMixinOrABaseProvider() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {}
@@ -158,7 +158,7 @@ final class FormProvider extends BaseProvider<FormState> with ContextKeeper {
   Future<void> test_callbackThatTakesAContext() => assertInFile(
     file: 'form/form_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:flutter/widgets.dart';
 
 final class FormState {}

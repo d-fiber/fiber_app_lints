@@ -29,7 +29,7 @@
 
 /// A `ProviderNotifier` with a mutable state, in the style of `provider`.
 const serverModel = r'''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 enum Status { idle, running, stopped }
 
@@ -81,7 +81,7 @@ final class ProviderServer extends ProviderNotifier<ServerState> {
 
 /// A typical MVVM view model used by the tests.
 const viewModel = r'''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 class CounterState {
   CounterState(this.count, this.title, this.items);
@@ -107,7 +107,7 @@ class ProviderCounter extends ChangeNotifier {
 /// plain style (`isSearching` / `searchError` fields, an async method that
 /// returns when the notifier is disposed).
 const feedModel = r'''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 class Profile {
   Profile(this.name);

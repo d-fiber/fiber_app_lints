@@ -97,10 +97,6 @@ enum ThemePart {
   /// its values and `Theme`.
   static const String folder = 'lib/gen/theme';
 
-  /// The folder where an app kept its theme, written by hand, before fiber
-  /// forge generated it in [folder]. `fiber migrate` moves it.
-  static const String formerFolder = 'lib/src/common/theme';
-
   /// The name of the class of the file.
   final String className;
 

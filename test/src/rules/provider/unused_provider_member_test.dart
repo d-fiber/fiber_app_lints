@@ -57,7 +57,7 @@ String read(FormProvider provider) {
   Future<void> test_everythingRead() => assertInFile(
     file: 'form/form_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class FormState {
   String _title = '';
@@ -79,7 +79,7 @@ extension FormStateExtension on FormState {
 
   Future<void> test_aPublicMemberIsLeftToTheCommand() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class FormState {
   String title = '';
@@ -104,7 +104,7 @@ extension FormStateExtension on FormState {
 
   Future<void> test_privateNeverRead() {
     const code = '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class FormState {
   String _title = '';
@@ -137,7 +137,7 @@ extension FormStateExtension on FormState {
   Future<void> test_overrideAndConstructor() => assertInFile(
     file: 'form/form_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class FormState {
   String _title;
@@ -163,7 +163,7 @@ extension FormStateExtension on FormState {
   Future<void> test_privateNameOfTwoClasses() => assertInFile(
     file: 'form/form_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class FormState {
   String _title = '';
@@ -188,7 +188,7 @@ extension FormStateExtension on FormState {
   Future<void> test_privateNamedInAString() => assertInFile(
     file: 'form/form_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class FormState {
   String _title = '';
@@ -219,7 +219,7 @@ extension on FormProvider {
     return assertInFile(
       file: 'form/form_provider.dart',
       code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 part 'form_save.dart';
 
@@ -243,7 +243,7 @@ extension FormStateExtension on FormState {
   Future<void> test_implementationWithoutOverride() => assertInFile(
     file: 'form/form_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 abstract interface class Resettable {
   void reset();
@@ -271,7 +271,7 @@ extension FormStateExtension on FormState {
   Future<void> test_anExtensionWithoutANameOnTheProvider() => assertInFile(
     file: 'form/form_provider.dart',
     code: '''
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 final class FormState {
   String _title = '';
