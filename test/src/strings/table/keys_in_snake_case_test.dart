@@ -25,6 +25,7 @@
 //
 // Unauthorized copying or reproduction of this script, in whole or in part,
 // is a violation of applicable intellectual property laws and will result
+// in legal action.
 
 import 'package:fiber_app_lints/src/strings/table/reading/keys_in_snake_case.dart';
 import 'package:fiber_app_lints/src/strings/table/reading/string_table_exception.dart';

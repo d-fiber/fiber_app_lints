@@ -25,6 +25,7 @@
 //
 // Unauthorized copying or reproduction of this script, in whole or in part,
 // is a violation of applicable intellectual property laws and will result
+// in legal action.
 
 /// A name written as text, such as the `tag` of `@Log` or an
 /// `AnalytikaId`: written in snake_case, it becomes a Dart member in

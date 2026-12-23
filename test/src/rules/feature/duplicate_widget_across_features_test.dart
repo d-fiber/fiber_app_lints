@@ -26,6 +26,7 @@
 // Unauthorized copying or reproduction of this script, in whole or in part,
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
+
 import 'package:fiber_app_lints/src/rules/feature/duplicate_widget_across_features.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 

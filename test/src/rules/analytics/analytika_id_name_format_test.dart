@@ -25,6 +25,7 @@
 //
 // Unauthorized copying or reproduction of this script, in whole or in part,
 // is a violation of applicable intellectual property laws and will result
+// in legal action.
 
 import 'package:fiber_app_lints/src/rules/analytics/analytika_id_name_format.dart';
 import 'package:test/test.dart';
