@@ -1,3 +1,7 @@
+## 4.0.1
+
+* Every Dart file starts with the full Fiber copyright header followed by a blank line.
+
 ## 4.0.0
 
 Drops what served `fiber_app` 6: an app reaches Fiber through the entry library of its family, `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart` or `package:fiber_app/web.dart`, and its theme lives in `lib/gen/theme/`.
