@@ -44,8 +44,8 @@ enum HardcodedKind {
   /// A `Color`, or a color of Flutter such as `Colors.red`.
   color,
 
-  /// A `TextStyle`, or a `ThemeFont` of `fiber_app`, which belongs in the
-  /// fonts of the theme.
+  /// A `TextStyle`, or a `Font` of `fiber_app`, which belongs in the fonts
+  /// of the theme.
   textStyle,
 
   /// A `Duration` given to a `duration` of a widget, such as the
@@ -178,7 +178,7 @@ final class HardcodedThemeValue {
     if (ThemeValues.isFlutterClass(element: element, name: 'Color')) {
       return _isInsideAStyle(node) ? null : HardcodedThemeValue._(kind: HardcodedKind.color, node: node);
     }
-    if (ThemeValues.isFlutterClass(element: element, name: 'TextStyle') || _isThemeFont(element)) {
+    if (ThemeValues.isFlutterClass(element: element, name: 'TextStyle') || _isFont(element)) {
       return HardcodedThemeValue._(kind: HardcodedKind.textStyle, node: node);
     }
     if (_isFiberClass(element: element, name: 'ThemeChangeAnimation')) {
@@ -303,15 +303,14 @@ final class HardcodedThemeValue {
         ThemeValues.isFlutterClass(element: creation.constructorName.type.element, name: 'BorderRadius');
   }
 
-  /// Whether [node], a color, is written inside a `TextStyle`, a
-  /// `ThemeFont` or a `BoxShadow`, which is reported whole.
+  /// Whether [node], a color, is written inside a `TextStyle` or a
+  /// `BoxShadow`, which is reported whole.
   static bool _isInsideAStyle(Expression node) {
     for (AstNode? parent = node.parent; parent != null; parent = parent.parent) {
       if (parent is InstanceCreationExpression) {
         final element = parent.constructorName.type.element;
         if (ThemeValues.isFlutterClass(element: element, name: 'TextStyle') ||
-            ThemeValues.isFlutterClass(element: element, name: 'BoxShadow') ||
-            _isThemeFont(element)) {
+            ThemeValues.isFlutterClass(element: element, name: 'BoxShadow')) {
           return true;
         }
       }
@@ -320,7 +319,7 @@ final class HardcodedThemeValue {
     return false;
   }
 
-  static bool _isThemeFont(Element? element) => _isFiberClass(element: element, name: 'ThemeFont');
+  static bool _isFont(Element? element) => _isFiberClass(element: element, name: 'Font');
 
   /// Whether [element], created with [constructor], is an icon: a
   /// `RawIcon`, or a named constructor of the `Icon` the build generates

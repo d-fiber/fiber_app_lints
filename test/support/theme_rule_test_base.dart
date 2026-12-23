@@ -61,12 +61,14 @@ final class Font {
     required double letterSpacing,
     ThemeFontFamily? family,
   });
+  TextStyle get style => const TextStyle();
 }
 
-final class ThemeFont {
-  const ThemeFont({required Font android, required Font ios});
-  const ThemeFont.all(Font font);
-  TextStyle get style => const TextStyle();
+final class MobileValue<T> {
+  const MobileValue({required this.android, required this.ios});
+  final T android;
+  final T ios;
+  T get current => android;
 }
 
 abstract base class BaseActionColors {
@@ -297,13 +299,12 @@ final class Fonts extends BaseFonts {
   @override
   ThemeFontFamily get family => FontFamily.inter;
 
-  TextStyle get title1 => const ThemeFont(
+  TextStyle get title1 => const MobileValue<Font>(
     android: Font(size: 28, weight: FontWeight.w700, height: 33 / 28, letterSpacing: 0),
     ios: Font(size: 34, weight: FontWeight.w700, height: 41 / 34, letterSpacing: 0),
-  ).style;
+  ).current.style;
 
-  TextStyle get body1 =>
-      const ThemeFont.all(Font(size: 18, weight: FontWeight.w400, height: 24 / 18, letterSpacing: 0)).style;
+  TextStyle get body1 => const Font(size: 18, weight: FontWeight.w400, height: 24 / 18, letterSpacing: 0).style;
 }
 ''',
   'interaction.g.dart': '''
