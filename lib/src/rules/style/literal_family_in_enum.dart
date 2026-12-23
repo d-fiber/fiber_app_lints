@@ -79,7 +79,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// Only the classes of Fiber, of the services and of the app count: the
 /// values of Flutter, such as `EdgeInsets.all(8)`, are not a family. The
 /// theme, in `lib/gen/theme/`, is the list of the values of the app,
-/// such as the `Font` of each system in a `ThemeFont`, and is not read, nor
+/// such as the `Font` of each style of text, and is not read, nor
 /// are the generated files.
 final class LiteralFamilyInEnum extends AnalysisRule {
   /// The diagnostic: `{0}` is the class, `{1}` how many times it is

@@ -121,13 +121,26 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     at: <String>['^TextStyle(color: Colors.red, fontSize: 13)^'],
   );
 
-  Future<void> test_aThemeFont() => assertInFile(
+  Future<void> test_aFont() => assertInFile(
     file: _view,
     code: _viewGiving(
-      'const ThemeFont.all(Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0)).style',
+      'const Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0).style',
       imports: "import 'package:fiber_app/mobile.dart' hide TextStyle, Color, FontWeight;\n",
     ),
-    at: <String>['^const ThemeFont.all(Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0))^'],
+    at: <String>['^const Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0)^'],
+  );
+
+  Future<void> test_aFontOfEachPlatformIsReportedOncePerFont() => assertInFile(
+    file: _view,
+    code: _viewGiving(
+      'const MobileValue<Font>(android: Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0), '
+      'ios: Font(size: 14, weight: FontWeight.w400, height: null, letterSpacing: 0)).current.style',
+      imports: "import 'package:fiber_app/mobile.dart' hide TextStyle, Color, FontWeight;\n",
+    ),
+    at: <String>[
+      '^Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0)^',
+      '^Font(size: 14, weight: FontWeight.w400, height: null, letterSpacing: 0)^',
+    ],
   );
 
   Future<void> test_aDuration() async {

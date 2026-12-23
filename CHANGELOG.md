@@ -1,3 +1,9 @@
+## 5.1.0
+
+Follows `fiber_app` 9.0.0, which removes `ThemeFont`: a style of text is the `style` of a `Font`.
+
+* `no_hardcoded_theme_value` reports a `Font` of `fiber_app` written in a view or a widget, such as `const Font(size: 13, ...).style`, as it reported a `ThemeFont`, and a `Font` of each platform in a `MobileValue` or a `DesktopValue` once per `Font`. The detection of `ThemeFont` is removed.
+
 ## 5.0.0
 
 Follows `fiber_app` 8.0.0, which drops `dart run fiber_app:theme_clean` and no longer reads a CSV file of the texts at `lib/src/common/strings.csv`, where apps kept it before `lib/src/common/strings/strings.csv`.
