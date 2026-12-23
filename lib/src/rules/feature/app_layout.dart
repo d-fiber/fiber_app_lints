@@ -61,9 +61,7 @@ import 'package:path/path.dart' as p;
 /// features share in `lib/src/common/widgets/`, and the CSV file of the
 /// texts in `lib/src/common/strings/strings.csv`, never anywhere else. Every
 /// app is then read the same way, and the commands of Fiber find what they
-/// generate from. A CSV file still at
-/// `lib/src/common/strings.csv`, where apps kept it before, is reported
-/// with the `git mv` that moves it. A package without `lib/main.dart` is
+/// generate from. A package without `lib/main.dart` is
 /// not an app, and is not read.
 final class AppLayout extends AnalysisRule {
   /// The diagnostic: `{0}` is what is out of place, `{1}` where it goes.
@@ -92,13 +90,6 @@ final class AppLayout extends AnalysisRule {
 
   /// The CSV file of the texts, from the package.
   static const String strings = StringsLocation.path;
-
-  /// Where an app kept the CSV file of the texts before, from the package.
-  static const String formerStrings = StringsLocation.formerPath;
-
-  /// Where the CSV file at [formerStrings] goes, with the command that
-  /// moves it.
-  static const String formerStringsPlace = '$strings, from the app folder: ${StringsLocation.move}';
 
   /// The folders of a package where a CSV file is looked for.
   static const List<String> _searched = <String>['lib', 'assets'];
@@ -202,12 +193,11 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
     if (relative != AppLayout.main) return;
     final misplaced = AppLayout.misplacedCsvOf(package);
-    if (!_fileOf(package: package, relative: AppLayout.strings).exists &&
-        !misplaced.contains(AppLayout.formerStrings)) {
+    if (!_fileOf(package: package, relative: AppLayout.strings).exists) {
       report(<Object>['The CSV file of the texts', AppLayout.strings]);
     }
     for (final csv in misplaced) {
-      report(<Object>[csv, csv == AppLayout.formerStrings ? AppLayout.formerStringsPlace : AppLayout.strings]);
+      report(<Object>[csv, AppLayout.strings]);
     }
   }
 

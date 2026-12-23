@@ -31,27 +31,12 @@
 /// `lib/src/common/strings/strings.csv`, in a folder of its own among what
 /// the screens share.
 ///
-/// The lints of the app and the commands of `fiber_app` read it there. A
-/// CSV file still at [formerPath], where apps kept it before, is never
-/// read: each of them stops and says to run [move].
+/// The lints of the app and the commands of `fiber_app` read it there.
 ///
 /// ```dart
 /// StringsLocation.path; // lib/src/common/strings/strings.csv
-/// StringsLocation.move; // mkdir -p lib/src/common/strings && git mv ...
 /// ```
 abstract final class StringsLocation {
   /// The CSV file of the texts.
   static const String path = 'lib/src/common/strings/strings.csv';
-
-  /// Where apps kept the CSV file of the texts before.
-  static const String formerPath = 'lib/src/common/strings.csv';
-
-  /// The command, run from the app folder, that moves the CSV file from
-  /// [formerPath] to [path] and keeps its history in git.
-  static const String move = 'mkdir -p lib/src/common/strings && git mv $formerPath $path';
-
-  /// What a tool says when the CSV file is still at [formerPath].
-  static const String formerMessage =
-      '$formerPath is the former place of the texts of an app and is no '
-      'longer read: move it from the app folder with $move';
 }

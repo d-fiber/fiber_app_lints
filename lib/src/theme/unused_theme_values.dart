@@ -35,15 +35,12 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/source/source_range.dart';
 import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
-import 'package:fiber_app_lints/src/fixes/removed_lines.dart';
 import 'package:path/path.dart' as p;
 
-/// A value the app adds to its theme that no file reads, and the code that
-/// goes with it when it is removed.
+/// A value the app adds to its theme that no file reads.
 final class UnusedThemeValue {
   /// The file of the theme that declares it, absolute.
   final String path;
@@ -52,18 +49,14 @@ final class UnusedThemeValue {
   /// `Theme.colors.feedback` for a group none of whose colors is read.
   final String read;
 
-  /// What to delete to remove it: its getter, with its comments, and the
-  /// class of a group.
-  final List<SourceRange> removed;
-
   /// The value [read], declared in [path].
-  const UnusedThemeValue({required this.path, required this.read, required this.removed});
+  const UnusedThemeValue({required this.path, required this.read});
 }
 
 /// The values the app adds to its theme, in `lib/gen/theme/`, that no
 /// file of `lib/` reads, found on the resolved code of the whole app.
 ///
-/// `fiber theme unused` lists them and `fiber theme clean` removes them.
+/// `fiber theme unused` lists them.
 /// They are not a lint rule: a rule runs again only on the file that
 /// changed, so a value read for the first time in a screen would stay
 /// reported on its theme file.
@@ -104,30 +97,6 @@ final class UnusedThemeValues {
     return UnusedThemeValues._(<String>[p.join(root, 'lib'), if (isIncludingTests) p.join(root, 'test')])._find(root);
   }
 
-  /// Removes [values] from their files, the edits of each file applied
-  /// from its end.
-  static void remove(List<UnusedThemeValue> values) {
-    final paths = <String>[];
-    for (final value in values) {
-      if (!paths.contains(value.path)) paths.add(value.path);
-    }
-    for (final path in paths) {
-      final file = File(path);
-      var content = file.readAsStringSync();
-      final ranges = <SourceRange>[
-        for (final value in values)
-          if (value.path == path) ...value.removed,
-      ]..sort((first, second) => second.offset.compareTo(first.offset));
-      var end = content.length;
-      for (final range in ranges) {
-        if (range.end > end) continue;
-        content = content.replaceRange(range.offset, range.end, '');
-        end = range.offset;
-      }
-      file.writeAsStringSync(content);
-    }
-  }
-
   Future<List<UnusedThemeValue>> _find(String root) async {
     final collection = AnalysisContextCollection(includedPaths: <String>[root]);
     final context = collection.contextFor(root);
@@ -154,9 +123,8 @@ final class UnusedThemeValues {
     final unused = <UnusedThemeValue>[];
     for (final MapEntry(key: part, value: unit) in parts.entries) {
       final path = unit.declaredFragment?.source.fullName;
-      final content = path == null ? null : File(path).readAsStringSync();
-      if (path == null || content == null) continue;
-      unused.addAll(_unusedOf(part: part, unit: unit, path: path, content: content, reads: reads));
+      if (path == null) continue;
+      unused.addAll(_unusedOf(part: part, unit: unit, path: path, reads: reads));
     }
     await collection.dispose();
     return unused;
@@ -166,7 +134,6 @@ final class UnusedThemeValues {
     required ThemePart part,
     required CompilationUnit unit,
     required String path,
-    required String content,
     required _Reads reads,
   }) {
     final main = part.classIn(unit);
@@ -178,7 +145,6 @@ final class UnusedThemeValues {
           if (declaration.declaredFragment?.element case final InterfaceElement group) group: declaration,
     };
     final unused = <UnusedThemeValue>[];
-    SourceRange linesOf(AstNode node) => removedLines(content: content, start: node.offset, end: node.end);
     for (final getter in ThemeValues.gettersOf(main)) {
       final name = getter.name.lexeme;
       final returned = getter.declaredFragment?.element.returnType;
@@ -194,18 +160,16 @@ final class UnusedThemeValues {
         ];
         final isRequired = ThemeValues.isOverride(getter) || values.any(ThemeValues.isOverride);
         if (unread.length == values.length && !isRequired) {
-          unused.add(UnusedThemeValue(path: path, read: read, removed: <SourceRange>[linesOf(getter), linesOf(group)]));
+          unused.add(UnusedThemeValue(path: path, read: read));
         } else {
           for (final value in unread) {
-            unused.add(
-              UnusedThemeValue(path: path, read: '$read.${value.name.lexeme}', removed: <SourceRange>[linesOf(value)]),
-            );
+            unused.add(UnusedThemeValue(path: path, read: '$read.${value.name.lexeme}'));
           }
         }
         continue;
       }
       if (ThemeValues.isOverride(getter) || reads.has(getter: getter, owner: part)) continue;
-      unused.add(UnusedThemeValue(path: path, read: read, removed: <SourceRange>[linesOf(getter)]));
+      unused.add(UnusedThemeValue(path: path, read: read));
     }
     return unused;
   }
