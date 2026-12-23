@@ -28,9 +28,8 @@
 // in legal action.
 
 /// The reading of the theme of an app that `fiber_app` shares with the
-/// rules: the values of the theme no file reads. `dart run
-/// fiber_app:theme_unused` lists them and `dart run fiber_app:theme_clean`
-/// removes them.
+/// rules: the values of the theme no file reads, which `dart run
+/// fiber_app:theme_unused` lists.
 library;
 
 export 'package:fiber_app_lints/src/theme/unused_theme_values.dart';

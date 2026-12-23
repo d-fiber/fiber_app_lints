@@ -227,46 +227,6 @@ void main() {
     expect(unused, contains('Theme.durations.fast'));
   });
 
-  test('a group none of whose colors is read is unused whole, and removed with its class', () async {
-    // Arrange
-    final app = _app();
-    final colors = File(p.join(app.path, 'lib/gen/theme/colors.g.dart'));
-
-    // Act
-    final unused = await UnusedThemeValues.find(package: app.path);
-    UnusedThemeValues.remove(<UnusedThemeValue>[
-      for (final value in unused)
-        if (value.read == 'Theme.colors.feedback') value,
-    ]);
-
-    // Assert
-    expect(colors.readAsStringSync(), isNot(contains('Feedback')));
-  });
-
-  test('the removal of a value takes the comment at the end of its line', () async {
-    // Arrange
-    final app = _app(
-      theme: <String, String>{
-        ...themeFiles,
-        'radii.g.dart': (themeFiles['radii.g.dart'] ?? '').replaceFirst(
-          'double get small => 4;',
-          'double get small => 4; // the smallest',
-        ),
-      },
-    );
-    final radii = File(p.join(app.path, 'lib/gen/theme/radii.g.dart'));
-
-    // Act
-    final unused = await UnusedThemeValues.find(package: app.path);
-    UnusedThemeValues.remove(<UnusedThemeValue>[
-      for (final value in unused)
-        if (value.read == 'Theme.radii.small') value,
-    ]);
-
-    // Assert
-    expect(radii.readAsStringSync(), isNot(contains('smallest')));
-  });
-
   test('a group of sizes read by no file is unused whole, a width of border by itself', () async {
     // Arrange
     final app = _app(

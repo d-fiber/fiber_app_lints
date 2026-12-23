@@ -123,42 +123,6 @@ final class AppLayoutTest extends AppRuleTest {
     return assertInFile(file: 'main.dart', code: _code, at: <String>['^final^ class']);
   }
 
-  Future<void> test_stringsAtTheFormerPlace() async {
-    // Arrange
-    deleteFile('$testPackageRootPath/lib/src/common/strings/strings.csv');
-    _strings('lib/src/common/strings.csv');
-    final file = newFile('$testPackageLibPath/main.dart', _code);
-
-    // Assert
-    await assertDiagnosticsInFile(file.path, [
-      lint(
-        0,
-        5,
-        messageContainsAll: <String>['lib/src/common/strings.csv is out'],
-        correctionContains:
-            'Move it to lib/src/common/strings/strings.csv, from the app '
-            'folder: mkdir -p lib/src/common/strings && git mv '
-            'lib/src/common/strings.csv lib/src/common/strings/strings.csv.',
-      ),
-    ]);
-  }
-
-  Future<void> test_stringsAtBothPlaces() async {
-    // Arrange
-    _strings('lib/src/common/strings.csv');
-    final file = newFile('$testPackageLibPath/main.dart', _code);
-
-    // Assert
-    await assertDiagnosticsInFile(file.path, [
-      lint(
-        0,
-        5,
-        messageContainsAll: <String>['lib/src/common/strings.csv is out'],
-        correctionContains: 'git mv lib/src/common/strings.csv',
-      ),
-    ]);
-  }
-
   Future<void> test_stringsMovedToAssets() {
     // Arrange
     _strings('assets/strings.csv');

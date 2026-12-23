@@ -1,3 +1,17 @@
+## 5.0.0
+
+Follows `fiber_app` 8.0.0, which drops `dart run fiber_app:theme_clean` and no longer reads a CSV file of the texts at `lib/src/common/strings.csv`, where apps kept it before `lib/src/common/strings/strings.csv`.
+
+### Breaking changes
+
+* Removes `StringsLocation.formerPath`, `StringsLocation.move` and `StringsLocation.formerMessage`: `StringsLocation.path` is the only place of the CSV file of the texts.
+* `app_layout` reports a CSV file at `lib/src/common/strings.csv` like any other CSV file of `lib/`, with `lib/src/common/strings/strings.csv` as its correction, and reports the missing CSV file of the texts even when one is left there. `AppLayout.formerStrings` and `AppLayout.formerStringsPlace` are removed.
+* Removes `UnusedThemeValues.remove` and `UnusedThemeValue.removed`, which only `fiber_app:theme_clean` used: `package:fiber_app_lints/theme.dart` lists the values of the theme no file reads, and fiber forge writes the theme.
+
+### Dependencies
+
+* Raises `fiber_lint` to `^1.2.10`.
+
 ## 4.0.1
 
 * Every Dart file starts with the full Fiber copyright header followed by a blank line.
