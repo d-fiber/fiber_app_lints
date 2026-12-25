@@ -1,6 +1,6 @@
 ## 5.1.1
 
-* Requires `fiber_lint` 1.3.0 or later, its latest version.
+* Requires `fiber_lint` 1.3.0 and `fiber_parity` 2.0.0 or later, their latest versions. The string keys, variables and listener registrations the rules compare follow the equality of fiber_parity 2.0.0, which differs from 1.x only for NaN map keys, sets and maps with an equality of their own, and an `int` against a `double` past 2^53; none of them holds such values, so no report changes.
 
 ## 5.1.0
 
