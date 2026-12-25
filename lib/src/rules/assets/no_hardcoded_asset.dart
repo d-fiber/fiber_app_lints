@@ -27,13 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/text/written_text.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on the path of an asset written by hand: every asset is read
 /// through the generated class `Assets`.
@@ -51,7 +52,7 @@ import 'package:fiber_app_lints/src/analysis/text/written_text.dart';
 ///
 /// `fiber assets` writes `Assets` from the files of `assets/`. The generated
 /// files and the tests are not reported.
-final class NoHardcodedAsset extends AnalysisRule {
+final class NoHardcodedAsset extends ScopedRule {
   /// The diagnostic: `{0}` is the path.
   static const LintCode code = LintCode(
     'no_hardcoded_asset',
@@ -64,14 +65,14 @@ final class NoHardcodedAsset extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   NoHardcodedAsset()
-    : super(name: 'no_hardcoded_asset', description: 'An asset is read through the generated class Assets.');
+    : super(
+        code: code,
+        scope: FileScope.outsideTests,
+        description: 'An asset is read through the generated class Assets.',
+      );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addSimpleStringLiteral(this, visitor)
@@ -87,11 +88,8 @@ const String _assetsFolder = 'assets/';
 final RegExp _leadingFolder = RegExp(r'^(\./|/)+');
 
 /// Reports the literals that break [NoHardcodedAsset].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NoHardcodedAsset rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<NoHardcodedAsset> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitSimpleStringLiteral(SimpleStringLiteral node) => _check(node);
@@ -107,10 +105,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// of an `import`, an `export` or a `part` is a Dart file, not an asset.
   void _check(StringLiteral literal) {
     final parent = literal.parent;
-    if (parent is AdjacentStrings ||
-        parent is UriBasedDirective ||
-        parent is Configuration ||
-        (context.currentUnit?.file.path ?? '').endsWith('.g.dart')) {
+    if (parent is AdjacentStrings || parent is UriBasedDirective || parent is Configuration || isGenerated) {
       return;
     }
     final text = WrittenText.of(literal);

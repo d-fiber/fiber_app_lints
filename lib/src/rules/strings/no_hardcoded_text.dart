@@ -27,14 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/text/displayed_text.dart';
 import 'package:fiber_app_lints/src/analysis/text/written_text.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a text shown to the user and written in the code: every
 /// text comes from `lib/src/common/strings/strings.csv`, through the
@@ -57,7 +58,7 @@ import 'package:fiber_app_lints/src/analysis/text/written_text.dart';
 /// `cart;total;Total: {d_amount}`, and the code calls
 /// `S.cart.total(amount)`. Strings without a letter, such as `' • '`, the
 /// tests and the generated `*.g.dart` files are not reported.
-final class NoHardcodedText extends AnalysisRule {
+final class NoHardcodedText extends ScopedRule {
   /// The diagnostic: `{0}` is the text.
   static const LintCode code = LintCode(
     'no_hardcoded_text',
@@ -71,18 +72,15 @@ final class NoHardcodedText extends AnalysisRule {
   /// The rule, as the plugin registers it.
   NoHardcodedText()
     : super(
-        name: 'no_hardcoded_text',
+        code: code,
+        scope: FileScope.outsideTests,
         description:
             'A text shown to the user comes from '
             'lib/src/common/strings/strings.csv, through the class S.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addSimpleStringLiteral(this, visitor)
@@ -95,11 +93,8 @@ final class NoHardcodedText extends AnalysisRule {
 const int _shownLength = 40;
 
 /// Reports the literals that break [NoHardcodedText].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NoHardcodedText rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<NoHardcodedText> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitSimpleStringLiteral(SimpleStringLiteral node) => _check(node);
@@ -111,7 +106,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitAdjacentStrings(AdjacentStrings node) => _check(node);
 
   void _check(StringLiteral node) {
-    if ((context.currentUnit?.file.path ?? '').endsWith('.g.dart') || !DisplayedText.isDisplayed(node)) {
+    if (isGenerated || !DisplayedText.isDisplayed(node)) {
       return;
     }
     final quoted = WrittenText.of(node);

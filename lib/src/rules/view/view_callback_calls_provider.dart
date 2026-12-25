@@ -27,16 +27,17 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a callback of a view, such as an `onPressed` or an
 /// `onChanged`, that does more than call one method of the provider.
@@ -74,7 +75,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// so are the callbacks that return a value: `select`, `builder`, `create`.
 /// A closure kept in a variable, or given through a `?:`, is a callback
 /// too: `final onOpen = () => router.open();` is reported.
-final class ViewCallbackCallsProvider extends AnalysisRule {
+final class ViewCallbackCallsProvider extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'view_callback_calls_provider',
@@ -88,27 +89,16 @@ final class ViewCallbackCallsProvider extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ViewCallbackCallsProvider()
-    : super(
-        name: 'view_callback_calls_provider',
-        description: 'A callback of a view only calls a method of the provider.',
-      );
+    : super(code: code, scope: FileScope.lib, description: 'A callback of a view only calls a method of the provider.');
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addFunctionExpression(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addFunctionExpression(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the callbacks that break [ViewCallbackCallsProvider].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ViewCallbackCallsProvider rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ViewCallbackCallsProvider> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitFunctionExpression(FunctionExpression node) {

@@ -27,16 +27,17 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
-import 'package:fiber_app_lints/src/analysis/theme/hardcoded_theme_value.dart';
+import 'package:fiber_app_lints/src/analysis/theme/hardcoded/hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a color, a style of text, a duration, a radius, a space, a
 /// padding, a change of mode, a shadow, an easing, a width of border, an
@@ -96,7 +97,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// reads; for a space, it writes a `Gap` only once fiber forge has
 /// generated its constructor. A shadow, whose color cannot be matched, has
 /// no quick fix.
-final class NoHardcodedThemeValue extends AnalysisRule {
+final class NoHardcodedThemeValue extends ScopedRule {
   /// The diagnostic: `{0}` is the value written, `{1}` what to write.
   static const LintCode code = LintCode(
     'no_hardcoded_theme_value',
@@ -111,18 +112,15 @@ final class NoHardcodedThemeValue extends AnalysisRule {
   /// The rule, as the plugin registers it.
   NoHardcodedThemeValue()
     : super(
-        name: 'no_hardcoded_theme_value',
+        code: code,
+        scope: FileScope.lib,
         description:
             'A view or a widget reads its colors, styles, durations, radii, spaces, paddings, transitions, shadows, '
             'easings, borders, opacities and icon sizes from the theme.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addInstanceCreationExpression(this, visitor)
@@ -137,11 +135,8 @@ final class NoHardcodedThemeValue extends AnalysisRule {
 }
 
 /// Reports the values that break [NoHardcodedThemeValue].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NoHardcodedThemeValue rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<NoHardcodedThemeValue> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) => _check(node);

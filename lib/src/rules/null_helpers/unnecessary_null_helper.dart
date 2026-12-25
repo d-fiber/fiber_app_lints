@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:analyzer/error/error.dart';
-import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_finding.dart';
+import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_kind.dart';
 import 'package:fiber_app_lints/src/rules/null_helpers/null_helper_rule.dart';
 
 /// A warning on a helper for a value that may be `null` read on a value
@@ -57,11 +57,8 @@ final class UnnecessaryNullHelper extends NullHelperRule {
   /// The rule, as the plugin registers it.
   UnnecessaryNullHelper()
     : super(
-        name: 'unnecessary_null_helper',
+        code: code,
         description: 'A helper for a value that may be null is not read on a value that cannot be.',
         kind: NullHelperKind.unnecessary,
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 }

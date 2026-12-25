@@ -27,15 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a method, a getter or a function of a view other than
 /// `build`: what a button does, a check or a text to compute is a method
@@ -77,7 +78,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// What Flutter asks a widget to override, marked `@override`, is left
 /// alone. A function declared inside `build`, and the members of a mixin,
 /// an extension or an enum of the file, are methods of the view too.
-final class ViewWithoutMethods extends AnalysisRule {
+final class ViewWithoutMethods extends ScopedRule {
   /// The diagnostic: `{0}` is the method.
   static const LintCode code = LintCode(
     'view_without_methods',
@@ -91,16 +92,13 @@ final class ViewWithoutMethods extends AnalysisRule {
   /// The rule, as the plugin registers it.
   ViewWithoutMethods()
     : super(
-        name: 'view_without_methods',
+        code: code,
+        scope: FileScope.lib,
         description: 'A view declares only build: its methods belong to the provider.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addCompilationUnit(this, visitor)
@@ -109,11 +107,8 @@ final class ViewWithoutMethods extends AnalysisRule {
 }
 
 /// Reports the methods that break [ViewWithoutMethods].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ViewWithoutMethods rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ViewWithoutMethods> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

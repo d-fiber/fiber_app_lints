@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/source/source_range.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/unstored_listen.dart';
-import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
+import 'package:fiber_app_lints/src/fixes/text/leading_indent.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `unstored_subscription`: adds `.store(this)`, so the
 /// subscription is cancelled when the notifier is disposed.
@@ -47,59 +46,44 @@ import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
 ///
 /// It is not offered where `this` cannot be used, such as a constructor
 /// initializer.
-final class AddStore extends ResolvedCorrectionProducer {
+final class AddStore extends SingleLocationFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind('provider.fix.addStore', DartFixKindPriority.standard, "Add '.store(this)'");
 
   /// The fix for the diagnostic of [context].
-  AddStore({required super.context});
+  AddStore({required super.context}) : super(fixKind: kind);
 
   @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
-
-  @override
-  FixKind get fixKind => kind;
-
-  @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final listen = node.thisOrAncestorOfType<MethodInvocation>();
-    if (listen == null) return;
+    if (listen == null) return const <TextEdit>[];
     final unstored = UnstoredListen.of(listen);
-    if (unstored == null || !_isThisAvailable(listen)) return;
+    if (unstored == null || !_isThisAvailable(listen)) return const <TextEdit>[];
     final voidCall = unstored.voidCall;
-    if (voidCall != null) {
-      await _cascadeVoidCall(builder: builder, unstored: unstored, voidCall: voidCall);
-    } else {
-      await _appendStore(builder: builder, unstored: unstored);
-    }
+    return voidCall != null ? _cascadeVoidCall(unstored: unstored, voidCall: voidCall) : _appendStore(unstored);
   }
 
   /// Turns `x.listen(f).onDone(g)` into `x.listen(f)..onDone(g)..store(this)`.
   ///
-  /// Does nothing when the subscription is already in a cascade or the call
+  /// No edit when the subscription is already in a cascade or the call
   /// is null-aware.
-  Future<void> _cascadeVoidCall({
-    required ChangeBuilder builder,
-    required UnstoredListen unstored,
-    required MethodInvocation voidCall,
-  }) async {
+  List<TextEdit> _cascadeVoidCall({required UnstoredListen unstored, required MethodInvocation voidCall}) {
     final operator = voidCall.operator;
     if (unstored.subscription is CascadeExpression ||
         unstored.listen.isCascaded ||
         operator == null ||
         operator.type != TokenType.PERIOD) {
-      return;
+      return const <TextEdit>[];
     }
-    await builder.addDartFileEdit(file, (builder) {
-      builder
-        ..addSimpleReplacement(SourceRange(operator.offset, operator.length), '..')
-        ..addSimpleInsertion(voidCall.end, '${_separator(operator)}..store(this)');
-    });
+    return <TextEdit>[
+      Replacement(range: SourceRange(operator.offset, operator.length), text: '..'),
+      Insertion(offset: voidCall.end, text: '${_separator(operator)}..store(this)'),
+    ];
   }
 
   /// Appends `.store(this)` to the subscription, or `..store(this)` when it
   /// is a cascade.
-  Future<void> _appendStore({required ChangeBuilder builder, required UnstoredListen unstored}) async {
+  List<TextEdit> _appendStore(UnstoredListen unstored) {
     final subscription = unstored.subscription;
     final listen = unstored.listen;
     final String text;
@@ -114,12 +98,10 @@ final class AddStore extends ResolvedCorrectionProducer {
       text = '$separator.store(this)';
     }
     final declaration = _lostLocal(subscription);
-    await builder.addDartFileEdit(file, (builder) {
-      if (declaration != null) {
-        builder.addDeletion(SourceRange(declaration.offset, subscription.offset - declaration.offset));
-      }
-      builder.addSimpleInsertion(subscription.end, text);
-    });
+    return <TextEdit>[
+      if (declaration != null) Deletion(SourceRange(declaration.offset, subscription.offset - declaration.offset)),
+      Insertion(offset: subscription.end, text: text),
+    ];
   }
 
   /// The statement `final s = ` of a local that holds [subscription] and

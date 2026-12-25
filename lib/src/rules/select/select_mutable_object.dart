@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/ast/closures.dart';
 import 'package:fiber_app_lints/src/analysis/consumers/scope_consumer.dart';
 import 'package:fiber_app_lints/src/analysis/select/select_issue.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a `select` that returns a value it cannot compare with the
 /// previous one.
@@ -63,7 +62,7 @@ import 'package:fiber_app_lints/src/analysis/select/select_issue.dart';
 /// Primitives, enums, `String`, `DateTime`, `Duration`, collections of
 /// those, immutable classes and `Versioned` values are fine. The quick fix
 /// turns a record into a list.
-final class SelectMutableObject extends AnalysisRule {
+final class SelectMutableObject extends CodeRule {
   /// The diagnostic: `{0}` is the returned value, `{1}` the reason, `{2}`
   /// the correction.
   static const LintCode code = LintCode(
@@ -76,26 +75,21 @@ final class SelectMutableObject extends AnalysisRule {
   /// The rule, as the plugin registers it.
   SelectMutableObject()
     : super(
-        name: 'select_mutable_object',
+        code: code,
         description:
             'The select of ProviderBuilder / ProviderPaint returns a record '
             '(always changed) or a mutable object (never changed).',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
   }
 }
 
 /// Reports the nodes that break [SelectMutableObject].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final SelectMutableObject rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<SelectMutableObject> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {

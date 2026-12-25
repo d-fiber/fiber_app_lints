@@ -27,14 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/source/source_range.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_name.dart';
 import 'package:fiber_app_lints/src/rules/feature/navigator_view_name_format.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `navigator_view_name_format`: writes the name of the
 /// view in snake_case, which gives the same method and the same path.
@@ -46,7 +45,7 @@ import 'package:fiber_app_lints/src/rules/feature/navigator_view_name_format.dar
 ///
 /// A name whose snake_case form the build would still refuse, such as one
 /// that starts with a digit, is left for the developer to rename.
-final class WriteViewNameInSnakeCase extends ResolvedCorrectionProducer {
+final class WriteViewNameInSnakeCase extends AutomaticFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind(
     'fiber.fix.writeViewNameInSnakeCase',
@@ -55,26 +54,15 @@ final class WriteViewNameInSnakeCase extends ResolvedCorrectionProducer {
   );
 
   /// The fix for the diagnostic of [context].
-  WriteViewNameInSnakeCase({required super.context});
+  WriteViewNameInSnakeCase({required super.context}) : super(fixKind: kind);
 
   @override
-  CorrectionApplicability get applicability => CorrectionApplicability.automatically;
-
-  @override
-  FixKind get fixKind => kind;
-
-  @override
-  FixKind get multiFixKind => kind;
-
-  @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final meta = node.thisOrAncestorOfType<Annotation>();
     final literal = meta == null ? null : NavigatorViewNameFormat.nameOf(meta);
-    if (literal == null) return;
+    if (literal == null) return const <TextEdit>[];
     final fixed = ViewName(ViewName(literal.value).snakeCase);
-    if (!fixed.isSnakeCase || fixed.isReservedWord || fixed.text == literal.value) return;
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleReplacement(SourceRange(literal.offset, literal.length), "'${fixed.text}'");
-    });
+    if (!fixed.isSnakeCase || fixed.isReservedWord || fixed.text == literal.value) return const <TextEdit>[];
+    return <TextEdit>[Replacement(range: SourceRange(literal.offset, literal.length), text: "'${fixed.text}'")];
   }
 }

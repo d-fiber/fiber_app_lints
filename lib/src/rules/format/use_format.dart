@@ -27,14 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/format/formatted_value.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a price, a date, a duration or a decimal number written
 /// into a string by hand: `Format` writes them in the language of the user.
@@ -70,7 +71,7 @@ import 'package:fiber_app_lints/src/analysis/format/formatted_value.dart';
 /// ```dart
 /// log.sync.done(at: date);
 /// ```
-final class UseFormat extends AnalysisRule {
+final class UseFormat extends ScopedRule {
   /// The diagnostic: `{0}` is the kind of value, `{1}` the formatter.
   static const LintCode code = LintCode(
     'use_format',
@@ -81,15 +82,15 @@ final class UseFormat extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   UseFormat()
-    : super(name: 'use_format', description: 'Prices, dates, durations and decimals are written with Format.');
+    : super(
+        code: code,
+        scope: FileScope.outsideTests,
+        description: 'Prices, dates, durations and decimals are written with Format.',
+      );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    final visitor = _Visitor(this);
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
+    final visitor = _Visitor(rule: this, context: context);
     registry
       ..addStringInterpolation(this, visitor)
       ..addMethodInvocation(this, visitor);
@@ -97,10 +98,8 @@ final class UseFormat extends AnalysisRule {
 }
 
 /// Reports the strings and the calls that break [UseFormat].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final UseFormat rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<UseFormat> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitStringInterpolation(StringInterpolation node) {

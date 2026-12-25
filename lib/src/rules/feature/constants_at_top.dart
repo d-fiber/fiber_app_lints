@@ -27,13 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/top_constants.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a top-level constant declared below a class, an enum, an
 /// extension, a function or any other declaration, in a view, a widget of
@@ -61,7 +62,7 @@ import 'package:fiber_app_lints/src/analysis/code/top_constants.dart';
 ///
 /// A quick fix moves every constant of the file that is too low to the
 /// top, in the order they were written.
-final class ConstantsAtTop extends AnalysisRule {
+final class ConstantsAtTop extends ScopedRule {
   /// The diagnostic: `{0}` is the constant.
   static const LintCode code = LintCode(
     'constants_at_top',
@@ -72,16 +73,15 @@ final class ConstantsAtTop extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ConstantsAtTop()
-    : super(name: 'constants_at_top', description: 'The constants of a view, a widget or a provider come first.');
+    : super(
+        code: code,
+        scope: FileScope.lib,
+        description: 'The constants of a view, a widget or a provider come first.',
+      );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// The top-level variables of [unit] declared below another kind of
   /// declaration, in the order of the file.
@@ -100,11 +100,8 @@ final class ConstantsAtTop extends AnalysisRule {
 }
 
 /// Reports the constants that break [ConstantsAtTop].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ConstantsAtTop rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ConstantsAtTop> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

@@ -27,16 +27,17 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/generated_widgets.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a raw widget of `fiber_app` built in the code of an app
 /// that has its own widget for it, generated in `lib/gen/widgets/`.
@@ -60,7 +61,7 @@ import 'package:fiber_app_lints/src/analysis/theme/generated_widgets.dart';
 /// generated widget takes the variants of the design, such as `primary`,
 /// rather than the styles of the raw one, so the call is written again by
 /// hand.
-final class RawWidgetInApp extends AnalysisRule {
+final class RawWidgetInApp extends ScopedRule {
   /// The diagnostic: `{0}` is the raw widget, `{1}` the generated widget.
   static const LintCode code = LintCode(
     'raw_widget_in_app',
@@ -78,18 +79,14 @@ final class RawWidgetInApp extends AnalysisRule {
   /// The rule, as the plugin registers it.
   RawWidgetInApp()
     : super(
-        name: 'raw_widget_in_app',
+        code: code,
+        scope: FileScope.lib,
         description: 'An app builds its generated widget, such as Button, rather than the raw one, RawButton.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
 
   /// The name of the generated widget that stands for [element], such as
   /// `Button` for `RawButton`, or `null` when [element] is not a raw widget
@@ -103,11 +100,8 @@ final class RawWidgetInApp extends AnalysisRule {
 }
 
 /// Reports the raw widgets that break [RawWidgetInApp].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final RawWidgetInApp rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<RawWidgetInApp> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {

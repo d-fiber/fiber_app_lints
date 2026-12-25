@@ -27,10 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app_lints/src/analysis/naming/text_name.dart';
 import 'package:fiber_app_lints/src/strings/csv/reading/csv_parsing.dart';
 import 'package:fiber_app_lints/src/strings/table/reading/key_column.dart';
 import 'package:fiber_app_lints/src/strings/table/reading/string_table_exception.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// [csv], the text of a strings file, with each group and each id written
 /// in snake_case, as the build of the strings wants them: `signIn` and

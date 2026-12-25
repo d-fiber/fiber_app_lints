@@ -27,13 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a group of log messages, a class annotated with
 /// `@Log`, in the file of a provider, that is declared below the
@@ -63,7 +64,7 @@ import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
 ///
 /// A quick fix moves a group declared too low above the state. A second
 /// group is not moved: its messages go into the first one.
-final class LogMessagesAtTop extends AnalysisRule {
+final class LogMessagesAtTop extends ScopedRule {
   /// The diagnostic: `{0}` is the group, `{1}` the class it is declared
   /// below, `{2}` what to do.
   static const LintCode code = LintCode(
@@ -78,26 +79,19 @@ final class LogMessagesAtTop extends AnalysisRule {
   /// The rule, as the plugin registers it.
   LogMessagesAtTop()
     : super(
-        name: 'log_messages_at_top',
+        code: code,
+        scope: FileScope.outsideTests,
         description: 'A provider declares one group of log messages, above its state.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the groups that break [LogMessagesAtTop].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final LogMessagesAtTop rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<LogMessagesAtTop> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

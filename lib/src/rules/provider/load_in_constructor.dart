@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -36,6 +35,9 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a load started while a provider is made: a call that gives
 /// a `Future`, in its constructor or in the value of one of its fields.
@@ -63,7 +65,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 ///   unawaited(_load());
 /// }
 /// ```
-final class LoadInConstructor extends AnalysisRule {
+final class LoadInConstructor extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'load_in_constructor',
@@ -75,28 +77,21 @@ final class LoadInConstructor extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  LoadInConstructor() : super(name: 'load_in_constructor', description: 'A provider starts its loads in initState.');
+  LoadInConstructor()
+    : super(code: code, scope: FileScope.lib, description: 'A provider starts its loads in initState.');
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reads the constructors and the fields of the providers.
-final class _Visitor extends SimpleAstVisitor<void> {
-  final LoadInConstructor rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<LoadInConstructor> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    if ((context.currentUnit?.file.path ?? '').endsWith('.g.dart')) return;
+    if (isGenerated) return;
     final element = node.declaredFragment?.element;
     if (element == null || !ProviderFile.isProvider(element)) return;
     final finder = _Finder();

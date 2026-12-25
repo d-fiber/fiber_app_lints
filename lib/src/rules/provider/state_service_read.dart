@@ -27,15 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/service_read.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a state, or one of its extensions, that follows a stream
 /// of `Services`, calls a service or gives a whole service; and on a
@@ -77,7 +78,7 @@ import 'package:fiber_app_lints/src/analysis/provider/service_read.dart';
 ///   final TaskService _tasks = Services.tasks.task;
 /// }
 /// ```
-final class StateServiceRead extends AnalysisRule {
+final class StateServiceRead extends ScopedRule {
   /// The diagnostic: `{0}` is what is wrong, `{1}` how to fix it.
   static const LintCode code = LintCode(
     'state_service_read',
@@ -89,27 +90,21 @@ final class StateServiceRead extends AnalysisRule {
   /// The rule, as the plugin registers it.
   StateServiceRead()
     : super(
-        name: 'state_service_read',
+        code: code,
+        scope: FileScope.outsideTests,
         description:
             'A state and its extensions read values of Services, never its '
             'streams, its methods or a whole service.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(this));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the reads that break [StateServiceRead].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final StateServiceRead rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<StateServiceRead> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
@@ -123,9 +118,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
             member is ExtensionDeclaration &&
             member.declaredFragment?.element.extendedType.element == provider.state.element;
         if ((isState || isExtension) && checked.add(member)) {
-          final reads = _ServiceReads();
-          member.accept(reads);
-          reads.found.forEach(_check);
+          ServiceRead.allIn(member).forEach(_check);
         }
       }
       if (checked.add(provider.declaration)) {
@@ -144,9 +137,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
         _ => false,
       };
       if (!isPublic) continue;
-      final reads = _ServiceReads();
-      member.accept(reads);
-      for (final read in reads.found) {
+      for (final read in ServiceRead.allIn(member)) {
         if (_isGiven(read.chain) && _isWholeService(read)) {
           rule.reportAtNode(
             read.chain,
@@ -238,18 +229,5 @@ final class _Visitor extends SimpleAstVisitor<void> {
       _ => null,
     };
     return element is MethodElement;
-  }
-}
-
-/// The reads of `Services` inside a declaration.
-final class _ServiceReads extends RecursiveAstVisitor<void> {
-  final List<ServiceRead> found = <ServiceRead>[];
-
-  @override
-  void visitSimpleIdentifier(SimpleIdentifier node) {
-    final read = ServiceRead.of(node);
-    if (read != null) {
-      found.add(read);
-    }
   }
 }

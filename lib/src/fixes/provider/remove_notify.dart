@@ -27,13 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
-import 'package:fiber_app_lints/src/fixes/removed_lines.dart';
+import 'package:fiber_app_lints/src/fixes/text/removed_lines.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `duplicate_notify` and `notify_in_dispose`: removes
 /// the `notifyListeners();` statement, with its line.
@@ -47,35 +46,23 @@ import 'package:fiber_app_lints/src/fixes/removed_lines.dart';
 /// It is not offered for a notify that is not a statement of its own,
 /// such as the body of `=> notifyListeners()`, nor for a call to a member
 /// that notifies.
-final class RemoveNotify extends ResolvedCorrectionProducer {
+final class RemoveNotify extends AutomaticFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.removeNotify', DartFixKindPriority.standard, 'Remove the notifyListeners()');
 
   /// The fix for the diagnostic of [context].
-  RemoveNotify({required super.context});
+  RemoveNotify({required super.context}) : super(fixKind: kind);
 
   @override
-  CorrectionApplicability get applicability => CorrectionApplicability.automatically;
-
-  @override
-  FixKind get fixKind => kind;
-
-  @override
-  FixKind get multiFixKind => kind;
-
-  @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final notify = node.thisOrAncestorOfType<MethodInvocation>();
     final statement = notify?.parent;
     if (notify == null ||
         !ProviderMembers.isNotify(notify) ||
         statement is! ExpressionStatement ||
         statement.parent is! Block) {
-      return;
+      return const <TextEdit>[];
     }
-    final range = removedLines(content: unitResult.content, start: statement.offset, end: statement.end);
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addDeletion(range);
-    });
+    return <TextEdit>[Deletion(removedLines(content: unitResult.content, start: statement.offset, end: statement.end))];
   }
 }

@@ -27,15 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a provider created by another provider, or by the view of
@@ -58,7 +59,7 @@ import 'package:path/path.dart' as p;
 /// above holds it, the value comes from the observable of the service
 /// that the other provider reads. A provider created by the view of its
 /// own feature, by `main.dart`, or by a test is not reported.
-final class ProviderDependsOnProvider extends AnalysisRule {
+final class ProviderDependsOnProvider extends ScopedRule {
   /// The diagnostic: `{0}` is the provider created, `{1}` who creates it.
   static const LintCode code = LintCode(
     'provider_depends_on_provider',
@@ -72,26 +73,19 @@ final class ProviderDependsOnProvider extends AnalysisRule {
   /// The rule, as the plugin registers it.
   ProviderDependsOnProvider()
     : super(
-        name: 'provider_depends_on_provider',
+        code: code,
+        scope: FileScope.outsideTests,
         description: 'A provider is created by the view of its feature only, never by another provider.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the providers that break [ProviderDependsOnProvider].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ProviderDependsOnProvider rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ProviderDependsOnProvider> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {

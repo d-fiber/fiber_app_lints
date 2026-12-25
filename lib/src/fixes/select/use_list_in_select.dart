@@ -27,16 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `select_mutable_object` on a record: `(a, b)` becomes
 /// `[a, b]`, which `select` compares by content.
-final class UseListInSelect extends ResolvedCorrectionProducer {
+final class UseListInSelect extends AcrossFilesFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind(
     'provider.fix.useListInSelect',
@@ -45,24 +44,16 @@ final class UseListInSelect extends ResolvedCorrectionProducer {
   );
 
   /// The fix for the diagnostic of [context].
-  UseListInSelect({required super.context});
+  UseListInSelect({required super.context}) : super(fixKind: kind);
 
   @override
-  CorrectionApplicability get applicability => CorrectionApplicability.acrossFiles;
-
-  @override
-  FixKind get fixKind => kind;
-
-  @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final record = node.thisOrAncestorOfType<RecordLiteral>();
-    if (record == null) return;
+    if (record == null) return const <TextEdit>[];
     final content = unitResult.content;
     final fields = [
       for (final field in record.fields) content.substring(field.fieldExpression.offset, field.fieldExpression.end),
     ];
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleReplacement(range.node(record), '[${fields.join(', ')}]');
-    });
+    return <TextEdit>[Replacement(range: range.node(record), text: '[${fields.join(', ')}]')];
   }
 }

@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -35,8 +34,12 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
+import 'package:fiber_app_lints/src/analysis/notify/inline.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a field of the state the view shows, written by the
@@ -71,7 +74,7 @@ import 'package:path/path.dart' as p;
 ///   notifyListeners();
 /// }
 /// ```
-final class NotifyAfterWrite extends AnalysisRule {
+final class NotifyAfterWrite extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'notify_after_write',
@@ -83,32 +86,24 @@ final class NotifyAfterWrite extends AnalysisRule {
   /// The rule, as the plugin registers it.
   NotifyAfterWrite()
     : super(
-        name: 'notify_after_write',
+        code: code,
+        scope: FileScope.lib,
         description:
             'A provider calls notifyListeners() after writing a field of '
             'the state that the view shows.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Checks the providers of a file for [NotifyAfterWrite].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NotifyAfterWrite rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<NotifyAfterWrite> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    final path = context.currentUnit?.file.path ?? '';
     if (!p.basename(path).endsWith(ProviderFile.suffix)) return;
     for (final provider in ProviderFile.providersOf(node)) {
       _Check(
@@ -349,61 +344,6 @@ final class _Closures extends RecursiveAstVisitor<void> {
       found.add(node);
     }
     super.visitFunctionExpression(node);
-  }
-}
-
-/// The closures that run where they are written, before the code after
-/// them: the callback of `forEach`, `map`, `where` or `sort`, of
-/// `List.generate`, or a closure called at once.
-///
-/// ```dart
-/// tasks.forEach((task) => state.items.add(task.id)); // on the spot
-/// stream.listen((tasks) => state.tasks = tasks); // later
-/// ```
-final class Inline {
-  /// The methods of `dart:core` that call their callback before they
-  /// return.
-  static const Set<String> methods = <String>{
-    'any',
-    'every',
-    'expand',
-    'firstWhere',
-    'fold',
-    'forEach',
-    'generate',
-    'indexWhere',
-    'lastIndexWhere',
-    'lastWhere',
-    'map',
-    'putIfAbsent',
-    'reduce',
-    'removeWhere',
-    'retainWhere',
-    'singleWhere',
-    'skipWhile',
-    'sort',
-    'takeWhile',
-    'update',
-    'updateAll',
-    'where',
-  };
-
-  const Inline._();
-
-  /// Whether [closure] runs where it is written.
-  static bool runsOnTheSpot(FunctionExpression closure) {
-    final parent = closure.parent;
-    if (parent is FunctionExpressionInvocation) {
-      return parent.function == closure;
-    }
-    final list = parent is NamedArgument ? parent.parent : parent;
-    final call = list is ArgumentList ? list.parent : null;
-    final name = switch (call) {
-      MethodInvocation() => call.methodName.name,
-      InstanceCreationExpression() => call.constructorName.name?.name,
-      _ => null,
-    };
-    return name != null && methods.contains(name);
   }
 }
 

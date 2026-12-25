@@ -27,11 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `annotate_overrides_outside_theme`: writes `@override`
 /// on the line above the member, after its comment and its other
@@ -41,33 +40,22 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 /// Widget build(BuildContext context) => ...; // @override
 ///                                            // Widget build(BuildContext context) => ...;
 /// ```
-final class AddOverride extends ResolvedCorrectionProducer {
+final class AddOverride extends AutomaticFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.addOverride', DartFixKindPriority.standard, "Add '@override'");
 
   /// The fix for the diagnostic of [context].
-  AddOverride({required super.context});
+  AddOverride({required super.context}) : super(fixKind: kind);
 
   @override
-  CorrectionApplicability get applicability => CorrectionApplicability.automatically;
-
-  @override
-  FixKind get fixKind => kind;
-
-  @override
-  FixKind get multiFixKind => kind;
-
-  @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final member = node.thisOrAncestorOfType<ClassMember>();
-    if (member == null) return;
+    if (member == null) return const <TextEdit>[];
     final offset = member.firstTokenAfterCommentAndMetadata.offset;
     final content = unitResult.content;
     final lineStart = offset == 0 ? 0 : content.lastIndexOf('\n', offset - 1) + 1;
     final indent = content.substring(lineStart, offset);
-    if (indent.trim().isNotEmpty) return;
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleInsertion(offset, '@override\n$indent');
-    });
+    if (indent.trim().isNotEmpty) return const <TextEdit>[];
+    return <TextEdit>[Insertion(offset: offset, text: '@override\n$indent')];
   }
 }

@@ -27,13 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/source/source_range.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
+import 'package:fiber_app_lints/src/fixes/text/moved_declaration.dart';
 import 'package:fiber_app_lints/src/rules/feature/constants_at_top.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `constants_at_top`: moves every constant of the file
 /// that is too low right after the constants already at the top, or after
@@ -47,7 +46,7 @@ import 'package:fiber_app_lints/src/rules/feature/constants_at_top.dart';
 ///
 /// final class SettingsView extends StatelessWidget { ... }
 /// ```
-final class MoveConstantsToTop extends ResolvedCorrectionProducer {
+final class MoveConstantsToTop extends SingleLocationFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind(
     'fiber.fix.moveConstantsToTop',
@@ -56,56 +55,33 @@ final class MoveConstantsToTop extends ResolvedCorrectionProducer {
   );
 
   /// The fix for the diagnostic of [context].
-  MoveConstantsToTop({required super.context});
+  MoveConstantsToTop({required super.context}) : super(fixKind: kind);
 
   @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
-
-  @override
-  FixKind get fixKind => kind;
-
-  @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final unit = unitResult.unit;
     final content = unitResult.content;
     final misplaced = ConstantsAtTop.misplacedIn(unit);
-    if (misplaced.isEmpty) return;
+    if (misplaced.isEmpty) return const <TextEdit>[];
     final declarations = unit.declarations;
     final inPlace = declarations.takeWhile((declaration) => declaration is TopLevelVariableDeclaration).lastOrNull;
     final anchor = inPlace?.end ?? unit.directives.lastOrNull?.end;
     final eol = defaultEol;
-    final moved = <String>[];
-    await builder.addDartFileEdit(file, (builder) {
-      for (final declaration in misplaced) {
-        final previous = declarations[declarations.indexOf(declaration) - 1];
-        final start = _startAfter(content: content, end: previous.end, next: declaration.offset);
-        final end = _endOf(content: content, declaration: declaration);
-        moved.add(content.substring(start, end).trim());
-        builder.addDeletion(SourceRange(start, end - start));
-      }
-      final text = moved.join('$eol$eol');
-      if (anchor == null) {
-        builder.addSimpleInsertion(declarations.first.offset, '$text$eol$eol');
-      } else {
-        builder.addSimpleInsertion(anchor, '$eol$eol$text');
-      }
-    });
-  }
-
-  /// Where the text of the declaration at [next], after a node ending at
-  /// [end], starts: the end of the line of that node, so that a comment
-  /// closing that line stays with it.
-  static int _startAfter({required String content, required int end, required int next}) {
-    final newline = content.indexOf('\n', end);
-    if (newline == -1 || newline > next) return end;
-    return newline > end && content[newline - 1] == '\r' ? newline - 1 : newline;
-  }
-
-  /// The end of [declaration], a comment closing its line included.
-  static int _endOf({required String content, required TopLevelVariableDeclaration declaration}) {
-    final newline = content.indexOf('\n', declaration.end);
-    final lineEnd = newline == -1 ? content.length : newline;
-    final rest = content.substring(declaration.end, lineEnd).trimRight();
-    return rest.trimLeft().startsWith('//') ? declaration.end + rest.length : declaration.end;
+    final moved = <MovedDeclaration>[
+      for (final declaration in misplaced)
+        MovedDeclaration(
+          content: content,
+          declaration: declaration,
+          previous: declarations[declarations.indexOf(declaration) - 1],
+        ),
+    ];
+    final text = moved.map((declaration) => declaration.text).join('$eol$eol');
+    return <TextEdit>[
+      for (final declaration in moved) Deletion(declaration.range),
+      if (anchor == null)
+        Insertion(offset: declarations.first.offset, text: '$text$eol$eol')
+      else
+        Insertion(offset: anchor, text: '$eol$eol$text'),
+    ];
   }
 }

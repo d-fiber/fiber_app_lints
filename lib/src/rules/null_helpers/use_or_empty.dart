@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:analyzer/error/error.dart';
-import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_finding.dart';
+import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_kind.dart';
 import 'package:fiber_app_lints/src/rules/null_helpers/null_helper_rule.dart';
 
 /// A warning on a text or a list that may be `null` given an empty one by
@@ -64,11 +64,8 @@ final class UseOrEmpty extends NullHelperRule {
   /// The rule, as the plugin registers it.
   UseOrEmpty()
     : super(
-        name: 'use_or_empty',
+        code: code,
         description: 'A text or a list that may be null falls back to empty with orEmpty.',
         kind: NullHelperKind.orEmpty,
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 }

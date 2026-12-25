@@ -27,13 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/source/source_range.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
-import 'package:fiber_app_lints/src/fixes/provider/move_to_hook.dart';
+import 'package:fiber_app_lints/src/fixes/provider/hook_move.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `load_in_constructor`: moves the statement of the
 /// constructor that starts a load to the end of `initState`.
@@ -60,43 +58,32 @@ import 'package:fiber_app_lints/src/fixes/provider/move_to_hook.dart';
 /// initializer or in the value of a field is moved by hand. Nothing is
 /// offered when `initState` is written with `=>`, or when the statement
 /// reads a parameter or a variable of the constructor.
-final class MoveToInitState extends ResolvedCorrectionProducer {
+final class MoveToInitState extends SingleLocationFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.moveToInitState', DartFixKindPriority.standard, 'Move it to initState');
 
   /// The fix for the diagnostic of [context].
-  MoveToInitState({required super.context});
+  MoveToInitState({required super.context}) : super(fixKind: kind);
 
   @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
-
-  @override
-  FixKind get fixKind => kind;
-
-  @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final constructor = node.thisOrAncestorOfType<ConstructorDeclaration>();
     final owner = constructor?.parent?.parent;
-    if (constructor == null || owner is! ClassDeclaration) return;
+    if (constructor == null || owner is! ClassDeclaration) return const <TextEdit>[];
     final body = constructor.body;
     final statement = HookMove.statementOf(node: node, body: body);
-    if (statement == null || body is! BlockFunctionBody) return;
+    if (statement == null || body is! BlockFunctionBody) return const <TextEdit>[];
     final move = HookMove(content: unitResult.content, owner: owner, hook: 'initState', contextName: 'context');
     final before = body.beginToken.previous;
-    final edits = move.edits(
-      member: constructor,
-      moved: statement,
-      isRemovingMember: false,
-      removal: body.block.statements.length == 1 && before != null
-          ? HookEdit(offset: before.end, length: body.end - before.end, text: ';')
-          : move.removeLines(statement),
-      after: owner.body.members.lastWhere((member) => member is ConstructorDeclaration),
-    );
-    if (edits == null) return;
-    await builder.addDartFileEdit(file, (builder) {
-      for (final edit in edits) {
-        builder.addSimpleReplacement(SourceRange(edit.offset, edit.length), edit.text);
-      }
-    });
+    return move.edits(
+          member: constructor,
+          moved: statement,
+          isRemovingMember: false,
+          removal: body.block.statements.length == 1 && before != null
+              ? Replacement.between(offset: before.end, end: body.end, text: ';')
+              : move.removeLines(statement),
+          after: owner.body.members.lastWhere((member) => member is ConstructorDeclaration),
+        ) ??
+        const <TextEdit>[];
   }
 }

@@ -27,14 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
-import 'package:fiber_app_lints/src/analysis/logs/raw_log_call.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a log written as a free text in `lib/`, with `Logan.info`
 /// and the other severities, or with a `LogWriter`: an app writes only the
@@ -65,7 +63,7 @@ import 'package:fiber_app_lints/src/analysis/logs/raw_log_call.dart';
 /// `log` of the provider; the build of the app then writes it. Elsewhere,
 /// such as in a view, the log moves to the provider by hand. The generated
 /// files are not read.
-final class TypedLogMessagesOnly extends AnalysisRule {
+final class TypedLogMessagesOnly extends CodeRule {
   /// The diagnostic: `{0}` is the call, such as `Logan.info`.
   static const LintCode code = LintCode(
     'typed_log_messages_only',
@@ -78,13 +76,7 @@ final class TypedLogMessagesOnly extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   TypedLogMessagesOnly()
-    : super(
-        name: 'typed_log_messages_only',
-        description: 'An app writes only the typed messages of the @Log group of a provider.',
-      );
-
-  @override
-  LintCode get diagnosticCode => code;
+    : super(code: code, description: 'An app writes only the typed messages of the @Log group of a provider.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) =>
@@ -92,11 +84,8 @@ final class TypedLogMessagesOnly extends AnalysisRule {
 }
 
 /// Reports the calls that break [TypedLogMessagesOnly].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final TypedLogMessagesOnly rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<TypedLogMessagesOnly> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitMethodInvocation(MethodInvocation node) {

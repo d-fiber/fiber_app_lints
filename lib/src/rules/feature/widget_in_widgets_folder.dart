@@ -27,15 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a widget of a feature that is not in its `widgets/`
 /// folder.
@@ -59,7 +60,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 ///
 /// The view stays next to its provider, and the other declarations of the
 /// file of a view are the concern of `one_class_per_view`.
-final class WidgetInWidgetsFolder extends AnalysisRule {
+final class WidgetInWidgetsFolder extends ScopedRule {
   /// The diagnostic: `{0}` is the widget, `{1}` the folder it belongs to.
   static const LintCode code = LintCode(
     'widget_in_widgets_folder',
@@ -74,28 +75,21 @@ final class WidgetInWidgetsFolder extends AnalysisRule {
   /// The rule, as the plugin registers it.
   WidgetInWidgetsFolder()
     : super(
-        name: 'widget_in_widgets_folder',
+        code: code,
+        scope: FileScope.outsideTests,
         description:
             'The widgets of a feature live in its widgets/ folder, its view '
             'aside.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the widgets that break [WidgetInWidgetsFolder].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final WidgetInWidgetsFolder rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<WidgetInWidgetsFolder> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {

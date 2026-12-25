@@ -27,15 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/service_read.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a provider that reads `Services` elsewhere than in a
 /// private final field at the top of the class, or in the state it gives
@@ -63,7 +64,7 @@ import 'package:fiber_app_lints/src/analysis/provider/service_read.dart';
 /// field is not ready yet there. Everywhere else, streams, values and
 /// methods alike, the provider goes through its field. The fields come
 /// first, as `fields_first` asks.
-final class ProviderServiceField extends AnalysisRule {
+final class ProviderServiceField extends ScopedRule {
   /// The diagnostic: `{0}` is what is wrong, `{1}` how to fix it.
   static const LintCode code = LintCode(
     'provider_service_field',
@@ -75,46 +76,36 @@ final class ProviderServiceField extends AnalysisRule {
   /// The rule, as the plugin registers it.
   ProviderServiceField()
     : super(
-        name: 'provider_service_field',
+        code: code,
+        scope: FileScope.outsideTests,
         description:
             'A provider reads Services through a private final field at the '
             'top of the class.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(this));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// The names `Services` gives to the values a field must not keep.
 const Set<String> _readings = <String>{'value', 'stream'};
 
 /// Reports the reads that break [ProviderServiceField].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ProviderServiceField rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<ProviderServiceField> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
     for (final provider in ProviderFile.providersOf(node)) {
-      final reads = _ServiceReads();
-      provider.declaration.accept(reads);
       final firstCode = _firstCode(provider.declaration);
-      for (final read in reads.found) {
+      for (final read in ServiceRead.allIn(provider.declaration)) {
         _check(read: read, firstCode: firstCode);
       }
     }
     for (final extension in node.declarations) {
       if (extension is ExtensionDeclaration && _extendsProvider(extension)) {
-        final reads = _ServiceReads();
-        extension.accept(reads);
-        reads.found.forEach(_reportOutsideField);
+        ServiceRead.allIn(extension).forEach(_reportOutsideField);
       }
     }
   }
@@ -190,18 +181,5 @@ final class _Visitor extends SimpleAstVisitor<void> {
       if (member is MethodDeclaration) return member.offset;
     }
     return provider.end;
-  }
-}
-
-/// The reads of `Services` inside a class.
-final class _ServiceReads extends RecursiveAstVisitor<void> {
-  final List<ServiceRead> found = <ServiceRead>[];
-
-  @override
-  void visitSimpleIdentifier(SimpleIdentifier node) {
-    final read = ServiceRead.of(node);
-    if (read != null) {
-      found.add(read);
-    }
   }
 }

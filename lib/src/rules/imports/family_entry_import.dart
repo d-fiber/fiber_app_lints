@@ -27,15 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// An error on an import of the entry library of another family of devices
 /// than the one the app is made for.
@@ -69,7 +70,7 @@ import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 /// the families to pick from. Only `lib/` is read: the tests, `bin/`,
 /// `tool/` and the generated files, those of `lib/gen/` included, are not
 /// reported.
-final class FamilyEntryImport extends AnalysisRule {
+final class FamilyEntryImport extends ScopedRule {
   /// The families of devices a Fiber app is made for, each with its entry
   /// library.
   static const List<String> families = <String>['mobile', 'desktop', 'web'];
@@ -88,16 +89,13 @@ final class FamilyEntryImport extends AnalysisRule {
   /// The rule, as the plugin registers it.
   FamilyEntryImport()
     : super(
-        name: 'family_entry_import',
+        code: code,
+        scope: FileScope.lib,
         description: 'An app imports only the fiber_app entry library of the family it is made for.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final family = FiberAppProject.familyOf(context);
     if (family == null || !families.contains(family)) return;
     final visitor = _Visitor(rule: this, context: context, family: family);
@@ -121,12 +119,10 @@ final class FamilyEntryImport extends AnalysisRule {
 }
 
 /// Reports the directives that break [FamilyEntryImport].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final FamilyEntryImport rule;
-  final RuleContext context;
+final class _Visitor extends RuleVisitor<FamilyEntryImport> {
   final String family;
 
-  _Visitor({required this.rule, required this.context, required this.family});
+  _Visitor({required super.rule, required super.context, required this.family});
 
   @override
   void visitImportDirective(ImportDirective node) => _check(node);

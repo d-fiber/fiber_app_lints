@@ -27,15 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on an extension of a state that is misnamed, above its
@@ -64,7 +65,7 @@ import 'package:path/path.dart' as p;
 ///   bool get isEmpty => count == 0;
 /// }
 /// ```
-final class ProviderStateExtension extends AnalysisRule {
+final class ProviderStateExtension extends ScopedRule {
   /// The diagnostic: `{0}` is what is wrong, `{1}` how to fix it.
   static const LintCode code = LintCode(
     'provider_state_extension',
@@ -76,28 +77,21 @@ final class ProviderStateExtension extends AnalysisRule {
   /// The rule, as the plugin registers it.
   ProviderStateExtension()
     : super(
-        name: 'provider_state_extension',
+        code: code,
+        scope: FileScope.outsideTests,
         description:
             'The extensions of a state sit at the bottom of the file of its '
             'provider, unnamed or named <State>Extension.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the extensions that break [ProviderStateExtension].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ProviderStateExtension rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ProviderStateExtension> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

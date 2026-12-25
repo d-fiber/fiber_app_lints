@@ -27,14 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a parameter that holds a provider and is named other than
 /// `provider`, such as `vm` or `p`.
@@ -61,7 +62,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 /// ```
 ///
 /// A parameter named `_`, which the function does not read, is left alone.
-final class ProviderParameterName extends AnalysisRule {
+final class ProviderParameterName extends ScopedRule {
   /// The diagnostic: `{0}` is the name of the parameter.
   static const LintCode code = LintCode(
     'provider_parameter_name',
@@ -75,23 +76,16 @@ final class ProviderParameterName extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ProviderParameterName()
-    : super(name: 'provider_parameter_name', description: "A parameter that holds a provider is named 'provider'.");
+    : super(code: code, scope: FileScope.lib, description: "A parameter that holds a provider is named 'provider'.");
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addFormalParameterList(this, _Visitor(rule: this));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addFormalParameterList(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the parameters that break [ProviderParameterName].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ProviderParameterName rule;
-
-  _Visitor({required this.rule});
+final class _Visitor extends RuleVisitor<ProviderParameterName> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitFormalParameterList(FormalParameterList node) {

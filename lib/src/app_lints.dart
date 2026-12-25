@@ -31,7 +31,6 @@ import 'package:fiber_app_lints/src/fixes/feature/move_constants_to_top.dart';
 import 'package:fiber_app_lints/src/fixes/feature/write_view_name_in_snake_case.dart';
 import 'package:fiber_app_lints/src/fixes/imports/import_family_entry.dart';
 import 'package:fiber_app_lints/src/fixes/logs/declare_typed_log_message.dart';
-import 'package:fiber_app_lints/src/fixes/naming/write_name_in_snake_case.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_equality_guard.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_store.dart';
 import 'package:fiber_app_lints/src/fixes/null_helpers/write_null_helper.dart';
@@ -147,6 +146,7 @@ import 'package:fiber_app_lints/src/rules/view/view_without_loops.dart';
 import 'package:fiber_app_lints/src/rules/view/view_without_methods.dart';
 import 'package:fiber_app_lints/src/rules/view/widget_builder_block_body.dart';
 import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The rules about provider itself: a builder that misses a change, a
 /// `select` that rebuilds too often or not at all, a subscription or a

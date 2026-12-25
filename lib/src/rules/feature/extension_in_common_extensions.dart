@@ -27,17 +27,18 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on an extension the app shares, declared outside
@@ -63,7 +64,7 @@ import 'package:path/path.dart' as p;
 ///   bottom of the file of its provider, for its view;
 /// - the generated files, in `lib/gen/` or ending with `.g.dart`;
 /// - the tests, and a package without `lib/main.dart`, which is not an app.
-final class ExtensionInCommonExtensions extends AnalysisRule {
+final class ExtensionInCommonExtensions extends ScopedRule {
   /// The diagnostic: `{0}` is the name of the extension.
   static const LintCode code = LintCode(
     'extension_in_common_extensions',
@@ -86,18 +87,14 @@ final class ExtensionInCommonExtensions extends AnalysisRule {
   /// The rule, as the plugin registers it.
   ExtensionInCommonExtensions()
     : super(
-        name: 'extension_in_common_extensions',
+        code: code,
+        scope: FileScope.lib,
         description: 'The extensions an app shares live in lib/src/common/extensions/.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addExtensionDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addExtensionDeclaration(this, _Visitor(rule: this, context: context));
 
   /// Whether the file at [path], from [package], may share an extension:
   /// a file of an app, neither generated nor in [folder] already.
@@ -114,11 +111,8 @@ final class ExtensionInCommonExtensions extends AnalysisRule {
 }
 
 /// Reports the extensions that break [ExtensionInCommonExtensions].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ExtensionInCommonExtensions rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ExtensionInCommonExtensions> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {

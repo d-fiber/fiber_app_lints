@@ -31,301 +31,16 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:fiber_app_lints/src/analysis/notify/flow_state.dart';
+import 'package:fiber_app_lints/src/analysis/notify/jump_target.dart';
+import 'package:fiber_app_lints/src/analysis/notify/notify_flow.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
 import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
-import 'package:fiber_app_lints/src/rules/provider/notify_after_write.dart';
-
-/// Where the notifies of a provider run, path by path: the ones that tell
-/// the view nothing new, and the ones that run again and again in a loop.
-///
-/// `notifyListeners()` is synchronous: the first one of a turn evaluates
-/// every `ProviderBuilder` at once, the next ones of the same turn wait for
-/// the next frame. Between two notifies with no `await` in between, the
-/// view has not been built yet, so it only ever shows the last one: the
-/// first is wasted work. An `await` lets a frame pass, so a notify before
-/// it, such as the one that shows a loader, is shown.
-///
-/// Each method of the provider, and each closure that runs later, such as
-/// the one of `listen`, is read on every path: `if`, `switch`, `try`,
-/// `return`, loops, `await`. A call to a member of the file counts for what
-/// that member does before its first `await`.
-///
-/// ```dart
-/// final flow = NotifyFlow.of(members);
-/// flow.repeated; // the notifies with nothing new since the last one
-/// flow.followed; // the notifies another one always follows
-/// flow.looping; // the notifies that run once per turn of a loop
-/// ```
-final class NotifyFlow {
-  static final Expando<NotifyFlow> _flows = Expando<NotifyFlow>('notify flow');
-
-  /// The provider, with the code of its file it calls.
-  final ProviderMembers members;
-
-  /// The notifies that run with nothing changed and no `await` since the
-  /// previous notify, on every path.
-  final List<MethodInvocation> repeated = <MethodInvocation>[];
-
-  /// The notifies that another notify follows on every path, before any
-  /// `await` and before the method ends.
-  final List<MethodInvocation> followed = <MethodInvocation>[];
-
-  /// The notifies, and the calls to members that notify, that a loop runs
-  /// again with no `await` in between.
-  final List<AstNode> looping = <AstNode>[];
-
-  final Map<Element, _Summary> _summaries = <Element, _Summary>{};
-
-  NotifyFlow._(this.members) {
-    for (final body in _rootsOf(members.provider.declaration)) {
-      _readRoot(body);
-    }
-  }
-
-  /// The flow of the provider of [members], read once per provider.
-  factory NotifyFlow.of(ProviderMembers members) => _flows[members.provider.declaration] ??= NotifyFlow._(members);
-
-  /// Whether [node], a call to a member of the file, notifies before its
-  /// first `await` on at least one path.
-  bool mayNotify(AstNode node) {
-    final callee = members.calleeOf(node);
-    return callee != null && _summaryOf(callee).mayNotify;
-  }
-
-  /// Whether [node], a call to a member of the file, notifies on every
-  /// path before its first `await`.
-  bool alwaysNotifies(AstNode node) {
-    final callee = members.calleeOf(node);
-    return callee != null && _summaryOf(callee).isFollowing;
-  }
-
-  void _readRoot(FunctionBody body) {
-    final first = _Run(flow: this, isRoot: true, ignored: const <MethodInvocation>[]);
-    first.read(body, start: _State.start);
-    for (final entry in first.seen.entries) {
-      final status = entry.value;
-      if (!first.inLoop.contains(entry.key) && status.mayBeNotified && !status.mayBeFresh) {
-        repeated.add(entry.key);
-      }
-    }
-    for (final node in first.repeats) {
-      if (!looping.contains(node)) {
-        looping.add(node);
-      }
-    }
-    final second = _Run(flow: this, isRoot: true, ignored: repeated);
-    second.read(body, start: _State.start);
-    for (final notify in second.seen.keys) {
-      if (!second.inLoop.contains(notify) && !second.escaped.contains(notify) && !repeated.contains(notify)) {
-        followed.add(notify);
-      }
-    }
-  }
-
-  _Summary _summaryOf(Element member) {
-    final known = _summaries[member];
-    if (known != null) return known;
-    _summaries[member] = _Summary.unknown;
-    final body = members.bodies[member];
-    if (body == null) return _summaries[member] = _Summary.none;
-    final sentinel = Object();
-    final fromNotified = _Run(flow: this, isRoot: false, ignored: const <MethodInvocation>[]);
-    fromNotified.read(
-      body,
-      start: _State(isReachable: true, mayBeNotified: true, mayBeFresh: false, pending: <Object>[sentinel]),
-    );
-    final fromFresh = _Run(flow: this, isRoot: false, ignored: const <MethodInvocation>[]);
-    fromFresh.read(
-      body,
-      start: _State(isReachable: true, mayBeNotified: false, mayBeFresh: true, pending: <Object>[sentinel]),
-    );
-    return _summaries[member] = _Summary(
-      isFollowing: !fromFresh.escaped.contains(sentinel) && fromFresh.exit.isReachable,
-      afterNotified: fromNotified.exit,
-      afterFresh: fromFresh.exit,
-      isChanging: fromFresh.isChanging || fromNotified.isChanging,
-      mayNotify: fromFresh.mayNotify,
-    );
-  }
-
-  /// The bodies read on their own: the methods and constructors of the
-  /// provider, and the closures in them that run later.
-  static List<FunctionBody> _rootsOf(ClassDeclaration provider) {
-    final roots = <FunctionBody>[];
-    for (final member in provider.body.members) {
-      final body = switch (member) {
-        MethodDeclaration() => member.body,
-        ConstructorDeclaration() => member.body,
-        _ => null,
-      };
-      if (body != null) {
-        roots.add(body);
-      }
-      final closures = _LaterClosures();
-      member.accept(closures);
-      roots.addAll(closures.found);
-    }
-    return roots;
-  }
-
-  /// Whether [closure] runs where it is written, before the code after it.
-  static bool runsOnTheSpot(FunctionExpression closure) =>
-      Inline.runsOnTheSpot(closure) && !closure.body.isAsynchronous;
-}
-
-/// What the code of a member of the file does where it is called, before
-/// its first `await`.
-final class _Summary {
-  /// What a member the reading is still inside, or calls through a cycle,
-  /// may do.
-  static const _Summary unknown = _Summary(
-    isFollowing: false,
-    afterNotified: _State.unknown,
-    afterFresh: _State.unknown,
-    isChanging: true,
-    mayNotify: false,
-  );
-
-  /// A member without a body, which does nothing the reading sees.
-  static const _Summary none = _Summary(
-    isFollowing: false,
-    afterNotified: _State(isReachable: true, mayBeNotified: true, mayBeFresh: false, pending: <Object>[]),
-    afterFresh: _State(isReachable: true, mayBeNotified: false, mayBeFresh: true, pending: <Object>[]),
-    isChanging: false,
-    mayNotify: false,
-  );
-
-  /// Whether it notifies on every path.
-  final bool isFollowing;
-
-  /// The state at its end when it is called right after a notify.
-  final _State afterNotified;
-
-  /// The state at its end when it is called after a change.
-  final _State afterFresh;
-
-  /// Whether it may change something.
-  final bool isChanging;
-
-  /// Whether it notifies on at least one path.
-  final bool mayNotify;
-
-  const _Summary({
-    required this.isFollowing,
-    required this.afterNotified,
-    required this.afterFresh,
-    required this.isChanging,
-    required this.mayNotify,
-  });
-}
-
-/// What is known on the paths that reach a point of a body.
-final class _State {
-  /// No path reaches the point.
-  static const _State unreachable = _State(
-    isReachable: false,
-    mayBeNotified: false,
-    mayBeFresh: false,
-    pending: <Object>[],
-  );
-
-  /// Anything may have happened before the point.
-  static const _State unknown = _State(isReachable: true, mayBeNotified: true, mayBeFresh: true, pending: <Object>[]);
-
-  /// Whether a path reaches the point.
-  final bool isReachable;
-
-  /// Whether, on a path, the last thing done was a notify.
-  final bool mayBeNotified;
-
-  /// Whether, on a path, something changed or was awaited since the last
-  /// notify, or nothing was notified yet.
-  final bool mayBeFresh;
-
-  /// The notifies run on a path with no notify after them yet.
-  final List<Object> pending;
-
-  /// The notifies run in a loop, on a path that has not left it yet.
-  final List<AstNode> looping;
-
-  const _State({
-    required this.isReachable,
-    required this.mayBeNotified,
-    required this.mayBeFresh,
-    required this.pending,
-    this.looping = const <AstNode>[],
-  });
-
-  /// The start of a body.
-  static const _State start = _State(isReachable: true, mayBeNotified: false, mayBeFresh: true, pending: <Object>[]);
-
-  _State copyWith({bool? mayBeNotified, bool? mayBeFresh, List<Object>? pending, List<AstNode>? looping}) => _State(
-    isReachable: isReachable,
-    mayBeNotified: mayBeNotified ?? this.mayBeNotified,
-    mayBeFresh: mayBeFresh ?? this.mayBeFresh,
-    pending: pending ?? this.pending,
-    looping: looping ?? this.looping,
-  );
-
-  /// The paths of this state and of [other].
-  _State merge(_State other) {
-    if (!other.isReachable) return this;
-    if (!isReachable) return other;
-    return _State(
-      isReachable: true,
-      mayBeNotified: mayBeNotified || other.mayBeNotified,
-      mayBeFresh: mayBeFresh || other.mayBeFresh,
-      pending: _union(first: pending, second: other.pending),
-      looping: _union(first: looping, second: other.looping),
-    );
-  }
-
-  static List<T> _union<T>({required List<T> first, required List<T> second}) {
-    if (second.isEmpty) return first;
-    if (first.isEmpty) return second;
-    return <T>[...first, ...second.where((item) => !first.contains(item))];
-  }
-}
-
-/// A statement that `break`, `continue` or a `return` of a closure jumps
-/// out of: a loop, a `switch`, a labeled statement, or a closure that runs
-/// on the spot.
-final class _Jump {
-  /// The statement or the closure.
-  final AstNode node;
-
-  /// The labels of [node].
-  final List<String> labels;
-
-  /// Whether `continue` goes back to its start.
-  final bool isLoop;
-
-  /// Whether its `return` ends one turn of it.
-  final bool isClosure;
-
-  /// Whether its body awaits, so that a notify in it is shown each turn.
-  final bool isAwaiting;
-
-  /// The paths that leave it with `break`.
-  _State breaks = _State.unreachable;
-
-  /// The paths that go back to its start, with `continue`, the end of its
-  /// body, or the `return` of a closure.
-  _State continues = _State.unreachable;
-
-  _Jump({
-    required this.node,
-    required this.labels,
-    required this.isLoop,
-    required this.isClosure,
-    required this.isAwaiting,
-  });
-}
 
 /// One reading of a body, path by path, with what is known at the point
 /// read in [current].
-final class _Run {
+final class FlowRun {
   /// The functions of the `dart:` libraries that only log or wrap.
   static const List<String> _quiet = <String>['print', 'debugPrint', 'unawaited'];
 
@@ -341,7 +56,7 @@ final class _Run {
   final List<MethodInvocation> ignored;
 
   /// What each notify of the body is preceded by, on all its paths.
-  final Map<MethodInvocation, _State> seen = <MethodInvocation, _State>{};
+  final Map<MethodInvocation, FlowState> seen = <MethodInvocation, FlowState>{};
 
   /// The notifies read inside a loop.
   final List<MethodInvocation> inLoop = <MethodInvocation>[];
@@ -354,7 +69,7 @@ final class _Run {
   final List<AstNode> repeats = <AstNode>[];
 
   /// The paths that end the body.
-  _State exit = _State.unreachable;
+  FlowState exit = FlowState.unreachable;
 
   /// Whether something may change on a path.
   bool isChanging = false;
@@ -363,13 +78,13 @@ final class _Run {
   bool mayNotify = false;
 
   /// What is known at the point read.
-  _State current = _State.unreachable;
-  final List<_Jump> _jumps = <_Jump>[];
+  FlowState current = FlowState.unreachable;
+  final List<JumpTarget> _jumps = <JumpTarget>[];
 
-  _Run({required this.flow, required this.isRoot, required this.ignored});
+  FlowRun({required this.flow, required this.isRoot, required this.ignored});
 
   /// Reads [body] from [start].
-  void read(FunctionBody body, {required _State start}) {
+  void read(FunctionBody body, {required FlowState start}) {
     current = start;
     switch (body) {
       case BlockFunctionBody():
@@ -384,7 +99,7 @@ final class _Run {
   /// Ends the paths of [current]: their pending notifies were needed.
   void _leave() {
     final state = current;
-    current = _State.unreachable;
+    current = FlowState.unreachable;
     if (!state.isReachable) return;
     _escape(state.pending);
     exit = exit.merge(state.copyWith(pending: const <Object>[], looping: const <AstNode>[]));
@@ -396,7 +111,7 @@ final class _Run {
     if (current.isReachable) {
       _escape(current.pending);
     }
-    current = _State.unreachable;
+    current = FlowState.unreachable;
   }
 
   void _escape(List<Object> pending) {
@@ -432,7 +147,7 @@ final class _Run {
           _leave();
         } else {
           target.breaks = target.breaks.merge(current);
-          current = _State.unreachable;
+          current = FlowState.unreachable;
         }
       case ContinueStatement():
         final target = _target(node.label?.name.lexeme, isContinue: true);
@@ -440,7 +155,7 @@ final class _Run {
           _leave();
         } else {
           target.continues = target.continues.merge(current);
-          current = _State.unreachable;
+          current = FlowState.unreachable;
         }
       case LabeledStatement():
         _labeled(node.statement, labels: <String>[for (final label in node.labels) label.name.lexeme]);
@@ -552,7 +267,7 @@ final class _Run {
     _node(node.expression);
     final start = current;
     final jump = _push(node, labels: labels, isLoop: false, isClosure: false);
-    var end = node.members.any((member) => member is SwitchDefault) ? _State.unreachable : start;
+    var end = node.members.any((member) => member is SwitchDefault) ? FlowState.unreachable : start;
     for (final member in node.members) {
       current = start;
       if (member is SwitchPatternCase) {
@@ -567,14 +282,14 @@ final class _Run {
     current = end.merge(jump.breaks);
   }
 
-  _Jump _push(
+  JumpTarget _push(
     AstNode node, {
     required List<String> labels,
     required bool isLoop,
     required bool isClosure,
     bool isAwaiting = false,
   }) {
-    final jump = _Jump(
+    final jump = JumpTarget(
       node: node,
       labels: labels,
       isLoop: isLoop,
@@ -586,7 +301,7 @@ final class _Run {
   }
 
   /// Records the notifies of [jump] that its next turn runs again.
-  void _repeat(_Jump jump) {
+  void _repeat(JumpTarget jump) {
     if (!isRoot || jump.isAwaiting || !current.isReachable) return;
     for (final node in current.looping) {
       if (node.offset >= jump.node.offset && node.end <= jump.node.end && !repeats.contains(node)) {
@@ -595,7 +310,7 @@ final class _Run {
     }
   }
 
-  _Jump? _target(String? label, {required bool isContinue}) {
+  JumpTarget? _target(String? label, {required bool isContinue}) {
     for (final jump in _jumps.reversed) {
       if (jump.isClosure) return null;
       final isTarget = label != null
@@ -612,7 +327,7 @@ final class _Run {
     for (final jump in _jumps.reversed) {
       if (jump.isClosure) {
         jump.continues = jump.continues.merge(current);
-        current = _State.unreachable;
+        current = FlowState.unreachable;
         return;
       }
     }
@@ -677,7 +392,7 @@ final class _Run {
       case SwitchExpression():
         _node(node.expression);
         final start = current;
-        var end = _State.unreachable;
+        var end = FlowState.unreachable;
         for (final branch in node.cases) {
           current = start;
           _children(branch.guardedPattern);
@@ -853,7 +568,7 @@ final class _Run {
   /// Reads a call to [callee], a member of the file, as what it does
   /// before its first `await`.
   void _member(AstNode node, {required Element callee}) {
-    final summary = flow._summaryOf(callee);
+    final summary = flow.summaryOf(callee);
     if (summary.isChanging) {
       isChanging = true;
     }
@@ -861,7 +576,7 @@ final class _Run {
       mayNotify = true;
     }
     final state = current;
-    var after = _State.unreachable;
+    var after = FlowState.unreachable;
     if (state.mayBeNotified) {
       after = after.merge(summary.afterNotified);
     }
@@ -950,24 +665,5 @@ final class _Awaits extends RecursiveAstVisitor<void> {
     if (NotifyFlow.runsOnTheSpot(node)) {
       super.visitFunctionExpression(node);
     }
-  }
-}
-
-/// The closures of a member that run later, nested ones included.
-final class _LaterClosures extends RecursiveAstVisitor<void> {
-  final List<FunctionBody> found = <FunctionBody>[];
-
-  @override
-  void visitFunctionExpression(FunctionExpression node) {
-    if (!NotifyFlow.runsOnTheSpot(node)) {
-      found.add(node.body);
-    }
-    super.visitFunctionExpression(node);
-  }
-
-  @override
-  void visitFunctionDeclarationStatement(FunctionDeclarationStatement node) {
-    found.add(node.functionDeclaration.functionExpression.body);
-    node.functionDeclaration.functionExpression.body.accept(this);
   }
 }

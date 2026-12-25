@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:analyzer/error/error.dart';
-import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_finding.dart';
+import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_kind.dart';
 import 'package:fiber_app_lints/src/rules/null_helpers/null_helper_rule.dart';
 
 /// A warning on a text checked for white space with `trim()`: `isBlank`,
@@ -60,11 +60,8 @@ final class UseBlankCheck extends NullHelperRule {
   /// The rule, as the plugin registers it.
   UseBlankCheck()
     : super(
-        name: 'use_blank_check',
+        code: code,
         description: 'A text is checked for white space with isBlank or isNullOrBlank.',
         kind: NullHelperKind.blankCheck,
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 }

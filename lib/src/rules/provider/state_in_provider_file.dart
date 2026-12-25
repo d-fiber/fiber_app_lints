@@ -27,13 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a state declared outside the file of its provider: the
@@ -50,7 +51,7 @@ import 'package:path/path.dart' as p;
 ///
 /// A state of another package, such as `Money`, is left alone: the app
 /// cannot move it.
-final class StateInProviderFile extends AnalysisRule {
+final class StateInProviderFile extends ScopedRule {
   /// The diagnostic: `{0}` is the state, `{1}` the file of the provider.
   static const LintCode code = LintCode(
     'state_in_provider_file',
@@ -61,24 +62,16 @@ final class StateInProviderFile extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   StateInProviderFile()
-    : super(name: 'state_in_provider_file', description: 'A state is declared in the file of its provider.');
+    : super(code: code, scope: FileScope.outsideTests, description: 'A state is declared in the file of its provider.');
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the states that break [StateInProviderFile].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final StateInProviderFile rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<StateInProviderFile> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

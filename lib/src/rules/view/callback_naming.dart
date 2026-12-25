@@ -27,14 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a callback of a widget whose name does not start with
 /// `on`: a callback is named after the event that runs it.
@@ -57,7 +58,7 @@ import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 /// A callback is a field of function type that gives nothing back: `void`,
 /// `Future<void>` or `FutureOr<void>`. A function that gives a value, such
 /// as a `builder` or a `validator`, is not an event and keeps its name.
-final class CallbackNaming extends AnalysisRule {
+final class CallbackNaming extends ScopedRule {
   /// The diagnostic: `{0}` is the name, `{1}` the name expected.
   static const LintCode code = LintCode(
     'callback_naming',
@@ -67,30 +68,22 @@ final class CallbackNaming extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  CallbackNaming() : super(name: 'callback_naming', description: 'A callback of a widget is named on<Event>.');
+  CallbackNaming() : super(code: code, scope: FileScope.lib, description: 'A callback of a widget is named on<Event>.');
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addFieldDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addFieldDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the fields that break [CallbackNaming].
-final class _Visitor extends SimpleAstVisitor<void> {
+final class _Visitor extends RuleVisitor<CallbackNaming> {
   static final RegExp _event = RegExp('^_?on[A-Z0-9]');
-  final CallbackNaming rule;
-  final RuleContext context;
 
-  _Visitor({required this.rule, required this.context});
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitFieldDeclaration(FieldDeclaration node) {
-    final path = context.currentUnit?.file.path ?? '';
-    if (path.endsWith('.g.dart') || node.isStatic || !_isOfAWidget(node)) {
+    if (isGenerated || node.isStatic || !_isOfAWidget(node)) {
       return;
     }
     for (final variable in node.fields.variables) {

@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -36,6 +35,9 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a dialog, a snackbar or a navigation started in the
 /// `initState` of a provider.
@@ -63,7 +65,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 ///   }
 /// }
 /// ```
-final class NavigationInInitState extends AnalysisRule {
+final class NavigationInInitState extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'navigation_in_init_state',
@@ -96,34 +98,25 @@ final class NavigationInInitState extends AnalysisRule {
   /// The rule, as the plugin registers it.
   NavigationInInitState()
     : super(
-        name: 'navigation_in_init_state',
+        code: code,
+        scope: FileScope.lib,
         description:
             'A provider opens dialogs and screens in ready, not in '
             'initState.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addMethodDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addMethodDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Finds the `initState` of the providers and of the mixins they use.
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NavigationInInitState rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<NavigationInInitState> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
-    if ((context.currentUnit?.file.path ?? '').endsWith('.g.dart') ||
-        node.name.lexeme != 'initState' ||
-        node.isStatic) {
+    if (isGenerated || node.name.lexeme != 'initState' || node.isStatic) {
       return;
     }
     final owner = node.parent?.parent;

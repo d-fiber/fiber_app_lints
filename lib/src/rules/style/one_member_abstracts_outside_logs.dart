@@ -27,13 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A note on an abstract class that declares one method and nothing else,
 /// where a function would do, but for a group of log messages.
@@ -54,7 +53,7 @@ import 'package:analyzer/error/error.dart';
 ///   void opened({required CatalogEntry entry});
 /// }
 /// ```
-final class OneMemberAbstractsOutsideLogs extends AnalysisRule {
+final class OneMemberAbstractsOutsideLogs extends CodeRule {
   /// The diagnostic: `{0}` is the method.
   static const LintCode code = LintCode(
     'one_member_abstracts_outside_logs',
@@ -66,24 +65,19 @@ final class OneMemberAbstractsOutsideLogs extends AnalysisRule {
   /// The rule, as the plugin registers it.
   OneMemberAbstractsOutsideLogs()
     : super(
-        name: 'one_member_abstracts_outside_logs',
+        code: code,
         description: 'An abstract class with one method is a function, but for a group of log messages.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addClassDeclaration(this, _Visitor(this));
+    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
   }
 }
 
 /// Reports the classes that break [OneMemberAbstractsOutsideLogs].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final OneMemberAbstractsOutsideLogs rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<OneMemberAbstractsOutsideLogs> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {

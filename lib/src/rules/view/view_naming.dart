@@ -27,14 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a view that does not take the name of its file:
@@ -46,7 +47,7 @@ import 'package:path/path.dart' as p;
 /// a `widgets/` folder is a part of a screen and is never read as one, so
 /// it may end with `View`, as a `TaskListView` built on Flutter's
 /// `ListView`.
-final class ViewNaming extends AnalysisRule {
+final class ViewNaming extends ScopedRule {
   /// The diagnostic: `{0}` is what is wrong, `{1}` how to fix it.
   static const LintCode code = LintCode(
     'view_naming',
@@ -58,34 +59,26 @@ final class ViewNaming extends AnalysisRule {
   /// The rule, as the plugin registers it.
   ViewNaming()
     : super(
-        name: 'view_naming',
+        code: code,
+        scope: FileScope.outsideTests,
         description:
             'A view takes the name of its file: CounterView in '
             'counter_view.dart.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the widgets that break [ViewNaming].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ViewNaming rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ViewNaming> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
     final element = node.declaredFragment?.element;
     final name = node.namePart.typeName;
-    final path = context.currentUnit?.file.path ?? '';
     if (element == null ||
         name.lexeme.startsWith('_') ||
         path.endsWith('.g.dart') ||

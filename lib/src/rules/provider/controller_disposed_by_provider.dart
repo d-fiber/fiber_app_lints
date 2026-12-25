@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -35,8 +34,12 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/ast/function_bodies.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a controller of the state, or of the provider itself,
 /// that the `dispose` of the provider does not dispose of.
@@ -63,7 +66,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 ///   }
 /// }
 /// ```
-final class ControllerDisposedByProvider extends AnalysisRule {
+final class ControllerDisposedByProvider extends ScopedRule {
   /// The diagnostic: `{0}` is the field, `{1}` the provider, `{2}` how
   /// the provider reads the field, `state.title` or `_animation`.
   static const LintCode code = LintCode(
@@ -77,30 +80,20 @@ final class ControllerDisposedByProvider extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ControllerDisposedByProvider()
-    : super(
-        name: 'controller_disposed_by_provider',
-        description: 'The provider disposes of every controller of its state.',
-      );
+    : super(code: code, scope: FileScope.lib, description: 'The provider disposes of every controller of its state.');
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the controllers that break [ControllerDisposedByProvider].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ControllerDisposedByProvider rule;
-
-  _Visitor({required this.rule});
+final class _Visitor extends RuleVisitor<ControllerDisposedByProvider> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    final bodies = _bodiesOf(node);
+    final bodies = FunctionBodies.of(node);
     for (final provider in ProviderFile.providersOf(node)) {
       final providerElement = provider.declaration.declaredFragment?.element;
       if (providerElement == null) continue;
@@ -163,37 +156,6 @@ final class _Visitor extends SimpleAstVisitor<void> {
     MixinDeclaration() => declaration.body.members,
     _ => const <ClassMember>[],
   };
-
-  /// The bodies of the methods and functions of [unit], by their element,
-  /// so that a `dispose` that calls a helper reads the helper too.
-  static Map<Element, FunctionBody> _bodiesOf(CompilationUnit unit) {
-    final bodies = <Element, FunctionBody>{};
-    for (final declaration in unit.declarations) {
-      if (declaration is FunctionDeclaration) {
-        final element = declaration.declaredFragment?.element;
-        if (element != null) {
-          bodies[element] = declaration.functionExpression.body;
-        }
-        continue;
-      }
-      final members = switch (declaration) {
-        ClassDeclaration() => declaration.body.members,
-        MixinDeclaration() => declaration.body.members,
-        ExtensionDeclaration() => declaration.body.members,
-        ExtensionTypeDeclaration() => declaration.body.members,
-        EnumDeclaration() => declaration.body.members,
-        _ => const <ClassMember>[],
-      };
-      for (final member in members) {
-        if (member is! MethodDeclaration) continue;
-        final element = member.declaredFragment?.element;
-        if (element != null) {
-          bodies[element] = member.body;
-        }
-      }
-    }
-    return bodies;
-  }
 
   /// Whether [type] is a controller, or holds one: a list, a map or a
   /// record of controllers.

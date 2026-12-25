@@ -27,14 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_name.dart';
 import 'package:fiber_app_lints/src/rules/feature/navigator_view_annotation.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on the `name` of a `@NavigatorView` that the build would
 /// refuse: the name is written in snake_case, like the name of a job, and
@@ -57,7 +56,7 @@ import 'package:fiber_app_lints/src/rules/feature/navigator_view_annotation.dart
 ///
 /// The quick fix writes the name in snake_case. The path of the view stays
 /// the same (`/shop/cart-review`), and so does its method.
-final class NavigatorViewNameFormat extends AnalysisRule {
+final class NavigatorViewNameFormat extends CodeRule {
   /// The diagnostic: `{0}` is the name, `{1}` what is wrong with it, `{2}`
   /// the name to write instead.
   static const LintCode code = LintCode(
@@ -70,13 +69,7 @@ final class NavigatorViewNameFormat extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   NavigatorViewNameFormat()
-    : super(
-        name: 'navigator_view_name_format',
-        description: 'The name of a @NavigatorView is in snake_case and gives a Dart member.',
-      );
-
-  @override
-  LintCode get diagnosticCode => code;
+    : super(code: code, description: 'The name of a @NavigatorView is in snake_case and gives a Dart member.');
 
   /// The literal that names the view in [meta], `null` when [meta] is not
   /// a `@NavigatorView` or does not write its name as a plain string.
@@ -93,14 +86,12 @@ final class NavigatorViewNameFormat extends AnalysisRule {
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) =>
-      registry.addAnnotation(this, _Visitor(this));
+      registry.addAnnotation(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the names that break [NavigatorViewNameFormat].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NavigatorViewNameFormat rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<NavigatorViewNameFormat> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitAnnotation(Annotation node) {

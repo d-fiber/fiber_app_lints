@@ -27,15 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/state_writes.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a state that holds more than its variables.
 ///
@@ -74,7 +75,7 @@ import 'package:fiber_app_lints/src/analysis/provider/state_writes.dart';
 ///   bool get isEmpty => count == 0;
 /// }
 /// ```
-final class SimpleProviderState extends AnalysisRule {
+final class SimpleProviderState extends ScopedRule {
   /// The diagnostic: `{0}` is what is wrong, `{1}` how to fix it.
   static const LintCode code = LintCode(
     'simple_provider_state',
@@ -86,28 +87,21 @@ final class SimpleProviderState extends AnalysisRule {
   /// The rule, as the plugin registers it.
   SimpleProviderState()
     : super(
-        name: 'simple_provider_state',
+        code: code,
+        scope: FileScope.outsideTests,
         description:
             'A state holds only its variables: final when given to the '
             'constructor, not final when written in place.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the members that break [SimpleProviderState].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final SimpleProviderState rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<SimpleProviderState> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

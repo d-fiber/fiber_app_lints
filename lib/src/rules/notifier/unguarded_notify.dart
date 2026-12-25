@@ -27,13 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/unguarded_setter.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// An opt-in lint on a setter that notifies its listeners even when the
 /// value did not change.
@@ -59,7 +58,7 @@ import 'package:fiber_app_lints/src/analysis/notifier/unguarded_setter.dart';
 ///   notifyListeners();
 /// }
 /// ```
-final class UnguardedNotify extends AnalysisRule {
+final class UnguardedNotify extends CodeRule {
   /// The diagnostic: `{0}` is the assigned field, `{1}` the parameter.
   static const LintCode code = LintCode(
     'unguarded_notify',
@@ -70,26 +69,21 @@ final class UnguardedNotify extends AnalysisRule {
   /// The rule, as the plugin registers it.
   UnguardedNotify()
     : super(
-        name: 'unguarded_notify',
+        code: code,
         description:
             'Setters of a ChangeNotifier should not notify when the value '
             'did not change.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addMethodDeclaration(this, _Visitor(this));
+    registry.addMethodDeclaration(this, _Visitor(rule: this, context: context));
   }
 }
 
 /// Reports the nodes that break [UnguardedNotify].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final UnguardedNotify rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<UnguardedNotify> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
