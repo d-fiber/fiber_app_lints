@@ -49,7 +49,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_route.dart';
 import 'package:fiber_app_lints/src/code/code_change.dart';
 import 'package:fiber_app_lints/src/code/unused_code_kind.dart';
 import 'package:fiber_app_lints/src/code/unused_declaration.dart';
-import 'package:fiber_app_lints/src/fixes/removed_lines.dart';
+import 'package:fiber_app_lints/src/fixes/text/removed_lines.dart';
 import 'package:fiber_app_lints/src/rules/feature/navigator_view_annotation.dart';
 import 'package:path/path.dart' as p;
 

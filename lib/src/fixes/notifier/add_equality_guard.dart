@@ -32,7 +32,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/unguarded_setter.dart';
-import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
+import 'package:fiber_app_lints/src/fixes/text/leading_indent.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `unguarded_notify`: starts the setter with
@@ -63,8 +63,9 @@ final class AddEqualityGuard extends SingleLocationFix {
     // Not empty: the block holds at least the assignment.
     final first = unguarded.body.block.statements.first;
     final indent = leadingIndent(content: unitResult.content, offset: first.offset);
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleInsertion(first.offset, indent == null ? '$guard ' : '$guard\n$indent');
-    });
+    await writeEdits(
+      builder: builder,
+      edits: <TextEdit>[Insertion(offset: first.offset, text: indent == null ? '$guard ' : '$guard\n$indent')],
+    );
   }
 }

@@ -29,7 +29,6 @@
 
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/source/source_range.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_finding.dart';
 import 'package:fiber_lint/fiber_lint.dart';
@@ -37,7 +36,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// The quick fix of the rules of the helpers for values that may be `null`:
 /// writes the helper in place of the code it replaces, such as
 /// `title.orEmpty` for `title ?? ''`.
-final class WriteNullHelper extends AutomaticFix {
+final class WriteNullHelper extends AutomaticFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.writeNullHelper', DartFixKindPriority.standard, 'Use the helper');
 
@@ -45,7 +44,7 @@ final class WriteNullHelper extends AutomaticFix {
   WriteNullHelper({required super.context}) : super(fixKind: kind);
 
   @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final offset = diagnosticOffset ?? selectionOffset;
     final length = diagnosticLength ?? selectionLength;
     NullHelperFinding? found;
@@ -53,9 +52,7 @@ final class WriteNullHelper extends AutomaticFix {
       if (finding.offset == offset && finding.length == length) found = finding;
     }
     final finding = found;
-    if (finding == null) return;
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleReplacement(SourceRange(finding.offset, finding.length), finding.replacement);
-    });
+    if (finding == null) return const <TextEdit>[];
+    return <TextEdit>[Replacement(range: SourceRange(finding.offset, finding.length), text: finding.replacement)];
   }
 }

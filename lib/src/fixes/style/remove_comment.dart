@@ -29,14 +29,13 @@
 
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/source/source_range.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `no_comment_in_app`: removes the comment, with its
 /// lines when it stands alone on them, or the spaces before it when it
 /// ends a line of code.
-final class RemoveComment extends AutomaticFix {
+final class RemoveComment extends AutomaticFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.removeComment', DartFixKindPriority.standard, 'Remove the comment');
 
@@ -44,14 +43,11 @@ final class RemoveComment extends AutomaticFix {
   RemoveComment({required super.context}) : super(fixKind: kind);
 
   @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final offset = diagnosticOffset ?? selectionOffset;
     final length = diagnosticLength ?? selectionLength;
-    if (length == 0) return;
-    final range = _rangeOf(content: unitResult.content, start: offset, end: offset + length);
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addDeletion(range);
-    });
+    if (length == 0) return const <TextEdit>[];
+    return <TextEdit>[Deletion(_rangeOf(content: unitResult.content, start: offset, end: offset + length))];
   }
 
   /// What to delete for the comment from [start] to [end] of [content]:

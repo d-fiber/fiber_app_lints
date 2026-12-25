@@ -31,7 +31,6 @@ import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/provider/disposed_guard.dart';
 import 'package:fiber_lint/fiber_lint.dart';
@@ -53,7 +52,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// such as `state.tasks = await _tasks.load();`, which has to be split by
 /// hand, nor when the function returns a value, which `return;` cannot
 /// give.
-final class AddDisposedGuard extends AutomaticFix {
+final class AddDisposedGuard extends AutomaticFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind(
     'fiber.fix.addDisposedGuard',
@@ -65,7 +64,7 @@ final class AddDisposedGuard extends AutomaticFix {
   AddDisposedGuard({required super.context}) : super(fixKind: kind);
 
   @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final write = _write();
     final body = write?.thisOrAncestorOfType<FunctionBody>();
     final unguarded = write == null ? null : DisposedGuard.before(write);
@@ -73,21 +72,19 @@ final class AddDisposedGuard extends AutomaticFix {
         body == null ||
         unguarded == null ||
         !(_returnsNothing(body) || _isCallbackWithoutValue(body))) {
-      return;
+      return const <TextEdit>[];
     }
     final statement = _statementBefore(write, from: unguarded.from);
     final awaited = unguarded.node;
     if (statement == null || (statement.offset <= awaited.offset && awaited.end <= statement.end)) {
-      return;
+      return const <TextEdit>[];
     }
     final content = unitResult.content;
     final start = statement.beginToken.precedingComments?.offset ?? statement.offset;
     final lineStart = content.lastIndexOf('\n', start - 1) + 1;
     final indent = content.substring(lineStart, start);
-    if (indent.trim().isNotEmpty) return;
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleInsertion(start, 'if (isDisposed) return;\n$indent');
-    });
+    if (indent.trim().isNotEmpty) return const <TextEdit>[];
+    return <TextEdit>[Insertion(offset: start, text: 'if (isDisposed) return;\n$indent')];
   }
 
   /// The write the diagnostic is on.

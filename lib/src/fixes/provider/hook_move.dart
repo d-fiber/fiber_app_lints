@@ -31,21 +31,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-
-/// One replacement of the text of a file.
-final class HookEdit {
-  /// Where the replaced text starts.
-  final int offset;
-
-  /// How long the replaced text is, `0` for an insertion.
-  final int length;
-
-  /// The text written in its place.
-  final String text;
-
-  /// [text] written over the [length] characters at [offset].
-  const HookEdit({required this.offset, required this.length, required this.text});
-}
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// Moves a statement of a member of a provider, such as its constructor or
 /// its `initState`, into one of its hooks, such as `initState` or `ready`.
@@ -118,11 +104,11 @@ final class HookMove {
   ///
   /// `null` when the move would change what the code does: [moved] reads a
   /// variable of [member] or returns from it, or the hook is not a block.
-  List<HookEdit>? edits({
+  List<Replacement>? edits({
     required ClassMember member,
     required AstNode moved,
     required bool isRemovingMember,
-    required HookEdit removal,
+    required Replacement removal,
     required ClassMember after,
   }) {
     if (!_movable(member: member, moved: moved)) return null;
@@ -147,8 +133,11 @@ final class HookMove {
           '$statementIndent$statement\n'
           '$memberIndent}';
       return isRemovingMember
-          ? <HookEdit>[HookEdit(offset: member.offset, length: member.end - member.offset, text: method)]
-          : <HookEdit>[removal, HookEdit(offset: after.end, length: 0, text: '\n\n$memberIndent$method')];
+          ? <Replacement>[Replacement.between(offset: member.offset, end: member.end, text: method)]
+          : <Replacement>[
+              removal,
+              Replacement.between(offset: after.end, end: after.end, text: '\n\n$memberIndent$method'),
+            ];
     }
     final body = existing.body;
     final parameters = existing.parameters?.parameters;
@@ -163,19 +152,20 @@ final class HookMove {
     if (last is ReturnStatement) return null;
     final closing = block.rightBracket;
     final closingLine = content.lastIndexOf('\n', closing.offset - 1) + 1;
-    final HookEdit insertion;
+    final Replacement insertion;
     if (last == null && closing.precedingComments == null) {
-      insertion = HookEdit(
+      insertion = Replacement.between(
         offset: block.leftBracket.offset,
-        length: closing.end - block.leftBracket.offset,
+        end: closing.end,
         text: '{\n$statementIndent$statement\n$memberIndent}',
       );
     } else if (content.substring(closingLine, closing.offset).trim().isEmpty) {
-      insertion = HookEdit(offset: closingLine, length: 0, text: '$statementIndent$statement\n');
+      insertion = Replacement.between(offset: closingLine, end: closingLine, text: '$statementIndent$statement\n');
     } else {
-      insertion = HookEdit(offset: last?.end ?? block.leftBracket.end, length: 0, text: '\n$statementIndent$statement');
+      final offset = last?.end ?? block.leftBracket.end;
+      insertion = Replacement.between(offset: offset, end: offset, text: '\n$statementIndent$statement');
     }
-    return <HookEdit>[if (isRemovingMember) removeMember(member) else removal, insertion];
+    return <Replacement>[if (isRemovingMember) removeMember(member) else removal, insertion];
   }
 
   /// Where [node] starts with the comments written on the lines above it,
@@ -196,7 +186,7 @@ final class HookMove {
 
   /// The edit that removes [node] with the lines it is written on, when
   /// nothing else is written on them.
-  HookEdit removeLines(AstNode node) {
+  Replacement removeLines(AstNode node) {
     var start = startWithComments(node);
     final lineStart = content.lastIndexOf('\n', start - 1) + 1;
     if (content.substring(lineStart, start).trim().isEmpty) {
@@ -207,13 +197,13 @@ final class HookMove {
     if (lineEnd >= 0 && content.substring(end, lineEnd).trim().isEmpty) {
       end = lineEnd + 1;
     }
-    return HookEdit(offset: start, length: end - start, text: '');
+    return Replacement.between(offset: start, end: end, text: '');
   }
 
   /// The edit that removes [member] with its lines and the blank line above
   /// it.
-  HookEdit removeMember(ClassMember member) {
-    final lines = removeLines(member);
+  Replacement removeMember(ClassMember member) {
+    final lines = removeLines(member).range;
     var start = lines.offset;
     if (start >= 1 && content[start - 1] == '\n') {
       final previous = content.lastIndexOf('\n', start - 2) + 1;
@@ -221,7 +211,7 @@ final class HookMove {
         start = previous;
       }
     }
-    return HookEdit(offset: start, length: lines.offset + lines.length - start, text: '');
+    return Replacement.between(offset: start, end: lines.end, text: '');
   }
 
   MethodDeclaration? _hookOf(ClassDeclaration declaration) {

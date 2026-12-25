@@ -33,7 +33,7 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/consumers/scope_consumer.dart';
 import 'package:fiber_app_lints/src/analysis/select/inferred_select.dart';
-import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
+import 'package:fiber_app_lints/src/fixes/text/leading_indent.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `prefer_provider_select`: writes the `select` from what
@@ -75,8 +75,9 @@ final class AddSelect extends SingleLocationFix {
     _label = code;
     final indent = leadingIndent(content: unitResult.content, offset: callbackArgument.offset);
     final text = indent == null ? 'select: $code, ' : 'select: $code,\n$indent';
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleInsertion(callbackArgument.offset, text);
-    });
+    await writeEdits(
+      builder: builder,
+      edits: <TextEdit>[Insertion(offset: callbackArgument.offset, text: text)],
+    );
   }
 }

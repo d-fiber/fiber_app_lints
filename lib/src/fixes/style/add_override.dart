@@ -29,7 +29,6 @@
 
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
@@ -41,7 +40,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// Widget build(BuildContext context) => ...; // @override
 ///                                            // Widget build(BuildContext context) => ...;
 /// ```
-final class AddOverride extends AutomaticFix {
+final class AddOverride extends AutomaticFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.addOverride', DartFixKindPriority.standard, "Add '@override'");
 
@@ -49,16 +48,14 @@ final class AddOverride extends AutomaticFix {
   AddOverride({required super.context}) : super(fixKind: kind);
 
   @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final member = node.thisOrAncestorOfType<ClassMember>();
-    if (member == null) return;
+    if (member == null) return const <TextEdit>[];
     final offset = member.firstTokenAfterCommentAndMetadata.offset;
     final content = unitResult.content;
     final lineStart = offset == 0 ? 0 : content.lastIndexOf('\n', offset - 1) + 1;
     final indent = content.substring(lineStart, offset);
-    if (indent.trim().isNotEmpty) return;
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleInsertion(offset, '@override\n$indent');
-    });
+    if (indent.trim().isNotEmpty) return const <TextEdit>[];
+    return <TextEdit>[Insertion(offset: offset, text: '@override\n$indent')];
   }
 }

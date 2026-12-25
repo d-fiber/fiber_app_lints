@@ -66,8 +66,9 @@ final class CompleteSelect extends SingleLocationFix {
 
     final code = '(${mismatch.parameterName}) => ${mismatch.expression}';
     _label = code;
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleReplacement(range.node(select), code);
-    });
+    await writeEdits(
+      builder: builder,
+      edits: <TextEdit>[Replacement(range: range.node(select), text: code)],
+    );
   }
 }

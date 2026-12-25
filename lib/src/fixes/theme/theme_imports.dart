@@ -32,7 +32,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/source/source_range.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The imports the quick fixes of the theme add, such as
 /// `gen/theme/theme.g.dart` for `Theme`, written as the app writes
@@ -81,10 +81,10 @@ final class ThemeImports {
     return context.split(context.relative(target.path, from: file.parent.path)).join('/');
   }
 
-  /// Adds an import of [target] to [builder], unless [unit] already has
-  /// access to it.
-  void add({required DartFileEditBuilder builder, required File target}) {
-    if (hasAccessTo(target)) return;
+  /// The import of [target] to add, none when [unit] already has access
+  /// to it.
+  List<TextEdit> additionOf(File target) {
+    if (hasAccessTo(target)) return const <TextEdit>[];
     final uri = uriOf(target);
     final imports = unit.directives.whereType<ImportDirective>().toList();
     final relative = <ImportDirective>[
@@ -93,15 +93,17 @@ final class ThemeImports {
     ];
     final next = relative.where((directive) => (directive.uri.stringValue ?? '').compareTo(uri) > 0).firstOrNull;
     final line = "import '$uri';";
+    final Insertion insertion;
     if (next != null) {
-      builder.addSimpleInsertion(next.offset, '$line\n');
+      insertion = Insertion(offset: next.offset, text: '$line\n');
     } else if (relative.isNotEmpty) {
-      builder.addSimpleInsertion(relative.last.end, '\n$line');
+      insertion = Insertion(offset: relative.last.end, text: '\n$line');
     } else if (imports.isNotEmpty) {
-      builder.addSimpleInsertion(imports.last.end, '\n\n$line');
+      insertion = Insertion(offset: imports.last.end, text: '\n\n$line');
     } else {
-      builder.addSimpleInsertion(unit.declarations.firstOrNull?.offset ?? 0, '$line\n\n');
+      insertion = Insertion(offset: unit.declarations.firstOrNull?.offset ?? 0, text: '$line\n\n');
     }
+    return <TextEdit>[insertion];
   }
 
   /// Whether [unit] reads a name of the library [directive] imports outside

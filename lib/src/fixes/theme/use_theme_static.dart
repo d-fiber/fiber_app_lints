@@ -34,7 +34,7 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
-import 'package:fiber_app_lints/src/fixes/removed_lines.dart';
+import 'package:fiber_app_lints/src/fixes/text/removed_lines.dart';
 import 'package:fiber_app_lints/src/fixes/theme/inside_constant.dart';
 import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_static_access.dart';
@@ -92,16 +92,20 @@ final class UseThemeStatic extends SingleLocationFix {
         ? imports.prefixOf(partFile)
         : '';
     _read = '$prefix$read';
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleReplacement(replaced, _read);
-      if (isPartImportLeft && isThemeReachable) {
-        builder.addDeletion(removedLines(content: unitResult.content, start: partImport.offset, end: partImport.end));
-      } else if (isPartImportLeft) {
-        final uri = partImport.uri;
-        builder.addSimpleReplacement(SourceRange(uri.offset, uri.length), "'${imports.uriOf(theme)}'");
-      } else {
-        imports.add(builder: builder, target: theme);
-      }
-    });
+    await writeEdits(
+      builder: builder,
+      edits: <TextEdit>[
+        Replacement(range: replaced, text: _read),
+        if (isPartImportLeft && isThemeReachable)
+          Deletion(removedLines(content: unitResult.content, start: partImport.offset, end: partImport.end))
+        else if (isPartImportLeft)
+          Replacement(
+            range: SourceRange(partImport.uri.offset, partImport.uri.length),
+            text: "'${imports.uriOf(theme)}'",
+          )
+        else
+          ...imports.additionOf(theme),
+      ],
+    );
   }
 }

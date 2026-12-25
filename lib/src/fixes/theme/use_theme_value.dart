@@ -128,10 +128,13 @@ final class UseThemeValue extends SingleLocationFix {
       case HardcodedKind.color || HardcodedKind.textStyle || HardcodedKind.transition || HardcodedKind.shadow:
         return;
     }
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleReplacement(range, _written);
-      imports.add(builder: builder, target: target);
-    });
+    await writeEdits(
+      builder: builder,
+      edits: <TextEdit>[
+        Replacement(range: range, text: _written),
+        ...imports.additionOf(target),
+      ],
+    );
   }
 
   /// The value reported at [node]: the nearest expression that holds it,

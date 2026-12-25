@@ -31,13 +31,11 @@ import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/dart/element/nullability_suffix.dart';
-import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/source/source_range.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/fixes/logs/log_message_draft.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `typed_log_messages_only` in the file of a provider:
@@ -67,7 +65,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// the provider, with its `part`. The build of the app then writes the
 /// message. It is offered inside a provider and its extensions only, where
 /// `log` writes the groups of the file.
-final class DeclareTypedLogMessage extends SingleLocationFix {
+final class DeclareTypedLogMessage extends SingleLocationFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind(
     'fiber.fix.declareTypedLogMessage',
@@ -75,35 +73,28 @@ final class DeclareTypedLogMessage extends SingleLocationFix {
     'Declare it as a typed log message',
   );
 
-  /// The types a parameter of a log message takes, nullable or in a `List`.
-  static const List<String> loggable = <String>['String', 'int', 'double', 'num', 'bool', 'DateTime', 'Duration'];
-
   /// The words a method is never named after.
   static const List<String> _articles = <String>['a', 'an', 'the'];
-
-  /// The getters a parameter is not named after, such as `length` in
-  /// `_cart.lines.length`.
-  static const List<String> _plainGetters = <String>['length', 'value'];
 
   /// The fix for the diagnostic of [context].
   DeclareTypedLogMessage({required super.context}) : super(fixKind: kind);
 
   @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final invocation = node.thisOrAncestorOfType<MethodInvocation>();
     final call = invocation == null ? null : RawLogCall.of(invocation);
     final annotation = call?.annotation;
-    if (invocation == null || call == null || annotation == null) return;
+    if (invocation == null || call == null || annotation == null) return const <TextEdit>[];
     final receiver = _logOf(invocation);
-    final message = _Message.of(invocation);
-    if (receiver == null || message == null) return;
+    final message = LogMessageDraft.of(invocation);
+    if (receiver == null || message == null) return const <TextEdit>[];
     final unit = unitResult.unit;
     final group = LogGroups.of(unit).firstOrNull;
     final getter = group == null ? null : _getterOf(group);
     final provider = ProviderFile.providersOf(unit).firstOrNull;
     final anchor = LogGroups.anchorOf(unit);
-    if (group != null && getter == null) return;
-    if (group == null && (provider == null || anchor == null)) return;
+    if (group != null && getter == null) return const <TextEdit>[];
+    if (group == null && (provider == null || anchor == null)) return const <TextEdit>[];
     final taken = <String>[
       if (group != null)
         for (final member in group.body is BlockClassBody ? (group.body as BlockClassBody).members : <ClassMember>[])
@@ -117,29 +108,39 @@ final class DeclareTypedLogMessage extends SingleLocationFix {
     final tag = base.replaceAllMapped(RegExp('(?<=[a-z0-9])([A-Z])'), (match) => '_${match[1]}').toLowerCase();
     final groupGetter = getter ?? _camelOf(tag);
     final replacement = '$receiver.$groupGetter.$name(${message.arguments})';
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addSimpleReplacement(SourceRange(invocation.offset, invocation.length), replacement);
-      if (group != null) {
-        final body = group.body;
-        if (body is! BlockClassBody) return;
-        final isEmpty = body.members.isEmpty;
-        builder.addSimpleInsertion(body.rightBracket.offset, isEmpty ? '\n$declaration\n' : '\n$declaration\n');
-        return;
-      }
-      builder.addSimpleInsertion(
-        anchor!.offset,
-        "@${LogGroups.annotationOf(unit)}(tag: '$tag')\nabstract final class ${base}Logs {\n$declaration\n}\n\n",
-      );
-      if (!_hasLogPart(unit)) {
-        final part = "part '${_partPathOf(unitResult.uri)}';";
-        final directives = unit.directives;
-        if (directives.isEmpty) {
-          builder.addSimpleInsertion(unit.declarations.first.offset, '$part\n\n');
-        } else {
-          builder.addSimpleInsertion(directives.last.end, '\n\n$part');
-        }
-      }
-    });
+    return <TextEdit>[
+      Replacement(range: SourceRange(invocation.offset, invocation.length), text: replacement),
+      if (group != null)
+        ..._declarationIn(group: group, declaration: declaration)
+      else ...<TextEdit>[
+        Insertion(
+          offset: anchor!.offset,
+          text:
+              "@${LogGroups.annotationOf(unit)}(tag: '$tag')\nabstract final class ${base}Logs {\n$declaration\n}\n\n",
+        ),
+        ..._logPartOf(unit),
+      ],
+    ];
+  }
+
+  /// The insertion of [declaration] at the end of [group].
+  static List<TextEdit> _declarationIn({required ClassDeclaration group, required String declaration}) {
+    final body = group.body;
+    if (body is! BlockClassBody) return const <TextEdit>[];
+    return <TextEdit>[Insertion(offset: body.rightBracket.offset, text: '\n$declaration\n')];
+  }
+
+  /// The `part` of the logs fiber_log writes for [unit], when it has none.
+  List<TextEdit> _logPartOf(CompilationUnit unit) {
+    if (_hasLogPart(unit)) return const <TextEdit>[];
+    final part = "part '${_partPathOf(unitResult.uri)}';";
+    final directives = unit.directives;
+    return <TextEdit>[
+      if (directives.isEmpty)
+        Insertion(offset: unit.declarations.first.offset, text: '$part\n\n')
+      else
+        Insertion(offset: directives.last.end, text: '\n\n$part'),
+    ];
   }
 
   /// The `log` the message is written with: the one of the provider,
@@ -221,129 +222,5 @@ final class DeclareTypedLogMessage extends SingleLocationFix {
     if (inSrc.length > 1 && inSrc.first == 'features') inSrc.removeAt(0);
     final file = inSrc.removeLast().replaceFirst(RegExp(r'\.dart$'), '.g.dart');
     return '${'../' * (segments.length - 2)}gen/log/${<String>[...inSrc, file].join('/')}';
-  }
-}
-
-/// The text of a raw log as a typed message: its template, its parameters
-/// and the arguments of its call.
-final class _Message {
-  final String template;
-  final List<String> words;
-  final String parameters;
-  final String arguments;
-
-  const _Message._({required this.template, required this.words, required this.parameters, required this.arguments});
-
-  static _Message? of(MethodInvocation invocation) {
-    Expression? text;
-    final passed = <String>[];
-    for (final argument in invocation.argumentList.arguments) {
-      if (argument is! NamedArgument) return null;
-      switch (argument.name.lexeme) {
-        case 'message':
-          text = argument.argumentExpression;
-        case 'tag':
-          continue;
-        case 'error' || 'stackTrace':
-          passed.add(argument.name.lexeme);
-        default:
-          return null;
-      }
-    }
-    final template = StringBuffer();
-    final names = <String>[];
-    final types = <String>[];
-    final values = <String>[];
-    final sources = <String>[];
-    final literals = StringBuffer();
-    if (text is SimpleStringLiteral) {
-      if (text.value.contains(RegExp('[{}]'))) return null;
-      template.write(text.value);
-      literals.write(text.value);
-    } else if (text is StringInterpolation) {
-      for (final element in text.elements) {
-        if (element is InterpolationString) {
-          if (element.value.contains(RegExp('[{}]'))) return null;
-          template.write(element.value);
-          literals.write(' ${element.value} ');
-          continue;
-        }
-        if (element is! InterpolationExpression) return null;
-        final expression = element.expression;
-        final source = expression.toSource();
-        var index = sources.indexOf(source);
-        if (index < 0) {
-          final staticType = expression.staticType;
-          if (staticType == null || staticType is DynamicType || staticType is InvalidType) return null;
-          final loggable = _typeOf(staticType);
-          final isNullable = staticType.nullabilitySuffix == NullabilitySuffix.question;
-          final type = loggable ?? (isNullable ? 'String?' : 'String');
-          var name = _nameOf(expression);
-          while (names.contains(name) || passed.contains(name)) {
-            name = '${name}Value';
-          }
-          names.add(name);
-          sources.add(source);
-          types.add(type);
-          values.add(
-            loggable != null
-                ? source
-                : '${expression is SimpleIdentifier || expression is PrefixedIdentifier || expression is PropertyAccess ? source : '($source)'}${isNullable ? '?' : ''}.toString()',
-          );
-          index = values.length - 1;
-        }
-        template.write('{${names[index]}}');
-      }
-    } else {
-      return null;
-    }
-    final optional = <String>[
-      if (passed.contains('error')) 'Object? error',
-      if (passed.contains('stackTrace')) 'StackTrace? stackTrace',
-    ];
-    final declared = <String>[
-      for (var index = 0; index < names.length; index++) 'required ${types[index]} ${names[index]}',
-      ...optional,
-    ];
-    final arguments = <String>[
-      for (var index = 0; index < names.length; index++) '${names[index]}: ${values[index]}',
-      for (final argument in invocation.argumentList.arguments)
-        if (argument is NamedArgument && passed.contains(argument.name.lexeme))
-          '${argument.name.lexeme}: ${argument.argumentExpression.toSource()}',
-    ];
-    return _Message._(
-      template: template.toString(),
-      words: RegExp('[A-Za-z]+').allMatches(literals.toString()).map((match) => match.group(0)!).toList(),
-      parameters: declared.isEmpty ? '' : '{${declared.join(', ')}}',
-      arguments: arguments.join(', '),
-    );
-  }
-
-  static String _nameOf(Expression expression) {
-    final name = switch (expression) {
-      SimpleIdentifier(:final name) => name,
-      PrefixedIdentifier(:final prefix, :final identifier) =>
-        DeclareTypedLogMessage._plainGetters.contains(identifier.name) ? prefix.name : identifier.name,
-      PropertyAccess(:final target?, :final propertyName) =>
-        DeclareTypedLogMessage._plainGetters.contains(propertyName.name) ? _nameOf(target) : propertyName.name,
-      MethodInvocation(:final target?) => _nameOf(target),
-      MethodInvocation(:final methodName) => methodName.name,
-      _ => 'value',
-    };
-    final bare = name.replaceFirst(RegExp('^_+'), '');
-    return bare.isEmpty ? 'value' : bare;
-  }
-
-  static String? _typeOf(DartType? type) {
-    if (type == null) return null;
-    final element = type.element;
-    final isLoggable =
-        DeclareTypedLogMessage.loggable.contains(element?.name) ||
-        element is EnumElement ||
-        (type is InterfaceType &&
-            type.isDartCoreList &&
-            type.typeArguments.length == 1 &&
-            _typeOf(type.typeArguments.single) != null);
-    return isLoggable ? type.getDisplayString() : null;
   }
 }

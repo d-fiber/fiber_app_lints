@@ -30,11 +30,10 @@
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
-import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
-import 'package:fiber_app_lints/src/fixes/removed_lines.dart';
+import 'package:fiber_app_lints/src/fixes/text/leading_indent.dart';
+import 'package:fiber_app_lints/src/fixes/text/removed_lines.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `notify_in_loop`: moves the `notifyListeners();` of
@@ -52,7 +51,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// without the notify. The body of `forEach` counts as a loop. When the
 /// loop is already followed by `notifyListeners();`, the notify is only
 /// removed.
-final class MoveNotifyAfterLoop extends SingleLocationFix {
+final class MoveNotifyAfterLoop extends SingleLocationFix with FileEdits {
   /// The fix kind.
   static const kind = FixKind(
     'fiber.fix.moveNotifyAfterLoop',
@@ -64,30 +63,27 @@ final class MoveNotifyAfterLoop extends SingleLocationFix {
   MoveNotifyAfterLoop({required super.context}) : super(fixKind: kind);
 
   @override
-  Future<void> compute(ChangeBuilder builder) async {
+  List<TextEdit> get edits {
     final notify = node.thisOrAncestorOfType<MethodInvocation>();
     final statement = notify?.parent;
     final body = statement?.parent;
     if (notify == null || !ProviderMembers.isNotify(notify) || statement is! ExpressionStatement || body is! Block) {
-      return;
+      return const <TextEdit>[];
     }
     final loop = _loopOf(body);
     final outer = loop?.parent;
-    if (loop == null || outer is! Block || _Leaves.isIn(loop)) return;
+    if (loop == null || outer is! Block || _Leaves.isIn(loop)) return const <TextEdit>[];
     final content = unitResult.content;
     final indent = leadingIndent(content: content, offset: loop.offset);
-    if (indent == null) return;
+    if (indent == null) return const <TextEdit>[];
     final index = outer.statements.indexOf(loop);
     final next = index + 1 < outer.statements.length ? outer.statements[index + 1] : null;
     final isNotifiedAfter =
         next is ExpressionStatement && ProviderMembers.isNotify(next.expression) && next.expression is MethodInvocation;
-    final range = removedLines(content: content, start: statement.offset, end: statement.end);
-    await builder.addDartFileEdit(file, (builder) {
-      builder.addDeletion(range);
-      if (!isNotifiedAfter) {
-        builder.addSimpleInsertion(loop.end, '\n${indent}notifyListeners();');
-      }
-    });
+    return <TextEdit>[
+      Deletion(removedLines(content: content, start: statement.offset, end: statement.end)),
+      if (!isNotifiedAfter) Insertion(offset: loop.end, text: '\n${indent}notifyListeners();'),
+    ];
   }
 
   /// The statement of the loop whose body is [body]: a `for`, a `while`, a
