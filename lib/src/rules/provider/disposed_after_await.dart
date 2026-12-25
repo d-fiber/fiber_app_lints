@@ -33,7 +33,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:fiber_app_lints/src/analysis/provider/disposed_guard.dart';
+import 'package:fiber_app_lints/src/analysis/disposal/disposed_guard.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
 import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';

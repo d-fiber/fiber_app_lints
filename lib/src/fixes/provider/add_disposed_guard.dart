@@ -32,7 +32,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
-import 'package:fiber_app_lints/src/analysis/provider/disposed_guard.dart';
+import 'package:fiber_app_lints/src/analysis/disposal/disposed_guard.dart';
+import 'package:fiber_app_lints/src/analysis/disposal/later_callback.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `disposed_after_await`: writes `if (isDisposed) return;`
@@ -117,7 +118,7 @@ final class AddDisposedGuard extends AutomaticFix with FileEdits {
   /// the one of `then`, and returns no value: `return;` ends it.
   static bool _isCallbackWithoutValue(FunctionBody body) {
     final function = body.parent;
-    if (body is! BlockFunctionBody || function is! FunctionExpression || !DisposedGuard.runsLater(function)) {
+    if (body is! BlockFunctionBody || function is! FunctionExpression || !LaterCallback.runsLater(function)) {
       return false;
     }
     final returns = _ValueReturns();
