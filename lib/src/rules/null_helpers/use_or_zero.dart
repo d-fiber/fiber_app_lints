@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:analyzer/error/error.dart';
-import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_finding.dart';
+import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_kind.dart';
 import 'package:fiber_app_lints/src/rules/null_helpers/null_helper_rule.dart';
 
 /// A warning on a whole or decimal number that may be `null` given 0 by

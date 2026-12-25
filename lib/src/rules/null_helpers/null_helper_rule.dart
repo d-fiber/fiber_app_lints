@@ -31,6 +31,7 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_finding.dart';
+import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_kind.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A rule that reports one kind of code a helper of fiber_app for values
