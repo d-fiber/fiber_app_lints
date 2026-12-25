@@ -123,7 +123,7 @@ final class _Visitor extends RuleVisitor<NoCommentInApp> {
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    if (isGenerated) return;
+    if (path.endsWith('.g.dart')) return;
     final headerEnd = _headerEnd(comment: node.beginToken.precedingComments, lines: node.lineInfo);
     Token? token = node.beginToken;
     while (token != null) {
