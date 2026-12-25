@@ -1,3 +1,12 @@
+## 5.2.0
+
+* The rules and the quick fixes are built on the base types of `fiber_lint`: a rule names itself after the code it reports, and a quick fix declares how far it applies and the edits it makes to its file. The names, the codes, the messages, the places reported and the edits of every rule and quick fix stay the same.
+* `TextName`, `RawLogCall` and the quick fix `WriteNameInSnakeCase` come from `fiber_lint`, which `fiber_services_lints` shares.
+
+### Dependencies
+
+* Raises `fiber_lint` to `^1.4.0`.
+
 ## 5.1.0
 
 Follows `fiber_app` 9.0.0, which removes `ThemeFont`: a style of text is the `style` of a `Font`.
