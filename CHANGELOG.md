@@ -1,3 +1,11 @@
+## 5.2.1
+
+* `no_comment_in_app` still checks a file that starts with the notice of generated code, such as a theme file fiber forge writes, and reports a comment under that notice: only the `.g.dart` parts are left alone, as before.
+
+### Dependencies
+
+* Raises `fiber_lint` to `^1.5.0`: the rules leave alone every file that a generator writes, not only the `.g.dart` parts, and the fix command reports a failure of `dart format`.
+
 ## 5.2.0
 
 * The rules and the quick fixes are built on the base types of `fiber_lint`: a rule names itself after the code it reports, and a quick fix declares how far it applies and the edits it makes to its file. The names, the codes, the messages, the places reported and the edits of every rule and quick fix stay the same.
