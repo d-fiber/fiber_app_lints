@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a provider that shares its folder with another provider: a
@@ -50,7 +52,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// lib/src/features/tasks/tasks/tasks_provider.dart
 /// lib/src/features/tasks/add_task/add_task_provider.dart
 /// ```
-final class OneProviderPerFeature extends CodeRule {
+final class OneProviderPerFeature extends ScopedRule {
   /// The diagnostic: `{0}` is the provider, `{1}` the other providers of
   /// its folder.
   static const LintCode code = LintCode(
@@ -61,13 +63,12 @@ final class OneProviderPerFeature extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  OneProviderPerFeature() : super(code: code, description: 'A folder holds one provider, next to its view.');
+  OneProviderPerFeature()
+    : super(code: code, scope: FileScope.outsideTests, description: 'A folder holds one provider, next to its view.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the providers that break [OneProviderPerFeature].

@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a parameter that holds a provider and is named other than
@@ -60,7 +62,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// ```
 ///
 /// A parameter named `_`, which the function does not read, is left alone.
-final class ProviderParameterName extends CodeRule {
+final class ProviderParameterName extends ScopedRule {
   /// The diagnostic: `{0}` is the name of the parameter.
   static const LintCode code = LintCode(
     'provider_parameter_name',
@@ -73,13 +75,12 @@ final class ProviderParameterName extends CodeRule {
   static const String expected = 'provider';
 
   /// The rule, as the plugin registers it.
-  ProviderParameterName() : super(code: code, description: "A parameter that holds a provider is named 'provider'.");
+  ProviderParameterName()
+    : super(code: code, scope: FileScope.lib, description: "A parameter that holds a provider is named 'provider'.");
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addFormalParameterList(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addFormalParameterList(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the parameters that break [ProviderParameterName].

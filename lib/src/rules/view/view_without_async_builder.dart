@@ -34,6 +34,8 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a `FutureBuilder` or a `StreamBuilder` in a view or one of
@@ -63,7 +65,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///   },
 /// ),
 /// ```
-final class ViewWithoutAsyncBuilder extends CodeRule {
+final class ViewWithoutAsyncBuilder extends ScopedRule {
   /// The diagnostic: `{0}` is the builder.
   static const LintCode code = LintCode(
     'view_without_async_builder',
@@ -76,11 +78,14 @@ final class ViewWithoutAsyncBuilder extends CodeRule {
 
   /// The rule, as the plugin registers it.
   ViewWithoutAsyncBuilder()
-    : super(code: code, description: 'A view and its widgets have no FutureBuilder or StreamBuilder.');
+    : super(
+        code: code,
+        scope: FileScope.lib,
+        description: 'A view and its widgets have no FutureBuilder or StreamBuilder.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addInstanceCreationExpression(this, visitor)

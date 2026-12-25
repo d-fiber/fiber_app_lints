@@ -34,6 +34,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a view without its provider next to it, or a provider
@@ -52,7 +54,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// lib/src/features/settings/settings_view.dart
 /// lib/src/features/settings/settings_provider.dart
 /// ```
-final class ViewProviderPair extends CodeRule {
+final class ViewProviderPair extends ScopedRule {
   /// The diagnostic: `{0}` is the file, `{1}` the file it goes with.
   static const LintCode code = LintCode(
     'view_provider_pair',
@@ -64,13 +66,16 @@ final class ViewProviderPair extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  ViewProviderPair() : super(code: code, description: 'A view and its provider live together in one folder.');
+  ViewProviderPair()
+    : super(
+        code: code,
+        scope: FileScope.outsideTests,
+        description: 'A view and its provider live together in one folder.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the files that break [ViewProviderPair].

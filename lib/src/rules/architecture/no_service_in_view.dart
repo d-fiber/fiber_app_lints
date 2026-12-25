@@ -35,6 +35,8 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a view that reads `Services`: a widget, or its `State`,
@@ -58,7 +60,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// Code of a view file or of a `widgets/` file that sits outside a widget,
 /// such as a top-level function or an extension of `BuildContext`, is
 /// part of the screen too, and is reported with the name of its file.
-final class NoServiceInView extends CodeRule {
+final class NoServiceInView extends ScopedRule {
   /// The diagnostic: `{0}` is the view.
   static const LintCode code = LintCode(
     'no_service_in_view',
@@ -70,13 +72,12 @@ final class NoServiceInView extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  NoServiceInView() : super(code: code, description: 'A view reads the services through its provider.');
+  NoServiceInView()
+    : super(code: code, scope: FileScope.outsideTests, description: 'A view reads the services through its provider.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addSimpleIdentifier(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addSimpleIdentifier(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the reads that break [NoServiceInView].

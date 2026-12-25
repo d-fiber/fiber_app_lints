@@ -34,6 +34,8 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on the events of the services reached from the app: an
@@ -54,7 +56,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// ```
 ///
 /// Tests are not reported.
-final class EventsInApp extends CodeRule {
+final class EventsInApp extends ScopedRule {
   /// The classes of fiber_services that only a service uses.
   static const List<String> serviceTypes = <String>['Event', 'EventHub', 'EventName', 'EventStream', 'EventsWriter'];
 
@@ -67,13 +69,12 @@ final class EventsInApp extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  EventsInApp() : super(code: code, description: 'The app neither sends nor listens to the events.');
+  EventsInApp()
+    : super(code: code, scope: FileScope.outsideTests, description: 'The app neither sends nor listens to the events.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// Whether [element] is a class of the events: one of [serviceTypes] of
   /// fiber_services, or `FakeEvents` of a `gen/fakes.g.dart`.

@@ -35,6 +35,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a parameter of a view, or of a widget of `widgets/`, that
@@ -71,7 +73,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// parameters of a factory that redirects to another constructor are left
 /// alone. The other classes of the file, which are not widgets, are not
 /// checked.
-final class UnusedViewParameter extends CodeRule {
+final class UnusedViewParameter extends ScopedRule {
   /// The diagnostic: `{0}` is the parameter.
   static const LintCode code = LintCode(
     'unused_view_parameter',
@@ -83,13 +85,12 @@ final class UnusedViewParameter extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  UnusedViewParameter() : super(code: code, description: 'Every parameter of a view or a widget is read by it.');
+  UnusedViewParameter()
+    : super(code: code, scope: FileScope.lib, description: 'Every parameter of a view or a widget is read by it.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the parameters that break [UnusedViewParameter].

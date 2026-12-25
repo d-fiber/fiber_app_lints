@@ -32,6 +32,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_app_lints/src/rules/imports/family_entry_import.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
@@ -71,7 +73,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// ```
 ///
 /// The generated files, `*.g.dart`, and the tests are not reported.
-final class FiberImportsOnly extends CodeRule {
+final class FiberImportsOnly extends ScopedRule {
   /// The libraries of the SDK an app may import.
   static const List<String> allowedSdk = <String>[
     'dart:async',
@@ -106,14 +108,14 @@ final class FiberImportsOnly extends CodeRule {
   FiberImportsOnly()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'An app imports Flutter and Fiber only through '
             'the entry library of fiber_app.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addImportDirective(this, visitor)

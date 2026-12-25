@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/text/displayed_text.dart';
 import 'package:fiber_app_lints/src/analysis/text/written_text.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a text shown to the user and written in the code: every
@@ -56,7 +58,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// `cart;total;Total: {d_amount}`, and the code calls
 /// `S.cart.total(amount)`. Strings without a letter, such as `' • '`, the
 /// tests and the generated `*.g.dart` files are not reported.
-final class NoHardcodedText extends CodeRule {
+final class NoHardcodedText extends ScopedRule {
   /// The diagnostic: `{0}` is the text.
   static const LintCode code = LintCode(
     'no_hardcoded_text',
@@ -71,14 +73,14 @@ final class NoHardcodedText extends CodeRule {
   NoHardcodedText()
     : super(
         code: code,
+        scope: FileScope.outsideTests,
         description:
             'A text shown to the user comes from '
             'lib/src/common/strings/strings.csv, through the class S.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addSimpleStringLiteral(this, visitor)

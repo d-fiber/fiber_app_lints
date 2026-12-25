@@ -32,6 +32,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
@@ -49,7 +51,7 @@ import 'package:path/path.dart' as p;
 ///
 /// final class CounterProvider extends ProviderNotifier<CounterState> {}
 /// ```
-final class ProviderNaming extends CodeRule {
+final class ProviderNaming extends ScopedRule {
   /// The diagnostic: `{0}` is the name written, `{1}` the expected one,
   /// `{2}` the file.
   static const LintCode code = LintCode(
@@ -65,16 +67,15 @@ final class ProviderNaming extends CodeRule {
   ProviderNaming()
     : super(
         code: code,
+        scope: FileScope.outsideTests,
         description:
             'A provider and its state take the name of their file: '
             'CounterProvider and CounterState in counter_provider.dart.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the names that break [ProviderNaming].

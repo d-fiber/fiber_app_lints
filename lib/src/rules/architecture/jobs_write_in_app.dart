@@ -32,6 +32,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on an app that changes the jobs through the static `Jobs` of
@@ -55,7 +57,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// `Jobs.running`, `Jobs.done`, `Jobs.failed`, `Jobs.cancelled`,
 /// `Jobs.ofState`, `Jobs.isPaused` and `Jobs.isInitialized` are reads, and
 /// are not reported. Tests are not reported either.
-final class JobsWriteInApp extends CodeRule {
+final class JobsWriteInApp extends ScopedRule {
   /// The members of `Jobs` that change the jobs or their queue.
   static const Set<String> writes = <String>{
     'enqueue',
@@ -78,13 +80,12 @@ final class JobsWriteInApp extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  JobsWriteInApp() : super(code: code, description: 'An app only reads Jobs; a service changes them.');
+  JobsWriteInApp()
+    : super(code: code, scope: FileScope.outsideTests, description: 'An app only reads Jobs; a service changes them.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addMethodInvocation(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addMethodInvocation(this, _Visitor(rule: this, context: context));
 
   /// Whether [element] is the class `Jobs` of fiber_services.
   static bool isJobs(Element? element) =>

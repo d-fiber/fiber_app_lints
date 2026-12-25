@@ -35,6 +35,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/notify_flow.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
@@ -63,7 +65,7 @@ import 'package:path/path.dart' as p;
 ///   super.dispose();
 /// }
 /// ```
-final class NotifyInDispose extends CodeRule {
+final class NotifyInDispose extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'notify_in_dispose',
@@ -73,13 +75,12 @@ final class NotifyInDispose extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  NotifyInDispose() : super(code: code, description: 'A provider does not notify in its dispose.');
+  NotifyInDispose()
+    : super(code: code, scope: FileScope.lib, description: 'A provider does not notify in its dispose.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Checks the providers of a file for [NotifyInDispose].

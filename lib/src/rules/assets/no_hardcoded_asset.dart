@@ -32,6 +32,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/text/written_text.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on the path of an asset written by hand: every asset is read
@@ -50,7 +52,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///
 /// `fiber assets` writes `Assets` from the files of `assets/`. The generated
 /// files and the tests are not reported.
-final class NoHardcodedAsset extends CodeRule {
+final class NoHardcodedAsset extends ScopedRule {
   /// The diagnostic: `{0}` is the path.
   static const LintCode code = LintCode(
     'no_hardcoded_asset',
@@ -62,11 +64,15 @@ final class NoHardcodedAsset extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  NoHardcodedAsset() : super(code: code, description: 'An asset is read through the generated class Assets.');
+  NoHardcodedAsset()
+    : super(
+        code: code,
+        scope: FileScope.outsideTests,
+        description: 'An asset is read through the generated class Assets.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addSimpleStringLiteral(this, visitor)

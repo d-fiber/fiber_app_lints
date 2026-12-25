@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a navigation through Flutter's `Navigator`: a Fiber app
@@ -53,7 +55,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// ```
 ///
 /// `Navigator.of` alone, which only finds the navigator, is not reported.
-final class UseTypedNavigation extends CodeRule {
+final class UseTypedNavigation extends ScopedRule {
   /// The diagnostic: `{0}` is the method of `Navigator`.
   static const LintCode code = LintCode(
     'use_typed_navigation',
@@ -68,14 +70,14 @@ final class UseTypedNavigation extends CodeRule {
   UseTypedNavigation()
     : super(
         code: code,
+        scope: FileScope.outsideTests,
         description:
             'A screen is opened and closed through the generated '
             'context.navigator.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addMethodInvocation(this, visitor)

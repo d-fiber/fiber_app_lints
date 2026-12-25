@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a `StatefulWidget` in the file of a view: a view only
@@ -52,7 +54,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///
 /// final class CounterView extends StatelessWidget {}
 /// ```
-final class StatelessView extends CodeRule {
+final class StatelessView extends ScopedRule {
   /// The diagnostic: `{0}` is the widget.
   static const LintCode code = LintCode(
     'stateless_view',
@@ -66,11 +68,11 @@ final class StatelessView extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  StatelessView() : super(code: code, description: 'The widgets of a view are StatelessWidget.');
+  StatelessView()
+    : super(code: code, scope: FileScope.outsideTests, description: 'The widgets of a view are StatelessWidget.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addClassDeclaration(this, visitor)

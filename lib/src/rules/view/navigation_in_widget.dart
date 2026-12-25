@@ -32,6 +32,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a widget of a `widgets/` folder that opens a screen
@@ -54,7 +56,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// // tasks_view.dart
 /// onOpen: () => provider.openTask(context: context, task: task),
 /// ```
-final class NavigationInWidget extends CodeRule {
+final class NavigationInWidget extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'navigation_in_widget',
@@ -66,13 +68,12 @@ final class NavigationInWidget extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  NavigationInWidget() : super(code: code, description: 'A widget of widgets/ navigates through a callback.');
+  NavigationInWidget()
+    : super(code: code, scope: FileScope.lib, description: 'A widget of widgets/ navigates through a callback.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addSimpleIdentifier(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addSimpleIdentifier(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the reads that break [NavigationInWidget].

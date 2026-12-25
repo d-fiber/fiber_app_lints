@@ -34,6 +34,8 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a method, a getter or a function of a view other than
@@ -76,7 +78,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// What Flutter asks a widget to override, marked `@override`, is left
 /// alone. A function declared inside `build`, and the members of a mixin,
 /// an extension or an enum of the file, are methods of the view too.
-final class ViewWithoutMethods extends CodeRule {
+final class ViewWithoutMethods extends ScopedRule {
   /// The diagnostic: `{0}` is the method.
   static const LintCode code = LintCode(
     'view_without_methods',
@@ -89,11 +91,14 @@ final class ViewWithoutMethods extends CodeRule {
 
   /// The rule, as the plugin registers it.
   ViewWithoutMethods()
-    : super(code: code, description: 'A view declares only build: its methods belong to the provider.');
+    : super(
+        code: code,
+        scope: FileScope.lib,
+        description: 'A view declares only build: its methods belong to the provider.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addCompilationUnit(this, visitor)

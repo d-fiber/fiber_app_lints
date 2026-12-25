@@ -34,6 +34,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// An error on an import of the entry library of another family of devices
@@ -68,7 +70,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// the families to pick from. Only `lib/` is read: the tests, `bin/`,
 /// `tool/` and the generated files, those of `lib/gen/` included, are not
 /// reported.
-final class FamilyEntryImport extends CodeRule {
+final class FamilyEntryImport extends ScopedRule {
   /// The families of devices a Fiber app is made for, each with its entry
   /// library.
   static const List<String> families = <String>['mobile', 'desktop', 'web'];
@@ -86,11 +88,14 @@ final class FamilyEntryImport extends CodeRule {
 
   /// The rule, as the plugin registers it.
   FamilyEntryImport()
-    : super(code: code, description: 'An app imports only the fiber_app entry library of the family it is made for.');
+    : super(
+        code: code,
+        scope: FileScope.lib,
+        description: 'An app imports only the fiber_app entry library of the family it is made for.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final family = FiberAppProject.familyOf(context);
     if (family == null || !families.contains(family)) return;
     final visitor = _Visitor(rule: this, context: context, family: family);

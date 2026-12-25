@@ -34,6 +34,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a `for`, a `while` or a `do` in a view, or on a loop in
@@ -60,7 +62,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///
 /// // widgets/task_list.dart: lays out the tiles
 /// ```
-final class ViewWithoutLoops extends CodeRule {
+final class ViewWithoutLoops extends ScopedRule {
   /// The diagnostic: `{0}` is the keyword.
   static const LintCode code = LintCode(
     'view_without_loops',
@@ -75,14 +77,14 @@ final class ViewWithoutLoops extends CodeRule {
   ViewWithoutLoops()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'A view has no for, while or do, and no map, forEach or '
             'List.generate.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addForStatement(this, visitor)

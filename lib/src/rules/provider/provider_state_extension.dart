@@ -34,6 +34,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
@@ -63,7 +65,7 @@ import 'package:path/path.dart' as p;
 ///   bool get isEmpty => count == 0;
 /// }
 /// ```
-final class ProviderStateExtension extends CodeRule {
+final class ProviderStateExtension extends ScopedRule {
   /// The diagnostic: `{0}` is what is wrong, `{1}` how to fix it.
   static const LintCode code = LintCode(
     'provider_state_extension',
@@ -76,16 +78,15 @@ final class ProviderStateExtension extends CodeRule {
   ProviderStateExtension()
     : super(
         code: code,
+        scope: FileScope.outsideTests,
         description:
             'The extensions of a state sit at the bottom of the file of its '
             'provider, unnamed or named <State>Extension.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the extensions that break [ProviderStateExtension].

@@ -34,6 +34,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/notify_flow.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
@@ -75,7 +77,7 @@ import 'package:path/path.dart' as p;
 ///   _select(null);
 /// }
 /// ```
-final class DuplicateNotify extends CodeRule {
+final class DuplicateNotify extends ScopedRule {
   /// The diagnostic: `{0}` says what makes the notify useless.
   static const LintCode code = LintCode(
     'duplicate_notify',
@@ -92,13 +94,15 @@ final class DuplicateNotify extends CodeRule {
 
   /// The rule, as the plugin registers it.
   DuplicateNotify()
-    : super(code: code, description: 'A provider notifies once per change, not twice in the same turn.');
+    : super(
+        code: code,
+        scope: FileScope.lib,
+        description: 'A provider notifies once per change, not twice in the same turn.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Checks the providers of a file for [DuplicateNotify].

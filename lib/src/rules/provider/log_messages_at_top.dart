@@ -32,6 +32,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a group of log messages, a class annotated with
@@ -62,7 +64,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///
 /// A quick fix moves a group declared too low above the state. A second
 /// group is not moved: its messages go into the first one.
-final class LogMessagesAtTop extends CodeRule {
+final class LogMessagesAtTop extends ScopedRule {
   /// The diagnostic: `{0}` is the group, `{1}` the class it is declared
   /// below, `{2}` what to do.
   static const LintCode code = LintCode(
@@ -76,13 +78,15 @@ final class LogMessagesAtTop extends CodeRule {
 
   /// The rule, as the plugin registers it.
   LogMessagesAtTop()
-    : super(code: code, description: 'A provider declares one group of log messages, above its state.');
+    : super(
+        code: code,
+        scope: FileScope.outsideTests,
+        description: 'A provider declares one group of log messages, above its state.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the groups that break [LogMessagesAtTop].

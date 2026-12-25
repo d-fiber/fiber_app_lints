@@ -32,6 +32,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
@@ -56,7 +58,7 @@ import 'package:path/path.dart' as p;
 /// A file written by hand in `lib/gen/` is read like a generated one. The
 /// libraries of other packages, such as `package:fiber_app/`, are never
 /// reported.
-final class GenImportsSrc extends CodeRule {
+final class GenImportsSrc extends ScopedRule {
   /// The diagnostic: `{0}` is the URI written in the directive.
   static const LintCode code = LintCode(
     'gen_imports_src',
@@ -74,11 +76,11 @@ final class GenImportsSrc extends CodeRule {
   static const String source = 'lib/src';
 
   /// The rule, as the plugin registers it.
-  GenImportsSrc() : super(code: code, description: 'A file of lib/gen/ never imports a file of lib/src/.');
+  GenImportsSrc()
+    : super(code: code, scope: FileScope.lib, description: 'A file of lib/gen/ never imports a file of lib/src/.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addImportDirective(this, visitor)

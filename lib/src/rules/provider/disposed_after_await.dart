@@ -37,6 +37,8 @@ import 'package:fiber_app_lints/src/analysis/provider/disposed_guard.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
 import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a write of the state, or a `notifyListeners()`, that a
@@ -88,7 +90,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// to a member of the file that writes the state or notifies, such as
 /// `_apply(tasks)`, counts as a write. One await is reported once, on the
 /// first write after it.
-final class DisposedAfterAwait extends CodeRule {
+final class DisposedAfterAwait extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'disposed_after_await',
@@ -103,16 +105,15 @@ final class DisposedAfterAwait extends CodeRule {
   DisposedAfterAwait()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'A provider checks disposed after an await, before it writes its '
             'state or notifies.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the writes that break [DisposedAfterAwait].

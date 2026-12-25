@@ -34,6 +34,8 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on anything but the view and its constants in the file of a
@@ -57,7 +59,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// // settings/widgets/sync_result_tile.dart
 /// final class SyncResultTile extends StatelessWidget { ... }
 /// ```
-final class OneClassPerView extends CodeRule {
+final class OneClassPerView extends ScopedRule {
   /// The diagnostic: `{0}` is what is declared, `{1}` the file, `{2}` the
   /// name of its own file in `widgets/`.
   static const LintCode code = LintCode(
@@ -73,16 +75,15 @@ final class OneClassPerView extends CodeRule {
   OneClassPerView()
     : super(
         code: code,
+        scope: FileScope.outsideTests,
         description:
             'The file of a view declares the view, its constants and nothing '
             'else.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the declarations that break [OneClassPerView].

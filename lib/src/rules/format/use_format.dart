@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/format/formatted_value.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a price, a date, a duration or a decimal number written
@@ -69,7 +71,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// ```dart
 /// log.sync.done(at: date);
 /// ```
-final class UseFormat extends CodeRule {
+final class UseFormat extends ScopedRule {
   /// The diagnostic: `{0}` is the kind of value, `{1}` the formatter.
   static const LintCode code = LintCode(
     'use_format',
@@ -79,11 +81,15 @@ final class UseFormat extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  UseFormat() : super(code: code, description: 'Prices, dates, durations and decimals are written with Format.');
+  UseFormat()
+    : super(
+        code: code,
+        scope: FileScope.outsideTests,
+        description: 'Prices, dates, durations and decimals are written with Format.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addStringInterpolation(this, visitor)

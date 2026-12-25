@@ -34,6 +34,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a provider used outside a view: a provider is created and
@@ -50,7 +52,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///
 /// Good: `tasks_view.dart` reads `TasksProvider` and gives the tile a
 /// callback, `onToggle: () => provider.toggle(task)`.
-final class ProviderOutsideView extends CodeRule {
+final class ProviderOutsideView extends ScopedRule {
   /// The diagnostic: `{0}` is the provider.
   static const LintCode code = LintCode(
     'provider_outside_view',
@@ -62,13 +64,16 @@ final class ProviderOutsideView extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  ProviderOutsideView() : super(code: code, description: 'A provider is used in a file that ends with _view.dart.');
+  ProviderOutsideView()
+    : super(
+        code: code,
+        scope: FileScope.outsideTests,
+        description: 'A provider is used in a file that ends with _view.dart.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addNamedType(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addNamedType(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the uses that break [ProviderOutsideView].

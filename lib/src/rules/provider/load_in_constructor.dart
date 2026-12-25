@@ -35,6 +35,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a load started while a provider is made: a call that gives
@@ -63,7 +65,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///   unawaited(_load());
 /// }
 /// ```
-final class LoadInConstructor extends CodeRule {
+final class LoadInConstructor extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'load_in_constructor',
@@ -75,13 +77,12 @@ final class LoadInConstructor extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  LoadInConstructor() : super(code: code, description: 'A provider starts its loads in initState.');
+  LoadInConstructor()
+    : super(code: code, scope: FileScope.lib, description: 'A provider starts its loads in initState.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reads the constructors and the fields of the providers.

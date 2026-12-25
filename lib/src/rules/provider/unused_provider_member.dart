@@ -35,6 +35,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/declared_member.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a private member of a provider, of its state or of their
@@ -62,7 +64,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// What a member overrides, such as `dispose`, and the constructors are
 /// left alone. A public member is what the view reads: one no view reads
 /// is listed by `fiber code unused`, which reads the whole app at once.
-final class UnusedProviderMember extends CodeRule {
+final class UnusedProviderMember extends ScopedRule {
   /// The diagnostic: `{0}` is the member.
   static const LintCode code = LintCode(
     'unused_provider_member',
@@ -75,16 +77,15 @@ final class UnusedProviderMember extends CodeRule {
   UnusedProviderMember()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'A private member of a provider or its state, or one of their '
             'extension without a name, is read by the file of the provider.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the members that break [UnusedProviderMember].

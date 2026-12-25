@@ -37,6 +37,8 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a view, or a widget, that computes a value from the state
@@ -81,7 +83,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// `Text(provider.state.title)`, is not reported, and neither is a call of the
 /// provider, such as `provider.setTitle(title)`, nor a call of a method of
 /// the file of the provider, such as `provider.state.lineAt(index)`.
-final class StateComputedInView extends CodeRule {
+final class StateComputedInView extends ScopedRule {
   /// The diagnostic: `{0}` is the extension the computation belongs to.
   static const LintCode code = LintCode(
     'state_computed_in_view',
@@ -96,14 +98,14 @@ final class StateComputedInView extends CodeRule {
   StateComputedInView()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'A view reads the values of a state, and the state computes '
             'them in its extension.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addBinaryExpression(this, visitor)

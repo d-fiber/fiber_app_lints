@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
@@ -45,7 +47,7 @@ import 'package:path/path.dart' as p;
 /// a `widgets/` folder is a part of a screen and is never read as one, so
 /// it may end with `View`, as a `TaskListView` built on Flutter's
 /// `ListView`.
-final class ViewNaming extends CodeRule {
+final class ViewNaming extends ScopedRule {
   /// The diagnostic: `{0}` is what is wrong, `{1}` how to fix it.
   static const LintCode code = LintCode(
     'view_naming',
@@ -58,16 +60,15 @@ final class ViewNaming extends CodeRule {
   ViewNaming()
     : super(
         code: code,
+        scope: FileScope.outsideTests,
         description:
             'A view takes the name of its file: CounterView in '
             'counter_view.dart.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the widgets that break [ViewNaming].

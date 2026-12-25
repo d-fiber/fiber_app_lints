@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/strings/app_strings.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_app_lints/src/strings/sharing/repeated_string.dart' as fiber show RepeatedString;
 import 'package:fiber_app_lints/src/strings/sharing/string_chains.dart';
 import 'package:fiber_app_lints/src/strings/table/keys/string_key.dart';
@@ -61,7 +63,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// `fiber strings common` does it for every repeated text. Rows whose
 /// texts differ in one language are not repeated: the same English word
 /// may need two translations.
-final class RepeatedString extends CodeRule {
+final class RepeatedString extends ScopedRule {
   /// The diagnostic: `{0}` is the chain, `{1}` the others with its texts,
   /// `{2}` the correction: read a string that already exists first, and
   /// move them to `common` only when several features say it.
@@ -83,13 +85,12 @@ final class RepeatedString extends CodeRule {
       'quick fix or fiber strings common: every use is renamed.';
 
   /// The rule, as the plugin registers it.
-  RepeatedString() : super(code: code, description: 'A text of the app is written on one row only.');
+  RepeatedString()
+    : super(code: code, scope: FileScope.lib, description: 'A text of the app is written on one row only.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the chains that break [RepeatedString].

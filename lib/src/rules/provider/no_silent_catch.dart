@@ -35,6 +35,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
@@ -64,7 +66,7 @@ import 'package:path/path.dart' as p;
 ///   notifyListeners();
 /// }
 /// ```
-final class NoSilentCatch extends CodeRule {
+final class NoSilentCatch extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'no_silent_catch',
@@ -79,16 +81,15 @@ final class NoSilentCatch extends CodeRule {
   NoSilentCatch()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'A catch of a provider logs the error, writes it in the state, '
             'or throws it again.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCatchClause(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCatchClause(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the catches that break [NoSilentCatch].

@@ -34,6 +34,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_name.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a view without `@NavigatorView`: every view is a screen of
@@ -50,7 +52,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// @NavigatorView(name: 'settings')
 /// final class SettingsView extends StatelessWidget { ... }
 /// ```
-final class NavigatorViewAnnotation extends CodeRule {
+final class NavigatorViewAnnotation extends ScopedRule {
   /// The diagnostic: `{0}` is the view, `{1}` the name to suggest, in
   /// snake_case: `add_task` for `AddTaskView`.
   static const LintCode code = LintCode(
@@ -64,7 +66,8 @@ final class NavigatorViewAnnotation extends CodeRule {
   static const String annotation = 'NavigatorView';
 
   /// The rule, as the plugin registers it.
-  NavigatorViewAnnotation() : super(code: code, description: 'Every view is annotated with @NavigatorView.');
+  NavigatorViewAnnotation()
+    : super(code: code, scope: FileScope.outsideTests, description: 'Every view is annotated with @NavigatorView.');
 
   /// Whether [meta] is `@NavigatorView`, also when written through an
   /// import prefix or a `typedef`.
@@ -83,10 +86,8 @@ final class NavigatorViewAnnotation extends CodeRule {
   }
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the views that break [NavigatorViewAnnotation].

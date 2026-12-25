@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a member of a provider written out of order.
@@ -61,7 +63,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///   void _refresh() {}
 /// }
 /// ```
-final class ProviderMemberOrder extends CodeRule {
+final class ProviderMemberOrder extends ScopedRule {
   /// The diagnostic: `{0}` is the member, `{1}` its place, `{2}` the place
   /// written before it.
   static const LintCode code = LintCode(
@@ -87,16 +89,15 @@ final class ProviderMemberOrder extends CodeRule {
   ProviderMemberOrder()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'A provider holds its fields, constructor, hooks, public '
             'getters, public methods and private members, in that order.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// The place of [member] in [places].
   static int placeOf(ClassMember member) => switch (member) {

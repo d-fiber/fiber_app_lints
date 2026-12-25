@@ -32,6 +32,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a provider whose file does not end with `_provider.dart`.
@@ -46,7 +48,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///
 /// lib/src/features/tasks/tasks_provider.dart
 /// ```
-final class ProviderFileName extends CodeRule {
+final class ProviderFileName extends ScopedRule {
   /// The diagnostic: `{0}` is the provider, `{1}` the name of its file.
   static const LintCode code = LintCode(
     'provider_file_name',
@@ -56,7 +58,8 @@ final class ProviderFileName extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  ProviderFileName() : super(code: code, description: 'The file of a provider ends with _provider.dart.');
+  ProviderFileName()
+    : super(code: code, scope: FileScope.outsideTests, description: 'The file of a provider ends with _provider.dart.');
 
   /// The file of a provider named [name], whose name `provider_naming`
   /// accepts back: `http_client_provider.dart` for `HttpClientProvider`,
@@ -68,10 +71,8 @@ final class ProviderFileName extends CodeRule {
   }
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the providers that break [ProviderFileName].

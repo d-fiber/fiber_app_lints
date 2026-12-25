@@ -35,6 +35,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a dialog, a snackbar or a navigation started in the
@@ -63,7 +65,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///   }
 /// }
 /// ```
-final class NavigationInInitState extends CodeRule {
+final class NavigationInInitState extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'navigation_in_init_state',
@@ -97,16 +99,15 @@ final class NavigationInInitState extends CodeRule {
   NavigationInInitState()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'A provider opens dialogs and screens in ready, not in '
             'initState.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addMethodDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addMethodDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Finds the `initState` of the providers and of the mixins they use.

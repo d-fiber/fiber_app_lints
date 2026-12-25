@@ -36,6 +36,8 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_app_lints/src/rules/provider/state_holds_data.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
@@ -72,7 +74,7 @@ import 'package:path/path.dart' as p;
 /// of the state, which the view cannot read. A
 /// field of the state that `state_holds_data` already reports, such as a
 /// `Stream<Widget>`, is left to it.
-final class WidgetInProvider extends CodeRule {
+final class WidgetInProvider extends ScopedRule {
   /// The diagnostic: `{0}` is the member, `{1}` what it gives and `{2}` the
   /// extension of the state.
   static const LintCode code = LintCode(
@@ -88,14 +90,14 @@ final class WidgetInProvider extends CodeRule {
   WidgetInProvider()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'A provider and its state never give a widget, a color or an '
             'icon: only the extension of the state does.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     if (!p.basename(context.definingUnit.file.path).endsWith(ProviderFile.suffix)) {
       return;
     }

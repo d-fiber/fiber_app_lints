@@ -34,6 +34,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a view that shares its folder with another view: a
@@ -55,7 +57,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// lib/src/features/tasks/add_task/add_task_provider.dart
 /// lib/src/features/tasks/add_task/widgets/title_field.dart
 /// ```
-final class OneViewPerFeature extends CodeRule {
+final class OneViewPerFeature extends ScopedRule {
   /// The diagnostic: `{0}` is the view, `{1}` the other views of its
   /// folder, `{2}` the folder to move it to.
   static const LintCode code = LintCode(
@@ -68,13 +70,16 @@ final class OneViewPerFeature extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  OneViewPerFeature() : super(code: code, description: 'A folder holds one view, its provider and its widgets.');
+  OneViewPerFeature()
+    : super(
+        code: code,
+        scope: FileScope.outsideTests,
+        description: 'A folder holds one view, its provider and its widgets.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the views that break [OneViewPerFeature].

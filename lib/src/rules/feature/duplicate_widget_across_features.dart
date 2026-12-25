@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_widgets.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a widget of a feature that another feature holds too, the
@@ -59,7 +61,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// a text or a closing button differ. Only the `widgets/` folders of the
 /// features are compared; two widgets of one feature are not reported.
 /// The files are read again only when one of them changes.
-final class DuplicateWidgetAcrossFeatures extends CodeRule {
+final class DuplicateWidgetAcrossFeatures extends ScopedRule {
   /// Where the app keeps the widgets its features share.
   static const String place = 'lib/src/common/widgets/';
 
@@ -74,13 +76,11 @@ final class DuplicateWidgetAcrossFeatures extends CodeRule {
 
   /// The rule, as the plugin registers it.
   DuplicateWidgetAcrossFeatures()
-    : super(code: code, description: 'A widget two features hold is written once, in $place.');
+    : super(code: code, scope: FileScope.lib, description: 'A widget two features hold is written once, in $place.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// The widget of another feature among [others] that [shape] repeats:
   /// the first with the same code, or else the most alike, or `null`.

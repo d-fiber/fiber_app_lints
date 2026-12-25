@@ -35,6 +35,8 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/text/displayed_text.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a value of an enum shown to the user as it is written in
@@ -63,7 +65,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// read: those of the app and of its `services` package. An enum of
 /// another package, such as the model of a tool that shows the names of
 /// its API as code, is not.
-final class DisplayedEnumLiteral extends CodeRule {
+final class DisplayedEnumLiteral extends ScopedRule {
   /// The diagnostic: `{0}` is the expression shown.
   static const LintCode code = LintCode(
     'displayed_enum_literal',
@@ -73,11 +75,15 @@ final class DisplayedEnumLiteral extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  DisplayedEnumLiteral() : super(code: code, description: 'The texts of the values of an enum come from strings.csv.');
+  DisplayedEnumLiteral()
+    : super(
+        code: code,
+        scope: FileScope.outsideTests,
+        description: 'The texts of the values of an enum come from strings.csv.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final uri = context.libraryElement?.uri;
     final package = uri != null && uri.scheme == 'package' && uri.pathSegments.isNotEmpty
         ? uri.pathSegments.first

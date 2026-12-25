@@ -34,6 +34,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a controller of Flutter created in a view or one of its
@@ -79,7 +81,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///   }
 /// }
 /// ```
-final class ControllerInView extends CodeRule {
+final class ControllerInView extends ScopedRule {
   /// The diagnostic: `{0}` is the controller with its article, `{1}` how
   /// the provider gives it a `vsync`, when it needs one.
   static const LintCode code = LintCode(
@@ -94,11 +96,14 @@ final class ControllerInView extends CodeRule {
 
   /// The rule, as the plugin registers it.
   ControllerInView()
-    : super(code: code, description: 'A controller lives in the state of the provider, not in a view.');
+    : super(
+        code: code,
+        scope: FileScope.lib,
+        description: 'A controller lives in the state of the provider, not in a view.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addInstanceCreationExpression(this, visitor)

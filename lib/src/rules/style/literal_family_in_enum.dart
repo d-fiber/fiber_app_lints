@@ -40,6 +40,8 @@ import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on values of one kind written out several times in a file,
@@ -81,7 +83,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// theme, in `lib/gen/theme/`, is the list of the values of the app,
 /// such as the `Font` of each style of text, and is not read, nor
 /// are the generated files.
-final class LiteralFamilyInEnum extends CodeRule {
+final class LiteralFamilyInEnum extends ScopedRule {
   /// The diagnostic: `{0}` is the class, `{1}` how many times it is
   /// written, `{2}` where: this file, or this screen.
   static const LintCode code = LintCode(
@@ -97,16 +99,15 @@ final class LiteralFamilyInEnum extends CodeRule {
   LiteralFamilyInEnum()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'Values of one kind written several times in a file are the '
             'values of an enum.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the values that break [LiteralFamilyInEnum].

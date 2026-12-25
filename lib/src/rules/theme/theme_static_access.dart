@@ -36,6 +36,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// An error on a class of the theme created outside the place that holds
@@ -61,7 +63,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// and the generated files, the theme that fiber forge writes included,
 /// are not read. The quick fix reads the value through `Theme`, and
 /// imports `theme.g.dart` when the file does not.
-final class ThemeStaticAccess extends CodeRule {
+final class ThemeStaticAccess extends ScopedRule {
   /// The diagnostic: `{0}` is the class, `{1}` how to read it.
   static const LintCode code = LintCode(
     'theme_static_access',
@@ -71,11 +73,15 @@ final class ThemeStaticAccess extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  ThemeStaticAccess() : super(code: code, description: 'The app reads the theme through Theme, never creating a part.');
+  ThemeStaticAccess()
+    : super(
+        code: code,
+        scope: FileScope.lib,
+        description: 'The app reads the theme through Theme, never creating a part.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addInstanceCreationExpression(this, visitor)

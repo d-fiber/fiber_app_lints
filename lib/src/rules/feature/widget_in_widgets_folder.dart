@@ -34,6 +34,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a widget of a feature that is not in its `widgets/`
@@ -58,7 +60,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///
 /// The view stays next to its provider, and the other declarations of the
 /// file of a view are the concern of `one_class_per_view`.
-final class WidgetInWidgetsFolder extends CodeRule {
+final class WidgetInWidgetsFolder extends ScopedRule {
   /// The diagnostic: `{0}` is the widget, `{1}` the folder it belongs to.
   static const LintCode code = LintCode(
     'widget_in_widgets_folder',
@@ -74,16 +76,15 @@ final class WidgetInWidgetsFolder extends CodeRule {
   WidgetInWidgetsFolder()
     : super(
         code: code,
+        scope: FileScope.outsideTests,
         description:
             'The widgets of a feature live in its widgets/ folder, its view '
             'aside.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the widgets that break [WidgetInWidgetsFolder].

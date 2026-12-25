@@ -35,6 +35,8 @@ import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a color, a style of text, a duration, a radius, a space, a
@@ -95,7 +97,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// reads; for a space, it writes a `Gap` only once fiber forge has
 /// generated its constructor. A shadow, whose color cannot be matched, has
 /// no quick fix.
-final class NoHardcodedThemeValue extends CodeRule {
+final class NoHardcodedThemeValue extends ScopedRule {
   /// The diagnostic: `{0}` is the value written, `{1}` what to write.
   static const LintCode code = LintCode(
     'no_hardcoded_theme_value',
@@ -111,14 +113,14 @@ final class NoHardcodedThemeValue extends CodeRule {
   NoHardcodedThemeValue()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'A view or a widget reads its colors, styles, durations, radii, spaces, paddings, transitions, shadows, '
             'easings, borders, opacities and icon sizes from the theme.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addInstanceCreationExpression(this, visitor)

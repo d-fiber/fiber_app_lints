@@ -36,6 +36,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
@@ -62,7 +64,7 @@ import 'package:path/path.dart' as p;
 ///   bottom of the file of its provider, for its view;
 /// - the generated files, in `lib/gen/` or ending with `.g.dart`;
 /// - the tests, and a package without `lib/main.dart`, which is not an app.
-final class ExtensionInCommonExtensions extends CodeRule {
+final class ExtensionInCommonExtensions extends ScopedRule {
   /// The diagnostic: `{0}` is the name of the extension.
   static const LintCode code = LintCode(
     'extension_in_common_extensions',
@@ -84,13 +86,15 @@ final class ExtensionInCommonExtensions extends CodeRule {
 
   /// The rule, as the plugin registers it.
   ExtensionInCommonExtensions()
-    : super(code: code, description: 'The extensions an app shares live in lib/src/common/extensions/.');
+    : super(
+        code: code,
+        scope: FileScope.lib,
+        description: 'The extensions an app shares live in lib/src/common/extensions/.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addExtensionDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addExtensionDeclaration(this, _Visitor(rule: this, context: context));
 
   /// Whether the file at [path], from [package], may share an extension:
   /// a file of an app, neither generated nor in [folder] already.

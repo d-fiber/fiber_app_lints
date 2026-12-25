@@ -34,6 +34,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a `ProviderBuilder` outside a view, such as in a widget of
@@ -63,7 +65,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///   },
 /// ),
 /// ```
-final class ProviderBuilderInView extends CodeRule {
+final class ProviderBuilderInView extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'provider_builder_in_view',
@@ -75,11 +77,11 @@ final class ProviderBuilderInView extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  ProviderBuilderInView() : super(code: code, description: 'A ProviderBuilder is used in a view only.');
+  ProviderBuilderInView()
+    : super(code: code, scope: FileScope.lib, description: 'A ProviderBuilder is used in a view only.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addInstanceCreationExpression(this, visitor)

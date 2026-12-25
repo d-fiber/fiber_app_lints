@@ -34,6 +34,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/state_writes.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a state that holds more than its variables.
@@ -73,7 +75,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///   bool get isEmpty => count == 0;
 /// }
 /// ```
-final class SimpleProviderState extends CodeRule {
+final class SimpleProviderState extends ScopedRule {
   /// The diagnostic: `{0}` is what is wrong, `{1}` how to fix it.
   static const LintCode code = LintCode(
     'simple_provider_state',
@@ -86,16 +88,15 @@ final class SimpleProviderState extends CodeRule {
   SimpleProviderState()
     : super(
         code: code,
+        scope: FileScope.outsideTests,
         description:
             'A state holds only its variables: final when given to the '
             'constructor, not final when written in place.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the members that break [SimpleProviderState].

@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a callback of a widget whose name does not start with
@@ -56,7 +58,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// A callback is a field of function type that gives nothing back: `void`,
 /// `Future<void>` or `FutureOr<void>`. A function that gives a value, such
 /// as a `builder` or a `validator`, is not an event and keeps its name.
-final class CallbackNaming extends CodeRule {
+final class CallbackNaming extends ScopedRule {
   /// The diagnostic: `{0}` is the name, `{1}` the name expected.
   static const LintCode code = LintCode(
     'callback_naming',
@@ -66,13 +68,11 @@ final class CallbackNaming extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  CallbackNaming() : super(code: code, description: 'A callback of a widget is named on<Event>.');
+  CallbackNaming() : super(code: code, scope: FileScope.lib, description: 'A callback of a widget is named on<Event>.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addFieldDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addFieldDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the fields that break [CallbackNaming].

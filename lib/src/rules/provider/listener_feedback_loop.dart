@@ -34,6 +34,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/listener_loops.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
@@ -66,7 +68,7 @@ import 'package:path/path.dart' as p;
 ///   notifyListeners();
 /// }
 /// ```
-final class ListenerFeedbackLoop extends CodeRule {
+final class ListenerFeedbackLoop extends ScopedRule {
   /// The diagnostic: `{0}` is the loop.
   static const LintCode code = LintCode(
     'listener_feedback_loop',
@@ -77,13 +79,15 @@ final class ListenerFeedbackLoop extends CodeRule {
 
   /// The rule, as the plugin registers it.
   ListenerFeedbackLoop()
-    : super(code: code, description: 'A listener of a provider does not write the source it listens to.');
+    : super(
+        code: code,
+        scope: FileScope.lib,
+        description: 'A listener of a provider does not write the source it listens to.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// The words of the loop of [sources], the first one being the source
   /// the listener writes.

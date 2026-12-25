@@ -35,6 +35,8 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/service_read.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a provider that reads `Services` elsewhere than in a
@@ -63,7 +65,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// field is not ready yet there. Everywhere else, streams, values and
 /// methods alike, the provider goes through its field. The fields come
 /// first, as `fields_first` asks.
-final class ProviderServiceField extends CodeRule {
+final class ProviderServiceField extends ScopedRule {
   /// The diagnostic: `{0}` is what is wrong, `{1}` how to fix it.
   static const LintCode code = LintCode(
     'provider_service_field',
@@ -76,16 +78,15 @@ final class ProviderServiceField extends CodeRule {
   ProviderServiceField()
     : super(
         code: code,
+        scope: FileScope.outsideTests,
         description:
             'A provider reads Services through a private final field at the '
             'top of the class.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// The names `Services` gives to the values a field must not keep.

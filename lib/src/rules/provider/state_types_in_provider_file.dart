@@ -34,6 +34,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
@@ -58,7 +60,7 @@ import 'package:path/path.dart' as p;
 ///                                            AddTaskState, then
 ///                                            AddTaskProvider
 /// ```
-final class StateTypesInProviderFile extends CodeRule {
+final class StateTypesInProviderFile extends ScopedRule {
   /// The diagnostic: `{0}` is the type, `{1}` the state, `{2}` where to
   /// move the type.
   static const LintCode code = LintCode(
@@ -72,16 +74,15 @@ final class StateTypesInProviderFile extends CodeRule {
   StateTypesInProviderFile()
     : super(
         code: code,
+        scope: FileScope.outsideTests,
         description:
             'An enum or a class a state uses is declared in the file of its '
             'provider, above the state.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the types that break [StateTypesInProviderFile].

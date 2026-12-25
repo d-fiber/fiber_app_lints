@@ -35,6 +35,8 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a callback of a view, such as an `onPressed` or an
@@ -73,7 +75,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// so are the callbacks that return a value: `select`, `builder`, `create`.
 /// A closure kept in a variable, or given through a `?:`, is a callback
 /// too: `final onOpen = () => router.open();` is reported.
-final class ViewCallbackCallsProvider extends CodeRule {
+final class ViewCallbackCallsProvider extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'view_callback_calls_provider',
@@ -87,13 +89,11 @@ final class ViewCallbackCallsProvider extends CodeRule {
 
   /// The rule, as the plugin registers it.
   ViewCallbackCallsProvider()
-    : super(code: code, description: 'A callback of a view only calls a method of the provider.');
+    : super(code: code, scope: FileScope.lib, description: 'A callback of a view only calls a method of the provider.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addFunctionExpression(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addFunctionExpression(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the callbacks that break [ViewCallbackCallsProvider].

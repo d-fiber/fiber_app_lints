@@ -35,6 +35,8 @@ import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a group of log messages, a class annotated with
@@ -54,7 +56,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///                                                   TasksState, then
 ///                                                   TasksProvider
 /// ```
-final class LogMessagesInProvider extends CodeRule {
+final class LogMessagesInProvider extends ScopedRule {
   /// The diagnostic: `{0}` is the group, `{1}` the file of the provider it
   /// goes to.
   static const LintCode code = LintCode(
@@ -74,16 +76,15 @@ final class LogMessagesInProvider extends CodeRule {
   LogMessagesInProvider()
     : super(
         code: code,
+        scope: FileScope.outsideTests,
         description:
             'The log messages of the app are declared in the file of a '
             'provider.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the groups that break [LogMessagesInProvider].

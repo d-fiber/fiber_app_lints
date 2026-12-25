@@ -35,6 +35,8 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a parameter of a view that is not a `String`, an `int`, a
@@ -61,7 +63,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// an allowed type, such as `int?`. A private widget of the file, such as
 /// `_Row`, is a part of the view and not a screen: it receives what it
 /// needs.
-final class ViewPrimitiveParameters extends CodeRule {
+final class ViewPrimitiveParameters extends ScopedRule {
   /// The diagnostic: `{0}` is the parameter, `{1}` its type.
   static const LintCode code = LintCode(
     'view_primitive_parameters',
@@ -74,13 +76,12 @@ final class ViewPrimitiveParameters extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  ViewPrimitiveParameters() : super(code: code, description: 'A view receives only Strings, numbers, bools and enums.');
+  ViewPrimitiveParameters()
+    : super(code: code, scope: FileScope.lib, description: 'A view receives only Strings, numbers, bools and enums.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addConstructorDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addConstructorDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the parameters that break [ViewPrimitiveParameters].

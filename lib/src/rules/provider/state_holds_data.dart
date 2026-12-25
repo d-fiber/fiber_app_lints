@@ -35,6 +35,8 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a field of a state that holds something other than data:
@@ -62,7 +64,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 /// // TasksProvider follows Services.tasks.task.tasks and writes
 /// // state.tasks on each list.
 /// ```
-final class StateHoldsData extends CodeRule {
+final class StateHoldsData extends ScopedRule {
   /// The diagnostic: `{0}` is the field, `{1}` what it holds.
   static const LintCode code = LintCode(
     'state_holds_data',
@@ -88,16 +90,15 @@ final class StateHoldsData extends CodeRule {
   StateHoldsData()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'A state holds data and controllers, never a context or a '
             'stream.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// What [type] is when it is not data, such as `Stream`, or `null`.
   static String? notDataIn(DartType type) => _notDataIn(type: type, seen: <TypeParameterElement>{});

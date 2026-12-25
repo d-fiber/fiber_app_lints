@@ -36,6 +36,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
@@ -71,7 +73,7 @@ import 'package:path/path.dart' as p;
 ///   notifyListeners();
 /// }
 /// ```
-final class NotifyAfterWrite extends CodeRule {
+final class NotifyAfterWrite extends ScopedRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'notify_after_write',
@@ -84,16 +86,15 @@ final class NotifyAfterWrite extends CodeRule {
   NotifyAfterWrite()
     : super(
         code: code,
+        scope: FileScope.lib,
         description:
             'A provider calls notifyListeners() after writing a field of '
             'the state that the view shows.',
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Checks the providers of a file for [NotifyAfterWrite].

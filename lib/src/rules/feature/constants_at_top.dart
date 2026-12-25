@@ -32,6 +32,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/top_constants.dart';
+import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
+import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a top-level constant declared below a class, an enum, an
@@ -60,7 +62,7 @@ import 'package:fiber_lint/fiber_lint.dart';
 ///
 /// A quick fix moves every constant of the file that is too low to the
 /// top, in the order they were written.
-final class ConstantsAtTop extends CodeRule {
+final class ConstantsAtTop extends ScopedRule {
   /// The diagnostic: `{0}` is the constant.
   static const LintCode code = LintCode(
     'constants_at_top',
@@ -70,13 +72,16 @@ final class ConstantsAtTop extends CodeRule {
   );
 
   /// The rule, as the plugin registers it.
-  ConstantsAtTop() : super(code: code, description: 'The constants of a view, a widget or a provider come first.');
+  ConstantsAtTop()
+    : super(
+        code: code,
+        scope: FileScope.lib,
+        description: 'The constants of a view, a widget or a provider come first.',
+      );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// The top-level variables of [unit] declared below another kind of
   /// declaration, in the order of the file.
