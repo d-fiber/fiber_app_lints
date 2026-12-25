@@ -34,6 +34,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
+import 'package:fiber_app_lints/src/analysis/notify/inline.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
@@ -343,61 +344,6 @@ final class _Closures extends RecursiveAstVisitor<void> {
       found.add(node);
     }
     super.visitFunctionExpression(node);
-  }
-}
-
-/// The closures that run where they are written, before the code after
-/// them: the callback of `forEach`, `map`, `where` or `sort`, of
-/// `List.generate`, or a closure called at once.
-///
-/// ```dart
-/// tasks.forEach((task) => state.items.add(task.id)); // on the spot
-/// stream.listen((tasks) => state.tasks = tasks); // later
-/// ```
-final class Inline {
-  /// The methods of `dart:core` that call their callback before they
-  /// return.
-  static const Set<String> methods = <String>{
-    'any',
-    'every',
-    'expand',
-    'firstWhere',
-    'fold',
-    'forEach',
-    'generate',
-    'indexWhere',
-    'lastIndexWhere',
-    'lastWhere',
-    'map',
-    'putIfAbsent',
-    'reduce',
-    'removeWhere',
-    'retainWhere',
-    'singleWhere',
-    'skipWhile',
-    'sort',
-    'takeWhile',
-    'update',
-    'updateAll',
-    'where',
-  };
-
-  const Inline._();
-
-  /// Whether [closure] runs where it is written.
-  static bool runsOnTheSpot(FunctionExpression closure) {
-    final parent = closure.parent;
-    if (parent is FunctionExpressionInvocation) {
-      return parent.function == closure;
-    }
-    final list = parent is NamedArgument ? parent.parent : parent;
-    final call = list is ArgumentList ? list.parent : null;
-    final name = switch (call) {
-      MethodInvocation() => call.methodName.name,
-      InstanceCreationExpression() => call.constructorName.name?.name,
-      _ => null,
-    };
-    return name != null && methods.contains(name);
   }
 }
 

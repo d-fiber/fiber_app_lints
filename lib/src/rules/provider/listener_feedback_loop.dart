@@ -31,7 +31,7 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:fiber_app_lints/src/analysis/provider/listener_loops.dart';
+import 'package:fiber_app_lints/src/analysis/notify/listener_loops.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';

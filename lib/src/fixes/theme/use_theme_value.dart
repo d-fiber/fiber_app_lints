@@ -35,7 +35,7 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/generated_widgets.dart';
-import 'package:fiber_app_lints/src/analysis/theme/hardcoded_theme_value.dart';
+import 'package:fiber_app_lints/src/analysis/theme/hardcoded/hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 import 'package:fiber_app_lints/src/fixes/theme/inside_constant.dart';
@@ -90,42 +90,38 @@ final class UseThemeValue extends SingleLocationFix {
     final imports = ThemeImports(unit: unitResult.unit, file: current);
     final SourceRange range;
     final File target;
-    switch (value.kind) {
-      case HardcodedKind.gap:
+    switch (value) {
+      case HardcodedGap():
         final name = value.nameIn(package);
         if (name == null || !GeneratedWidgets.of(package).constructorsOf('Gap').contains(name)) return;
         target = package.provider.getFile(context.joinAll(<String>[package.path, ...widgetsPath.split('/')]));
         final start = written is InstanceCreationExpression ? written.constructorName.offset : written.offset;
         range = SourceRange(start, written.end - start);
         _written = value.gapOf(name: name, content: content, prefix: imports.prefixOf(target));
-      case HardcodedKind.duration:
+      case HardcodedDuration():
         final name = value.nameIn(package);
         if (name == null || insideConstant(written)) return;
         target = _theme(package);
         range = SourceRange(written.offset, written.length);
         _written = '${imports.prefixOf(target)}Theme.durations.$name';
-      case HardcodedKind.padding when value.layoutNameIn(package) != null:
+      case HardcodedPadding() when value.layoutNameIn(package) != null:
         if (insideConstant(written)) return;
         target = _theme(package);
         range = SourceRange(written.offset, written.length);
         _written = '${imports.prefixOf(target)}Theme.layout.${value.layoutNameIn(package)}';
-      case HardcodedKind.easing:
+      case HardcodedEasing():
         final name = value.easingNameIn(package);
         if (name == null || insideConstant(written)) return;
         target = _theme(package);
         range = SourceRange(written.offset, written.length);
         _written = '${imports.prefixOf(target)}Theme.easings.$name';
-      case HardcodedKind.radius ||
-          HardcodedKind.padding ||
-          HardcodedKind.border ||
-          HardcodedKind.opacity ||
-          HardcodedKind.iconSize:
+      case HardcodedNumbers():
         final names = value.namesIn(package);
         if (insideConstant(written) || !_givesEveryNumber(value: value, names: names)) return;
         target = _theme(package);
         range = SourceRange(written.offset, written.length);
         _written = value.writtenWith(names: names, prefix: imports.prefixOf(target), content: content);
-      case HardcodedKind.color || HardcodedKind.textStyle || HardcodedKind.transition || HardcodedKind.shadow:
+      case HardcodedColor() || HardcodedTextStyle() || HardcodedTransition() || HardcodedShadow():
         return;
     }
     await writeEdits(
@@ -157,7 +153,7 @@ final class UseThemeValue extends SingleLocationFix {
 
   /// Whether a value of the theme gives each number of [value] but its
   /// zeros.
-  static bool _givesEveryNumber({required HardcodedThemeValue value, required List<String?> names}) {
+  static bool _givesEveryNumber({required HardcodedNumbers value, required List<String?> names}) {
     for (var index = 0; index < names.length; index++) {
       if (names[index] == null && ThemeValues.numberIn(value.literals[index]) != 0) return false;
     }

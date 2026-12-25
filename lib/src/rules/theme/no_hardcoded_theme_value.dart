@@ -33,7 +33,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/generated_file.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
-import 'package:fiber_app_lints/src/analysis/theme/hardcoded_theme_value.dart';
+import 'package:fiber_app_lints/src/analysis/theme/hardcoded/hardcoded_theme_value.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
 import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';

@@ -31,7 +31,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:fiber_app_lints/src/analysis/provider/notify_flow.dart';
+import 'package:fiber_app_lints/src/analysis/notify/notify_flow.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
 
 /// A listener of a provider that its own writes call again: it writes the
