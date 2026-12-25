@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 
 /// A read of the generated class `Services`, from the identifier
@@ -46,6 +47,13 @@ final class ServiceRead {
   final Expression chain;
 
   const ServiceRead._({required this.services, required this.start, required this.chain});
+
+  /// Every read of `Services` inside [node], in the order of the code.
+  static List<ServiceRead> allIn(AstNode node) {
+    final reads = _ServiceReads();
+    node.accept(reads);
+    return reads.found;
+  }
 
   /// The read that starts at [identifier], or `null` when [identifier] is
   /// not the generated `Services`.
@@ -100,4 +108,17 @@ final class ServiceRead {
   /// Whether the read follows a stream, such as
   /// `Services.network.isReachable.stream`.
   bool get isReadingStream => names.contains('stream');
+}
+
+/// The reads of `Services` inside a node.
+final class _ServiceReads extends RecursiveAstVisitor<void> {
+  final List<ServiceRead> found = <ServiceRead>[];
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    final read = ServiceRead.of(node);
+    if (read != null) {
+      found.add(read);
+    }
+  }
 }

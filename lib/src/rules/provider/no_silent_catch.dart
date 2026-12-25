@@ -33,6 +33,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_app_lints/src/analysis/ast/function_bodies.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
@@ -109,7 +110,7 @@ final class _Visitor extends RuleVisitor<NoSilentCatch> {
     final unit = node.thisOrAncestorOfType<CompilationUnit>();
     if (unit != null && !identical(unit, _unit)) {
       _unit = unit;
-      _bodies = _bodiesOf(unit);
+      _bodies = FunctionBodies.of(unit);
       _changes = StateChange(<InterfaceElement>{
         for (final provider in ProviderFile.providersOf(unit)) ...StateChange.of(provider).states,
       });
@@ -118,37 +119,6 @@ final class _Visitor extends RuleVisitor<NoSilentCatch> {
     node.body.accept(handled);
     if (handled.isHandled) return;
     rule.reportAtToken(node.onKeyword ?? node.catchKeyword ?? node.beginToken);
-  }
-
-  /// The bodies of the methods and functions of [unit], by their element,
-  /// so that a `catch` that calls a helper reads the helper too.
-  static Map<Element, FunctionBody> _bodiesOf(CompilationUnit unit) {
-    final bodies = <Element, FunctionBody>{};
-    for (final declaration in unit.declarations) {
-      if (declaration is FunctionDeclaration) {
-        final element = declaration.declaredFragment?.element;
-        if (element != null) {
-          bodies[element] = declaration.functionExpression.body;
-        }
-        continue;
-      }
-      final members = switch (declaration) {
-        ClassDeclaration() => declaration.body.members,
-        MixinDeclaration() => declaration.body.members,
-        ExtensionDeclaration() => declaration.body.members,
-        ExtensionTypeDeclaration() => declaration.body.members,
-        EnumDeclaration() => declaration.body.members,
-        _ => const <ClassMember>[],
-      };
-      for (final member in members) {
-        if (member is! MethodDeclaration) continue;
-        final element = member.declaredFragment?.element;
-        if (element != null) {
-          bodies[element] = member.body;
-        }
-      }
-    }
-    return bodies;
   }
 }
 

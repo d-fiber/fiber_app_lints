@@ -31,23 +31,9 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:fiber_app_lints/src/analysis/notify/listener_loop.dart';
 import 'package:fiber_app_lints/src/analysis/notify/notify_flow.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
-
-/// A listener of a provider that its own writes call again: it writes the
-/// source it listens to, or a source whose listener writes its own back.
-final class ListenerLoop {
-  /// Where the listener is added: the `listen`, `addListener` or
-  /// `listenTo` call.
-  final MethodInvocation registration;
-
-  /// The sources of the loop, from the one the listener writes back to its
-  /// own: `['_cart.lines']` when it writes what it listens to.
-  final List<String> sources;
-
-  /// The loop of the listener added at [registration].
-  const ListenerLoop({required this.registration, required this.sources});
-}
 
 /// The listeners of a provider, what each one always writes, and the loops
 /// they make.

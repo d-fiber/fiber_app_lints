@@ -30,7 +30,6 @@
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
@@ -99,18 +98,14 @@ final class _Visitor extends RuleVisitor<ProviderServiceField> {
   @override
   void visitCompilationUnit(CompilationUnit node) {
     for (final provider in ProviderFile.providersOf(node)) {
-      final reads = _ServiceReads();
-      provider.declaration.accept(reads);
       final firstCode = _firstCode(provider.declaration);
-      for (final read in reads.found) {
+      for (final read in ServiceRead.allIn(provider.declaration)) {
         _check(read: read, firstCode: firstCode);
       }
     }
     for (final extension in node.declarations) {
       if (extension is ExtensionDeclaration && _extendsProvider(extension)) {
-        final reads = _ServiceReads();
-        extension.accept(reads);
-        reads.found.forEach(_reportOutsideField);
+        ServiceRead.allIn(extension).forEach(_reportOutsideField);
       }
     }
   }
@@ -186,18 +181,5 @@ final class _Visitor extends RuleVisitor<ProviderServiceField> {
       if (member is MethodDeclaration) return member.offset;
     }
     return provider.end;
-  }
-}
-
-/// The reads of `Services` inside a class.
-final class _ServiceReads extends RecursiveAstVisitor<void> {
-  final List<ServiceRead> found = <ServiceRead>[];
-
-  @override
-  void visitSimpleIdentifier(SimpleIdentifier node) {
-    final read = ServiceRead.of(node);
-    if (read != null) {
-      found.add(read);
-    }
   }
 }
