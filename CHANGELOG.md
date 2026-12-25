@@ -1,3 +1,7 @@
+## 5.1.1
+
+* Requires `fiber_lint` 1.3.0 or later, its latest version.
+
 ## 5.1.0
 
 Follows `fiber_app` 9.0.0, which removes `ThemeFont`: a style of text is the `style` of a `Font`.
