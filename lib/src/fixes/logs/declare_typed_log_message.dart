@@ -36,7 +36,7 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/fixes/logs/log_message_draft.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `typed_log_messages_only` in the file of a provider:
 /// declares the text as a typed message of the group of the file, and

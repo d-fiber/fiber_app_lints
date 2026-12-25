@@ -37,7 +37,7 @@ import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
 import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a field of a state that holds something other than data:
 /// a `BuildContext`, a `Stream`, a `Future`, a subscription, a timer, a

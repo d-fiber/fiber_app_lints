@@ -35,7 +35,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/types/provider_class.dart';
 import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a `ProviderBuilder`, `ProviderBuilder.child`,
 /// `ProviderPaint`, `ProviderOpacity`, `Provider` or `context.read()`

@@ -36,7 +36,7 @@ import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
 import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// An error on an import of the entry library of another family of devices
 /// than the one the app is made for.

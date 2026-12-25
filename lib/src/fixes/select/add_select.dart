@@ -34,7 +34,7 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/consumers/scope_consumer.dart';
 import 'package:fiber_app_lints/src/analysis/select/inferred_select.dart';
 import 'package:fiber_app_lints/src/fixes/text/leading_indent.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `prefer_provider_select`: writes the `select` from what
 /// the builder reads, `(p) => p.state.x` or a list for several values.

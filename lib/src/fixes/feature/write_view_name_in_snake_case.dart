@@ -33,7 +33,7 @@ import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_name.dart';
 import 'package:fiber_app_lints/src/rules/feature/navigator_view_name_format.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `navigator_view_name_format`: writes the name of the
 /// view in snake_case, which gives the same method and the same path.

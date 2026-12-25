@@ -32,7 +32,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/fixes/text/moved_declaration.dart';
 import 'package:fiber_app_lints/src/rules/feature/constants_at_top.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `constants_at_top`: moves every constant of the file
 /// that is too low right after the constants already at the top, or after

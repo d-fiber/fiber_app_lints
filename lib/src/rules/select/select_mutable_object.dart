@@ -34,7 +34,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/ast/closures.dart';
 import 'package:fiber_app_lints/src/analysis/consumers/scope_consumer.dart';
 import 'package:fiber_app_lints/src/analysis/select/select_issue.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a `select` that returns a value it cannot compare with the
 /// previous one.

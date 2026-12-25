@@ -31,7 +31,7 @@ import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/view/widget_arrow_body.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `widget_builder_block_body`: writes `=> widget` as
 /// `{ return widget; }`, to be laid out by `dart format`.

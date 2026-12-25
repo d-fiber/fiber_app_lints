@@ -37,7 +37,7 @@ import 'package:fiber_app_lints/src/analysis/ast/closures.dart';
 import 'package:fiber_app_lints/src/analysis/ast/named_arguments.dart';
 import 'package:fiber_app_lints/src/analysis/reads/read_scan.dart';
 import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on state read in the builder of `Provider`, `Provider.value` or
 /// `ProviderMulti2` to `ProviderMulti6`, outside a `ProviderBuilder`.

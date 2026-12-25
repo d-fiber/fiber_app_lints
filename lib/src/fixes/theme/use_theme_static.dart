@@ -38,7 +38,7 @@ import 'package:fiber_app_lints/src/fixes/text/removed_lines.dart';
 import 'package:fiber_app_lints/src/fixes/theme/inside_constant.dart';
 import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_static_access.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `theme_static_access`: reads the class of the theme
 /// through `Theme` instead of creating it, and imports `theme.g.dart` when

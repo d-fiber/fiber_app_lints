@@ -36,7 +36,7 @@ import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/types/type_predicates.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
 import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a list of data built all at once: the `children` of a
 /// `ListView` or a `Column` made from a collection whose size the code does

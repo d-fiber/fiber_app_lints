@@ -37,7 +37,7 @@ import 'package:fiber_app_lints/src/analysis/theme/hardcoded/hardcoded_theme_val
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
 import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a color, a style of text, a duration, a radius, a space, a
 /// padding, a change of mode, a shadow, an easing, a width of border, an

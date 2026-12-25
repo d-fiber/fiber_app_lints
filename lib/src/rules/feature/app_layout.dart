@@ -37,7 +37,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
 import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_app_lints/src/strings/location/strings_location.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 import 'package:path/path.dart' as p;
 
 /// An error on a file of an app out of its place. Every app has the same

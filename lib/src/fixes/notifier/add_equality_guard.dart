@@ -33,7 +33,7 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/unguarded_setter.dart';
 import 'package:fiber_app_lints/src/fixes/text/leading_indent.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `unguarded_notify`: starts the setter with
 /// `if (_x == value) return;`, so listeners are only notified of a real

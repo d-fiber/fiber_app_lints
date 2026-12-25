@@ -39,7 +39,7 @@ import 'package:fiber_app_lints/src/strings/sharing/repeated_string.dart' as fib
 import 'package:fiber_app_lints/src/strings/sharing/string_chains.dart';
 import 'package:fiber_app_lints/src/strings/table/keys/string_key.dart';
 import 'package:fiber_app_lints/src/strings/usage/string_usage.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a text written on two rows of the CSV file, where the code
 /// reads it.

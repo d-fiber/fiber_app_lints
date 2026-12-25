@@ -35,7 +35,7 @@ import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 import 'package:fiber_app_lints/src/fixes/text/removed_lines.dart';
 import 'package:fiber_app_lints/src/rules/imports/family_entry_import.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `family_entry_import`: imports the entry library of the
 /// family of the app in place of the one of another family.

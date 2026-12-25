@@ -32,7 +32,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
 import 'package:fiber_app_lints/src/fixes/text/moved_declaration.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `log_messages_at_top`: moves the group of log messages
 /// of a provider, declared below its state or the provider, right above

@@ -34,7 +34,7 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
 import 'package:fiber_app_lints/src/fixes/text/leading_indent.dart';
 import 'package:fiber_app_lints/src/fixes/text/removed_lines.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `notify_in_loop`: moves the `notifyListeners();` of
 /// the body of a loop after the loop.

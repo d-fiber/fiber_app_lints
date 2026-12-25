@@ -35,7 +35,7 @@ import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
 import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_app_lints/src/rules/imports/family_entry_import.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on an import of the app that does not go through the entry
 /// library of `fiber_app`: the code of an app, in `lib/`, sees Flutter and

@@ -34,7 +34,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/code/top_constants.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
 import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on a top-level constant declared below a class, an enum, an
 /// extension, a function or any other declaration, in a view, a widget of

@@ -37,7 +37,7 @@ import 'package:fiber_app_lints/src/analysis/reads/read_path.dart';
 import 'package:fiber_app_lints/src/analysis/select/inferred_select.dart';
 import 'package:fiber_app_lints/src/analysis/select/select_issue.dart';
 import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A suggestion to add a `select` to a `ProviderBuilder`,
 /// `ProviderBuilder.child` or `ProviderPaint` whose builder only reads a few

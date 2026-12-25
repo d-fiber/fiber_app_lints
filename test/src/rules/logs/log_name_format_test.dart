@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_app_lints/src/rules/logs/log_name_format.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 

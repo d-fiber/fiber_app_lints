@@ -33,7 +33,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_name.dart';
 import 'package:fiber_app_lints/src/rules/feature/navigator_view_annotation.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on the `name` of a `@NavigatorView` that the build would
 /// refuse: the name is written in snake_case, like the name of a job, and

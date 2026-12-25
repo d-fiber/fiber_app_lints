@@ -34,7 +34,7 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/theme/fiber_overrides.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A note on a member of an app that overrides another one without
 /// `@override`, but for the values of the theme Fiber gives a default for.

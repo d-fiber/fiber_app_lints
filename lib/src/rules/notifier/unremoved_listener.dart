@@ -36,7 +36,7 @@ import 'package:fiber_app_lints/src/analysis/ast/this_prefix.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/enclosing_provider_notifier.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/listener_registration.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/removed_listeners.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// An opt-in lint on a listener that a `ProviderNotifier` adds and never
 /// removes in `dispose()`.

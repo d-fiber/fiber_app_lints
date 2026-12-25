@@ -146,6 +146,7 @@ import 'package:fiber_app_lints/src/rules/view/view_without_loops.dart';
 import 'package:fiber_app_lints/src/rules/view/view_without_methods.dart';
 import 'package:fiber_app_lints/src/rules/view/widget_builder_block_body.dart';
 import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The rules about provider itself: a builder that misses a change, a
 /// `select` that rebuilds too often or not at all, a subscription or a

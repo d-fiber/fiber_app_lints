@@ -34,7 +34,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/disposal/disposed_guard.dart';
 import 'package:fiber_app_lints/src/analysis/disposal/later_callback.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `disposed_after_await`: writes `if (isDisposed) return;`
 /// between the `await` and the statement of the write.

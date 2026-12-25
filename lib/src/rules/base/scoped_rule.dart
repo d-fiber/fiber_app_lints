@@ -30,7 +30,7 @@
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// A rule that checks only the files of its [scope]: it registers its
 /// visitor for those files, and stays silent everywhere else.

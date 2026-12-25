@@ -38,7 +38,7 @@ import 'package:fiber_app_lints/src/strings/sharing/common_strings.dart';
 import 'package:fiber_app_lints/src/strings/sharing/repeated_string.dart';
 import 'package:fiber_app_lints/src/strings/sharing/string_chains.dart';
 import 'package:fiber_app_lints/src/strings/usage/string_usage.dart';
-import 'package:fiber_lint/fiber_lint.dart';
+import 'package:fiber_lint/rule_kit.dart';
 
 /// The quick fix of `repeated_string`: moves the rows with the texts of
 /// the chain to one row of `common`, renames every chain of `lib/` and
