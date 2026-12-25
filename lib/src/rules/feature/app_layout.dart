@@ -27,16 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/strings/location/strings_location.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
 /// An error on a file of an app out of its place. Every app has the same
@@ -63,7 +62,7 @@ import 'package:path/path.dart' as p;
 /// app is then read the same way, and the commands of Fiber find what they
 /// generate from. A package without `lib/main.dart` is
 /// not an app, and is not read.
-final class AppLayout extends AnalysisRule {
+final class AppLayout extends CodeRule {
   /// The diagnostic: `{0}` is what is out of place, `{1}` where it goes.
   static const LintCode code = LintCode(
     'app_layout',
@@ -97,15 +96,12 @@ final class AppLayout extends AnalysisRule {
   /// The rule, as the plugin registers it.
   AppLayout()
     : super(
-        name: 'app_layout',
+        code: code,
         description:
             'An app keeps lib/main.dart, lib/gen/, its theme in lib/gen/theme/, '
             'lib/src/common/ and lib/src/features/, and its texts in '
             'lib/src/common/strings/strings.csv.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -171,11 +167,8 @@ final class AppLayout extends AnalysisRule {
 }
 
 /// Reports the files that break [AppLayout].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final AppLayout rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<AppLayout> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

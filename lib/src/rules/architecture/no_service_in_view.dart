@@ -27,16 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a view that reads `Services`: a widget, or its `State`,
 /// goes through its provider, which alone talks to the services.
@@ -59,7 +58,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// Code of a view file or of a `widgets/` file that sits outside a widget,
 /// such as a top-level function or an extension of `BuildContext`, is
 /// part of the screen too, and is reported with the name of its file.
-final class NoServiceInView extends AnalysisRule {
+final class NoServiceInView extends CodeRule {
   /// The diagnostic: `{0}` is the view.
   static const LintCode code = LintCode(
     'no_service_in_view',
@@ -71,10 +70,7 @@ final class NoServiceInView extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  NoServiceInView() : super(name: 'no_service_in_view', description: 'A view reads the services through its provider.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  NoServiceInView() : super(code: code, description: 'A view reads the services through its provider.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -84,11 +80,8 @@ final class NoServiceInView extends AnalysisRule {
 }
 
 /// Reports the reads that break [NoServiceInView].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NoServiceInView rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<NoServiceInView> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {

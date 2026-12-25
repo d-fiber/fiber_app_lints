@@ -27,17 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
-
 import 'package:fiber_app_lints/src/analysis/types/provider_class.dart';
 import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a `ProviderBuilder`, `ProviderBuilder.child`,
 /// `ProviderPaint`, `ProviderOpacity`, `Provider` or `context.read()`
@@ -53,7 +51,7 @@ import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
 /// ProviderBuilder(builder: (p) => Text('$p'));
 /// ProviderBuilder<ProviderCounter>(builder: (p) => Text('${p.count}'));
 /// ```
-final class UntypedProviderBuilder extends AnalysisRule {
+final class UntypedProviderBuilder extends CodeRule {
   /// The diagnostic: `{0}` is the widget class name.
   static const LintCode code = LintCode(
     'untyped_provider_builder',
@@ -66,18 +64,15 @@ final class UntypedProviderBuilder extends AnalysisRule {
   /// The rule, as the plugin registers it.
   UntypedProviderBuilder()
     : super(
-        name: 'untyped_provider_builder',
+        code: code,
         description:
             'ProviderBuilder<ChangeNotifier> (type argument not given nor '
             'inferred) is always a mistake.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    final visitor = _Visitor(this);
+    final visitor = _Visitor(rule: this, context: context);
     registry
       ..addInstanceCreationExpression(this, visitor)
       ..addMethodInvocation(this, visitor);
@@ -93,10 +88,8 @@ const _typedWidgets = {
 };
 
 /// Reports the nodes that break [UntypedProviderBuilder].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final UntypedProviderBuilder rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<UntypedProviderBuilder> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {

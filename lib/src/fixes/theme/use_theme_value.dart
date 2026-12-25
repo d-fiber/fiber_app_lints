@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/file_system/file_system.dart';
@@ -41,6 +40,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_values.dart';
 import 'package:fiber_app_lints/src/fixes/theme/inside_constant.dart';
 import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `no_hardcoded_theme_value`: writes the value of the
 /// theme that gives the same number as the one written in the screen, and
@@ -64,7 +64,7 @@ import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
 /// whose value cannot be matched, for a number no value of the theme gives, inside a constant,
 /// where a value of `Theme` cannot be read, or for a `Gap` whose
 /// constructor fiber forge has not generated yet.
-final class UseThemeValue extends ResolvedCorrectionProducer {
+final class UseThemeValue extends SingleLocationFix {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.useThemeValue', DartFixKindPriority.standard, "Use '{0}'");
 
@@ -73,16 +73,10 @@ final class UseThemeValue extends ResolvedCorrectionProducer {
   String _written = '';
 
   /// The fix for the diagnostic of [context].
-  UseThemeValue({required super.context});
-
-  @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
+  UseThemeValue({required super.context}) : super(fixKind: kind);
 
   @override
   List<String> get fixArguments => <String>[_written];
-
-  @override
-  FixKind get fixKind => kind;
 
   @override
   Future<void> compute(ChangeBuilder builder) async {

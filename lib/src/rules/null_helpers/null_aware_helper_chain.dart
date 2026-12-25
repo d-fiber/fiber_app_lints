@@ -58,11 +58,8 @@ final class NullAwareHelperChain extends NullHelperRule {
   /// The rule, as the plugin registers it.
   NullAwareHelperChain()
     : super(
-        name: 'null_aware_helper_chain',
+        code: code,
         description: 'A helper for a value that may be null is not read after ?.',
         kind: NullHelperKind.chain,
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 }

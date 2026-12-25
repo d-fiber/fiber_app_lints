@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/notify_flow.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a `notifyListeners()` of a provider that a loop runs once
@@ -65,7 +64,7 @@ import 'package:path/path.dart' as p;
 ///   notifyListeners();
 /// }
 /// ```
-final class NotifyInLoop extends AnalysisRule {
+final class NotifyInLoop extends CodeRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'notify_in_loop',
@@ -75,11 +74,7 @@ final class NotifyInLoop extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  NotifyInLoop()
-    : super(name: 'notify_in_loop', description: 'A provider notifies once after a loop, not once per turn of it.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  NotifyInLoop() : super(code: code, description: 'A provider notifies once after a loop, not once per turn of it.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -89,15 +84,11 @@ final class NotifyInLoop extends AnalysisRule {
 }
 
 /// Checks the providers of a file for [NotifyInLoop].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NotifyInLoop rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<NotifyInLoop> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    final path = context.currentUnit?.file.path ?? '';
     if (!p.basename(path).endsWith(ProviderFile.suffix)) return;
     for (final provider in ProviderFile.providersOf(node)) {
       NotifyFlow.of(ProviderMembers(provider: provider, unit: node)).looping.forEach(rule.reportAtNode);

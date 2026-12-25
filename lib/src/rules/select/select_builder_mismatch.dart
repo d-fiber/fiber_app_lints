@@ -27,14 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/consumers/scope_consumer.dart';
 import 'package:fiber_app_lints/src/analysis/select/select_mismatch.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a builder (or painter) that reads a value its `select` does
 /// not return.
@@ -59,7 +58,7 @@ import 'package:fiber_app_lints/src/analysis/select/select_mismatch.dart';
 ///   builder: (p) => Text(p.filter),
 /// );
 /// ```
-final class SelectBuilderMismatch extends AnalysisRule {
+final class SelectBuilderMismatch extends CodeRule {
   /// The diagnostic: `{0}` is the read, `{1}` the select parameter, `{2}`
   /// the complete select body, `{3}` `builder` or `painter`, `{4}` the
   /// widget, `{5}` `rebuild` or `repaint`.
@@ -74,26 +73,21 @@ final class SelectBuilderMismatch extends AnalysisRule {
   /// The rule, as the plugin registers it.
   SelectBuilderMismatch()
     : super(
-        name: 'select_builder_mismatch',
+        code: code,
         description:
             'ProviderBuilder.builder / ProviderPaint.painter reads values '
             'that select does not cover.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
   }
 }
 
 /// Reports the nodes that break [SelectBuilderMismatch].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final SelectBuilderMismatch rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<SelectBuilderMismatch> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {

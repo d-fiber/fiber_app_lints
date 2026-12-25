@@ -57,11 +57,8 @@ final class UnnecessaryNullHelper extends NullHelperRule {
   /// The rule, as the plugin registers it.
   UnnecessaryNullHelper()
     : super(
-        name: 'unnecessary_null_helper',
+        code: code,
         description: 'A helper for a value that may be null is not read on a value that cannot be.',
         kind: NullHelperKind.unnecessary,
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 }

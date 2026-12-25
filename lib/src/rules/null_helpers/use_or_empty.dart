@@ -64,11 +64,8 @@ final class UseOrEmpty extends NullHelperRule {
   /// The rule, as the plugin registers it.
   UseOrEmpty()
     : super(
-        name: 'use_or_empty',
+        code: code,
         description: 'A text or a list that may be null falls back to empty with orEmpty.',
         kind: NullHelperKind.orEmpty,
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 }

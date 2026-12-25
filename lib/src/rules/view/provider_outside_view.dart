@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a provider used outside a view: a provider is created and
 /// read in a file whose name ends with `_view.dart`.
@@ -51,7 +50,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 ///
 /// Good: `tasks_view.dart` reads `TasksProvider` and gives the tile a
 /// callback, `onToggle: () => provider.toggle(task)`.
-final class ProviderOutsideView extends AnalysisRule {
+final class ProviderOutsideView extends CodeRule {
   /// The diagnostic: `{0}` is the provider.
   static const LintCode code = LintCode(
     'provider_outside_view',
@@ -63,11 +62,7 @@ final class ProviderOutsideView extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  ProviderOutsideView()
-    : super(name: 'provider_outside_view', description: 'A provider is used in a file that ends with _view.dart.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  ProviderOutsideView() : super(code: code, description: 'A provider is used in a file that ends with _view.dart.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -77,17 +72,13 @@ final class ProviderOutsideView extends AnalysisRule {
 }
 
 /// Reports the uses that break [ProviderOutsideView].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ProviderOutsideView rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ProviderOutsideView> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitNamedType(NamedType node) {
     final written = node.element;
     final element = written is TypeAliasElement ? node.type?.element : written;
-    final path = context.currentUnit?.file.path ?? '';
     final library = context.definingUnit.file.path;
     if (element == null ||
         !ProviderFile.isProvider(element) ||

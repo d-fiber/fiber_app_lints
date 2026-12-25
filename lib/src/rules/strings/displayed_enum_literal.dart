@@ -27,16 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/text/displayed_text.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a value of an enum shown to the user as it is written in
 /// the code: its `name`, its `toString()`, the enum in an interpolation, or
@@ -64,7 +63,7 @@ import 'package:fiber_app_lints/src/analysis/text/displayed_text.dart';
 /// read: those of the app and of its `services` package. An enum of
 /// another package, such as the model of a tool that shows the names of
 /// its API as code, is not.
-final class DisplayedEnumLiteral extends AnalysisRule {
+final class DisplayedEnumLiteral extends CodeRule {
   /// The diagnostic: `{0}` is the expression shown.
   static const LintCode code = LintCode(
     'displayed_enum_literal',
@@ -74,11 +73,7 @@ final class DisplayedEnumLiteral extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  DisplayedEnumLiteral()
-    : super(name: 'displayed_enum_literal', description: 'The texts of the values of an enum come from strings.csv.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  DisplayedEnumLiteral() : super(code: code, description: 'The texts of the values of an enum come from strings.csv.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -87,7 +82,7 @@ final class DisplayedEnumLiteral extends AnalysisRule {
     final package = uri != null && uri.scheme == 'package' && uri.pathSegments.isNotEmpty
         ? uri.pathSegments.first
         : null;
-    final visitor = _Visitor(rule: this, package: package);
+    final visitor = _Visitor(rule: this, context: context, package: package);
     registry
       ..addPrefixedIdentifier(this, visitor)
       ..addPropertyAccess(this, visitor)
@@ -197,13 +192,11 @@ final class DisplayedEnumLiteral extends AnalysisRule {
 }
 
 /// Reports the values that break [DisplayedEnumLiteral].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final DisplayedEnumLiteral rule;
-
+final class _Visitor extends RuleVisitor<DisplayedEnumLiteral> {
   /// The package being analyzed.
   final String? package;
 
-  _Visitor({required this.rule, required this.package});
+  _Visitor({required super.rule, required super.context, required this.package});
 
   bool _isEnum(DartType? type) => DisplayedEnumLiteral.isOfTheProject(type: type, package: package);
 

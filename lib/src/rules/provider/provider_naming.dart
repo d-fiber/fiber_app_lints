@@ -27,13 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a provider, or its state, that does not take the name of
@@ -50,7 +49,7 @@ import 'package:path/path.dart' as p;
 ///
 /// final class CounterProvider extends ProviderNotifier<CounterState> {}
 /// ```
-final class ProviderNaming extends AnalysisRule {
+final class ProviderNaming extends CodeRule {
   /// The diagnostic: `{0}` is the name written, `{1}` the expected one,
   /// `{2}` the file.
   static const LintCode code = LintCode(
@@ -65,14 +64,11 @@ final class ProviderNaming extends AnalysisRule {
   /// The rule, as the plugin registers it.
   ProviderNaming()
     : super(
-        name: 'provider_naming',
+        code: code,
         description:
             'A provider and its state take the name of their file: '
             'CounterProvider and CounterState in counter_provider.dart.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -82,15 +78,11 @@ final class ProviderNaming extends AnalysisRule {
 }
 
 /// Reports the names that break [ProviderNaming].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ProviderNaming rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ProviderNaming> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    final path = context.currentUnit?.file.path ?? '';
     final providerName = ProviderFile.providerNameOf(path);
     final stateName = ProviderFile.stateNameOf(path);
     if (providerName == null || stateName == null || providerName == 'Provider') {

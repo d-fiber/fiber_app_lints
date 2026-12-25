@@ -27,13 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on an app that changes the jobs through the static `Jobs` of
 /// fiber_services: a screen and its provider only read the jobs, and a
@@ -56,7 +55,7 @@ import 'package:analyzer/error/error.dart';
 /// `Jobs.running`, `Jobs.done`, `Jobs.failed`, `Jobs.cancelled`,
 /// `Jobs.ofState`, `Jobs.isPaused` and `Jobs.isInitialized` are reads, and
 /// are not reported. Tests are not reported either.
-final class JobsWriteInApp extends AnalysisRule {
+final class JobsWriteInApp extends CodeRule {
   /// The members of `Jobs` that change the jobs or their queue.
   static const Set<String> writes = <String>{
     'enqueue',
@@ -79,15 +78,12 @@ final class JobsWriteInApp extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  JobsWriteInApp() : super(name: 'jobs_write_in_app', description: 'An app only reads Jobs; a service changes them.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  JobsWriteInApp() : super(code: code, description: 'An app only reads Jobs; a service changes them.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
-    registry.addMethodInvocation(this, _Visitor(this));
+    registry.addMethodInvocation(this, _Visitor(rule: this, context: context));
   }
 
   /// Whether [element] is the class `Jobs` of fiber_services.
@@ -98,10 +94,8 @@ final class JobsWriteInApp extends AnalysisRule {
 }
 
 /// Reports the calls that break [JobsWriteInApp].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final JobsWriteInApp rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<JobsWriteInApp> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitMethodInvocation(MethodInvocation node) {

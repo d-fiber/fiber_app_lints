@@ -56,11 +56,8 @@ final class UseOrZero extends NullHelperRule {
   /// The rule, as the plugin registers it.
   UseOrZero()
     : super(
-        name: 'use_or_zero',
+        code: code,
         description: 'A number that may be null falls back to zero with orZero.',
         kind: NullHelperKind.orZero,
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 }

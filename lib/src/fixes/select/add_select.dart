@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer_plugin/utilities/assist/assist.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
@@ -35,13 +34,14 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/consumers/scope_consumer.dart';
 import 'package:fiber_app_lints/src/analysis/select/inferred_select.dart';
 import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `prefer_provider_select`: writes the `select` from what
 /// the builder reads, `(p) => p.state.x` or a list for several values.
 ///
 /// It is also an assist on any consumer without `select`, even where the
 /// rule stays silent, so you can add one whenever you choose.
-final class AddSelect extends ResolvedCorrectionProducer {
+final class AddSelect extends SingleLocationFix {
   /// The fix kind: `{0}` is the inserted select.
   static const kind = FixKind('provider.fix.addSelect', DartFixKindPriority.standard, "Add 'select: {0}'");
 
@@ -52,13 +52,7 @@ final class AddSelect extends ResolvedCorrectionProducer {
   String _label = '';
 
   /// The fix (or assist) for the diagnostic or cursor of [context].
-  AddSelect({required super.context});
-
-  @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
-
-  @override
-  FixKind get fixKind => kind;
+  AddSelect({required super.context}) : super(fixKind: kind);
 
   @override
   List<String> get fixArguments => [_label];

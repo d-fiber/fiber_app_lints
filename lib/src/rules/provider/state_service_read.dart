@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -36,6 +35,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/service_read.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a state, or one of its extensions, that follows a stream
 /// of `Services`, calls a service or gives a whole service; and on a
@@ -77,7 +77,7 @@ import 'package:fiber_app_lints/src/analysis/provider/service_read.dart';
 ///   final TaskService _tasks = Services.tasks.task;
 /// }
 /// ```
-final class StateServiceRead extends AnalysisRule {
+final class StateServiceRead extends CodeRule {
   /// The diagnostic: `{0}` is what is wrong, `{1}` how to fix it.
   static const LintCode code = LintCode(
     'state_service_read',
@@ -89,27 +89,22 @@ final class StateServiceRead extends AnalysisRule {
   /// The rule, as the plugin registers it.
   StateServiceRead()
     : super(
-        name: 'state_service_read',
+        code: code,
         description:
             'A state and its extensions read values of Services, never its '
             'streams, its methods or a whole service.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
-    registry.addCompilationUnit(this, _Visitor(this));
+    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
 }
 
 /// Reports the reads that break [StateServiceRead].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final StateServiceRead rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<StateServiceRead> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

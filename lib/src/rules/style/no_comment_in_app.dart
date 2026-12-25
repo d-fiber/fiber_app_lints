@@ -27,14 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/source/line_info.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a comment in an app: an app only assembles what Fiber and
 /// the services give, so its code reads without one.
@@ -69,7 +68,7 @@ import 'package:analyzer/source/line_info.dart';
 ///
 /// String get totalText => format.money(_total);
 /// ```
-final class NoCommentInApp extends AnalysisRule {
+final class NoCommentInApp extends CodeRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'no_comment_in_app',
@@ -110,11 +109,7 @@ final class NoCommentInApp extends AnalysisRule {
       (isPreviousInstruction && _continued.hasMatch(comment));
 
   /// The rule, as the plugin registers it.
-  NoCommentInApp()
-    : super(name: 'no_comment_in_app', description: 'The code of an app, its tests included, has no comment.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  NoCommentInApp() : super(code: code, description: 'The code of an app, its tests included, has no comment.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -123,15 +118,12 @@ final class NoCommentInApp extends AnalysisRule {
 }
 
 /// Reports the comments that break [NoCommentInApp].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NoCommentInApp rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<NoCommentInApp> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    if ((context.currentUnit?.file.path ?? '').endsWith('.g.dart')) return;
+    if (isGenerated) return;
     final headerEnd = _headerEnd(comment: node.beginToken.precedingComments, lines: node.lineInfo);
     Token? token = node.beginToken;
     while (token != null) {

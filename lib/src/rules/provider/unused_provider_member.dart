@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -36,6 +35,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/declared_member.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a private member of a provider, of its state or of their
 /// extensions, or on a member of their extension without a name, that the
@@ -62,7 +62,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 /// What a member overrides, such as `dispose`, and the constructors are
 /// left alone. A public member is what the view reads: one no view reads
 /// is listed by `fiber code unused`, which reads the whole app at once.
-final class UnusedProviderMember extends AnalysisRule {
+final class UnusedProviderMember extends CodeRule {
   /// The diagnostic: `{0}` is the member.
   static const LintCode code = LintCode(
     'unused_provider_member',
@@ -74,14 +74,11 @@ final class UnusedProviderMember extends AnalysisRule {
   /// The rule, as the plugin registers it.
   UnusedProviderMember()
     : super(
-        name: 'unused_provider_member',
+        code: code,
         description:
             'A private member of a provider or its state, or one of their '
             'extension without a name, is read by the file of the provider.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -91,11 +88,8 @@ final class UnusedProviderMember extends AnalysisRule {
 }
 
 /// Reports the members that break [UnusedProviderMember].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final UnusedProviderMember rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<UnusedProviderMember> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

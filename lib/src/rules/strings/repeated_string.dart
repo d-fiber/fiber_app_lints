@@ -27,11 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/strings/app_strings.dart';
@@ -39,6 +37,7 @@ import 'package:fiber_app_lints/src/strings/sharing/repeated_string.dart' as fib
 import 'package:fiber_app_lints/src/strings/sharing/string_chains.dart';
 import 'package:fiber_app_lints/src/strings/table/keys/string_key.dart';
 import 'package:fiber_app_lints/src/strings/usage/string_usage.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a text written on two rows of the CSV file, where the code
 /// reads it.
@@ -62,7 +61,7 @@ import 'package:fiber_app_lints/src/strings/usage/string_usage.dart';
 /// `fiber strings common` does it for every repeated text. Rows whose
 /// texts differ in one language are not repeated: the same English word
 /// may need two translations.
-final class RepeatedString extends AnalysisRule {
+final class RepeatedString extends CodeRule {
   /// The diagnostic: `{0}` is the chain, `{1}` the others with its texts,
   /// `{2}` the correction: read a string that already exists first, and
   /// move them to `common` only when several features say it.
@@ -84,10 +83,7 @@ final class RepeatedString extends AnalysisRule {
       'quick fix or fiber strings common: every use is renamed.';
 
   /// The rule, as the plugin registers it.
-  RepeatedString() : super(name: 'repeated_string', description: 'A text of the app is written on one row only.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  RepeatedString() : super(code: code, description: 'A text of the app is written on one row only.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -97,11 +93,8 @@ final class RepeatedString extends AnalysisRule {
 }
 
 /// Reports the chains that break [RepeatedString].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final RepeatedString rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<RepeatedString> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

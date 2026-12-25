@@ -27,16 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a `BuildContext` kept in a field of a provider.
 ///
@@ -58,7 +57,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 ///   if (context.mounted) context.navigator.pop();
 /// }
 /// ```
-final class ContextInProviderField extends AnalysisRule {
+final class ContextInProviderField extends CodeRule {
   /// The diagnostic: `{0}` is the field.
   static const LintCode code = LintCode(
     'context_in_provider_field',
@@ -70,24 +69,18 @@ final class ContextInProviderField extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  ContextInProviderField()
-    : super(name: 'context_in_provider_field', description: 'A provider takes a BuildContext as a parameter only.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  ContextInProviderField() : super(code: code, description: 'A provider takes a BuildContext as a parameter only.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this));
+    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
 }
 
 /// Reports the fields that break [ContextInProviderField].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ContextInProviderField rule;
-
-  _Visitor({required this.rule});
+final class _Visitor extends RuleVisitor<ContextInProviderField> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

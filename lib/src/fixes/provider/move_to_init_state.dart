@@ -27,13 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/fixes/provider/move_to_hook.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `load_in_constructor`: moves the statement of the
 /// constructor that starts a load to the end of `initState`.
@@ -60,18 +60,12 @@ import 'package:fiber_app_lints/src/fixes/provider/move_to_hook.dart';
 /// initializer or in the value of a field is moved by hand. Nothing is
 /// offered when `initState` is written with `=>`, or when the statement
 /// reads a parameter or a variable of the constructor.
-final class MoveToInitState extends ResolvedCorrectionProducer {
+final class MoveToInitState extends SingleLocationFix {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.moveToInitState', DartFixKindPriority.standard, 'Move it to initState');
 
   /// The fix for the diagnostic of [context].
-  MoveToInitState({required super.context});
-
-  @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
-
-  @override
-  FixKind get fixKind => kind;
+  MoveToInitState({required super.context}) : super(fixKind: kind);
 
   @override
   Future<void> compute(ChangeBuilder builder) async {

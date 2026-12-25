@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/theme/fiber_overrides.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A note on a member of an app that overrides another one without
 /// `@override`, but for the values of the theme Fiber gives a default for.
@@ -57,7 +56,7 @@ import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 /// // lib/src/features/home/widgets/task_tile.dart
 /// Widget build(BuildContext context) => ...; // @override Widget build(...)
 /// ```
-final class AnnotateOverridesOutsideTheme extends AnalysisRule {
+final class AnnotateOverridesOutsideTheme extends CodeRule {
   /// The diagnostic: `{0}` is the member.
   static const LintCode code = LintCode(
     'annotate_overrides_outside_theme',
@@ -69,12 +68,9 @@ final class AnnotateOverridesOutsideTheme extends AnalysisRule {
   /// The rule, as the plugin registers it.
   AnnotateOverridesOutsideTheme()
     : super(
-        name: 'annotate_overrides_outside_theme',
+        code: code,
         description: 'An override is annotated, but for the values of the theme Fiber gives a default for.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -86,11 +82,8 @@ final class AnnotateOverridesOutsideTheme extends AnalysisRule {
 }
 
 /// Reports the members that break [AnnotateOverridesOutsideTheme].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final AnnotateOverridesOutsideTheme rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<AnnotateOverridesOutsideTheme> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) => _check(member: node, name: node.name);

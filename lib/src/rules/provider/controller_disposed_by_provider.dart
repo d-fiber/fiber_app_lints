@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -37,6 +36,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a controller of the state, or of the provider itself,
 /// that the `dispose` of the provider does not dispose of.
@@ -63,7 +63,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 ///   }
 /// }
 /// ```
-final class ControllerDisposedByProvider extends AnalysisRule {
+final class ControllerDisposedByProvider extends CodeRule {
   /// The diagnostic: `{0}` is the field, `{1}` the provider, `{2}` how
   /// the provider reads the field, `state.title` or `_animation`.
   static const LintCode code = LintCode(
@@ -77,26 +77,18 @@ final class ControllerDisposedByProvider extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ControllerDisposedByProvider()
-    : super(
-        name: 'controller_disposed_by_provider',
-        description: 'The provider disposes of every controller of its state.',
-      );
-
-  @override
-  LintCode get diagnosticCode => code;
+    : super(code: code, description: 'The provider disposes of every controller of its state.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this));
+    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
 }
 
 /// Reports the controllers that break [ControllerDisposedByProvider].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ControllerDisposedByProvider rule;
-
-  _Visitor({required this.rule});
+final class _Visitor extends RuleVisitor<ControllerDisposedByProvider> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

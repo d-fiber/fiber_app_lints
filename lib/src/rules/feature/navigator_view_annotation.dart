@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_name.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a view without `@NavigatorView`: every view is a screen of
 /// the generated navigation.
@@ -51,7 +50,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_name.dart';
 /// @NavigatorView(name: 'settings')
 /// final class SettingsView extends StatelessWidget { ... }
 /// ```
-final class NavigatorViewAnnotation extends AnalysisRule {
+final class NavigatorViewAnnotation extends CodeRule {
   /// The diagnostic: `{0}` is the view, `{1}` the name to suggest, in
   /// snake_case: `add_task` for `AddTaskView`.
   static const LintCode code = LintCode(
@@ -65,11 +64,7 @@ final class NavigatorViewAnnotation extends AnalysisRule {
   static const String annotation = 'NavigatorView';
 
   /// The rule, as the plugin registers it.
-  NavigatorViewAnnotation()
-    : super(name: 'navigator_view_annotation', description: 'Every view is annotated with @NavigatorView.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  NavigatorViewAnnotation() : super(code: code, description: 'Every view is annotated with @NavigatorView.');
 
   /// Whether [meta] is `@NavigatorView`, also when written through an
   /// import prefix or a `typedef`.
@@ -95,11 +90,8 @@ final class NavigatorViewAnnotation extends AnalysisRule {
 }
 
 /// Reports the views that break [NavigatorViewAnnotation].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NavigatorViewAnnotation rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<NavigatorViewAnnotation> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {

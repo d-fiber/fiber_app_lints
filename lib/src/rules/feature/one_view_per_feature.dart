@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a view that shares its folder with another view: a
 /// feature is one folder with one view, its provider and its `widgets/`.
@@ -56,7 +55,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// lib/src/features/tasks/add_task/add_task_provider.dart
 /// lib/src/features/tasks/add_task/widgets/title_field.dart
 /// ```
-final class OneViewPerFeature extends AnalysisRule {
+final class OneViewPerFeature extends CodeRule {
   /// The diagnostic: `{0}` is the view, `{1}` the other views of its
   /// folder, `{2}` the folder to move it to.
   static const LintCode code = LintCode(
@@ -69,11 +68,7 @@ final class OneViewPerFeature extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  OneViewPerFeature()
-    : super(name: 'one_view_per_feature', description: 'A folder holds one view, its provider and its widgets.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  OneViewPerFeature() : super(code: code, description: 'A folder holds one view, its provider and its widgets.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -83,11 +78,8 @@ final class OneViewPerFeature extends AnalysisRule {
 }
 
 /// Reports the views that break [OneViewPerFeature].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final OneViewPerFeature rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<OneViewPerFeature> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

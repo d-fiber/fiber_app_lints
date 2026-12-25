@@ -27,16 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a parameter of a view that is not a `String`, an `int`, a
 /// `double`, a `num`, a `bool`, an enum, or an extension type on one of
@@ -62,7 +61,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// an allowed type, such as `int?`. A private widget of the file, such as
 /// `_Row`, is a part of the view and not a screen: it receives what it
 /// needs.
-final class ViewPrimitiveParameters extends AnalysisRule {
+final class ViewPrimitiveParameters extends CodeRule {
   /// The diagnostic: `{0}` is the parameter, `{1}` its type.
   static const LintCode code = LintCode(
     'view_primitive_parameters',
@@ -75,11 +74,7 @@ final class ViewPrimitiveParameters extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  ViewPrimitiveParameters()
-    : super(name: 'view_primitive_parameters', description: 'A view receives only Strings, numbers, bools and enums.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  ViewPrimitiveParameters() : super(code: code, description: 'A view receives only Strings, numbers, bools and enums.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -89,11 +84,8 @@ final class ViewPrimitiveParameters extends AnalysisRule {
 }
 
 /// Reports the parameters that break [ViewPrimitiveParameters].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ViewPrimitiveParameters rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ViewPrimitiveParameters> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {

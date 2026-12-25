@@ -27,14 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/project/fiber_app_project.dart';
 import 'package:fiber_app_lints/src/rules/imports/family_entry_import.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on an import of the app that does not go through the entry
 /// library of `fiber_app`: the code of an app, in `lib/`, sees Flutter and
@@ -72,7 +71,7 @@ import 'package:fiber_app_lints/src/rules/imports/family_entry_import.dart';
 /// ```
 ///
 /// The generated files, `*.g.dart`, and the tests are not reported.
-final class FiberImportsOnly extends AnalysisRule {
+final class FiberImportsOnly extends CodeRule {
   /// The libraries of the SDK an app may import.
   static const List<String> allowedSdk = <String>[
     'dart:async',
@@ -106,14 +105,11 @@ final class FiberImportsOnly extends AnalysisRule {
   /// The rule, as the plugin registers it.
   FiberImportsOnly()
     : super(
-        name: 'fiber_imports_only',
+        code: code,
         description:
             'An app imports Flutter and Fiber only through '
             'the entry library of fiber_app.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -147,11 +143,8 @@ final class FiberImportsOnly extends AnalysisRule {
 }
 
 /// Reports the directives that break [FiberImportsOnly].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final FiberImportsOnly rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<FiberImportsOnly> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitImportDirective(ImportDirective node) => _check(node);
@@ -162,7 +155,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
   /// Reports the URI of [node], and each URI it takes on a platform, that
   /// an app may not import.
   void _check(NamespaceDirective node) {
-    if ((context.currentUnit?.file.path ?? '').endsWith('.g.dart')) return;
+    if (isGenerated) return;
     for (final written in <StringLiteral>[
       node.uri,
       for (final configuration in node.configurations) configuration.uri,

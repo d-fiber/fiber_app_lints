@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on anything but the view and its constants in the file of a
 /// view: `settings_view.dart` holds `SettingsView`, and the constants it
@@ -58,7 +57,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// // settings/widgets/sync_result_tile.dart
 /// final class SyncResultTile extends StatelessWidget { ... }
 /// ```
-final class OneClassPerView extends AnalysisRule {
+final class OneClassPerView extends CodeRule {
   /// The diagnostic: `{0}` is what is declared, `{1}` the file, `{2}` the
   /// name of its own file in `widgets/`.
   static const LintCode code = LintCode(
@@ -73,14 +72,11 @@ final class OneClassPerView extends AnalysisRule {
   /// The rule, as the plugin registers it.
   OneClassPerView()
     : super(
-        name: 'one_class_per_view',
+        code: code,
         description:
             'The file of a view declares the view, its constants and nothing '
             'else.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -90,11 +86,8 @@ final class OneClassPerView extends AnalysisRule {
 }
 
 /// Reports the declarations that break [OneClassPerView].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final OneClassPerView rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<OneClassPerView> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

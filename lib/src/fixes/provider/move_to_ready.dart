@@ -27,13 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/fixes/provider/move_to_hook.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `navigation_in_init_state`: moves the statement of
 /// `initState` that opens a dialog or a screen to the end of `ready`.
@@ -57,18 +57,12 @@ import 'package:fiber_app_lints/src/fixes/provider/move_to_hook.dart';
 ///
 /// Nothing is offered when `ready` is written with `=>`, names its context
 /// differently, or when the statement reads a variable of `initState`.
-final class MoveToReady extends ResolvedCorrectionProducer {
+final class MoveToReady extends SingleLocationFix {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.moveToReady', DartFixKindPriority.standard, 'Move it to ready');
 
   /// The fix for the diagnostic of [context].
-  MoveToReady({required super.context});
-
-  @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
-
-  @override
-  FixKind get fixKind => kind;
+  MoveToReady({required super.context}) : super(fixKind: kind);
 
   @override
   Future<void> compute(ChangeBuilder builder) async {

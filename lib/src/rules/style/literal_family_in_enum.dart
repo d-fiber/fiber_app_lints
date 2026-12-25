@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
@@ -41,6 +40,7 @@ import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on values of one kind written out several times in a file,
 /// such as two `AnalytikaId('...')`: they are a family, held by one enum
@@ -81,7 +81,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// theme, in `lib/gen/theme/`, is the list of the values of the app,
 /// such as the `Font` of each style of text, and is not read, nor
 /// are the generated files.
-final class LiteralFamilyInEnum extends AnalysisRule {
+final class LiteralFamilyInEnum extends CodeRule {
   /// The diagnostic: `{0}` is the class, `{1}` how many times it is
   /// written, `{2}` where: this file, or this screen.
   static const LintCode code = LintCode(
@@ -96,14 +96,11 @@ final class LiteralFamilyInEnum extends AnalysisRule {
   /// The rule, as the plugin registers it.
   LiteralFamilyInEnum()
     : super(
-        name: 'literal_family_in_enum',
+        code: code,
         description:
             'Values of one kind written several times in a file are the '
             'values of an enum.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -113,11 +110,8 @@ final class LiteralFamilyInEnum extends AnalysisRule {
 }
 
 /// Reports the values that break [LiteralFamilyInEnum].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final LiteralFamilyInEnum rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<LiteralFamilyInEnum> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

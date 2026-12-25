@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/types/type_predicates.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a list of data built all at once: the `children` of a
 /// `ListView` or a `Column` made from a collection whose size the code does
@@ -63,7 +62,7 @@ import 'package:fiber_app_lints/src/analysis/types/type_predicates.dart';
 /// an enum (`Mode.values`), a list literal, a constant, or a collection cut
 /// with `take` by a number or a constant. A `Row`, which holds what fits on
 /// one line, is not reported either.
-final class LazyListForDynamicData extends AnalysisRule {
+final class LazyListForDynamicData extends CodeRule {
   /// The widgets of Flutter whose `children` are built at once.
   static const Set<String> widgets = <String>{'ListView', 'Column'};
 
@@ -77,18 +76,12 @@ final class LazyListForDynamicData extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   LazyListForDynamicData()
-    : super(
-        name: 'lazy_list_for_dynamic_data',
-        description: 'A list of data whose size varies is built as it scrolls, with ListView.builder.',
-      );
-
-  @override
-  LintCode get diagnosticCode => code;
+    : super(code: code, description: 'A list of data whose size varies is built as it scrolls, with ListView.builder.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory) return;
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
   }
 
   /// Whether [column] is a list on its own: returned by a `build` method
@@ -196,10 +189,8 @@ final class LazyListForDynamicData extends AnalysisRule {
 }
 
 /// Reports the lists that break [LazyListForDynamicData].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final LazyListForDynamicData rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<LazyListForDynamicData> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {

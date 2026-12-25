@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -36,6 +35,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a `catch` of a provider that neither logs the error with
@@ -64,7 +64,7 @@ import 'package:path/path.dart' as p;
 ///   notifyListeners();
 /// }
 /// ```
-final class NoSilentCatch extends AnalysisRule {
+final class NoSilentCatch extends CodeRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'no_silent_catch',
@@ -78,14 +78,11 @@ final class NoSilentCatch extends AnalysisRule {
   /// The rule, as the plugin registers it.
   NoSilentCatch()
     : super(
-        name: 'no_silent_catch',
+        code: code,
         description:
             'A catch of a provider logs the error, writes it in the state, '
             'or throws it again.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -95,18 +92,15 @@ final class NoSilentCatch extends AnalysisRule {
 }
 
 /// Reports the catches that break [NoSilentCatch].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NoSilentCatch rule;
-  final RuleContext context;
+final class _Visitor extends RuleVisitor<NoSilentCatch> {
   CompilationUnit? _unit;
   Map<Element, FunctionBody> _bodies = <Element, FunctionBody>{};
   StateChange _changes = const StateChange(<InterfaceElement>{});
 
-  _Visitor({required this.rule, required this.context});
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCatchClause(CatchClause node) {
-    final path = context.currentUnit?.file.path ?? '';
     if (!p.basename(path).endsWith(ProviderFile.suffix) &&
         !p.basename(context.definingUnit.file.path).endsWith(ProviderFile.suffix)) {
       return;

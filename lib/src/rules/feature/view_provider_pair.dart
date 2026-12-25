@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a view without its provider next to it, or a provider
 /// without its view: a feature is a couple, `settings_view.dart` and
@@ -53,7 +52,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// lib/src/features/settings/settings_view.dart
 /// lib/src/features/settings/settings_provider.dart
 /// ```
-final class ViewProviderPair extends AnalysisRule {
+final class ViewProviderPair extends CodeRule {
   /// The diagnostic: `{0}` is the file, `{1}` the file it goes with.
   static const LintCode code = LintCode(
     'view_provider_pair',
@@ -65,11 +64,7 @@ final class ViewProviderPair extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  ViewProviderPair()
-    : super(name: 'view_provider_pair', description: 'A view and its provider live together in one folder.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  ViewProviderPair() : super(code: code, description: 'A view and its provider live together in one folder.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -79,11 +74,8 @@ final class ViewProviderPair extends AnalysisRule {
 }
 
 /// Reports the files that break [ViewProviderPair].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ViewProviderPair rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ViewProviderPair> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

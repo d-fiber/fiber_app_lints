@@ -27,18 +27,17 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
-
 import 'package:fiber_app_lints/src/analysis/ast/closures.dart';
 import 'package:fiber_app_lints/src/analysis/ast/named_arguments.dart';
 import 'package:fiber_app_lints/src/analysis/reads/read_scan.dart';
 import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on state read in the builder of `Provider`, `Provider.value` or
 /// `ProviderMulti2` to `ProviderMulti6`, outside a `ProviderBuilder`.
@@ -68,7 +67,7 @@ import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
 /// run later (`onPressed`, dialogs, routes), streams, futures and
 /// listenables. A value meant to be read once belongs in a `final` field
 /// of the provider, set when it is created, which this rule never reports.
-final class StaleProviderRead extends AnalysisRule {
+final class StaleProviderRead extends CodeRule {
   /// The diagnostic: `{0}` is the read, `{1}` the widget.
   static const LintCode code = LintCode(
     'stale_provider_read',
@@ -83,18 +82,15 @@ final class StaleProviderRead extends AnalysisRule {
   /// The rule, as the plugin registers it.
   StaleProviderRead()
     : super(
-        name: 'stale_provider_read',
+        code: code,
         description:
             'Reading mutable notifier state in the once-built builder of '
             'Provider / ProviderMultiN freezes the value on screen.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
   }
 }
 
@@ -117,10 +113,8 @@ final class _Aliases extends RecursiveAstVisitor<void> {
 }
 
 /// Reports the nodes that break [StaleProviderRead].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final StaleProviderRead rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<StaleProviderRead> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {

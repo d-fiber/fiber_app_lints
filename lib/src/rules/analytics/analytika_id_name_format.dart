@@ -27,13 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:fiber_app_lints/src/analysis/naming/text_name.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on an `AnalytikaId` whose name is not in snake_case, like
 /// every name Fiber writes as text: `AnalytikaId('save_task')`.
@@ -54,7 +52,7 @@ import 'package:fiber_app_lints/src/analysis/naming/text_name.dart';
 /// part of the interface under its id, so a new id starts a new series, and
 /// the rows recorded before stay under the old one. Choose the id before a
 /// version ships.
-final class AnalytikaIdNameFormat extends AnalysisRule {
+final class AnalytikaIdNameFormat extends CodeRule {
   /// The diagnostic: `{0}` is the id, `{1}` what is wrong with it, `{2}`
   /// the id in snake_case.
   static const LintCode code = LintCode(
@@ -67,22 +65,16 @@ final class AnalytikaIdNameFormat extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  AnalytikaIdNameFormat()
-    : super(name: 'analytika_id_name_format', description: 'The name of an AnalytikaId is in snake_case.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  AnalytikaIdNameFormat() : super(code: code, description: 'The name of an AnalytikaId is in snake_case.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) =>
-      registry.addInstanceCreationExpression(this, _Visitor(this));
+      registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the ids that break [AnalytikaIdNameFormat].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final AnalytikaIdNameFormat rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<AnalytikaIdNameFormat> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {

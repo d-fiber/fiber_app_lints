@@ -27,11 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/consumers/scope_consumer.dart';
 import 'package:fiber_app_lints/src/analysis/mutability/mutable_members.dart';
@@ -39,6 +37,7 @@ import 'package:fiber_app_lints/src/analysis/reads/read_path.dart';
 import 'package:fiber_app_lints/src/analysis/select/inferred_select.dart';
 import 'package:fiber_app_lints/src/analysis/select/select_issue.dart';
 import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A suggestion to add a `select` to a `ProviderBuilder`,
 /// `ProviderBuilder.child` or `ProviderPaint` whose builder only reads a few
@@ -65,7 +64,7 @@ import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
 /// It is only suggested when the `select` can be written safely and would
 /// skip some rebuilds. The same fix is offered as an assist on any consumer
 /// without `select`.
-final class PreferProviderSelect extends AnalysisRule {
+final class PreferProviderSelect extends CodeRule {
   /// The diagnostic: `{0}` is the select body, `{1}` its parameter, `{2}`
   /// the widget, `{3}` `rebuilds` or `repaints`, `{4}` `builder` or
   /// `painter`.
@@ -80,26 +79,21 @@ final class PreferProviderSelect extends AnalysisRule {
   /// The rule, as the plugin registers it.
   PreferProviderSelect()
     : super(
-        name: 'prefer_provider_select',
+        code: code,
         description:
             'Suggest a select for a ProviderBuilder / ProviderPaint whose '
             'builder only reads specific fields.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
   }
 }
 
 /// Reports the nodes that break [PreferProviderSelect].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final PreferProviderSelect rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<PreferProviderSelect> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {

@@ -27,17 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/ast/this_prefix.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/enclosing_provider_notifier.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/listener_registration.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/removed_listeners.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// An opt-in lint on a listener that a `ProviderNotifier` adds and never
 /// removes in `dispose()`.
@@ -66,7 +65,7 @@ import 'package:fiber_app_lints/src/analysis/notifier/removed_listeners.dart';
 /// The removal must be written like the addition, same object and same
 /// callback. A closure can never be removed, so `zone.addListener(() {...})`
 /// is always reported.
-final class UnremovedListener extends AnalysisRule {
+final class UnremovedListener extends CodeRule {
   /// The diagnostic: `{0}` is the listened object, `{1}` the callback
   /// (`...` for a closure).
   static const LintCode code = LintCode(
@@ -79,30 +78,25 @@ final class UnremovedListener extends AnalysisRule {
   /// The rule, as the plugin registers it.
   UnremovedListener()
     : super(
-        name: 'unremoved_listener',
+        code: code,
         description:
             'Listeners added by a ProviderNotifier should be removed in '
             'dispose().',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addMethodInvocation(this, _Visitor(this));
+    registry.addMethodInvocation(this, _Visitor(rule: this, context: context));
   }
 }
 
 /// Reports the nodes that break [UnremovedListener].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final UnremovedListener rule;
-
+final class _Visitor extends RuleVisitor<UnremovedListener> {
   /// The listeners removed in `dispose()`, per notifier, so that a notifier
   /// with several `addListener` calls is read once.
   final Expando<Set<ListenerRegistration>> _removalsByDeclaration = Expando();
 
-  _Visitor(this.rule);
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitMethodInvocation(MethodInvocation node) {

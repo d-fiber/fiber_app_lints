@@ -27,13 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/rules/feature/constants_at_top.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `constants_at_top`: moves every constant of the file
 /// that is too low right after the constants already at the top, or after
@@ -47,7 +47,7 @@ import 'package:fiber_app_lints/src/rules/feature/constants_at_top.dart';
 ///
 /// final class SettingsView extends StatelessWidget { ... }
 /// ```
-final class MoveConstantsToTop extends ResolvedCorrectionProducer {
+final class MoveConstantsToTop extends SingleLocationFix {
   /// The fix kind.
   static const kind = FixKind(
     'fiber.fix.moveConstantsToTop',
@@ -56,13 +56,7 @@ final class MoveConstantsToTop extends ResolvedCorrectionProducer {
   );
 
   /// The fix for the diagnostic of [context].
-  MoveConstantsToTop({required super.context});
-
-  @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
-
-  @override
-  FixKind get fixKind => kind;
+  MoveConstantsToTop({required super.context}) : super(fixKind: kind);
 
   @override
   Future<void> compute(ChangeBuilder builder) async {

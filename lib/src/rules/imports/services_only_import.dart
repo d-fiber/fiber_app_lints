@@ -27,12 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on an app that imports a library meant for its services
 /// package, such as `package:fiber_log/fiber_log.dart`.
@@ -68,7 +67,7 @@ import 'package:analyzer/error/error.dart';
 ///
 /// Only apps include `package:fiber_app/lints.yaml`, so the services package
 /// itself is never reported.
-final class ServicesOnlyImport extends AnalysisRule {
+final class ServicesOnlyImport extends CodeRule {
   /// The diagnostic: `{0}` is the URI of the library.
   static const LintCode code = LintCode(
     'services_only_import',
@@ -83,18 +82,15 @@ final class ServicesOnlyImport extends AnalysisRule {
   /// The rule, as the plugin registers it.
   ServicesOnlyImport()
     : super(
-        name: 'services_only_import',
+        code: code,
         description:
             'An app does not import the libraries of the services side of '
             'Fiber.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    final visitor = _Visitor(this);
+    final visitor = _Visitor(rule: this, context: context);
     registry
       ..addImportDirective(this, visitor)
       ..addExportDirective(this, visitor);
@@ -120,10 +116,8 @@ bool _isServicesOnly(String uri) {
 }
 
 /// Reports the directives that break [ServicesOnlyImport].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ServicesOnlyImport rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<ServicesOnlyImport> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitImportDirective(ImportDirective node) => _check(node);

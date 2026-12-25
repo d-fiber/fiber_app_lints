@@ -27,18 +27,17 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/rules/provider/state_holds_data.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a member of a provider or of its state whose type is about
@@ -73,7 +72,7 @@ import 'package:path/path.dart' as p;
 /// of the state, which the view cannot read. A
 /// field of the state that `state_holds_data` already reports, such as a
 /// `Stream<Widget>`, is left to it.
-final class WidgetInProvider extends AnalysisRule {
+final class WidgetInProvider extends CodeRule {
   /// The diagnostic: `{0}` is the member, `{1}` what it gives and `{2}` the
   /// extension of the state.
   static const LintCode code = LintCode(
@@ -88,14 +87,11 @@ final class WidgetInProvider extends AnalysisRule {
   /// The rule, as the plugin registers it.
   WidgetInProvider()
     : super(
-        name: 'widget_in_provider',
+        code: code,
         description:
             'A provider and its state never give a widget, a color or an '
             'icon: only the extension of the state does.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -103,7 +99,7 @@ final class WidgetInProvider extends AnalysisRule {
     if (!p.basename(context.definingUnit.file.path).endsWith(ProviderFile.suffix)) {
       return;
     }
-    registry.addCompilationUnit(this, _Visitor(rule: this));
+    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
 
   /// What [type] gives to a screen, `widget` or a class such as `Color`,
@@ -138,10 +134,8 @@ final class WidgetInProvider extends AnalysisRule {
 }
 
 /// Reports the members that break [WidgetInProvider].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final WidgetInProvider rule;
-
-  _Visitor({required this.rule});
+final class _Visitor extends RuleVisitor<WidgetInProvider> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

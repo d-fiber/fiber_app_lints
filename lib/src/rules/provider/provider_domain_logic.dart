@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -38,6 +37,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a rule of the business computed in a provider: a pattern
@@ -75,7 +75,7 @@ import 'package:path/path.dart' as p;
 /// `RegExp` that splits a text. The message names the service the result
 /// belongs to: the one whose folder declares the types the function
 /// reads, or else the services the provider reads.
-final class ProviderDomainLogic extends AnalysisRule {
+final class ProviderDomainLogic extends CodeRule {
   /// The functions of `dart:math` that make a formula.
   static const Set<String> formulas = <String>{
     'sin',
@@ -104,11 +104,7 @@ final class ProviderDomainLogic extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  ProviderDomainLogic()
-    : super(name: 'provider_domain_logic', description: 'A rule of the business lives in a service, not a provider.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  ProviderDomainLogic() : super(code: code, description: 'A rule of the business lives in a service, not a provider.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -233,11 +229,8 @@ final class _AccumulationCount extends RecursiveAstVisitor<void> {
 }
 
 /// Reports the functions that break [ProviderDomainLogic].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ProviderDomainLogic rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ProviderDomainLogic> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

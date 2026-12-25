@@ -60,11 +60,8 @@ final class UseBlankCheck extends NullHelperRule {
   /// The rule, as the plugin registers it.
   UseBlankCheck()
     : super(
-        name: 'use_blank_check',
+        code: code,
         description: 'A text is checked for white space with isBlank or isNullOrBlank.',
         kind: NullHelperKind.blankCheck,
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 }

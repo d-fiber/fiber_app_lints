@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
@@ -37,9 +36,9 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
-import 'package:fiber_app_lints/src/analysis/logs/raw_log_call.dart';
 import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `typed_log_messages_only` in the file of a provider:
 /// declares the text as a typed message of the group of the file, and
@@ -68,7 +67,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 /// the provider, with its `part`. The build of the app then writes the
 /// message. It is offered inside a provider and its extensions only, where
 /// `log` writes the groups of the file.
-final class DeclareTypedLogMessage extends ResolvedCorrectionProducer {
+final class DeclareTypedLogMessage extends SingleLocationFix {
   /// The fix kind.
   static const kind = FixKind(
     'fiber.fix.declareTypedLogMessage',
@@ -87,13 +86,7 @@ final class DeclareTypedLogMessage extends ResolvedCorrectionProducer {
   static const List<String> _plainGetters = <String>['length', 'value'];
 
   /// The fix for the diagnostic of [context].
-  DeclareTypedLogMessage({required super.context});
-
-  @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
-
-  @override
-  FixKind get fixKind => kind;
+  DeclareTypedLogMessage({required super.context}) : super(fixKind: kind);
 
   @override
   Future<void> compute(ChangeBuilder builder) async {

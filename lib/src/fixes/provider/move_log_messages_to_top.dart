@@ -27,13 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `log_messages_at_top`: moves the group of log messages
 /// of a provider, declared below its state or the provider, right above
@@ -49,7 +49,7 @@ import 'package:fiber_app_lints/src/analysis/provider/log_groups.dart';
 ///
 /// A second group is left where it is: its messages go into the first
 /// one, which only the developer can merge.
-final class MoveLogMessagesToTop extends ResolvedCorrectionProducer {
+final class MoveLogMessagesToTop extends SingleLocationFix {
   /// The fix kind.
   static const kind = FixKind(
     'fiber.fix.moveLogMessagesToTop',
@@ -58,13 +58,7 @@ final class MoveLogMessagesToTop extends ResolvedCorrectionProducer {
   );
 
   /// The fix for the diagnostic of [context].
-  MoveLogMessagesToTop({required super.context});
-
-  @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
-
-  @override
-  FixKind get fixKind => kind;
+  MoveLogMessagesToTop({required super.context}) : super(fixKind: kind);
 
   @override
   Future<void> compute(ChangeBuilder builder) async {

@@ -27,14 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_widgets.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a widget of a feature that another feature holds too, the
 /// same or nearly.
@@ -60,7 +59,7 @@ import 'package:fiber_app_lints/src/analysis/feature/feature_widgets.dart';
 /// a text or a closing button differ. Only the `widgets/` folders of the
 /// features are compared; two widgets of one feature are not reported.
 /// The files are read again only when one of them changes.
-final class DuplicateWidgetAcrossFeatures extends AnalysisRule {
+final class DuplicateWidgetAcrossFeatures extends CodeRule {
   /// Where the app keeps the widgets its features share.
   static const String place = 'lib/src/common/widgets/';
 
@@ -75,13 +74,7 @@ final class DuplicateWidgetAcrossFeatures extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   DuplicateWidgetAcrossFeatures()
-    : super(
-        name: 'duplicate_widget_across_features',
-        description: 'A widget two features hold is written once, in $place.',
-      );
-
-  @override
-  LintCode get diagnosticCode => code;
+    : super(code: code, description: 'A widget two features hold is written once, in $place.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -112,11 +105,8 @@ final class DuplicateWidgetAcrossFeatures extends AnalysisRule {
 }
 
 /// Reports the widgets that break [DuplicateWidgetAcrossFeatures].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final DuplicateWidgetAcrossFeatures rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<DuplicateWidgetAcrossFeatures> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

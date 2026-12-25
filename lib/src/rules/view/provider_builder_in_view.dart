@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/types/provider_declarations.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a `ProviderBuilder` outside a view, such as in a widget of
 /// `widgets/`.
@@ -64,7 +63,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 ///   },
 /// ),
 /// ```
-final class ProviderBuilderInView extends AnalysisRule {
+final class ProviderBuilderInView extends CodeRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'provider_builder_in_view',
@@ -76,11 +75,7 @@ final class ProviderBuilderInView extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  ProviderBuilderInView()
-    : super(name: 'provider_builder_in_view', description: 'A ProviderBuilder is used in a view only.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  ProviderBuilderInView() : super(code: code, description: 'A ProviderBuilder is used in a view only.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -94,11 +89,8 @@ final class ProviderBuilderInView extends AnalysisRule {
 }
 
 /// Reports the builders that break [ProviderBuilderInView].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ProviderBuilderInView rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ProviderBuilderInView> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) => _check(

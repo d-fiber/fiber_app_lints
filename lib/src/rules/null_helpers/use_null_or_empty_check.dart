@@ -61,11 +61,8 @@ final class UseNullOrEmptyCheck extends NullHelperRule {
   /// The rule, as the plugin registers it.
   UseNullOrEmptyCheck()
     : super(
-        name: 'use_null_or_empty_check',
+        code: code,
         description: 'A text or a list that may be null is checked for emptiness with isNullOrEmpty.',
         kind: NullHelperKind.emptyCheck,
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 }

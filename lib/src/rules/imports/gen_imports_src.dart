@@ -27,13 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
 /// An error on an import, or an export, of a file of `lib/src/` by a file
@@ -57,7 +56,7 @@ import 'package:path/path.dart' as p;
 /// A file written by hand in `lib/gen/` is read like a generated one. The
 /// libraries of other packages, such as `package:fiber_app/`, are never
 /// reported.
-final class GenImportsSrc extends AnalysisRule {
+final class GenImportsSrc extends CodeRule {
   /// The diagnostic: `{0}` is the URI written in the directive.
   static const LintCode code = LintCode(
     'gen_imports_src',
@@ -75,10 +74,7 @@ final class GenImportsSrc extends AnalysisRule {
   static const String source = 'lib/src';
 
   /// The rule, as the plugin registers it.
-  GenImportsSrc() : super(name: 'gen_imports_src', description: 'A file of lib/gen/ never imports a file of lib/src/.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  GenImportsSrc() : super(code: code, description: 'A file of lib/gen/ never imports a file of lib/src/.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -106,11 +102,8 @@ final class GenImportsSrc extends AnalysisRule {
 }
 
 /// Reports the directives that break [GenImportsSrc].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final GenImportsSrc rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<GenImportsSrc> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitImportDirective(ImportDirective node) => _check(node);

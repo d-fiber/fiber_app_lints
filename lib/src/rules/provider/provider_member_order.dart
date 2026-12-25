@@ -27,14 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a member of a provider written out of order.
 ///
@@ -62,7 +61,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 ///   void _refresh() {}
 /// }
 /// ```
-final class ProviderMemberOrder extends AnalysisRule {
+final class ProviderMemberOrder extends CodeRule {
   /// The diagnostic: `{0}` is the member, `{1}` its place, `{2}` the place
   /// written before it.
   static const LintCode code = LintCode(
@@ -87,19 +86,16 @@ final class ProviderMemberOrder extends AnalysisRule {
   /// The rule, as the plugin registers it.
   ProviderMemberOrder()
     : super(
-        name: 'provider_member_order',
+        code: code,
         description:
             'A provider holds its fields, constructor, hooks, public '
             'getters, public methods and private members, in that order.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this));
+    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
 
   /// The place of [member] in [places].
@@ -126,10 +122,8 @@ final class ProviderMemberOrder extends AnalysisRule {
 }
 
 /// Reports the members that break [ProviderMemberOrder].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ProviderMemberOrder rule;
-
-  _Visitor({required this.rule});
+final class _Visitor extends RuleVisitor<ProviderMemberOrder> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

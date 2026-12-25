@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/source/source_range.dart';
@@ -39,6 +38,7 @@ import 'package:fiber_app_lints/src/strings/sharing/common_strings.dart';
 import 'package:fiber_app_lints/src/strings/sharing/repeated_string.dart';
 import 'package:fiber_app_lints/src/strings/sharing/string_chains.dart';
 import 'package:fiber_app_lints/src/strings/usage/string_usage.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `repeated_string`: moves the rows with the texts of
 /// the chain to one row of `common`, renames every chain of `lib/` and
@@ -51,7 +51,7 @@ import 'package:fiber_app_lints/src/strings/usage/string_usage.dart';
 ///
 /// It offers nothing when some code reads a group of the moved rows whole,
 /// as `final texts = S.tasks;`, since renaming could not reach that code.
-final class MoveToCommon extends ResolvedCorrectionProducer {
+final class MoveToCommon extends SingleLocationFix {
   /// The fix kind.
   static const kind = FixKind(
     'fiber.fix.moveToCommon',
@@ -61,16 +61,10 @@ final class MoveToCommon extends ResolvedCorrectionProducer {
   String _target = '';
 
   /// The fix for the diagnostic of [context].
-  MoveToCommon({required super.context});
-
-  @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
+  MoveToCommon({required super.context}) : super(fixKind: kind);
 
   @override
   List<String> get fixArguments => <String>[_target];
-
-  @override
-  FixKind get fixKind => kind;
 
   @override
   Future<void> compute(ChangeBuilder builder) async {

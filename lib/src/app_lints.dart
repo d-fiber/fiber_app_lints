@@ -31,7 +31,6 @@ import 'package:fiber_app_lints/src/fixes/feature/move_constants_to_top.dart';
 import 'package:fiber_app_lints/src/fixes/feature/write_view_name_in_snake_case.dart';
 import 'package:fiber_app_lints/src/fixes/imports/import_family_entry.dart';
 import 'package:fiber_app_lints/src/fixes/logs/declare_typed_log_message.dart';
-import 'package:fiber_app_lints/src/fixes/naming/write_name_in_snake_case.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_equality_guard.dart';
 import 'package:fiber_app_lints/src/fixes/notifier/add_store.dart';
 import 'package:fiber_app_lints/src/fixes/null_helpers/write_null_helper.dart';

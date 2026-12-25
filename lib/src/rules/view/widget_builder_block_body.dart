@@ -27,13 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/view/widget_arrow_body.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a function that returns a widget with `=>`: what builds a
 /// widget is written in a block with `return`.
@@ -63,7 +62,7 @@ import 'package:fiber_app_lints/src/analysis/view/widget_arrow_body.dart';
 ///   );
 /// }
 /// ```
-final class WidgetBuilderBlockBody extends AnalysisRule {
+final class WidgetBuilderBlockBody extends CodeRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'widget_builder_block_body',
@@ -75,14 +74,11 @@ final class WidgetBuilderBlockBody extends AnalysisRule {
   /// The rule, as the plugin registers it.
   WidgetBuilderBlockBody()
     : super(
-        name: 'widget_builder_block_body',
+        code: code,
         description:
             'A function that returns a widget is written in a block with '
             'return.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -94,11 +90,8 @@ final class WidgetBuilderBlockBody extends AnalysisRule {
 }
 
 /// Reports the bodies that break [WidgetBuilderBlockBody].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final WidgetBuilderBlockBody rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<WidgetBuilderBlockBody> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitFunctionExpression(FunctionExpression node) => _check(node.body);
@@ -107,7 +100,6 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitMethodDeclaration(MethodDeclaration node) => _check(node.body);
 
   void _check(FunctionBody body) {
-    final path = context.currentUnit?.file.path ?? '';
     final arrow = WidgetArrowBody.of(body);
     if (arrow == null || path.endsWith('.g.dart')) return;
     rule.reportAtToken(arrow.body.functionDefinition);

@@ -27,13 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/unstored_listen.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a stream subscription that a `ProviderNotifier` starts and
 /// never cancels.
@@ -59,7 +58,7 @@ import 'package:fiber_app_lints/src/analysis/notifier/unstored_listen.dart';
 /// ```
 ///
 /// Keeping the subscription in a field to cancel it yourself is fine too.
-final class UnstoredSubscription extends AnalysisRule {
+final class UnstoredSubscription extends CodeRule {
   /// The diagnostic, reported on the `listen` name.
   static const LintCode code = LintCode(
     'unstored_subscription',
@@ -72,26 +71,21 @@ final class UnstoredSubscription extends AnalysisRule {
   /// The rule, as the plugin registers it.
   UnstoredSubscription()
     : super(
-        name: 'unstored_subscription',
+        code: code,
         description:
             'Stream subscriptions of a ProviderNotifier should be stored to be '
             'cancelled on dispose.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addMethodInvocation(this, _Visitor(this));
+    registry.addMethodInvocation(this, _Visitor(rule: this, context: context));
   }
 }
 
 /// Reports the nodes that break [UnstoredSubscription].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final UnstoredSubscription rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<UnstoredSubscription> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitMethodInvocation(MethodInvocation node) {

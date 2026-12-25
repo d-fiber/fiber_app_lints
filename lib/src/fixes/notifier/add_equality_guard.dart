@@ -27,18 +27,18 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/unguarded_setter.dart';
 import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `unguarded_notify`: starts the setter with
 /// `if (_x == value) return;`, so listeners are only notified of a real
 /// change.
-final class AddEqualityGuard extends ResolvedCorrectionProducer {
+final class AddEqualityGuard extends SingleLocationFix {
   /// The fix kind: `{0}` is the inserted guard.
   static const kind = FixKind('provider.fix.addEqualityGuard', DartFixKindPriority.standard, "Add '{0}'");
 
@@ -46,13 +46,7 @@ final class AddEqualityGuard extends ResolvedCorrectionProducer {
   String _label = '';
 
   /// The fix for the diagnostic of [context].
-  AddEqualityGuard({required super.context});
-
-  @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
-
-  @override
-  FixKind get fixKind => kind;
+  AddEqualityGuard({required super.context}) : super(fixKind: kind);
 
   @override
   List<String> get fixArguments => [_label];

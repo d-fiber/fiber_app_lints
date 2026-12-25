@@ -27,33 +27,31 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_finding.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A rule that reports one kind of code a helper of fiber_app for values
 /// that may be `null` writes shorter: `{0}` of its message is the code as
 /// it is written, `{1}` the code that replaces it.
-abstract base class NullHelperRule extends AnalysisRule {
+abstract base class NullHelperRule extends CodeRule {
   /// The kind of code it reports.
   final NullHelperKind kind;
 
-  /// The rule [name], described by [description], for the code of [kind].
-  NullHelperRule({required super.name, required super.description, required this.kind});
+  /// The rule reporting [code], described by [description], for the code of
+  /// [kind].
+  NullHelperRule({required super.code, required super.description, required this.kind});
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) =>
-      registry.addCompilationUnit(this, _Visitor(this));
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the findings of the kind of [rule].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NullHelperRule rule;
-
-  _Visitor(this.rule);
+final class _Visitor extends RuleVisitor<NullHelperRule> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

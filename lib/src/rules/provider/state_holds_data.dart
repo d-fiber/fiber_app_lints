@@ -27,16 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a field of a state that holds something other than data:
 /// a `BuildContext`, a `Stream`, a `Future`, a subscription, a timer, a
@@ -63,7 +62,7 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 /// // TasksProvider follows Services.tasks.task.tasks and writes
 /// // state.tasks on each list.
 /// ```
-final class StateHoldsData extends AnalysisRule {
+final class StateHoldsData extends CodeRule {
   /// The diagnostic: `{0}` is the field, `{1}` what it holds.
   static const LintCode code = LintCode(
     'state_holds_data',
@@ -88,19 +87,16 @@ final class StateHoldsData extends AnalysisRule {
   /// The rule, as the plugin registers it.
   StateHoldsData()
     : super(
-        name: 'state_holds_data',
+        code: code,
         description:
             'A state holds data and controllers, never a context or a '
             'stream.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addCompilationUnit(this, _Visitor(rule: this));
+    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
 
   /// What [type] is when it is not data, such as `Stream`, or `null`.
@@ -141,10 +137,8 @@ final class StateHoldsData extends AnalysisRule {
 }
 
 /// Reports the fields that break [StateHoldsData].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final StateHoldsData rule;
-
-  _Visitor({required this.rule});
+final class _Visitor extends RuleVisitor<StateHoldsData> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

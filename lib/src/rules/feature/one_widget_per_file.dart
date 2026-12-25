@@ -27,17 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 import 'package:fiber_app_lints/src/rules/feature/app_layout.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a public declaration, other than its widget, in a file of
@@ -63,7 +62,7 @@ import 'package:path/path.dart' as p;
 ///
 /// A second widget other files build moves to a file of its own, such as
 /// `widgets/empty_tasks.dart`.
-final class OneWidgetPerFile extends AnalysisRule {
+final class OneWidgetPerFile extends CodeRule {
   /// The diagnostic: `{0}` is what is declared, `{1}` the file, `{2}` the
   /// widget it holds.
   static const LintCode code = LintCode(
@@ -78,14 +77,11 @@ final class OneWidgetPerFile extends AnalysisRule {
   /// The rule, as the plugin registers it.
   OneWidgetPerFile()
     : super(
-        name: 'one_widget_per_file',
+        code: code,
         description:
             'A file of widgets/ declares one public widget, named after the '
             'file.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -104,11 +100,8 @@ final class OneWidgetPerFile extends AnalysisRule {
 }
 
 /// Reports the declarations that break [OneWidgetPerFile].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final OneWidgetPerFile rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<OneWidgetPerFile> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {

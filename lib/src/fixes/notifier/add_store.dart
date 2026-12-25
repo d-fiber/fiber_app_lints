@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
@@ -36,6 +35,7 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:fiber_app_lints/src/analysis/notifier/unstored_listen.dart';
 import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `unstored_subscription`: adds `.store(this)`, so the
 /// subscription is cancelled when the notifier is disposed.
@@ -47,18 +47,12 @@ import 'package:fiber_app_lints/src/fixes/leading_indent.dart';
 ///
 /// It is not offered where `this` cannot be used, such as a constructor
 /// initializer.
-final class AddStore extends ResolvedCorrectionProducer {
+final class AddStore extends SingleLocationFix {
   /// The fix kind.
   static const kind = FixKind('provider.fix.addStore', DartFixKindPriority.standard, "Add '.store(this)'");
 
   /// The fix for the diagnostic of [context].
-  AddStore({required super.context});
-
-  @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
-
-  @override
-  FixKind get fixKind => kind;
+  AddStore({required super.context}) : super(fixKind: kind);
 
   @override
   Future<void> compute(ChangeBuilder builder) async {

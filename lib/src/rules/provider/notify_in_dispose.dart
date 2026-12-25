@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -36,6 +35,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/notify_flow.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 import 'package:path/path.dart' as p;
 
 /// A warning on a `notifyListeners()` in the `dispose` of a provider, or
@@ -63,7 +63,7 @@ import 'package:path/path.dart' as p;
 ///   super.dispose();
 /// }
 /// ```
-final class NotifyInDispose extends AnalysisRule {
+final class NotifyInDispose extends CodeRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'notify_in_dispose',
@@ -73,10 +73,7 @@ final class NotifyInDispose extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  NotifyInDispose() : super(name: 'notify_in_dispose', description: 'A provider does not notify in its dispose.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  NotifyInDispose() : super(code: code, description: 'A provider does not notify in its dispose.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -86,15 +83,11 @@ final class NotifyInDispose extends AnalysisRule {
 }
 
 /// Checks the providers of a file for [NotifyInDispose].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NotifyInDispose rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<NotifyInDispose> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    final path = context.currentUnit?.file.path ?? '';
     if (!p.basename(path).endsWith(ProviderFile.suffix)) return;
     for (final provider in ProviderFile.providersOf(node)) {
       for (final member in provider.declaration.body.members) {

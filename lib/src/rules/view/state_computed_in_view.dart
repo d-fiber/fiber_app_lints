@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -38,6 +37,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a view, or a widget, that computes a value from the state
 /// of a provider: a comparison, a `!`, an operator, a `${}` or a call that
@@ -81,7 +81,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// `Text(provider.state.title)`, is not reported, and neither is a call of the
 /// provider, such as `provider.setTitle(title)`, nor a call of a method of
 /// the file of the provider, such as `provider.state.lineAt(index)`.
-final class StateComputedInView extends AnalysisRule {
+final class StateComputedInView extends CodeRule {
   /// The diagnostic: `{0}` is the extension the computation belongs to.
   static const LintCode code = LintCode(
     'state_computed_in_view',
@@ -95,14 +95,11 @@ final class StateComputedInView extends AnalysisRule {
   /// The rule, as the plugin registers it.
   StateComputedInView()
     : super(
-        name: 'state_computed_in_view',
+        code: code,
         description:
             'A view reads the values of a state, and the state computes '
             'them in its extension.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -119,11 +116,8 @@ final class StateComputedInView extends AnalysisRule {
 }
 
 /// Reports the computations that break [StateComputedInView].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final StateComputedInView rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<StateComputedInView> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitBinaryExpression(BinaryExpression node) {
@@ -153,7 +147,6 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void visitFunctionExpressionInvocation(FunctionExpressionInvocation node) => _check(node);
 
   void _check(Expression node) {
-    final path = context.currentUnit?.file.path ?? '';
     if (path.endsWith('.g.dart') ||
         path.endsWith(ProviderFile.suffix) ||
         (!ViewFile.isViewOrWidget(path) && !ViewFile.isViewOrWidget(context.definingUnit.file.path))) {

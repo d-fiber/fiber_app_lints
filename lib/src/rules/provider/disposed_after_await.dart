@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -38,6 +37,7 @@ import 'package:fiber_app_lints/src/analysis/provider/disposed_guard.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 import 'package:fiber_app_lints/src/analysis/provider/provider_members.dart';
 import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a write of the state, or a `notifyListeners()`, that a
 /// provider runs after an `await` without checking `isDisposed` first.
@@ -88,7 +88,7 @@ import 'package:fiber_app_lints/src/analysis/provider/state_change.dart';
 /// to a member of the file that writes the state or notifies, such as
 /// `_apply(tasks)`, counts as a write. One await is reported once, on the
 /// first write after it.
-final class DisposedAfterAwait extends AnalysisRule {
+final class DisposedAfterAwait extends CodeRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'disposed_after_await',
@@ -102,27 +102,22 @@ final class DisposedAfterAwait extends AnalysisRule {
   /// The rule, as the plugin registers it.
   DisposedAfterAwait()
     : super(
-        name: 'disposed_after_await',
+        code: code,
         description:
             'A provider checks disposed after an await, before it writes its '
             'state or notifies.',
       );
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
     if (context.isInTestDirectory || !context.isInLibDir) return;
-    registry.addClassDeclaration(this, _Visitor(rule: this));
+    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
   }
 }
 
 /// Reports the writes that break [DisposedAfterAwait].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final DisposedAfterAwait rule;
-
-  _Visitor({required this.rule});
+final class _Visitor extends RuleVisitor<DisposedAfterAwait> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {

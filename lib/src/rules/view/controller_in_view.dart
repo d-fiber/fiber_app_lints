@@ -27,15 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a controller of Flutter created in a view or one of its
 /// widgets: a `TextEditingController`, a `FocusNode`, a `ScrollController`,
@@ -80,7 +79,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 ///   }
 /// }
 /// ```
-final class ControllerInView extends AnalysisRule {
+final class ControllerInView extends CodeRule {
   /// The diagnostic: `{0}` is the controller with its article, `{1}` how
   /// the provider gives it a `vsync`, when it needs one.
   static const LintCode code = LintCode(
@@ -95,10 +94,7 @@ final class ControllerInView extends AnalysisRule {
 
   /// The rule, as the plugin registers it.
   ControllerInView()
-    : super(name: 'controller_in_view', description: 'A controller lives in the state of the provider, not in a view.');
-
-  @override
-  LintCode get diagnosticCode => code;
+    : super(code: code, description: 'A controller lives in the state of the provider, not in a view.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -112,11 +108,8 @@ final class ControllerInView extends AnalysisRule {
 }
 
 /// Reports the controllers that break [ControllerInView].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final ControllerInView rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<ControllerInView> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) => _check(

@@ -27,13 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a widget of a `widgets/` folder that opens a screen
 /// itself, through `context.navigator`.
@@ -55,7 +54,7 @@ import 'package:fiber_app_lints/src/analysis/view/view_file.dart';
 /// // tasks_view.dart
 /// onOpen: () => provider.openTask(context: context, task: task),
 /// ```
-final class NavigationInWidget extends AnalysisRule {
+final class NavigationInWidget extends CodeRule {
   /// The diagnostic.
   static const LintCode code = LintCode(
     'navigation_in_widget',
@@ -67,11 +66,7 @@ final class NavigationInWidget extends AnalysisRule {
   );
 
   /// The rule, as the plugin registers it.
-  NavigationInWidget()
-    : super(name: 'navigation_in_widget', description: 'A widget of widgets/ navigates through a callback.');
-
-  @override
-  LintCode get diagnosticCode => code;
+  NavigationInWidget() : super(code: code, description: 'A widget of widgets/ navigates through a callback.');
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -81,11 +76,8 @@ final class NavigationInWidget extends AnalysisRule {
 }
 
 /// Reports the reads that break [NavigationInWidget].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final NavigationInWidget rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<NavigationInWidget> {
+  _Visitor({required super.rule, required super.context});
 
   /// Reports each read of the generated `navigator`: `context.navigator`,
   /// or `navigator` alone in an extension of `BuildContext`.

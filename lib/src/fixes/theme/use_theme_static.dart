@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/source/source_range.dart';
@@ -39,6 +38,7 @@ import 'package:fiber_app_lints/src/fixes/removed_lines.dart';
 import 'package:fiber_app_lints/src/fixes/theme/inside_constant.dart';
 import 'package:fiber_app_lints/src/fixes/theme/theme_imports.dart';
 import 'package:fiber_app_lints/src/rules/theme/theme_static_access.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// The quick fix of `theme_static_access`: reads the class of the theme
 /// through `Theme` instead of creating it, and imports `theme.g.dart` when
@@ -56,22 +56,16 @@ import 'package:fiber_app_lints/src/rules/theme/theme_static_access.dart';
 /// colors cannot be read, so the fix is not offered there; a part can,
 /// since `Theme.colors` is itself a constant. A tear-off, `Colors.new`, is
 /// left to the author.
-final class UseThemeStatic extends ResolvedCorrectionProducer {
+final class UseThemeStatic extends SingleLocationFix {
   /// The fix kind.
   static const kind = FixKind('fiber.fix.useThemeStatic', DartFixKindPriority.standard, "Read '{0}'");
   String _read = '';
 
   /// The fix for the diagnostic of [context].
-  UseThemeStatic({required super.context});
-
-  @override
-  CorrectionApplicability get applicability => CorrectionApplicability.singleLocation;
+  UseThemeStatic({required super.context}) : super(fixKind: kind);
 
   @override
   List<String> get fixArguments => <String>[_read];
-
-  @override
-  FixKind get fixKind => kind;
 
   @override
   Future<void> compute(ChangeBuilder builder) async {

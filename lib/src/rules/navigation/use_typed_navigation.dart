@@ -27,14 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 /// A warning on a navigation through Flutter's `Navigator`: a Fiber app
 /// opens and closes its screens through the generated `context.navigator`.
@@ -54,7 +53,7 @@ import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 /// ```
 ///
 /// `Navigator.of` alone, which only finds the navigator, is not reported.
-final class UseTypedNavigation extends AnalysisRule {
+final class UseTypedNavigation extends CodeRule {
   /// The diagnostic: `{0}` is the method of `Navigator`.
   static const LintCode code = LintCode(
     'use_typed_navigation',
@@ -68,14 +67,11 @@ final class UseTypedNavigation extends AnalysisRule {
   /// The rule, as the plugin registers it.
   UseTypedNavigation()
     : super(
-        name: 'use_typed_navigation',
+        code: code,
         description:
             'A screen is opened and closed through the generated '
             'context.navigator.',
       );
-
-  @override
-  LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
@@ -92,11 +88,8 @@ final class UseTypedNavigation extends AnalysisRule {
 const Set<String> _lookups = <String>{'of', 'maybeOf'};
 
 /// Reports the calls that break [UseTypedNavigation].
-final class _Visitor extends SimpleAstVisitor<void> {
-  final UseTypedNavigation rule;
-  final RuleContext context;
-
-  _Visitor({required this.rule, required this.context});
+final class _Visitor extends RuleVisitor<UseTypedNavigation> {
+  _Visitor({required super.rule, required super.context});
 
   @override
   void visitMethodInvocation(MethodInvocation node) => _check(node: node, method: node.methodName);
@@ -111,9 +104,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   void _check({required AstNode node, required SimpleIdentifier method}) {
     final element = method.element;
-    if ((context.currentUnit?.file.path ?? '').endsWith('.g.dart') ||
-        element is! MethodElement ||
-        _lookups.contains(element.name)) {
+    if (isGenerated || element is! MethodElement || _lookups.contains(element.name)) {
       return;
     }
     final owner = element.enclosingElement;
