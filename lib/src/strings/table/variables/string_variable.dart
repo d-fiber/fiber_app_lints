@@ -51,8 +51,8 @@ final class StringVariable with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('name', name)
-    ..value('type', type);
+    ..value(name: 'name', value: name)
+    ..value(name: 'type', value: type);
 
   @override
   String toString() => '{${type.prefix}_$name}';

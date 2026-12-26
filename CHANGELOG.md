@@ -13,7 +13,8 @@
 
 ### Dependencies
 
-* Raises `fiber_lint` to `^1.6.3`. The package turns on the rules of the naming guide in its own `analysis_options.yaml`, `no_watch_word`, `no_scoped_verb`, `root_selectors`, `initialized_flag` and `no_open_word`, with the other rules of fiber_lint, and follows them.
+* Raises `fiber_lint` to `^1.6.4`. The package turns on the rules of the naming guide in its own `analysis_options.yaml`, `no_watch_word`, `no_scoped_verb`, `root_selectors`, `initialized_flag` and `no_open_word`, with the other rules of fiber_lint, and follows them.
+* Raises `fiber_parity` to `^3.0.0`: the string keys, variables and listener registrations write their fields with `props.value(name: ..., value: ...)`. Their equality is unchanged; their `toString` escapes quotes and control characters.
 
 ## 5.2.1
 

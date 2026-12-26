@@ -94,8 +94,8 @@ final class DisposedGuard {
     if (node is ForStatement) {
       if (node.body.offset <= write.offset && write.end <= node.body.end) return node.body.offset;
       if (node.end <= write.offset) return node.end;
-    } else if (node.offset < write.end)
-      return node.end;
+    }
+    if (node is! ForStatement && node.offset < write.end) return node.end;
     for (AstNode? loop = shared; loop != null; loop = loop.parent) {
       if (loop is FunctionBody) return null;
       final loopBody = switch (loop) {
