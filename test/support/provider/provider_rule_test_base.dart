@@ -113,11 +113,7 @@ abstract base class ProviderRuleTest extends AnalysisRuleTest {
   /// [occurrence]-th occurrence of [snippet] in the last analyzed source
   /// (set by `assertDiagnostics` / `assertNoDiagnostics`). Returns the new
   /// source, or null when the assist is not offered there.
-  Future<String?> applyAssist({
-    required FixFactory producer,
-    required String snippet,
-    int occurrence = 0,
-  }) async {
+  Future<String?> applyAssist({required FixFactory producer, required String snippet, int occurrence = 0}) async {
     final offset = _offsetOf(code: result.content, snippet: snippet, occurrence: occurrence);
     return _apply(producer: producer, selection: SourceRange(offset, 0), diagnostic: null);
   }
