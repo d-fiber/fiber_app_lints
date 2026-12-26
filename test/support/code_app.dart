@@ -101,40 +101,41 @@ export 'src/state/provider.dart';
 Directory codeApp(Map<String, String> files) {
   final root = Directory.systemTemp.createTempSync('unused_code');
   addTearDown(() => root.deleteSync(recursive: true));
-  void write(String path, String content) => File(p.join(root.path, path))
+  void write({required String path, required String content}) => File(p.join(root.path, path))
     ..createSync(recursive: true)
     ..writeAsStringSync(content);
-  write('flutter/lib/widgets.dart', _flutter);
-  write('fiber_app/lib/mobile.dart', _fiberApp);
-  write('fiber_app/lib/src/state/provider.dart', _provider);
-  write('fiber_app/lib/src/navigator/navigator_view.dart', _navigatorView);
-  write('app/pubspec.yaml', 'name: app\n');
+  write(path: 'flutter/lib/widgets.dart', content: _flutter);
+  write(path: 'fiber_app/lib/mobile.dart', content: _fiberApp);
+  write(path: 'fiber_app/lib/src/state/provider.dart', content: _provider);
+  write(path: 'fiber_app/lib/src/navigator/navigator_view.dart', content: _navigatorView);
+  write(path: 'app/pubspec.yaml', content: 'name: app\n');
   write(
-    'app/.dart_tool/package_config.json',
-    jsonEncode(<String, Object>{
+    path: 'app/.dart_tool/package_config.json',
+    content: jsonEncode(<String, Object>{
       'configVersion': 2,
-      'packages': <Object>[
-        for (final name in const <String>['app', 'fiber_app', 'flutter'])
-          <String, String>{
-            'name': name,
-            'rootUri': name == 'app' ? '../' : p.toUri(p.join(root.path, name)).toString(),
-            'packageUri': 'lib/',
-          },
-      ],
+      'packages': const <String>['app', 'fiber_app', 'flutter']
+          .map<Object>(
+            (name) => <String, String>{
+              'name': name,
+              'rootUri': name == 'app' ? '../' : p.toUri(p.join(root.path, name)).toString(),
+              'packageUri': 'lib/',
+            },
+          )
+          .toList(),
     }),
   );
   for (final MapEntry(key: path, value: code) in files.entries) {
-    write('app/$path', code);
+    write(path: 'app/$path', content: code);
   }
   return Directory(p.join(root.path, 'app'));
 }
 
 /// The declarations of [app] nothing uses, each as its kind and its name,
 /// such as `widget TaskTile`.
-Future<List<String>> unusedIn(Directory app, {bool includeTest = false}) async => <String>[
-  for (final declaration in await UnusedCode.find(package: app.path, includeTest: includeTest))
-    '${declaration.kind.name} ${declaration.name}',
-];
+Future<List<String>> unusedIn({required Directory app, bool isTestIncluded = false}) async => (await UnusedCode.find(
+  package: app.path,
+  isTestIncluded: isTestIncluded,
+)).map((declaration) => '${declaration.kind.name} ${declaration.name}').toList();
 
 /// The text of the file at [path] of [app].
 String readIn({required Directory app, required String path}) => File(p.join(app.path, path)).readAsStringSync();

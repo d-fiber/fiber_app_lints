@@ -33,11 +33,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/null_helpers/null_helper_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(UnnecessaryNullHelperTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(UnnecessaryNullHelperTest));
 
 @reflectiveTest
 final class UnnecessaryNullHelperTest extends NullHelperRuleTest {
@@ -83,15 +79,11 @@ final class UnnecessaryNullHelperTest extends NullHelperRuleTest {
     expect(fixed, source('bool isEmptyTitle(String title) => title.isEmpty;\n'));
   }
 
-  Future<void> test_mayBeNull() async {
-    await assertNoDiagnostics(source('String noteOf(Task task) => task.note.orEmpty;\n'));
-  }
+  Future<void> test_mayBeNull() => assertNoDiagnostics(source('String noteOf(Task task) => task.note.orEmpty;\n'));
 
-  Future<void> test_meaningfulOnAText() async {
-    await assertNoDiagnostics(source("String nameOf(Task task) => task.title.orIfBlank('-');\n"));
-  }
+  Future<void> test_meaningfulOnAText() =>
+      assertNoDiagnostics(source("String nameOf(Task task) => task.title.orIfBlank('-');\n"));
 
-  Future<void> test_afterNullAware() async {
-    await assertNoDiagnostics(source('String? titleOf(Task? task) => task?.title.orEmpty;\n'));
-  }
+  Future<void> test_afterNullAware() =>
+      assertNoDiagnostics(source('String? titleOf(Task? task) => task?.title.orEmpty;\n'));
 }

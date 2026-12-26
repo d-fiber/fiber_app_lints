@@ -33,11 +33,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/null_helpers/null_helper_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(UseOrEmptyTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(UseOrEmptyTest));
 
 @reflectiveTest
 final class UseOrEmptyTest extends NullHelperRuleTest {
@@ -107,34 +103,24 @@ final class UseOrEmptyTest extends NullHelperRuleTest {
     expect(fixed, source('List<String> tagsOf(Task task) => task.tags.orEmpty;\n'));
   }
 
-  Future<void> test_otherFallback() async {
-    await assertNoDiagnostics(source("String titleOf(String? title) => title ?? 'Untitled';\n"));
-  }
+  Future<void> test_otherFallback() =>
+      assertNoDiagnostics(source("String titleOf(String? title) => title ?? 'Untitled';\n"));
 
-  Future<void> test_growableList() async {
-    await assertNoDiagnostics(source('List<String> tagsOf(Task task) => task.tags ?? [];\n'));
-  }
+  Future<void> test_growableList() =>
+      assertNoDiagnostics(source('List<String> tagsOf(Task task) => task.tags ?? [];\n'));
 
-  Future<void> test_chainOfFallbacks() async {
-    await assertNoDiagnostics(source("String nameOf(String? a, String? b) => a ?? b ?? '';\n"));
-  }
+  Future<void> test_chainOfFallbacks() =>
+      assertNoDiagnostics(source("String nameOf(String? a, String? b) => a ?? b ?? '';\n"));
 
-  Future<void> test_object() async {
-    await assertNoDiagnostics(source("Object nameOf(Object? name) => name ?? '';\n"));
-  }
+  Future<void> test_object() => assertNoDiagnostics(source("Object nameOf(Object? name) => name ?? '';\n"));
 
-  Future<void> test_constant() async {
-    await assertNoDiagnostics(source("const String? _name = null;\nconst String name = _name ?? '';\n"));
-  }
+  Future<void> test_constant() =>
+      assertNoDiagnostics(source("const String? _name = null;\nconst String name = _name ?? '';\n"));
 
-  Future<void> test_withoutTheHelpers() async {
-    await assertNoDiagnostics("String titleOf(String? title) => title ?? '';\n");
-  }
+  Future<void> test_withoutTheHelpers() => assertNoDiagnostics("String titleOf(String? title) => title ?? '';\n");
 
-  Future<void> test_otherPackage() async {
-    await assertNoDiagnostics(
-      "import 'package:other/other.dart';\n\nString fallbackOf(String? text) => text.orIfBlank('-');\n"
-      "String titleOf(String? title) => title ?? '';\n",
-    );
-  }
+  Future<void> test_otherPackage() => assertNoDiagnostics(
+    "import 'package:other/other.dart';\n\nString fallbackOf(String? text) => text.orIfBlank('-');\n"
+    "String titleOf(String? title) => title ?? '';\n",
+  );
 }

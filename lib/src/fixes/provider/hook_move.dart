@@ -176,9 +176,7 @@ final class HookMove {
     Token? comment = node.beginToken.precedingComments;
     while (comment != null && comment.type != TokenType.EOF) {
       final lineStart = content.lastIndexOf('\n', comment.offset - 1) + 1;
-      if (content.substring(lineStart, comment.offset).trim().isEmpty) {
-        return comment.offset;
-      }
+      if (content.substring(lineStart, comment.offset).trim().isEmpty) return comment.offset;
       comment = comment.next;
     }
     return node.offset;
@@ -216,9 +214,7 @@ final class HookMove {
 
   MethodDeclaration? _hookOf(ClassDeclaration declaration) {
     for (final member in declaration.body.members) {
-      if (member is MethodDeclaration && !member.isStatic && member.name.lexeme == hook) {
-        return member;
-      }
+      if (member is MethodDeclaration && !member.isStatic && member.name.lexeme == hook) return member;
     }
     return null;
   }
@@ -229,16 +225,12 @@ final class HookMove {
   /// [contextElement] and the parameters that set a field, and does not
   /// return from [member].
   bool _movable({required ClassMember member, required AstNode moved}) {
-    if (moved is VariableDeclarationStatement || moved is FunctionDeclarationStatement) {
-      return false;
-    }
+    if (moved is VariableDeclarationStatement || moved is FunctionDeclarationStatement) return false;
     final reads = _Reads(moved);
     moved.accept(reads);
     if (reads.isReturning) return false;
     for (final element in reads.elements) {
-      if (element == contextElement || element is FieldFormalParameterElement) {
-        continue;
-      }
+      if (element == contextElement || element is FieldFormalParameterElement) continue;
       if (element is! LocalVariableElement && element is! FormalParameterElement && element is! LocalFunctionElement) {
         continue;
       }
@@ -301,9 +293,7 @@ final class _Waits extends RecursiveAstVisitor<void> {
   void visitFunctionExpression(FunctionExpression node) {}
 
   @override
-  void visitAwaitExpression(AwaitExpression node) {
-    isFound = true;
-  }
+  void visitAwaitExpression(AwaitExpression node) => isFound = true;
 
   @override
   void visitForElement(ForElement node) {

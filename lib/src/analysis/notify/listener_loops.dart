@@ -94,7 +94,6 @@ final class ListenerLoops {
     'asBroadcastStream',
     'handleError',
   ];
-
   final ProviderMembers _members;
   final NotifyFlow _flow;
   final Map<Element, List<String>> _written = <Element, List<String>>{};
@@ -122,7 +121,7 @@ final class ListenerLoops {
       final path = _pathBack(from: listener, listeners: listeners, visited: <_Listener>[]);
       if (path == null) continue;
       reported.addAll(path);
-      loops.add(ListenerLoop(registration: listener.call, sources: <String>[for (final step in path) step.source]));
+      loops.add(ListenerLoop(registration: listener.call, sources: path.map((step) => step.source).toList()));
     }
     return loops;
   }
@@ -172,7 +171,7 @@ final class ListenerLoops {
     return _Listener(
       call: call,
       source: key,
-      writes: _writesOf(body, visited: <Element>[]),
+      writes: _writesOf(body: body, visited: <Element>[]),
     );
   }
 
@@ -208,19 +207,19 @@ final class ListenerLoops {
 
   /// The sources [body] writes on every call, itself or through the
   /// members of the file it always calls.
-  List<String> _writesOf(FunctionBody body, {required List<Element> visited}) {
-    final finder = _Writes(this, visited: visited);
+  List<String> _writesOf({required FunctionBody body, required List<Element> visited}) {
+    final finder = _Writes(loops: this, visited: visited);
     body.accept(finder);
     return finder.found;
   }
 
-  List<String> _writesOfMember(Element member, {required List<Element> visited}) {
+  List<String> _writesOfMember({required Element member, required List<Element> visited}) {
     final known = _written[member];
     if (known != null) return known;
     if (visited.contains(member)) return const <String>[];
     final body = _members.bodies[member];
     if (body == null) return const <String>[];
-    return _written[member] = _writesOf(body, visited: <Element>[...visited, member]);
+    return _written[member] = _writesOf(body: body, visited: <Element>[...visited, member]);
   }
 
   /// The source [expression] names, `_cart.lines` for `this._cart.lines`,
@@ -287,7 +286,7 @@ final class _Writes extends RecursiveAstVisitor<void> {
   final List<Element> visited;
   final List<String> found = <String>[];
 
-  _Writes(this.loops, {required this.visited});
+  _Writes({required this.loops, required this.visited});
 
   @override
   void visitFunctionExpression(FunctionExpression node) {
@@ -312,7 +311,7 @@ final class _Writes extends RecursiveAstVisitor<void> {
     if (!_isAlways(node)) return;
     final callee = loops._members.calleeOf(node);
     if (callee != null) {
-      _addAll(loops._writesOfMember(callee, visited: visited));
+      _add(loops._writesOfMember(member: callee, visited: visited));
     }
     final target = switch (node.leftHandSide) {
       PropertyAccess(:final realTarget) => realTarget,
@@ -320,7 +319,7 @@ final class _Writes extends RecursiveAstVisitor<void> {
       IndexExpression(:final realTarget) => realTarget,
       _ => null,
     };
-    _add(target == null ? null : ListenerLoops.keyOf(target));
+    _add(<String?>[if (target != null) ListenerLoops.keyOf(target)]);
   }
 
   @override
@@ -328,25 +327,23 @@ final class _Writes extends RecursiveAstVisitor<void> {
     super.visitMethodInvocation(node);
     if (!_isAlways(node)) return;
     if (ProviderMembers.isNotify(node) || loops._flow.alwaysNotifies(node)) {
-      _add(ListenerLoops.self);
+      _add(const <String?>[ListenerLoops.self]);
     }
     final callee = loops._members.calleeOf(node);
     if (callee != null) {
-      _addAll(loops._writesOfMember(callee, visited: visited));
+      _add(loops._writesOfMember(member: callee, visited: visited));
     }
     final target = node.realTarget;
     if (target != null && ListenerLoops.writes.contains(node.methodName.name)) {
-      _add(ListenerLoops.keyOf(target));
+      _add(<String?>[ListenerLoops.keyOf(target)]);
     }
   }
 
-  void _add(String? key) {
-    if (key != null && !found.contains(key)) {
-      found.add(key);
+  void _add(List<String?> keys) {
+    for (final key in keys) {
+      if (key != null && !found.contains(key)) found.add(key);
     }
   }
-
-  void _addAll(List<String> keys) => keys.forEach(_add);
 
   /// Whether [node] runs on every call of its body: in no branch, loop or
   /// `catch`, and after no statement that can leave the body.

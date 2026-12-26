@@ -51,9 +51,9 @@ final class UseListInSelect extends AcrossFilesFix with FileEdits {
     final record = node.thisOrAncestorOfType<RecordLiteral>();
     if (record == null) return const <TextEdit>[];
     final content = unitResult.content;
-    final fields = [
-      for (final field in record.fields) content.substring(field.fieldExpression.offset, field.fieldExpression.end),
-    ];
+    final fields = record.fields
+        .map((field) => content.substring(field.fieldExpression.offset, field.fieldExpression.end))
+        .toList();
     return <TextEdit>[Replacement(range: range.node(record), text: '[${fields.join(', ')}]')];
   }
 }

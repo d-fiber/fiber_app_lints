@@ -79,7 +79,7 @@ final class ProviderParameterName extends ScopedRule {
     : super(code: code, scope: FileScope.lib, description: "A parameter that holds a provider is named 'provider'.");
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addFormalParameterList(this, _Visitor(rule: this, context: context));
 }
 
@@ -96,9 +96,7 @@ final class _Visitor extends RuleVisitor<ProviderParameterName> {
     if (providers.length != 1) return;
     final parameter = providers.single;
     final name = parameter.name;
-    if (name == null || name.lexeme == ProviderParameterName.expected || name.lexeme == '_') {
-      return;
-    }
+    if (name == null || name.lexeme == ProviderParameterName.expected || name.lexeme == '_') return;
     rule.reportAtToken(name, arguments: <Object>[name.lexeme]);
   }
 

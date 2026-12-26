@@ -54,7 +54,7 @@ import 'package:path/path.dart' as p;
 /// would stay reported on its own file in the editor.
 ///
 /// A use is a name the analyzer resolves to the declaration, in another
-/// file of `lib/`, and of `test/` too with `includeTest`: a call, a type,
+/// file of `lib/`, and of `test/` too with `isTestIncluded`: a call, a type,
 /// a tear-off. A name in a comment or in the text of a string is not a
 /// use, and a file another one exports is used whole.
 ///
@@ -72,10 +72,10 @@ final class UnusedCode {
   const UnusedCode._({required this.root, required this.isTestIncluded});
 
   /// The declarations of the app at [package] nothing uses, read by the
-  /// files of `lib/`, and of `test/` too with [includeTest], in the order
+  /// files of `lib/`, and of `test/` too with [isTestIncluded], in the order
   /// of their files and lines.
-  static Future<List<UnusedDeclaration>> find({required String package, bool includeTest = false}) =>
-      UnusedCode._(root: p.normalize(p.absolute(package)), isTestIncluded: includeTest)._find();
+  static Future<List<UnusedDeclaration>> find({required String package, bool isTestIncluded = false}) =>
+      UnusedCode._(root: p.normalize(p.absolute(package)), isTestIncluded: isTestIncluded)._find();
 
   Future<List<UnusedDeclaration>> _find() async {
     final collection = AnalysisContextCollection(includedPaths: <String>[root]);

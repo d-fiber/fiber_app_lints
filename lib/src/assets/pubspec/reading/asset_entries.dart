@@ -38,14 +38,16 @@ import 'package:yaml/yaml.dart';
 /// entry. Each path is normalized (`./assets//images/` gives
 /// `assets/images/`), a folder keeping its trailing `/`.
 List<String?> assetEntryPathsOf(String yaml) => switch (loadYaml(yaml)) {
-  {'flutter': {'assets': final List<Object?> assets}} => [
-    for (final entry in assets)
-      switch (entry) {
-        final String path => _normalized(path),
-        {'path': final String path} => _normalized(path),
-        _ => null,
-      },
-  ],
+  {'flutter': {'assets': final List<Object?> assets}} =>
+    assets
+        .map(
+          (entry) => switch (entry) {
+            final String path => _normalized(path),
+            {'path': final String path} => _normalized(path),
+            _ => null,
+          },
+        )
+        .toList(),
   _ => const [],
 };
 

@@ -83,7 +83,7 @@ final class ControllerDisposedByProvider extends ScopedRule {
     : super(code: code, scope: FileScope.lib, description: 'The provider disposes of every controller of its state.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -105,9 +105,7 @@ final class _Visitor extends RuleVisitor<ControllerDisposedByProvider> {
       final calls = _Calls(stateKinds: <InterfaceElement>{...stateKinds, ...providerKinds}, bodies: bodies);
       for (final declaration in node.declarations) {
         final element = _elementOf(declaration);
-        if (element == null || !_kindsOf(providerElement).contains(element)) {
-          continue;
-        }
+        if (element == null || !_kindsOf(providerElement).contains(element)) continue;
         for (final member in _membersOf(declaration)) {
           if (member is MethodDeclaration && member.name.lexeme == 'dispose') {
             member.body.accept(calls);
@@ -117,9 +115,7 @@ final class _Visitor extends RuleVisitor<ControllerDisposedByProvider> {
       for (final declaration in node.declarations) {
         final element = _elementOf(declaration);
         final isState = stateKinds.contains(element);
-        if (element == null || !(isState || providerKinds.contains(element))) {
-          continue;
-        }
+        if (element == null || !(isState || providerKinds.contains(element))) continue;
         for (final member in _membersOf(declaration)) {
           if (member is! FieldDeclaration || member.isStatic) continue;
           for (final variable in member.fields.variables) {
@@ -237,9 +233,7 @@ final class _Calls extends RecursiveAstVisitor<void> {
       _ => null,
     };
     final field = element is PropertyAccessorElement ? element.variable : element;
-    if (field is FieldElement && stateKinds.contains(field.enclosingElement)) {
-      return field.name;
-    }
+    if (field is FieldElement && stateKinds.contains(field.enclosingElement)) return field.name;
     return null;
   }
 

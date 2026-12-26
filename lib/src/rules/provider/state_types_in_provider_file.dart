@@ -81,7 +81,7 @@ final class StateTypesInProviderFile extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -139,15 +139,11 @@ final class _Visitor extends RuleVisitor<StateTypesInProviderFile> {
         _ => null,
       };
       if (declared == element && member == state) return null;
-      if (declared == element) {
-        return member.offset < state.offset ? null : 'below it';
-      }
+      if (declared == element) return member.offset < state.offset ? null : 'below it';
     }
     final path = element.firstFragment.libraryFragment?.source.fullName ?? '';
     final name = p.basename(path);
-    if (name.endsWith(ProviderFile.suffix) || name.endsWith('.g.dart')) {
-      return null;
-    }
+    if (name.endsWith(ProviderFile.suffix) || name.endsWith('.g.dart')) return null;
     return 'in ${p.basename(path)}';
   }
 

@@ -1,3 +1,20 @@
+## 6.0.0
+
+### Breaking changes
+
+| Removed or renamed | Replacement |
+|---|---|
+| `StringsLocation` and `StringsLocation.path` (`package:fiber_app_lints/strings.dart`) | the top-level constant `stringsCsvPath` |
+| `UnusedCode.find(includeTest:)` (`package:fiber_app_lints/code.dart`) | `UnusedCode.find(isTestIncluded:)` |
+
+* `stringsCsvPath` is the place of the CSV file of the texts, `lib/src/common/strings/strings.csv`: `File(p.join(app.path, stringsCsvPath))`. A class with one constant is no type of its own.
+* `UnusedCode.find(package: path, isTestIncluded: true)` counts the files of `test/` as users, as `includeTest: true` did.
+* The provider analysis of the listener loops adds the keys a member writes with one `_add(keys)`.
+
+### Dependencies
+
+* Raises `fiber_lint` to `^1.6.2`. The package turns on the rules of the naming guide in its own `analysis_options.yaml`, `no_watch_word`, `no_scoped_verb`, `root_selectors`, `initialized_flag` and `no_open_word`, with the other rules of fiber_lint, and follows them.
+
 ## 5.2.1
 
 * `no_comment_in_app` still checks a file that starts with the notice of generated code, such as a theme file fiber forge writes, and reports a comment under that notice: only the `.g.dart` parts are left alone, as before.

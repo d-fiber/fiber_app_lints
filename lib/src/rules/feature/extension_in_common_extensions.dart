@@ -93,7 +93,7 @@ final class ExtensionInCommonExtensions extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addExtensionDeclaration(this, _Visitor(rule: this, context: context));
 
   /// Whether the file at [path], from [package], may share an extension:
@@ -125,9 +125,7 @@ final class _Visitor extends RuleVisitor<ExtensionInCommonExtensions> {
       return;
     }
     final extended = node.declaredFragment?.element.extendedType;
-    if (extended is InterfaceType && _isProviderState(extended.element)) {
-      return;
-    }
+    if (extended is InterfaceType && _isProviderState(extended.element)) return;
     rule.reportAtToken(name, arguments: <Object>[name.lexeme]);
   }
 

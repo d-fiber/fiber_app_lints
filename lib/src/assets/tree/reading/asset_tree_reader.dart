@@ -71,7 +71,7 @@ AssetFolder readAssetTree({required String project, required String root}) {
     root: AssetPath(p.posix.normalize(root)),
     settings: settings,
   ).read();
-  final paths = {for (final file in tree.allFiles) file.path};
+  final paths = tree.allFiles.map((file) => file.path).toSet();
   for (final model in settings.jsonModels) {
     if (!paths.contains(model.asset)) {
       throw MissingJsonModelAsset(model.asset);

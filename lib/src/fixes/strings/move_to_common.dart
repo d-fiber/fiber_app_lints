@@ -84,9 +84,7 @@ final class MoveToCommon extends SingleLocationFix {
         dart: dart.path == file ? unitResult.content : dart.readAsStringSync(),
     };
     final groups = family.moved.map((key) => key.group).toSet();
-    if (files.values.any((source) => StringChains.of(source).wholeGroups.any(groups.contains))) {
-      return;
-    }
+    if (files.values.any((source) => StringChains.of(source).wholeGroups.any(groups.contains))) return;
     final moved = CommonStrings.of(csv: strings.csv, repeated: <RepeatedString>[family]);
     _target = family.target.chain;
     await StringsEdits(strings).write(builder: builder, csv: moved.csv);

@@ -47,9 +47,7 @@ final class UnusedRoutes extends UnusedFinder {
   @override
   List<UnusedDeclaration> findIn(AppUnit unit) {
     final path = unit.path;
-    if (!p.posix.isWithin(FeatureFolder.features, path) || !ViewFile.isView(path)) {
-      return const <UnusedDeclaration>[];
-    }
+    if (!p.posix.isWithin(FeatureFolder.features, path) || !ViewFile.isView(path)) return const <UnusedDeclaration>[];
     final view = ViewFile.viewNameOf(path);
     final unused = <UnusedDeclaration>[];
     for (final declaration in unit.result.unit.declarations.whereType<ClassDeclaration>()) {

@@ -89,7 +89,7 @@ final class UnusedViewParameter extends ScopedRule {
     : super(code: code, scope: FileScope.lib, description: 'Every parameter of a view or a widget is read by it.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
@@ -126,9 +126,7 @@ final class _Visitor extends RuleVisitor<UnusedViewParameter> {
       }
     }
     for (final member in node.body.members) {
-      if (member is! ConstructorDeclaration || member.redirectedConstructor != null) {
-        continue;
-      }
+      if (member is! ConstructorDeclaration || member.redirectedConstructor != null) continue;
       for (final parameter in member.parameters.parameters) {
         final name = parameter.name;
         final element = parameter.declaredFragment?.element;

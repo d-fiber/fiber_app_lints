@@ -83,7 +83,7 @@ final class LogMessagesInProvider extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -94,9 +94,7 @@ final class _Visitor extends RuleVisitor<LogMessagesInProvider> {
   @override
   void visitCompilationUnit(CompilationUnit node) {
     final file = context.currentUnit?.file;
-    if (file == null || file.path.endsWith('.g.dart') || ProviderFile.providersOf(node).isNotEmpty) {
-      return;
-    }
+    if (file == null || file.path.endsWith('.g.dart') || ProviderFile.providersOf(node).isNotEmpty) return;
     final groups = LogGroups.of(node);
     if (groups.isEmpty) return;
     final target = _providerFileNear(file) ?? LogMessagesInProvider.anyProvider;

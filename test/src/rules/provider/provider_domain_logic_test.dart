@@ -32,11 +32,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ProviderDomainLogicTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(ProviderDomainLogicTest));
 
 /// A services package with a location service, its model in its own
 /// folder, and a payment service.
@@ -103,7 +99,7 @@ final class ProviderDomainLogicTest extends AppRuleTest {
     super.setUp();
   }
 
-  String _provider(String members, {String top = ''}) =>
+  String _provider({required String members, String top = ''}) =>
       "${members.contains('math.') ? "import 'dart:math' as math;\n\n" : ''}"
       "import 'package:fiber_app/mobile.dart';\n"
       "import 'package:services/domain.dart';\n"
@@ -122,7 +118,8 @@ final class ProviderDomainLogicTest extends AppRuleTest {
 
   Future<void> test_luhnChecksum() {
     // Arrange
-    final code = _provider('''
+    final code = _provider(
+      members: '''
   bool _isLuhnValid(String digits) {
     var sum = 0;
     for (var index = 0; index < digits.length; index++) {
@@ -135,7 +132,8 @@ final class ProviderDomainLogicTest extends AppRuleTest {
     }
     return sum % 10 == 0;
   }
-''');
+''',
+    );
 
     // Assert
     return assertDiagnosticsInFile(newFile('$testPackageLibPath/$_file', code).path, [
@@ -149,9 +147,11 @@ final class ProviderDomainLogicTest extends AppRuleTest {
 
   Future<void> test_emailPattern() {
     // Arrange
-    final code = _provider(r'''
+    final code = _provider(
+      members: r'''
   bool isEmail(String text) => text.contains(RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$'));
-''');
+''',
+    );
 
     // Assert
     return assertInFile(file: _file, code: code, at: <String>['bool ^isEmail^']);
@@ -159,12 +159,14 @@ final class ProviderDomainLogicTest extends AppRuleTest {
 
   Future<void> test_haversineCopiedFromTheService() {
     // Arrange
-    final code = _provider('''
+    final code = _provider(
+      members: '''
   double metersBetween(Position from, Position to) {
     final a = math.sin(to.latitude - from.latitude) * math.sin(to.latitude - from.latitude) + math.cos(from.latitude);
     return 2 * 6371000 * math.sqrt(a);
   }
-''');
+''',
+    );
 
     // Assert
     return assertDiagnosticsInFile(newFile('$testPackageLibPath/$_file', code).path, [
@@ -174,9 +176,12 @@ final class ProviderDomainLogicTest extends AppRuleTest {
 
   Future<void> test_deliveryFee() {
     // Arrange
-    final code = _provider('''
+    final code = _provider(
+      members: '''
   int feeOf(int totalCents) => totalCents >= _freeShippingFromCents ? 0 : 499;
-''', top: 'const int _freeShippingFromCents = 5000;\n\n');
+''',
+      top: 'const int _freeShippingFromCents = 5000;\n\n',
+    );
 
     // Assert
     return assertInFile(file: _file, code: code, at: <String>['int ^feeOf^']);
@@ -185,7 +190,7 @@ final class ProviderDomainLogicTest extends AppRuleTest {
   Future<void> test_otherLoopsAndDeclarations() {
     // Arrange
     final code = _provider(
-      '''
+      members: '''
   int ignored() => 0;
 ''',
       top: '''
@@ -233,7 +238,8 @@ extension on int {
 
   Future<void> test_presentation() {
     // Arrange
-    final code = _provider(r'''
+    final code = _provider(
+      members: r'''
   List<double> ratios(List<int> samples, int peak) => samples.map((sample) => peak == 0 ? 0.0 : sample / peak).toList();
 
   int words(String text) => text.split(RegExp(r'\s+')).where((word) => word.isNotEmpty).length;
@@ -249,7 +255,9 @@ extension on int {
   }
 
   double radians(double degrees) => degrees * math.pi / 180;
-''', top: 'const int _depth = 4;\n\n');
+''',
+      top: 'const int _depth = 4;\n\n',
+    );
 
     // Assert
     return assertInFile(file: _file, code: code);
@@ -257,9 +265,11 @@ extension on int {
 
   Future<void> test_outsideAProvider() {
     // Arrange
-    final code = _provider(r'''
+    final code = _provider(
+      members: r'''
   bool isEmail(String text) => text.contains(RegExp(r'^[^@]+@[^@]+$'));
-''');
+''',
+    );
 
     // Assert
     return assertInFile(file: 'src/common/extensions/email.dart', code: code);

@@ -80,7 +80,7 @@ final class ViewPrimitiveParameters extends ScopedRule {
     : super(code: code, scope: FileScope.lib, description: 'A view receives only Strings, numbers, bools and enums.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addConstructorDeclaration(this, _Visitor(rule: this, context: context));
 }
 
@@ -94,15 +94,11 @@ final class _Visitor extends RuleVisitor<ViewPrimitiveParameters> {
       return;
     }
     final owner = node.declaredFragment?.element.enclosingElement;
-    if (owner is! InterfaceElement || owner.isPrivate || !_isWidget(owner)) {
-      return;
-    }
+    if (owner is! InterfaceElement || owner.isPrivate || !_isWidget(owner)) return;
     for (final parameter in node.parameters.parameters) {
       final name = parameter.name;
       final type = parameter.declaredFragment?.element.type;
-      if (name == null || type == null || type is InvalidType || _isAllowed(type)) {
-        continue;
-      }
+      if (name == null || type == null || type is InvalidType || _isAllowed(type)) continue;
       rule.reportAtToken(name, arguments: <Object>[name.lexeme, type.getDisplayString()]);
     }
   }

@@ -50,12 +50,10 @@ import 'package:fiber_app_lints/src/analysis/code/code_names.dart';
 final class GeneratedWidgets {
   /// The folder of the generated widgets, from the package.
   static const String folder = 'lib/gen/widgets';
-
   final Map<String, List<String>> _constructors;
+  static final Map<String, _Cached> _cache = <String, _Cached>{};
 
   const GeneratedWidgets._(this._constructors);
-
-  static final Map<String, _Cached> _cache = <String, _Cached>{};
 
   /// The generated widgets of [package], read once for each state of their
   /// files.
@@ -63,10 +61,10 @@ final class GeneratedWidgets {
     final context = package.provider.pathContext;
     final root = package.provider.getFolder(context.joinAll(<String>[package.path, ...folder.split('/')]));
     final files = root.exists ? _generatedFilesOf(root) : const <File>[];
-    final stamps = <String>[for (final file in files) '${file.path}@${_stampOf(file)}'];
+    final stamps = files.map((file) => '${file.path}@${_stampOf(file)}').toList();
     final key = '${identityHashCode(package.provider)}:${package.path}';
     final cached = _cache[key];
-    if (cached != null && _same(cached.stamps, stamps)) return cached.widgets;
+    if (cached != null && _same(first: cached.stamps, second: stamps)) return cached.widgets;
     final constructors = <String, List<String>>{};
     for (final file in files) {
       final code = CodeNames.read(file);
@@ -115,7 +113,7 @@ final class GeneratedWidgets {
     }
   }
 
-  static bool _same(List<String> first, List<String> second) {
+  static bool _same({required List<String> first, required List<String> second}) {
     if (first.length != second.length) return false;
     for (var index = 0; index < first.length; index++) {
       if (first[index] != second[index]) return false;

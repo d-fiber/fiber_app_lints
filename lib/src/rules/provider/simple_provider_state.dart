@@ -95,7 +95,7 @@ final class SimpleProviderState extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -113,7 +113,7 @@ final class _Visitor extends RuleVisitor<SimpleProviderState> {
           state: state,
           name: provider.stateName,
           written: StateWrites.of(
-            units: <CompilationUnit>[for (final unit in context.allUnits) unit.unit],
+            units: context.allUnits.map((unit) => unit.unit).toList(),
             state: provider.state.element,
           ),
         );

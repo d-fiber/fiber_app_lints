@@ -33,11 +33,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/null_helpers/null_helper_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(UseBlankCheckTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(UseBlankCheckTest));
 
 @reflectiveTest
 final class UseBlankCheckTest extends NullHelperRuleTest {
@@ -107,14 +103,12 @@ final class UseBlankCheckTest extends NullHelperRuleTest {
     expect(fixed, source('bool isMissing(Task task) => task.note.isNullOrBlank;\n'));
   }
 
-  Future<void> test_promotedAfter() async {
-    await assertNoDiagnostics(
-      source('''
+  Future<void> test_promotedAfter() => assertNoDiagnostics(
+    source('''
 int lengthOf(String? note) {
   if (note == null || note.trim().isEmpty) return 0;
   return note.length;
 }
 '''),
-    );
-  }
+  );
 }

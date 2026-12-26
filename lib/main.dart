@@ -58,12 +58,10 @@ final class AppPlugin extends Plugin {
   String get name => 'fiber_app_lints';
 
   @override
-  void register(PluginRegistry registry) {
-    registry
-      ..registerLints(<Lint>[
-        ...providerLints,
-        ...AppOnlyRule.all(<Lint>[...commonLints, ...appLints]),
-      ])
-      ..registerAssist(AddSelect.new);
-  }
+  void register(PluginRegistry registry) => registry
+    ..registerLints(<Lint>[
+      ...providerLints,
+      ...AppOnlyRule.all(<Lint>[...commonLints, ...appLints]),
+    ])
+    ..registerAssist(AddSelect.new);
 }

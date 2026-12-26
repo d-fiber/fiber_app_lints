@@ -45,7 +45,7 @@ void main() {
 
     // Assert
     expect(table.languages, ['en', 'fr']);
-    expect([for (final group in table.groups) group.name], ['common', 'auth']);
+    expect(table.groups.map((group) => group.name).toList(), ['common', 'auth']);
     expect(
       [
         for (final group in table.groups)
@@ -144,7 +144,7 @@ void main() {
 
     // Assert
     expect(table.stringCount, 3);
-    expect([for (final group in table.groups) group.strings.length], [2, 1]);
+    expect(table.groups.map((group) => group.strings.length).toList(), [2, 1]);
   });
 
   test('refuses a file with blank rows only', () {

@@ -82,9 +82,8 @@ final class SelectMutableObject extends CodeRule {
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
-  }
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the nodes that break [SelectMutableObject].
@@ -140,7 +139,6 @@ final class _Visitor extends RuleVisitor<SelectMutableObject> {
   }
 
   /// Reports that the selected [value] has [issue].
-  void _report({required Expression value, required SelectIssue issue}) {
-    rule.reportAtNode(value, arguments: [value.toSource(), issue.reason, issue.correctionFor(value)]);
-  }
+  void _report({required Expression value, required SelectIssue issue}) =>
+      rule.reportAtNode(value, arguments: [value.toSource(), issue.reason, issue.correctionFor(value)]);
 }

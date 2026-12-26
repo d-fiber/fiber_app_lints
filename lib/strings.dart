@@ -54,7 +54,7 @@ export 'package:fiber_app_lints/src/strings/generation/localization/strings_dele
 export 'package:fiber_app_lints/src/strings/generation/strings_file.dart';
 export 'package:fiber_app_lints/src/strings/languages/language_tag.dart';
 export 'package:fiber_app_lints/src/strings/languages/unsupported_language_tag.dart';
-export 'package:fiber_app_lints/src/strings/location/strings_location.dart';
+export 'package:fiber_app_lints/src/strings/location/strings_csv_path.dart';
 export 'package:fiber_app_lints/src/strings/naming/dart_identifier.dart';
 export 'package:fiber_app_lints/src/strings/naming/words.dart';
 export 'package:fiber_app_lints/src/strings/sharing/common_strings.dart';

@@ -89,17 +89,18 @@ void main() {
     const texts = ['{b_isOn}', '{x_count}', '{S_name}'];
 
     // Act
-    final mistakes = [
-      for (final text in texts)
-        () {
-          try {
-            StringTemplate.parse(text);
-            return null;
-          } on VariableMistake catch (mistake) {
-            return mistake;
-          }
-        }(),
-    ];
+    final mistakes = texts
+        .map(
+          (text) => () {
+            try {
+              StringTemplate.parse(text);
+              return null;
+            } on VariableMistake catch (mistake) {
+              return mistake;
+            }
+          }(),
+        )
+        .toList();
 
     // Assert
     expect(mistakes, everyElement(isA<UnknownVariableType>()));
@@ -115,17 +116,18 @@ void main() {
     const texts = ['{s_class}', '{i_int}', '{d_double}', '{s_required}', '{s_hash_code}'];
 
     // Act
-    final names = [
-      for (final text in texts)
-        () {
-          try {
-            StringTemplate.parse(text);
-            return null;
-          } on InvalidVariableName catch (mistake) {
-            return mistake.name;
-          }
-        }(),
-    ];
+    final names = texts
+        .map(
+          (text) => () {
+            try {
+              StringTemplate.parse(text);
+              return null;
+            } on InvalidVariableName catch (mistake) {
+              return mistake.name;
+            }
+          }(),
+        )
+        .toList();
 
     // Assert
     expect(names, ['class', 'int', 'double', 'required', 'hashCode']);

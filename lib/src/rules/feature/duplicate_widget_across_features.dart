@@ -79,7 +79,7 @@ final class DuplicateWidgetAcrossFeatures extends ScopedRule {
     : super(code: code, scope: FileScope.lib, description: 'A widget two features hold is written once, in $place.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// The widget of another feature among [others] that [shape] repeats:
@@ -123,7 +123,7 @@ final class _Visitor extends RuleVisitor<DuplicateWidgetAcrossFeatures> {
       for (final declaration in node.declarations.whereType<ClassDeclaration>())
         declaration.namePart.typeName.lexeme: declaration,
     };
-    for (final shape in WidgetShape.allOf(node, feature: feature, path: path)) {
+    for (final shape in WidgetShape.allOf(unit: node, feature: feature, path: path)) {
       final repeated = DuplicateWidgetAcrossFeatures.repeatedBy(shape: shape, others: others);
       final declaration = declarations[shape.name];
       if (repeated == null || declaration == null) continue;

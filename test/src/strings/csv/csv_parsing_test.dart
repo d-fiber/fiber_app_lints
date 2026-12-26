@@ -68,9 +68,9 @@ void main() {
     final rows = parseCsvRows(csv);
 
     // Assert
-    expect([for (final row in rows) row.start], [1, 10, 12]);
-    expect([for (final row in rows) row.end], [10, 12, 14]);
-    expect([for (final row in rows) row.line], [1, 3, 4]);
+    expect(rows.map((row) => row.start).toList(), [1, 10, 12]);
+    expect(rows.map((row) => row.end).toList(), [10, 12, 14]);
+    expect(rows.map((row) => row.line).toList(), [1, 3, 4]);
   });
 
   test('refuses a quote never closed, naming the line it opens on', () {

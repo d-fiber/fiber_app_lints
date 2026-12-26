@@ -90,9 +90,7 @@ _NamedStyle? _styleOf(String text) {
       word = word.substring(0, word.length - slant.length);
     }
   }
-  if (word.isEmpty) {
-    return isItalic ? const _NamedStyle(weight: 400, isItalic: true) : null;
-  }
+  if (word.isEmpty) return isItalic ? const _NamedStyle(weight: 400, isItalic: true) : null;
   final weight = _weightWords[word];
   return weight == null ? null : _NamedStyle(weight: weight, isItalic: isItalic);
 }
@@ -139,7 +137,6 @@ final class _FontTables {
   /// The `name` record of the family, which holds the weight for the
   /// weights beyond regular and bold (`Poppins SemiBold`).
   static const int _legacyFamily = 1;
-
   final String? family;
   final int? weight;
   final bool? isItalic;
@@ -150,9 +147,7 @@ final class _FontTables {
   /// a TrueType or OpenType font.
   static _FontTables? of(Uint8List bytes) {
     final data = ByteData.sublistView(bytes);
-    if (bytes.length < 12 || !_versions.contains(data.getUint32(0))) {
-      return null;
-    }
+    if (bytes.length < 12 || !_versions.contains(data.getUint32(0))) return null;
     final tables = <String, ByteData>{};
     final count = data.getUint16(4);
     for (var index = 0; index < count; index++) {

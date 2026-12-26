@@ -75,7 +75,7 @@ final class ContextInProviderField extends ScopedRule {
     : super(code: code, scope: FileScope.lib, description: 'A provider takes a BuildContext as a parameter only.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -103,9 +103,7 @@ final class _Visitor extends RuleVisitor<ContextInProviderField> {
         MixinDeclaration() => declaration.body.members,
         _ => const <ClassMember>[],
       };
-      if (element == null || !(kinds.contains(element) || ProviderFile.isProvider(element))) {
-        continue;
-      }
+      if (element == null || !(kinds.contains(element) || ProviderFile.isProvider(element))) continue;
       for (final member in members) {
         if (member is! FieldDeclaration) continue;
         for (final variable in member.fields.variables) {

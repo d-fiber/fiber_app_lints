@@ -86,9 +86,8 @@ final class PreferProviderSelect extends CodeRule {
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
-  }
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the nodes that break [PreferProviderSelect].
@@ -101,9 +100,7 @@ final class _Visitor extends RuleVisitor<PreferProviderSelect> {
     if (consumer == null || consumer.select != null) return;
     final select = inferSelect(consumer);
     if (select == null) return;
-    if (select.paths.any((path) => SelectIssue.of(path.node.staticType) != null)) {
-      return;
-    }
+    if (select.paths.any((path) => SelectIssue.of(path.node.staticType) != null)) return;
     if (!_filtersRebuilds(consumer: node, paths: select.paths)) return;
     rule.reportAtNode(
       node.constructorName,
@@ -124,6 +121,6 @@ bool _filtersRebuilds({required InstanceCreationExpression consumer, required Li
   if (paths.any((path) => path.segments.length > 1)) return true;
   final type = scopeTypeArgument(consumer);
   if (type == null) return true;
-  final read = {for (final path in paths) path.segments.first};
+  final read = paths.map((path) => path.segments.first).toSet();
   return mutableMembers(type).any((name) => !read.contains(name));
 }

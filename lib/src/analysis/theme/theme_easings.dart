@@ -94,11 +94,10 @@ final class ThemeEasing {
 final class ThemeEasings {
   /// The easings, in the order they are written.
   final List<ThemeEasing> values;
+  static final Map<String, _Read> _cache = <String, _Read>{};
 
   /// The [values] of the easings.
   const ThemeEasings(this.values);
-
-  static final Map<String, _Read> _cache = <String, _Read>{};
 
   /// The easings of [package], none when its file cannot be read. The file
   /// is read again only when it changes.

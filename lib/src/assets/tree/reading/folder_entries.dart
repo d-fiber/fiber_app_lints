@@ -70,7 +70,7 @@ final class FolderEntries {
   /// paths under [folder], the path of this folder from the root of the
   /// app: `assets/images/2.0x/badge.png` without `assets/images/badge.png`.
   List<AssetPath> orphanVariantsUnder(AssetPath folder) {
-    final mainFiles = {for (final file in files) p.basename(file.path)};
+    final mainFiles = files.map((file) => p.basename(file.path)).toSet();
     return [
       for (final variantFolder in variantFolders)
         for (final variant in _visibleEntriesOf(variantFolder))

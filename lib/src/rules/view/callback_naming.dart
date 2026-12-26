@@ -71,7 +71,7 @@ final class CallbackNaming extends ScopedRule {
   CallbackNaming() : super(code: code, scope: FileScope.lib, description: 'A callback of a widget is named on<Event>.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addFieldDeclaration(this, _Visitor(rule: this, context: context));
 }
 
@@ -83,15 +83,11 @@ final class _Visitor extends RuleVisitor<CallbackNaming> {
 
   @override
   void visitFieldDeclaration(FieldDeclaration node) {
-    if (isGenerated || node.isStatic || !_isOfAWidget(node)) {
-      return;
-    }
+    if (isGenerated || node.isStatic || !_isOfAWidget(node)) return;
     for (final variable in node.fields.variables) {
       final element = variable.declaredFragment?.element;
       final name = variable.name.lexeme;
-      if (element == null || _event.hasMatch(name) || !_isCallback(element.type)) {
-        continue;
-      }
+      if (element == null || _event.hasMatch(name) || !_isCallback(element.type)) continue;
       rule.reportAtToken(variable.name, arguments: <Object>[name, _expected(name)]);
     }
   }

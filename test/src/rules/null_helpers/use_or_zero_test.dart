@@ -33,11 +33,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/null_helpers/null_helper_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(UseOrZeroTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(UseOrZeroTest));
 
 @reflectiveTest
 final class UseOrZeroTest extends NullHelperRuleTest {
@@ -79,11 +75,7 @@ final class UseOrZeroTest extends NullHelperRuleTest {
     await expectOne(code: code, snippet: 'task.ratio ?? 0');
   }
 
-  Future<void> test_otherFallback() async {
-    await assertNoDiagnostics(source('int countOf(Task task) => task.count ?? 1;\n'));
-  }
+  Future<void> test_otherFallback() => assertNoDiagnostics(source('int countOf(Task task) => task.count ?? 1;\n'));
 
-  Future<void> test_num() async {
-    await assertNoDiagnostics(source('num countOf(num? count) => count ?? 0;\n'));
-  }
+  Future<void> test_num() => assertNoDiagnostics(source('num countOf(num? count) => count ?? 0;\n'));
 }

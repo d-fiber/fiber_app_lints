@@ -75,7 +75,7 @@ final class AddDisposedGuard extends AutomaticFix with FileEdits {
         !(_returnsNothing(body) || _isCallbackWithoutValue(body))) {
       return const <TextEdit>[];
     }
-    final statement = _statementBefore(write, from: unguarded.from);
+    final statement = _statementBefore(write: write, from: unguarded.from);
     final awaited = unguarded.node;
     if (statement == null || (statement.offset <= awaited.offset && awaited.end <= statement.end)) {
       return const <TextEdit>[];
@@ -93,9 +93,7 @@ final class AddDisposedGuard extends AutomaticFix with FileEdits {
     final offset = diagnosticOffset ?? selectionOffset;
     final length = diagnosticLength ?? selectionLength;
     for (AstNode? candidate = node; candidate != null && candidate.offset >= offset; candidate = candidate.parent) {
-      if (candidate.offset == offset && candidate.length == length) {
-        return candidate;
-      }
+      if (candidate.offset == offset && candidate.length == length) return candidate;
     }
     return null;
   }
@@ -103,12 +101,10 @@ final class AddDisposedGuard extends AutomaticFix with FileEdits {
   /// The statement that holds [write] in the innermost block that starts
   /// before [from], so that a check written before it runs after the
   /// `await`.
-  static Statement? _statementBefore(AstNode write, {required int from}) {
+  static Statement? _statementBefore({required AstNode write, required int from}) {
     var child = write;
     for (var parent = write.parent; parent != null && parent is! FunctionBody; parent = parent.parent) {
-      if (parent is Block && parent.offset <= from && child is Statement && child.offset >= from) {
-        return child;
-      }
+      if (parent is Block && parent.offset <= from && child is Statement && child.offset >= from) return child;
       child = parent;
     }
     return null;

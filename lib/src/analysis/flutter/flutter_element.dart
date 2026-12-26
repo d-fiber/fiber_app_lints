@@ -32,11 +32,36 @@ import 'package:analyzer/dart/element/element.dart';
 /// Where an element comes from: Flutter, or the code a Fiber project
 /// generates.
 final class FlutterElement {
-  const FlutterElement._();
-
   /// The libraries of Flutter: its own, and `material_ui` and
   /// `cupertino_ui`, where its Material and Cupertino widgets now live.
   static const List<String> libraries = <String>['package:flutter/', 'package:material_ui/', 'package:cupertino_ui/'];
+
+  /// The controllers of Flutter a view or a widget does not create: they
+  /// hold a state, which belongs to the provider.
+  static const Set<String> controllers = <String>{
+    'TextEditingController',
+    'FocusNode',
+    'ScrollController',
+    'PageController',
+    'TabController',
+    'AnimationController',
+  };
+
+  /// The classes of Flutter, and `Color` of `dart:ui`, that only describe
+  /// how something looks, as a widget does.
+  static const Set<String> looks = <String>{
+    'Color',
+    'IconData',
+    'TextStyle',
+    'Decoration',
+    'EdgeInsetsGeometry',
+    'BorderRadiusGeometry',
+    'Gradient',
+    'ImageProvider',
+    'InlineSpan',
+  };
+
+  const FlutterElement._();
 
   /// Whether [element] is declared by Flutter, Material and Cupertino
   /// included: `Colors` of `material_ui` is a color of Flutter.
@@ -55,17 +80,6 @@ final class FlutterElement {
         isFlutterClass(element: type.element, name: 'Widget') || isFlutterClass(element: type.element, name: 'State'),
   );
 
-  /// The controllers of Flutter a view or a widget does not create: they
-  /// hold a state, which belongs to the provider.
-  static const Set<String> controllers = <String>{
-    'TextEditingController',
-    'FocusNode',
-    'ScrollController',
-    'PageController',
-    'TabController',
-    'AnimationController',
-  };
-
   /// Whether [element] is one of the [controllers] of Flutter, or extends
   /// one.
   static bool isController(Element element) =>
@@ -74,20 +88,6 @@ final class FlutterElement {
         element,
         for (final type in element.allSupertypes) type.element,
       ].any((candidate) => controllers.contains(candidate.name) && isFlutter(candidate));
-
-  /// The classes of Flutter, and `Color` of `dart:ui`, that only describe
-  /// how something looks, as a widget does.
-  static const Set<String> looks = <String>{
-    'Color',
-    'IconData',
-    'TextStyle',
-    'Decoration',
-    'EdgeInsetsGeometry',
-    'BorderRadiusGeometry',
-    'Gradient',
-    'ImageProvider',
-    'InlineSpan',
-  };
 
   /// What [element] is for a screen, `widget` or one of [looks] such as
   /// `Decoration` for a `BoxDecoration`, or `null` when it is not about

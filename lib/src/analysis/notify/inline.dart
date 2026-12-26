@@ -70,9 +70,7 @@ final class Inline {
   /// Whether [closure] runs where it is written.
   static bool runsOnTheSpot(FunctionExpression closure) {
     final parent = closure.parent;
-    if (parent is FunctionExpressionInvocation) {
-      return parent.function == closure;
-    }
+    if (parent is FunctionExpressionInvocation) return parent.function == closure;
     final list = parent is NamedArgument ? parent.parent : parent;
     final call = list is ArgumentList ? list.parent : null;
     final name = switch (call) {

@@ -32,11 +32,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ListenerFeedbackLoopTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(ListenerFeedbackLoopTest));
 
 @reflectiveTest
 final class ListenerFeedbackLoopTest extends AppRuleTest {
@@ -84,11 +80,11 @@ $body
 }
 ''';
 
-  Future<void> _assert(String body, {List<String> at = const <String>[]}) =>
+  Future<void> _assert({required String body, List<String> at = const <String>[]}) =>
       assertInFile(file: _file, code: _provider(body), at: at);
 
   Future<void> test_writesTheSourceInAClosure() => _assert(
-    '''
+    body: '''
   MarksProvider() : super(MarksState()) {
     _count.stream.listen((count) => _count.value = count + 1);
   }
@@ -97,7 +93,7 @@ $body
   );
 
   Future<void> test_refreshesTheSourceInAMethod() => _assert(
-    '''
+    body: '''
   MarksProvider() : super(MarksState()) {
     _count.stream.listen(_onCount);
   }
@@ -111,7 +107,7 @@ $body
   );
 
   Future<void> test_throughAHelper() => _assert(
-    '''
+    body: '''
   MarksProvider() : super(MarksState()) {
     _count.stream.listen(_onCount);
   }
@@ -126,7 +122,7 @@ $body
   );
 
   Future<void> test_twoListenersThatWriteEachOther() => _assert(
-    '''
+    body: '''
   MarksProvider() : super(MarksState()) {
     _count.stream.listen((count) => _total.value = count * 2);
     _total.stream.listen((total) => _count.value = total ~/ 2);
@@ -136,7 +132,7 @@ $body
   );
 
   Future<void> test_aListenerOfTheProviderThatNotifies() => _assert(
-    '''
+    body: '''
   MarksProvider() : super(MarksState()) {
     addListener(_onChange);
   }
@@ -150,7 +146,7 @@ $body
   );
 
   Future<void> test_aControllerListenerThatWritesIt() => _assert(
-    '''
+    body: '''
   MarksProvider() : super(MarksState()) {
     state.draft.addListener(() => state.draft.text += '!');
   }
@@ -158,7 +154,8 @@ $body
     at: <String>["state.draft.addListener(() => state.draft.text += '!')"],
   );
 
-  Future<void> test_aGuardedWrite() => _assert('''
+  Future<void> test_aGuardedWrite() => _assert(
+    body: '''
   MarksProvider() : super(MarksState()) {
     state.draft.addListener(_onDraft);
     _count.stream.listen(_onCount);
@@ -174,9 +171,11 @@ $body
     if (count < 10) return;
     _count.value = 0;
   }
-''');
+''',
+  );
 
-  Future<void> test_writesTheStateAndNotifies() => _assert('''
+  Future<void> test_writesTheStateAndNotifies() => _assert(
+    body: '''
   MarksProvider() : super(MarksState()) {
     _count.stream.listen(_onCount);
     state.draft.addListener(_onDraft);
@@ -191,22 +190,28 @@ $body
     _total.value = state.draft.text.length;
     notifyListeners();
   }
-''');
+''',
+  );
 
-  Future<void> test_aChainWithoutLoop() => _assert('''
+  Future<void> test_aChainWithoutLoop() => _assert(
+    body: '''
   MarksProvider() : super(MarksState()) {
     _count.stream.listen((count) => _total.value = count * 2);
     _total.stream.listen((total) => state.count = total);
   }
-''');
+''',
+  );
 
-  Future<void> test_aListenerOfTheProviderThatOnlyWrites() => _assert('''
+  Future<void> test_aListenerOfTheProviderThatOnlyWrites() => _assert(
+    body: '''
   MarksProvider() : super(MarksState()) {
     addListener(() => _total.value = state.count);
   }
-''');
+''',
+  );
 
-  Future<void> test_aConditionalNotify() => _assert('''
+  Future<void> test_aConditionalNotify() => _assert(
+    body: '''
   MarksProvider() : super(MarksState()) {
     addListener(_onChange);
   }
@@ -217,10 +222,11 @@ $body
       notifyListeners();
     }
   }
-''');
+''',
+  );
 
   Future<void> test_listenToItself() => _assert(
-    '''
+    body: '''
   MarksProvider() : super(MarksState()) {
     listenTo<MarksProvider, int>(source: this, select: (provider) => provider.state.count, onChange: (_) => notifyListeners());
   }
@@ -231,7 +237,7 @@ $body
   );
 
   Future<void> test_writtenThroughThis() => _assert(
-    '''
+    body: '''
   MarksProvider() : super(MarksState()) {
     this._count.stream.listen(this._onCount);
   }
@@ -244,7 +250,7 @@ $body
   );
 
   Future<void> test_writtenThroughASetter() => _assert(
-    '''
+    body: '''
   MarksProvider() : super(MarksState()) {
     _count.stream.listen((count) => total = count);
     _total.stream.listen((total) => (() => _count.value = total)());
@@ -255,7 +261,8 @@ $body
     at: <String>['_count.stream.listen((count) => total = count)'],
   );
 
-  Future<void> test_writesBehindEveryKindOfCondition() => _assert('''
+  Future<void> test_writesBehindEveryKindOfCondition() => _assert(
+    body: '''
   MarksProvider() : super(MarksState()) {
     _count.stream.listen(_inALoop);
     _count.stream.listen(_inATry);
@@ -294,5 +301,6 @@ $body
     }
     _count.value = 0;
   }
-''');
+''',
+  );
 }

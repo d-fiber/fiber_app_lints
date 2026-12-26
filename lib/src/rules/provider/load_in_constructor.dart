@@ -81,7 +81,7 @@ final class LoadInConstructor extends ScopedRule {
     : super(code: code, scope: FileScope.lib, description: 'A provider starts its loads in initState.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 

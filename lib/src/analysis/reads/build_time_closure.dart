@@ -89,9 +89,7 @@ const _deferredFunctions = {
 /// collection, such as `where`, `map` or `any`, which calls it while the
 /// widget builds.
 bool runsAtBuildTime(FunctionExpression node) {
-  if (node.parent is FunctionExpressionInvocation || _isGivenToACollection(node)) {
-    return true;
-  }
+  if (node.parent is FunctionExpressionInvocation || _isGivenToACollection(node)) return true;
   final type = node.staticType;
   if (type is! FunctionType || !isWidgetLike(type.returnType)) return false;
   final callee = _calleeOf(node);

@@ -67,14 +67,15 @@ final class MoveConstantsToTop extends SingleLocationFix with FileEdits {
     final inPlace = declarations.takeWhile((declaration) => declaration is TopLevelVariableDeclaration).lastOrNull;
     final anchor = inPlace?.end ?? unit.directives.lastOrNull?.end;
     final eol = defaultEol;
-    final moved = <MovedDeclaration>[
-      for (final declaration in misplaced)
-        MovedDeclaration(
-          content: content,
-          declaration: declaration,
-          previous: declarations[declarations.indexOf(declaration) - 1],
-        ),
-    ];
+    final moved = misplaced
+        .map(
+          (declaration) => MovedDeclaration(
+            content: content,
+            declaration: declaration,
+            previous: declarations[declarations.indexOf(declaration) - 1],
+          ),
+        )
+        .toList();
     final text = moved.map((declaration) => declaration.text).join('$eol$eol');
     return <TextEdit>[
       for (final declaration in moved) Deletion(declaration.range),

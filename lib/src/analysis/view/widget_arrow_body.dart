@@ -55,9 +55,7 @@ final class WidgetArrowBody {
   /// The body of [body] to write as a block, or `null` when [body] is a
   /// block already or does not return a widget.
   static WidgetArrowBody? of(FunctionBody body) {
-    if (body is! ExpressionFunctionBody || body.isGenerator || !_isWidget(body.expression.staticType)) {
-      return null;
-    }
+    if (body is! ExpressionFunctionBody || body.isGenerator || !_isWidget(body.expression.staticType)) return null;
     return WidgetArrowBody._(body);
   }
 

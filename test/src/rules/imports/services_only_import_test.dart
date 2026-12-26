@@ -31,11 +31,7 @@ import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
 import 'package:fiber_app_lints/src/rules/imports/services_only_import.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ServicesOnlyImportTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(ServicesOnlyImportTest));
 
 @reflectiveTest
 final class ServicesOnlyImportTest extends AnalysisRuleTest {

@@ -215,16 +215,14 @@ Widget chatScreen(Stream<Message> incoming) => Provider(
     );
 ''';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(MvvmStaleProviderReadTest);
-    defineReflectiveTests(MvvmPreferProviderSelectTest);
-    defineReflectiveTests(MvvmSelectBuilderMismatchTest);
-    defineReflectiveTests(MvvmSelectMutableObjectTest);
-    defineReflectiveTests(MvvmUntypedProviderBuilderTest);
-    defineReflectiveTests(MvvmUnguardedNotifyTest);
-  });
-}
+void main() => defineReflectiveSuite(() {
+  defineReflectiveTests(MvvmStaleProviderReadTest);
+  defineReflectiveTests(MvvmPreferProviderSelectTest);
+  defineReflectiveTests(MvvmSelectBuilderMismatchTest);
+  defineReflectiveTests(MvvmSelectMutableObjectTest);
+  defineReflectiveTests(MvvmUntypedProviderBuilderTest);
+  defineReflectiveTests(MvvmUnguardedNotifyTest);
+});
 
 abstract base class _MvvmTest extends ProviderRuleTest {
   AbstractAnalysisRule get ruleUnderTest;

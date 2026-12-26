@@ -74,7 +74,6 @@ final class NotifyFlow {
   /// The notifies, and the calls to members that notify, that a loop runs
   /// again with no `await` in between.
   final List<AstNode> looping = <AstNode>[];
-
   final Map<Element, MemberSummary> _summaries = <Element, MemberSummary>{};
 
   NotifyFlow._(this.members) {
@@ -90,7 +89,7 @@ final class NotifyFlow {
   /// first `await` on at least one path.
   bool mayNotify(AstNode node) {
     final callee = members.calleeOf(node);
-    return callee != null && summaryOf(callee).mayNotify;
+    return callee != null && summaryOf(callee).isPossiblyNotifying;
   }
 
   /// Whether [node], a call to a member of the file, notifies on every
@@ -102,10 +101,10 @@ final class NotifyFlow {
 
   void _readRoot(FunctionBody body) {
     final first = FlowRun(flow: this, isRoot: true, ignored: const <MethodInvocation>[]);
-    first.read(body, start: FlowState.start);
+    first.read(body: body, start: FlowState.start);
     for (final entry in first.seen.entries) {
       final status = entry.value;
-      if (!first.inLoop.contains(entry.key) && status.mayBeNotified && !status.mayBeFresh) {
+      if (!first.inLoop.contains(entry.key) && status.isPossiblyNotified && !status.isPossiblyFresh) {
         repeated.add(entry.key);
       }
     }
@@ -115,7 +114,7 @@ final class NotifyFlow {
       }
     }
     final second = FlowRun(flow: this, isRoot: true, ignored: repeated);
-    second.read(body, start: FlowState.start);
+    second.read(body: body, start: FlowState.start);
     for (final notify in second.seen.keys) {
       if (!second.inLoop.contains(notify) && !second.escaped.contains(notify) && !repeated.contains(notify)) {
         followed.add(notify);
@@ -134,20 +133,30 @@ final class NotifyFlow {
     final sentinel = Object();
     final fromNotified = FlowRun(flow: this, isRoot: false, ignored: const <MethodInvocation>[]);
     fromNotified.read(
-      body,
-      start: FlowState(isReachable: true, mayBeNotified: true, mayBeFresh: false, pending: <Object>[sentinel]),
+      body: body,
+      start: FlowState(
+        isReachable: true,
+        isPossiblyNotified: true,
+        isPossiblyFresh: false,
+        pending: <Object>[sentinel],
+      ),
     );
     final fromFresh = FlowRun(flow: this, isRoot: false, ignored: const <MethodInvocation>[]);
     fromFresh.read(
-      body,
-      start: FlowState(isReachable: true, mayBeNotified: false, mayBeFresh: true, pending: <Object>[sentinel]),
+      body: body,
+      start: FlowState(
+        isReachable: true,
+        isPossiblyNotified: false,
+        isPossiblyFresh: true,
+        pending: <Object>[sentinel],
+      ),
     );
     return _summaries[member] = MemberSummary(
       isFollowing: !fromFresh.escaped.contains(sentinel) && fromFresh.exit.isReachable,
       afterNotified: fromNotified.exit,
       afterFresh: fromFresh.exit,
       isChanging: fromFresh.isChanging || fromNotified.isChanging,
-      mayNotify: fromFresh.mayNotify,
+      isPossiblyNotifying: fromFresh.isPossiblyNotifying,
     );
   }
 

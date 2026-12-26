@@ -73,7 +73,7 @@ final class EventsInApp extends ScopedRule {
     : super(code: code, scope: FileScope.outsideTests, description: 'The app neither sends nor listens to the events.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// Whether [element] is a class of the events: one of [serviceTypes] of

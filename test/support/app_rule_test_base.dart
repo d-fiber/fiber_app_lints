@@ -28,8 +28,6 @@
 // in legal action.
 
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
-// `ExpectedDiagnostic` is not exported by the public library.
-// ignore: implementation_imports
 import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart' show ExpectedDiagnostic;
 import 'package:analyzer_testing/utilities/utilities.dart';
 
@@ -546,9 +544,7 @@ abstract base class AppRuleTest extends AnalysisRuleTest {
   /// it: `'=> ^Counter^()'` expects it on the `Counter` of `=> Counter()`.
   Future<void> assertInFile({required String file, required String code, List<String> at = const <String>[]}) {
     final written = newFile('$testPackageLibPath/$file', code);
-    return assertDiagnosticsInFile(written.path, <ExpectedDiagnostic>[
-      for (final snippet in at) _inside(code: code, snippet: snippet),
-    ]);
+    return assertDiagnosticsInFile(written.path, at.map((snippet) => _inside(code: code, snippet: snippet)).toList());
   }
 
   ExpectedDiagnostic _inside({required String code, required String snippet}) {

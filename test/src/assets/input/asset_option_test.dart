@@ -44,10 +44,10 @@ void main() {
 
   test('every option is found by its flag, and an unknown flag by none', () {
     // Arrange
-    final flags = [for (final option in AssetOption.values) option.flag];
+    final flags = AssetOption.values.map((option) => option.flag).toList();
 
     // Act
-    final found = [for (final flag in flags) AssetOption.byFlag(flag)];
+    final found = flags.map(AssetOption.byFlag).toList();
 
     // Assert
     expect(found, AssetOption.values);

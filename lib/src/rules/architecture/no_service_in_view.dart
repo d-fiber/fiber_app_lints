@@ -76,7 +76,7 @@ final class NoServiceInView extends ScopedRule {
     : super(code: code, scope: FileScope.outsideTests, description: 'A view reads the services through its provider.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addSimpleIdentifier(this, _Visitor(rule: this, context: context));
 }
 
@@ -90,9 +90,7 @@ final class _Visitor extends RuleVisitor<NoServiceInView> {
       TypeAliasElement(:final aliasedType) => aliasedType.element,
       final other => other,
     };
-    if (element == null || !FlutterElement.isGeneratedServices(element) || _isGivenToAProvider(node)) {
-      return;
-    }
+    if (element == null || !FlutterElement.isGeneratedServices(element) || _isGivenToAProvider(node)) return;
     final view = _viewAround(node)?.name ?? _screenFile();
     if (view == null) return;
     rule.reportAtNode(node, arguments: <Object>[view]);
@@ -120,9 +118,7 @@ final class _Visitor extends RuleVisitor<NoServiceInView> {
         },
         _ => null,
       };
-      if (element != null) {
-        return FlutterElement.isView(element) ? element : null;
-      }
+      if (element != null) return FlutterElement.isView(element) ? element : null;
     }
     return null;
   }
@@ -140,9 +136,7 @@ final class _Visitor extends RuleVisitor<NoServiceInView> {
     }
     final argument = read.parent is NamedArgument ? read.parent! : read;
     final creation = argument.parent?.parent;
-    if (argument.parent is! ArgumentList || creation is! InstanceCreationExpression) {
-      return false;
-    }
+    if (argument.parent is! ArgumentList || creation is! InstanceCreationExpression) return false;
     final created = creation.constructorName.type.element;
     return created is InterfaceElement && !FlutterElement.isView(created);
   }

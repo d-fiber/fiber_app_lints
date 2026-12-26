@@ -63,12 +63,8 @@ String? _mutationOf({required DartType? type, required Set<InterfaceElement>? se
     return null;
   }
   if (type is! InterfaceType) return null;
-  if (isCollectionType(type)) {
-    return 'a ${type.element.name} can be changed in place';
-  }
-  if (isVersioned(type)) {
-    return 'a ${type.element.name} changes in place (it is Versioned)';
-  }
+  if (isCollectionType(type)) return 'a ${type.element.name} can be changed in place';
+  if (isVersioned(type)) return 'a ${type.element.name} changes in place (it is Versioned)';
   final element = type.element;
   if (element is EnumElement || ProviderFile.isFramework(element)) return null;
   final visited = seen ?? {};
@@ -89,9 +85,7 @@ String? _fieldMutation({required InterfaceElement owner, required Set<InterfaceE
     final name = '${owner.name}.${field.name}';
     if (!field.isFinal) return "'$name' is not final";
     final fieldType = field.type;
-    if (fieldType is InterfaceType && isCollectionType(fieldType)) {
-      return "'$name' is a ${fieldType.element.name}";
-    }
+    if (fieldType is InterfaceType && isCollectionType(fieldType)) return "'$name' is a ${fieldType.element.name}";
     if (_mutationOf(type: fieldType, seen: seen) != null) return "'$name' is mutable";
   }
   return null;

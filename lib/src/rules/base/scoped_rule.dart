@@ -53,9 +53,9 @@ abstract class ScopedRule extends CodeRule {
 
   @override
   void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    if (scope.covers(context)) registerIn(registry, context);
+    if (scope.covers(context)) registerIn(registry: registry, context: context);
   }
 
   /// Registers the visitor of the rule for a file of its [scope].
-  void registerIn(RuleVisitorRegistry registry, RuleContext context);
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context});
 }

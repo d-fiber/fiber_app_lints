@@ -79,9 +79,7 @@ extension type const LanguageTag._(String value) implements String {
   /// name, which is why a CSV header refuses them.
   String get memberName {
     final name = lowerCamelCase(value);
-    if (isDartIdentifier(name) && !_membersOfLanguage.contains(name)) {
-      return name;
-    }
+    if (isDartIdentifier(name) && !_membersOfLanguage.contains(name)) return name;
     return 'language${upperCamelCase(value)}';
   }
 

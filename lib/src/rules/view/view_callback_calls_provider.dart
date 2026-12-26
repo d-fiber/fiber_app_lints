@@ -92,7 +92,7 @@ final class ViewCallbackCallsProvider extends ScopedRule {
     : super(code: code, scope: FileScope.lib, description: 'A callback of a view only calls a method of the provider.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addFunctionExpression(this, _Visitor(rule: this, context: context));
 }
 
@@ -144,9 +144,7 @@ final class _Visitor extends RuleVisitor<ViewCallbackCallsProvider> {
   static bool _callsProvider({required MethodInvocation call, required FunctionExpression callback}) {
     final target = call.realTarget;
     final type = target?.staticType;
-    if (target is! SimpleIdentifier || type is! InterfaceType || !ProviderFile.isProvider(type.element)) {
-      return false;
-    }
+    if (target is! SimpleIdentifier || type is! InterfaceType || !ProviderFile.isProvider(type.element)) return false;
     final given = _givenAround(callback);
     return call.argumentList.arguments.every((argument) {
       final value = argument.argumentExpression;

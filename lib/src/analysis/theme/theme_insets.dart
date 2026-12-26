@@ -143,11 +143,10 @@ final class LayoutInsets {
 final class ThemeLayout {
   /// The paddings, in the order they are written.
   final List<LayoutInsets> values;
+  static final Map<String, _Read> _cache = <String, _Read>{};
 
   /// The [values] of the layout.
   const ThemeLayout(this.values);
-
-  static final Map<String, _Read> _cache = <String, _Read>{};
 
   /// The paddings of the layout of [package], none when its file cannot be
   /// read. The file is read again only when it changes.

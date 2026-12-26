@@ -61,6 +61,8 @@ final class RepeatedString {
 
   /// Their texts, one per language.
   final List<String> texts;
+  static const int _wordsInName = 3;
+  static final RegExp _plainWord = RegExp(r'^[a-z]+$');
 
   /// The strings of [keys], moved to [target].
   const RepeatedString({required this.keys, required this.target, required this.targetCell, required this.texts});
@@ -80,7 +82,7 @@ final class RepeatedString {
     for (final group in table.groups) {
       for (final string in group.strings) {
         if (string.texts.every((text) => text.trim().isEmpty)) continue;
-        final texts = <String>[for (final text in string.texts) text.trim()];
+        final texts = string.texts.map((text) => text.trim()).toList();
         final family = texts.join('\u0000');
         families.putIfAbsent(family, () => <StringKey>[]).add(StringKey(group: group.name, id: string.id));
         textsOf[family] = texts;
@@ -129,13 +131,8 @@ final class RepeatedString {
   /// most three plain words names its string, a longer one does not.
   static String? _cellFromText(String text) {
     final words = text.toLowerCase().split(RegExp(r'\s+'));
-    if (words.length > _wordsInName || !words.every(_plainWord.hasMatch)) {
-      return null;
-    }
+    if (words.length > _wordsInName || !words.every(_plainWord.hasMatch)) return null;
     final cell = words.join('_');
     return isDartIdentifier(lowerCamelCase(cell)) ? cell : null;
   }
-
-  static const int _wordsInName = 3;
-  static final RegExp _plainWord = RegExp(r'^[a-z]+$');
 }

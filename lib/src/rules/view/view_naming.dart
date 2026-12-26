@@ -67,7 +67,7 @@ final class ViewNaming extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 

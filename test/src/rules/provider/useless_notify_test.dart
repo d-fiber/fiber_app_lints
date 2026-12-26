@@ -32,11 +32,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(UselessNotifyTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(UselessNotifyTest));
 
 @reflectiveTest
 final class UselessNotifyTest extends AppRuleTest {
@@ -72,11 +68,11 @@ $body
 }
 ''';
 
-  Future<void> _assert(String body, {List<String> at = const <String>[]}) =>
+  Future<void> _assert({required String body, List<String> at = const <String>[]}) =>
       assertInFile(file: 'tasks/tasks_provider.dart', code: _provider(body), at: at);
 
   Future<void> test_nothingWritten() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void refresh() {
@@ -87,7 +83,8 @@ $body
     at: <String>['notifyListeners()'],
   );
 
-  Future<void> test_written() => _assert('''
+  Future<void> test_written() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void setCount(int count) {
@@ -99,10 +96,11 @@ $body
     state.count++;
     notifyListeners();
   }
-''');
+''',
+  );
 
   Future<void> test_writtenAfter() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void setCount(int count) {
@@ -113,7 +111,8 @@ $body
     at: <String>['notifyListeners()'],
   );
 
-  Future<void> test_changedInPlace() => _assert('''
+  Future<void> test_changedInPlace() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void add(int item) {
@@ -130,9 +129,11 @@ $body
     fill(state);
     notifyListeners();
   }
-''');
+''',
+  );
 
-  Future<void> test_throughAHelper() => _assert('''
+  Future<void> test_throughAHelper() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void reset() {
@@ -141,10 +142,11 @@ $body
   }
 
   void _clear() => state.count = 0;
-''');
+''',
+  );
 
   Future<void> test_helperThatWritesNothing() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void reset() {
@@ -157,17 +159,19 @@ $body
     at: <String>['notifyListeners()'],
   );
 
-  Future<void> test_closureThatForwards() => _assert('''
+  Future<void> test_closureThatForwards() => _assert(
+    body: '''
   TasksProvider() : super(TasksState()) {
     source.listen((_) => notifyListeners());
     source.listen((_) {
       notifyListeners();
     });
   }
-''');
+''',
+  );
 
   Future<void> test_closureThatDecides() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState()) {
     source.listen((value) {
       if (value > 0) {
@@ -179,14 +183,16 @@ $body
     at: <String>['notifyListeners()'],
   );
 
-  Future<void> test_afterAnAwait() => _assert('''
+  Future<void> test_afterAnAwait() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   Future<void> reload() async {
     await Future<void>.value();
     notifyListeners();
   }
-''');
+''',
+  );
 
   Future<void> test_outsideAProviderFile() => assertInFile(
     file: 'tasks/tasks_helper.dart',
@@ -197,7 +203,8 @@ $body
 '''),
   );
 
-  Future<void> test_privateHelperThatOnlyNotifies() => _assert('''
+  Future<void> test_privateHelperThatOnlyNotifies() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void add(int value) {
@@ -212,10 +219,12 @@ $body
   void _refresh() {
     notifyListeners();
   }
-''', at: <String>[]);
+''',
+    at: <String>[],
+  );
 
   Future<void> test_privateHelperNeverCalledAfterAWrite() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void reload() {
@@ -230,7 +239,7 @@ $body
   );
 
   Future<void> test_aReadIsNotAChange() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void check(int value) {
@@ -242,7 +251,8 @@ $body
     at: <String>['notifyListeners()'],
   );
 
-  Future<void> test_insideAnAwaitFor() => _assert('''
+  Future<void> test_insideAnAwaitFor() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   Future<void> follow(Stream<int> values) async {
@@ -250,10 +260,11 @@ $body
       notifyListeners();
     }
   }
-''');
+''',
+  );
 
   Future<void> test_aLocalNamedState() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void preview() {

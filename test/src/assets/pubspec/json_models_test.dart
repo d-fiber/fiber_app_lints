@@ -49,13 +49,10 @@ fiber_app:
     final models = jsonModelsOf(yaml);
 
     // Assert
-    expect(
-      [for (final model in models) '${model.asset} ${model.model} ${model.library}'],
-      [
-        'assets/data/shop.json Shop package:services/services.dart',
-        'assets/data/products.json Product package:shop/src/product.dart',
-      ],
-    );
+    expect(models.map((model) => '${model.asset} ${model.model} ${model.library}').toList(), [
+      'assets/data/shop.json Shop package:services/services.dart',
+      'assets/data/products.json Product package:shop/src/product.dart',
+    ]);
   });
 
   test('a pubspec without settings maps nothing', () {

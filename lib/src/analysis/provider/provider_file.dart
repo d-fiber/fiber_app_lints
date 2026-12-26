@@ -67,9 +67,7 @@ final class ProviderDeclaration {
   /// declared in another file.
   ClassDeclaration? stateIn(CompilationUnit unit) {
     for (final member in unit.declarations) {
-      if (member is ClassDeclaration && member.declaredFragment?.element == state.element) {
-        return member;
-      }
+      if (member is ClassDeclaration && member.declaredFragment?.element == state.element) return member;
     }
     return null;
   }

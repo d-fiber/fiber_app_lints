@@ -87,9 +87,7 @@ final class LogGroups {
     final fragment = unit.declaredFragment;
     if (fragment == null) return annotation;
     final current = fragment.scope.lookup(annotation).getter;
-    if (current is ClassElement && current.constructors.any((constructor) => constructor.isConst)) {
-      return annotation;
-    }
+    if (current is ClassElement && current.constructors.any((constructor) => constructor.isConst)) return annotation;
     final legacy = fragment.scope.lookup(legacyAnnotation).getter;
     return legacy is ClassElement ? legacyAnnotation : annotation;
   }
@@ -116,9 +114,7 @@ final class LogGroups {
   static ClassDeclaration? misplacedIn(CompilationUnit unit) {
     final anchor = anchorOf(unit);
     final first = of(unit).firstOrNull;
-    if (anchor == null || first == null || first.offset < anchor.offset) {
-      return null;
-    }
+    if (anchor == null || first == null || first.offset < anchor.offset) return null;
     return first;
   }
 }

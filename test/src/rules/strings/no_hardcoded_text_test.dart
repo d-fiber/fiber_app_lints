@@ -33,11 +33,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(NoHardcodedTextTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(NoHardcodedTextTest));
 
 @reflectiveTest
 final class NoHardcodedTextTest extends AppRuleTest {

@@ -85,18 +85,17 @@ ReadScan scanReads({required AstNode body, required NotifierReference isNotifier
 /// closure: its [parameter], or any other parameter or local variable of
 /// type [type] (typically the `provider` parameter of the enclosing
 /// `Provider.builder`).
-NotifierReference refersToConsumerNotifier({required FormalParameterElement parameter, required InterfaceType? type}) {
-  return (identifier) {
-    final element = identifier.element;
-    if (element == parameter) return true;
-    if (type == null) return false;
-    return switch (element) {
-      FormalParameterElement(type: final InterfaceType declared) ||
-      LocalVariableElement(type: final InterfaceType declared) => declared.element == type.element,
-      _ => false,
+NotifierReference refersToConsumerNotifier({required FormalParameterElement parameter, required InterfaceType? type}) =>
+    (identifier) {
+      final element = identifier.element;
+      if (element == parameter) return true;
+      if (type == null) return false;
+      return switch (element) {
+        FormalParameterElement(type: final InterfaceType declared) ||
+        LocalVariableElement(type: final InterfaceType declared) => declared.element == type.element,
+        _ => false,
+      };
     };
-  };
-}
 
 /// Records in [scan] the build-time reads of the notifier.
 final class _ReadVisitor extends RecursiveAstVisitor<void> {

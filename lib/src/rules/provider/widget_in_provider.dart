@@ -97,10 +97,8 @@ final class WidgetInProvider extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
-    if (!p.basename(context.definingUnit.file.path).endsWith(ProviderFile.suffix)) {
-      return;
-    }
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) {
+    if (!p.basename(context.definingUnit.file.path).endsWith(ProviderFile.suffix)) return;
     registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
   }
 
@@ -112,9 +110,7 @@ final class WidgetInProvider extends ScopedRule {
   /// to themselves, such as `T extends Comparable<T>`.
   static String? _lookIn({required DartType type, required Set<TypeParameterElement> seen}) {
     if (type is FunctionType) return _lookIn(type: type.returnType, seen: seen);
-    if (type is TypeParameterType) {
-      return seen.add(type.element) ? _lookIn(type: type.bound, seen: seen) : null;
-    }
+    if (type is TypeParameterType) return seen.add(type.element) ? _lookIn(type: type.bound, seen: seen) : null;
     final inside = switch (type) {
       InterfaceType() => type.typeArguments,
       RecordType() => <DartType>[
@@ -166,17 +162,18 @@ final class _Visitor extends RuleVisitor<WidgetInProvider> {
           final name = declaration.name?.lexeme;
           if (states.contains(extended?.element) && (name == null || name.startsWith('_'))) {
             for (final member in declaration.body.members) {
-              _check(member, isState: false, extension: extension);
+              _check(member: member, isState: false, extension: extension);
             }
           }
           continue;
         }
         final isState = states.contains(element);
-        if (element == null || !(isState || element == provided || _isProviderMixin(element, provider: provided))) {
+        if (element == null ||
+            !(isState || element == provided || _isProviderMixin(element: element, provider: provided))) {
           continue;
         }
         for (final member in members) {
-          _check(member, isState: isState, extension: extension);
+          _check(member: member, isState: isState, extension: extension);
         }
       }
     }
@@ -184,21 +181,19 @@ final class _Visitor extends RuleVisitor<WidgetInProvider> {
 
   /// Whether [element] is a mixin of providers: one on `ProviderNotifier`,
   /// or one [provider] mixes in.
-  static bool _isProviderMixin(InterfaceElement element, {required InterfaceElement? provider}) =>
+  static bool _isProviderMixin({required InterfaceElement element, required InterfaceElement? provider}) =>
       element is MixinElement &&
       (element.superclassConstraints.any(
             (type) => type.element.name == 'ProviderNotifier' && ProviderFile.isFramework(type.element),
           ) ||
           (provider?.allSupertypes.any((type) => type.element == element) ?? false));
 
-  void _check(ClassMember member, {required bool isState, required String extension}) {
+  void _check({required ClassMember member, required bool isState, required String extension}) {
     if (member is FieldDeclaration) {
       for (final variable in member.fields.variables) {
         final type = variable.declaredFragment?.element.type;
-        if (type == null || (isState && !member.isStatic && StateHoldsData.notDataIn(type) != null)) {
-          continue;
-        }
-        _report(variable.name, type: type, extension: extension);
+        if (type == null || (isState && !member.isStatic && StateHoldsData.notDataIn(type) != null)) continue;
+        _report(name: variable.name, type: type, extension: extension);
       }
       return;
     }
@@ -210,11 +205,11 @@ final class _Visitor extends RuleVisitor<WidgetInProvider> {
       _ => null,
     };
     if (type != null) {
-      _report(member.name, type: type, extension: extension);
+      _report(name: member.name, type: type, extension: extension);
     }
   }
 
-  void _report(Token name, {required DartType type, required String extension}) {
+  void _report({required Token name, required DartType type, required String extension}) {
     final look = WidgetInProvider.lookIn(type);
     if (look != null) {
       rule.reportAtToken(name, arguments: <Object>[name.lexeme, look, extension]);

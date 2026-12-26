@@ -95,7 +95,7 @@ final class FamilyEntryImport extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) {
     final family = FiberAppProject.familyOf(context);
     if (family == null || !families.contains(family)) return;
     final visitor = _Visitor(rule: this, context: context, family: family);

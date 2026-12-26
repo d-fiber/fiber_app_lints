@@ -44,15 +44,18 @@ final class ViewReads extends RecursiveAstVisitor<void> {
   /// The variables of the view that hold the provider or its state.
   final Set<String> _roots = <String>{'provider'};
 
+  /// The arguments of `Provider` and `ProviderBuilder` whose callback
+  /// gets the provider: first, or second after the context in
+  /// `builder: (context, provider, child)`.
+  static const Set<String> _callbacks = <String>{'builder', 'childBuilder', 'select'};
+
   /// Reads the views of the provider and the state named [types].
   ViewReads(this.types);
 
   /// Forgets the variables of the view read last.
-  void clearLocals() {
-    _roots
-      ..clear()
-      ..add('provider');
-  }
+  void clearLocals() => _roots
+    ..clear()
+    ..add('provider');
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
@@ -119,11 +122,6 @@ final class ViewReads extends RecursiveAstVisitor<void> {
     }
     super.visitVariableDeclaration(node);
   }
-
-  /// The arguments of `Provider` and `ProviderBuilder` whose callback
-  /// gets the provider: first, or second after the context in
-  /// `builder: (context, provider, child)`.
-  static const Set<String> _callbacks = <String>{'builder', 'childBuilder', 'select'};
 
   /// Whether [parameter] is declared with the type of the provider or of
   /// its state, as `(TasksProvider tasks) => ...`.

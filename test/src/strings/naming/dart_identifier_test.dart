@@ -36,7 +36,7 @@ void main() {
     const names = ['next', 'id2', '_hidden', r'$price'];
 
     // Act
-    final results = [for (final name in names) isDartIdentifier(name)];
+    final results = names.map(isDartIdentifier).toList();
 
     // Assert
     expect(results, everyElement(isTrue));
@@ -47,7 +47,7 @@ void main() {
     const names = ['class', 'hashCode', '1st', 'café', 'sign-in', ''];
 
     // Act
-    final results = [for (final name in names) isDartIdentifier(name)];
+    final results = names.map(isDartIdentifier).toList();
 
     // Assert
     expect(results, everyElement(isFalse));

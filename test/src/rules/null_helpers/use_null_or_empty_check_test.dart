@@ -33,11 +33,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/null_helpers/null_helper_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(UseNullOrEmptyCheckTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(UseNullOrEmptyCheckTest));
 
 @reflectiveTest
 final class UseNullOrEmptyCheckTest extends NullHelperRuleTest {
@@ -111,36 +107,25 @@ final class UseNullOrEmptyCheckTest extends NullHelperRuleTest {
     await expectOne(code: code, snippet: 'task.note?.isNotEmpty ?? false');
   }
 
-  Future<void> test_promotedAfter() async {
-    await assertNoDiagnostics(
-      source('''
+  Future<void> test_promotedAfter() => assertNoDiagnostics(
+    source('''
 int lengthOf(String? note) {
   if (note == null || note.isEmpty) return 0;
   return note.length;
 }
 '''),
-    );
-  }
+  );
 
-  Future<void> test_promotedInTheSameCheck() async {
-    await assertNoDiagnostics(
-      source('bool isShort(String? note) => note == null || note.isEmpty || note.length < 3;\n'),
-    );
-  }
+  Future<void> test_promotedInTheSameCheck() =>
+      assertNoDiagnostics(source('bool isShort(String? note) => note == null || note.isEmpty || note.length < 3;\n'));
 
-  Future<void> test_notAdjacent() async {
-    await assertNoDiagnostics(
-      source('bool isMissing(String? note, bool isOld) => note == null || isOld || note.isEmpty;\n'),
-    );
-  }
+  Future<void> test_notAdjacent() => assertNoDiagnostics(
+    source('bool isMissing(String? note, bool isOld) => note == null || isOld || note.isEmpty;\n'),
+  );
 
-  Future<void> test_otherValue() async {
-    await assertNoDiagnostics(source('bool isMissing(String? note, String other) => note == null || other.isEmpty;\n'));
-  }
+  Future<void> test_otherValue() =>
+      assertNoDiagnostics(source('bool isMissing(String? note, String other) => note == null || other.isEmpty;\n'));
 
-  Future<void> test_call() async {
-    await assertNoDiagnostics(
-      source('String? read() => null;\nbool isMissing() => read() == null || read()!.isEmpty;\n'),
-    );
-  }
+  Future<void> test_call() =>
+      assertNoDiagnostics(source('String? read() => null;\nbool isMissing() => read() == null || read()!.isEmpty;\n'));
 }

@@ -106,10 +106,10 @@ final class _Leaves extends RecursiveAstVisitor<void> {
   final bool isClosure;
   bool isFound = false;
 
-  _Leaves({required this.isClosure});
+  _Leaves(this.isClosure);
 
   static bool isIn(Statement loop) {
-    final leaves = _Leaves(isClosure: loop is ExpressionStatement);
+    final leaves = _Leaves(loop is ExpressionStatement);
     loop.accept(leaves);
     return leaves.isFound;
   }

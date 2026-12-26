@@ -81,7 +81,7 @@ final class ProviderBuilderInView extends ScopedRule {
     : super(code: code, scope: FileScope.lib, description: 'A ProviderBuilder is used in a view only.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addInstanceCreationExpression(this, visitor)

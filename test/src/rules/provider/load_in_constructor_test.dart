@@ -35,11 +35,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 import '../../../support/editor_fix.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(LoadInConstructorTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(LoadInConstructorTest));
 
 @reflectiveTest
 final class LoadInConstructorTest extends AppRuleTest {

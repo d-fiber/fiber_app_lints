@@ -36,7 +36,7 @@ void main() {
     final tags = [LanguageTag.parse('en'), LanguageTag.parse('es-419'), LanguageTag.parse('zh-Hant-TW')];
 
     // Act
-    final literals = [for (final tag in tags) localeLiteral(tag)];
+    final literals = tags.map(localeLiteral).toList();
 
     // Assert
     expect(literals, [

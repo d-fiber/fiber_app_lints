@@ -59,9 +59,7 @@ final class ServiceRead {
   /// not the generated `Services`.
   static ServiceRead? of(SimpleIdentifier identifier) {
     final element = identifier.element;
-    if (element == null || !FlutterElement.isGeneratedServices(element)) {
-      return null;
-    }
+    if (element == null || !FlutterElement.isGeneratedServices(element)) return null;
     final prefixed = identifier.parent;
     final start = prefixed is PrefixedIdentifier && prefixed.identifier == identifier ? prefixed : identifier;
     Expression chain = start;

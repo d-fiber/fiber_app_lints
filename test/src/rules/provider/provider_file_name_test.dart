@@ -33,11 +33,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ProviderFileNameTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(ProviderFileNameTest));
 
 /// A provider named `TasksProvider`, with its state.
 const String _tasks = '''

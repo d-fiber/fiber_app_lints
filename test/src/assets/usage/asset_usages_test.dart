@@ -54,7 +54,7 @@ void main() {
     final usages = AssetUsages()
       ..addSource(source)
       ..addTexts(texts);
-    return [for (final file in usages.unusedIn(root)) file.path];
+    return usages.unusedIn(root).map<String>((file) => file.path).toList();
   }
 
   test('counts a getter, a whole folder, a path and an interpolated path', () {
@@ -158,7 +158,7 @@ final b = Assets.brand.mark;
 ''');
 
     // Act
-    final result = [for (final file in usages.unusedIn(grouped)) file.path];
+    final result = usages.unusedIn(grouped).map((file) => file.path).toList();
 
     // Assert
     expect(result, ['assets/brand/logo.svg']);

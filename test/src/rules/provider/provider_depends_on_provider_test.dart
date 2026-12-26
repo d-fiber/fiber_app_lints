@@ -32,11 +32,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ProviderDependsOnProviderTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(ProviderDependsOnProviderTest));
 
 @reflectiveTest
 final class ProviderDependsOnProviderTest extends AppRuleTest {
@@ -48,7 +44,6 @@ final class ProviderDependsOnProviderTest extends AppRuleTest {
       'final class DashboardProvider extends ProviderNotifier<DashboardState> {\n'
       '  DashboardProvider() : super(DashboardState());\n'
       '}\n';
-
   static const String _cacheMeter =
       "import 'package:fiber_app/mobile.dart';\n"
       '\n'

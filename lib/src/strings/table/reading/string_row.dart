@@ -137,7 +137,7 @@ final class StringRow {
           );
         }
       }
-      final names = {for (final variable in variables) variable.name};
+      final names = variables.map((variable) => variable.name).toSet();
       for (final variable in expected) {
         if (!names.contains(variable.name)) {
           throw MismatchedVariables.missing(

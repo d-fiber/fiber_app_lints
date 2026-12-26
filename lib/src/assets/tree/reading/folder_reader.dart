@@ -257,10 +257,9 @@ final class FolderReader {
       );
       byFamily.putIfAbsent(face.family, () => []).add(_FontFileFace(path: path, face: face));
     }
-    return [
-      for (final family in byFamily.keys.toList()..sort())
-        _fontFamily(family: family, faces: byFamily[family] ?? [], names: names),
-    ];
+    return (byFamily.keys.toList()..sort())
+        .map((family) => _fontFamily(family: family, faces: byFamily[family] ?? [], names: names))
+        .toList();
   }
 
   /// The [family] made of [faces], with a getter from [names].
@@ -278,10 +277,12 @@ final class FolderReader {
       name: name,
       chain: chain,
       family: family,
-      files: [
-        for (final font in faces)
-          AssetFontFile(name: name, chain: chain, path: font.path, face: font.face, isBehindLink: _isBehindLink),
-      ],
+      files: faces
+          .map(
+            (font) =>
+                AssetFontFile(name: name, chain: chain, path: font.path, face: font.face, isBehindLink: _isBehindLink),
+          )
+          .toList(),
     );
   }
 
@@ -321,7 +322,7 @@ final class FolderReader {
     required MemberNames names,
     required List<AssetFolder> folders,
   }) {
-    final paths = [for (final file in files) _pathOf(file)];
+    final paths = files.map(_pathOf).toList();
     for (final folder in folders) {
       if (folder.name == stem) {
         throw AssetNameConflict(chain: folder.chain, folder: folder.path, files: paths);
@@ -333,7 +334,7 @@ final class FolderReader {
       name: stem,
       chain: chain,
       className: _classNames.claim(privateClassNameOf(chain)),
-      files: [for (final file in files) _groupFile(file: file, groupChain: chain, extensions: extensions)],
+      files: files.map((file) => _groupFile(file: file, groupChain: chain, extensions: extensions)).toList(),
     );
   }
 

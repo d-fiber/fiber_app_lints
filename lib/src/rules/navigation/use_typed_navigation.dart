@@ -77,7 +77,7 @@ final class UseTypedNavigation extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addMethodInvocation(this, visitor)
@@ -106,9 +106,7 @@ final class _Visitor extends RuleVisitor<UseTypedNavigation> {
 
   void _check({required AstNode node, required SimpleIdentifier method}) {
     final element = method.element;
-    if (isGenerated || element is! MethodElement || _lookups.contains(element.name)) {
-      return;
-    }
+    if (isGenerated || element is! MethodElement || _lookups.contains(element.name)) return;
     final owner = element.enclosingElement;
     if (owner == null ||
         !(FlutterElement.isFlutterClass(element: owner, name: 'Navigator') ||

@@ -106,7 +106,7 @@ final class NavigationInInitState extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addMethodDeclaration(this, _Visitor(rule: this, context: context));
 }
 
@@ -116,9 +116,7 @@ final class _Visitor extends RuleVisitor<NavigationInInitState> {
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
-    if (isGenerated || node.name.lexeme != 'initState' || node.isStatic) {
-      return;
-    }
+    if (isGenerated || node.name.lexeme != 'initState' || node.isStatic) return;
     final owner = node.parent?.parent;
     final members = switch (owner) {
       ClassDeclaration() when _isProvider(owner.declaredFragment?.element) => owner.body.members,
@@ -182,9 +180,7 @@ final class _Awaits extends RecursiveAstVisitor<void> {
   void visitFunctionExpression(FunctionExpression node) {}
 
   @override
-  void visitAwaitExpression(AwaitExpression node) {
-    isFound = true;
-  }
+  void visitAwaitExpression(AwaitExpression node) => isFound = true;
 }
 
 /// The dialogs and navigations of a body, outside its closures, each
@@ -245,9 +241,7 @@ final class _Finder extends RecursiveAstVisitor<void> {
     if (element is TopLevelFunctionElement) {
       return NavigationInInitState.shows.contains(element.name) && FlutterElement.isFlutter(element);
     }
-    if (node.name == 'navigator') {
-      return element.library?.uri.path.endsWith('/gen/app/routes.g.dart') ?? false;
-    }
+    if (node.name == 'navigator') return element.library?.uri.path.endsWith('/gen/app/routes.g.dart') ?? false;
     if (_isNavigator(element)) return true;
     final owner = element.enclosingElement;
     if (owner == null) return false;

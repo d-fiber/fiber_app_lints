@@ -66,12 +66,12 @@ final class ProviderFileName extends ScopedRule {
   /// `HTTPClientProvider`, `HttpClientViewModel` or `_HttpClient`.
   static String fileNameOf(String name) {
     final base = name.replaceFirst(RegExp('^_+'), '').replaceFirst(RegExp(r'(Provider|ViewModel)$'), '');
-    final snake = base.replaceAllMapped(RegExp('(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])'), (match) => '_');
+    final snake = base.replaceAllMapped(RegExp('(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])'), (_) => '_');
     return '${snake.toLowerCase()}${ProviderFile.suffix}';
   }
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 

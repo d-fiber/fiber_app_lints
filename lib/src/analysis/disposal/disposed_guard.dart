@@ -65,17 +65,19 @@ final class DisposedGuard {
     if (body == null) return null;
     final function = body.parent;
     var last =
-        function is FunctionExpression && LaterCallback.runsLater(function) && !_isChecked(write, from: body.offset)
-        ? UnguardedAwait(function, from: body.offset)
+        function is FunctionExpression &&
+            LaterCallback.runsLater(function) &&
+            !_isChecked(write: write, from: body.offset)
+        ? UnguardedAwait(node: function, from: body.offset)
         : null;
     if (!body.isAsynchronous) return last;
     final awaits = _Awaits();
     body.accept(awaits);
     for (final node in awaits.nodes) {
-      final from = _runsFrom(node, write: write);
-      if (from == null || _isChecked(write, from: from)) continue;
+      final from = _runsFrom(node: node, write: write);
+      if (from == null || _isChecked(write: write, from: from)) continue;
       if (last == null || from > last.from) {
-        last = UnguardedAwait(node, from: from);
+        last = UnguardedAwait(node: node, from: from);
       }
     }
     return last;
@@ -84,23 +86,16 @@ final class DisposedGuard {
   /// Where the code after [node] and before [write] starts, or `null` when
   /// [node] never runs before [write]: it comes after it, sits in another
   /// branch, or leaves the function first.
-  static int? _runsFrom(AstNode node, {required AstNode write}) {
-    if (node is AwaitExpression && node.offset <= write.offset && write.end <= node.end) {
-      return null;
-    }
-    final shared = _sharedAncestor(node, other: write);
-    if (shared == null || _inOtherBranches(shared, first: node, second: write)) {
-      return null;
-    }
-    if (_leavesBefore(node, shared: shared)) return null;
+  static int? _runsFrom({required AstNode node, required AstNode write}) {
+    if (node is AwaitExpression && node.offset <= write.offset && write.end <= node.end) return null;
+    final shared = _sharedAncestor(node: node, other: write);
+    if (shared == null || _inOtherBranches(shared: shared, first: node, second: write)) return null;
+    if (_leavesBefore(node: node, shared: shared)) return null;
     if (node is ForStatement) {
-      if (node.body.offset <= write.offset && write.end <= node.body.end) {
-        return node.body.offset;
-      }
+      if (node.body.offset <= write.offset && write.end <= node.body.end) return node.body.offset;
       if (node.end <= write.offset) return node.end;
-    } else if (node.offset < write.end) {
+    } else if (node.offset < write.end)
       return node.end;
-    }
     for (AstNode? loop = shared; loop != null; loop = loop.parent) {
       if (loop is FunctionBody) return null;
       final loopBody = switch (loop) {
@@ -110,7 +105,7 @@ final class DisposedGuard {
         _ => null,
       };
       if (loopBody != null && loopBody.offset <= write.offset && write.end <= loopBody.end) {
-        return _isCheckedAfter(node, until: loopBody) ? null : loopBody.offset;
+        return _isCheckedAfter(node: node, until: loopBody) ? null : loopBody.offset;
       }
     }
     return null;
@@ -119,23 +114,19 @@ final class DisposedGuard {
   /// Whether a check of `isDisposed` that starts at [from] or after it stops
   /// the code before [write]: an `if (isDisposed) return;` of a block that
   /// holds [write], or an `if (!isDisposed)` around it.
-  static bool _isChecked(AstNode write, {required int from}) {
+  static bool _isChecked({required AstNode write, required int from}) {
     var child = write;
     for (var parent = write.parent; parent != null; parent = parent.parent) {
       if (parent is FunctionBody) return false;
-      if (parent is IfStatement && DisposedCondition.readsAfter(parent.expression, from: from)) {
-        if (identical(child, parent.thenStatement) && DisposedCondition.meansAlive(parent.expression)) {
-          return true;
-        }
-        if (identical(child, parent.elseStatement) && DisposedCondition.meansDisposed(parent.expression)) {
-          return true;
-        }
+      if (parent is IfStatement && DisposedCondition.readsAfter(condition: parent.expression, from: from)) {
+        if (identical(child, parent.thenStatement) && DisposedCondition.meansAlive(parent.expression)) return true;
+        if (identical(child, parent.elseStatement) && DisposedCondition.meansDisposed(parent.expression)) return true;
       }
       if (parent is Block) {
         for (final statement in parent.statements) {
           if (statement.offset >= child.offset) break;
           if (statement is IfStatement &&
-              DisposedCondition.readsAfter(statement.expression, from: from) &&
+              DisposedCondition.readsAfter(condition: statement.expression, from: from) &&
               DisposedCondition.isEarlyExit(statement)) {
             return true;
           }
@@ -149,15 +140,13 @@ final class DisposedGuard {
   /// Whether an `if (isDisposed) return;` follows [node] before the end of
   /// [until], in a block that holds [node]: the loop that [until] is the
   /// body of never starts again after [node] without a check.
-  static bool _isCheckedAfter(AstNode node, {required AstNode until}) {
+  static bool _isCheckedAfter({required AstNode node, required AstNode until}) {
     var child = node;
     for (var parent = node.parent; parent != null; parent = parent.parent) {
       if (parent is Block) {
         for (final statement in parent.statements) {
           if (statement.offset < child.end) continue;
-          if (DisposedCondition.isEarlyExit(statement)) {
-            return true;
-          }
+          if (DisposedCondition.isEarlyExit(statement)) return true;
         }
       }
       if (identical(parent, until)) return false;
@@ -176,7 +165,7 @@ final class DisposedGuard {
 
   /// Whether [node] is in a block, inside [shared], that ends with
   /// `return` or `throw`: the code after that block never follows [node].
-  static bool _leavesBefore(AstNode node, {required AstNode shared}) {
+  static bool _leavesBefore({required AstNode node, required AstNode shared}) {
     for (AstNode? parent = node; parent != null && !identical(parent, shared); parent = parent.parent) {
       if (parent is Block && DisposedCondition.leaves(parent)) return true;
     }
@@ -185,7 +174,7 @@ final class DisposedGuard {
 
   /// Whether [first] and [second] sit in two branches of [shared] that
   /// never both run: the two sides of an `if` or of `? :`, or two cases.
-  static bool _inOtherBranches(AstNode shared, {required AstNode first, required AstNode second}) {
+  static bool _inOtherBranches({required AstNode shared, required AstNode first, required AstNode second}) {
     final branches = switch (shared) {
       IfStatement() => <AstNode?>[shared.thenStatement, shared.elseStatement],
       ConditionalExpression() => <AstNode?>[shared.thenExpression, shared.elseExpression],
@@ -193,25 +182,21 @@ final class DisposedGuard {
       SwitchExpression() => shared.cases,
       _ => const <AstNode?>[],
     };
-    final firstBranch = _branchOf(branches, node: first);
-    final secondBranch = _branchOf(branches, node: second);
+    final firstBranch = _branchOf(branches: branches, node: first);
+    final secondBranch = _branchOf(branches: branches, node: second);
     return firstBranch != null && secondBranch != null && !identical(firstBranch, secondBranch);
   }
 
-  static AstNode? _branchOf(List<AstNode?> branches, {required AstNode node}) {
+  static AstNode? _branchOf({required List<AstNode?> branches, required AstNode node}) {
     for (final branch in branches) {
-      if (branch != null && branch.offset <= node.offset && node.end <= branch.end) {
-        return branch;
-      }
+      if (branch != null && branch.offset <= node.offset && node.end <= branch.end) return branch;
     }
     return null;
   }
 
-  static AstNode? _sharedAncestor(AstNode node, {required AstNode other}) {
+  static AstNode? _sharedAncestor({required AstNode node, required AstNode other}) {
     for (AstNode? parent = node; parent != null; parent = parent.parent) {
-      if (parent.offset <= other.offset && other.end <= parent.end) {
-        return parent;
-      }
+      if (parent.offset <= other.offset && other.end <= parent.end) return parent;
     }
     return null;
   }

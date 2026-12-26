@@ -84,7 +84,7 @@ final class JobsWriteInApp extends ScopedRule {
     : super(code: code, scope: FileScope.outsideTests, description: 'An app only reads Jobs; a service changes them.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addMethodInvocation(this, _Visitor(rule: this, context: context));
 
   /// Whether [element] is the class `Jobs` of fiber_services.

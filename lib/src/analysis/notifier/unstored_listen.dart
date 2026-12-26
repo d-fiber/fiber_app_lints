@@ -111,9 +111,7 @@ bool _storesInCascade(CascadeExpression cascade) =>
 bool _isDiscarded(Expression expression) {
   final parent = expression.parent;
   if (parent is ExpressionStatement) return true;
-  if (parent is VariableDeclaration && parent.initializer == expression) {
-    return _isNeverRead(parent);
-  }
+  if (parent is VariableDeclaration && parent.initializer == expression) return _isNeverRead(parent);
   if (parent is ExpressionFunctionBody) {
     if (parent.isAsynchronous || parent.isGenerator) return false;
     return _returnsVoid(parent.parent);
@@ -128,9 +126,7 @@ bool _returnsVoid(AstNode? function) {
       return function.declaredFragment?.element.returnType is VoidType;
     case FunctionExpression():
       final declaration = function.parent;
-      if (declaration is FunctionDeclaration) {
-        return declaration.declaredFragment?.element.returnType is VoidType;
-      }
+      if (declaration is FunctionDeclaration) return declaration.declaredFragment?.element.returnType is VoidType;
       final type = function.staticType;
       if (type is FunctionType && type.returnType is VoidType) return true;
       // `onTap: () => stream.listen(f)` with `void Function()? onTap`.

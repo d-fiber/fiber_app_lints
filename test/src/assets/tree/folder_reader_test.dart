@@ -64,14 +64,11 @@ void main() {
     expect(family.family, 'Poppins');
     expect(family.name, 'poppins');
     expect(family.chain, 'Assets.fonts.poppins');
-    expect(
-      [for (final file in family.files) file.face],
-      [
-        const FontFace(family: 'Poppins', weight: 700),
-        const FontFace(family: 'Poppins'),
-        const FontFace(family: 'Poppins', weight: 600, isItalic: true),
-      ],
-    );
+    expect(family.files.map((file) => file.face).toList(), [
+      const FontFace(family: 'Poppins', weight: 700),
+      const FontFace(family: 'Poppins'),
+      const FontFace(family: 'Poppins', weight: 600, isItalic: true),
+    ]);
     expect(family.files.map((file) => file.kind), everyElement(AssetKind.font));
     expect(root.allFiles.map((file) => file.path), [
       'assets/fonts/Poppins-Bold.ttf',
@@ -122,10 +119,10 @@ void main() {
 
     // Assert
     final files = root.allFiles.whereType<AssetJsonModelFile>().toList();
-    expect(
-      [for (final file in files) '${file.path} ${file.model.model} ${file.shape.name}'],
-      ['assets/data/products.json Product list', 'assets/data/shop.json Shop object'],
-    );
+    expect(files.map((file) => '${file.path} ${file.model.model} ${file.shape.name}').toList(), [
+      'assets/data/products.json Product list',
+      'assets/data/shop.json Shop object',
+    ]);
     expect(files.map((file) => file.kind), everyElement(AssetKind.jsonModel));
   });
 
@@ -225,7 +222,12 @@ void main() {
     ];
 
     // Act
-    final reads = [for (final app in apps) () => readAssetTree(project: app, root: 'assets')];
+    final reads = apps
+        .map(
+          (app) =>
+              () => readAssetTree(project: app, root: 'assets'),
+        )
+        .toList();
 
     // Assert
     expect(

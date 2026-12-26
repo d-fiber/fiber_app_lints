@@ -74,7 +74,7 @@ final class ViewProviderPair extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -87,9 +87,7 @@ final class _Visitor extends RuleVisitor<ViewProviderPair> {
     final file = context.currentUnit?.file;
     final base = file == null ? null : FeatureFolder.baseOf(file.shortName);
     final declaration = file == null ? null : FeatureFolder.declarationOf(unit: node, name: file.shortName);
-    if (file == null || base == null || declaration == null || declaration.abstractKeyword != null) {
-      return;
-    }
+    if (file == null || base == null || declaration == null || declaration.abstractKeyword != null) return;
     final partner = ViewFile.isView(file.path) ? '$base${ProviderFile.suffix}' : '$base${ViewFile.suffix}';
     if (file.parent.getFile(partner).exists) return;
     rule.reportAtToken(declaration.namePart.typeName, arguments: <Object>[file.shortName, partner]);

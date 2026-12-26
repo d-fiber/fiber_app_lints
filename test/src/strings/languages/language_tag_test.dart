@@ -38,7 +38,7 @@ void main() {
     const names = ['pt_br', 'EN', 'zh_hant'];
 
     // Act
-    final tags = [for (final name in names) LanguageTag.parse(name)];
+    final tags = names.map(LanguageTag.parse).toList();
 
     // Assert
     expect(tags, ['pt-BR', 'en', 'zh-Hant']);
@@ -49,7 +49,7 @@ void main() {
     const names = ['pt-BR', 'en', 'is'];
 
     // Act
-    final members = [for (final name in names) LanguageTag.parse(name).memberName];
+    final members = names.map((name) => LanguageTag.parse(name).memberName).toList();
 
     // Assert
     expect(members, ['ptBr', 'en', 'languageIs']);

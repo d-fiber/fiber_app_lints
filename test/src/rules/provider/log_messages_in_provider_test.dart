@@ -34,11 +34,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(LogMessagesInProviderTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(LogMessagesInProviderTest));
 
 /// The folder of the feature of the tests.
 const String _tasks = 'src/features/tasks';

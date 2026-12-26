@@ -148,9 +148,7 @@ final class DisplayedText {
   static bool isNameForTheCode(String name) => _isNameForTheCode(name);
 
   static bool _isTextParameter(FormalParameterElement parameter) {
-    if (!parameter.type.isDartCoreString || !parameterNames.contains(parameter.name)) {
-      return false;
-    }
+    if (!parameter.type.isDartCoreString || !parameterNames.contains(parameter.name)) return false;
     return _isOfTheInterface(parameter);
   }
 

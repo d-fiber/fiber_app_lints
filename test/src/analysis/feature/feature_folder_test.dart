@@ -41,9 +41,7 @@ void main() {
     root = Directory.systemTemp.createTempSync('feature_folder_test');
   });
 
-  tearDown(() {
-    root.deleteSync(recursive: true);
-  });
+  tearDown(() => root.deleteSync(recursive: true));
 
   test('a link back to a parent folder is read once', () {
     // Arrange
