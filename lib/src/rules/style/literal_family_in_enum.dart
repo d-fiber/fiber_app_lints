@@ -106,7 +106,7 @@ final class LiteralFamilyInEnum extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -127,9 +127,7 @@ final class _Visitor extends RuleVisitor<LiteralFamilyInEnum> {
       if (other.path == file.path) continue;
       final named = _Named();
       _parse(other)?.accept(named);
-      named.counts.forEach((name, count) {
-        elsewhere[name] = (elsewhere[name] ?? 0) + count;
-      });
+      named.counts.forEach((name, count) => elsewhere[name] = (elsewhere[name] ?? 0) + count);
     }
     final where = screen.isEmpty ? 'this file' : 'this screen';
     for (final MapEntry(key: element, value: creations) in found.byClass.entries) {

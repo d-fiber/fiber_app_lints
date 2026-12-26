@@ -112,7 +112,7 @@ final class DisposedAfterAwait extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
@@ -210,13 +210,13 @@ final class _Writes extends RecursiveAstVisitor<void> {
     if (known == null || callee == null) return;
     final body = known.bodies[callee];
     if (body != null && DisposedGuard.startsWithCheck(body)) return;
-    if (known.notifies(callee) || _writes(known, callee: callee)) {
+    if (known.notifies(callee) || _writes(known: known, callee: callee)) {
       nodes.add(node);
     }
   }
 
   /// Whether [callee] writes the state, itself or through a member.
-  bool _writes(ProviderMembers known, {required Element callee}) {
+  bool _writes({required ProviderMembers known, required Element callee}) {
     final isCached = _writing[callee];
     if (isCached != null) return isCached;
     _writing[callee] = false;

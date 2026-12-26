@@ -38,9 +38,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(AppLayoutTest);
-  });
+  defineReflectiveSuite(() => defineReflectiveTests(AppLayoutTest));
 
   test('a link back to a parent folder of the CSV files is read once', () {
     // Arrange

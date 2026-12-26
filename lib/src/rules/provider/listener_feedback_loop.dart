@@ -86,7 +86,7 @@ final class ListenerFeedbackLoop extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// The words of the loop of [sources], the first one being the source
@@ -98,7 +98,7 @@ final class ListenerFeedbackLoop extends ScopedRule {
           ? 'it notifies the provider it listens to'
           : "it writes '$source', the source it listens to";
     }
-    final steps = <String>[for (final source in sources.skip(1)) "'$source'"];
+    final steps = sources.skip(1).map((source) => "'$source'").toList();
     return "it writes ${steps.join(', whose listener writes ')}, whose listener writes '${sources.first}' back";
   }
 }

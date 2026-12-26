@@ -32,11 +32,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(SimpleProviderStateTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(SimpleProviderStateTest));
 
 /// [state], then its provider `CounterProvider`.
 String _counter(String state) =>

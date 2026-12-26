@@ -36,7 +36,7 @@ import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/analysis/theme/theme_part.dart';
 import 'package:fiber_app_lints/src/rules/base/file_scope.dart';
 import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
-import 'package:fiber_app_lints/src/strings/location/strings_location.dart';
+import 'package:fiber_app_lints/src/strings/location/strings_csv_path.dart';
 import 'package:fiber_lint/rule_kit.dart';
 import 'package:path/path.dart' as p;
 
@@ -89,9 +89,6 @@ final class AppLayout extends ScopedRule {
   /// The start of the app, from the package.
   static const String main = 'lib/main.dart';
 
-  /// The CSV file of the texts, from the package.
-  static const String strings = StringsLocation.path;
-
   /// The folders of a package where a CSV file is looked for.
   static const List<String> _searched = <String>['lib', 'assets'];
 
@@ -107,7 +104,7 @@ final class AppLayout extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// Where the file at [relative], from its package with `/` between its
@@ -137,7 +134,7 @@ final class AppLayout extends ScopedRule {
         ))
           if (folder == 'lib' || _isTableOfTexts(file))
             context.split(context.relative(file.path, from: package.path)).join('/'),
-    ].where((path) => path != strings).toList();
+    ].where((path) => path != stringsCsvPath).toList();
   }
 
   /// Whether [file] starts with the header of a table of texts,
@@ -154,9 +151,7 @@ final class AppLayout extends ScopedRule {
   }
 
   static List<File> _csvIn({required Folder folder, required Set<String> seen}) {
-    if (!folder.exists || !seen.add(FeatureFolder.realPathOf(folder))) {
-      return const <File>[];
-    }
+    if (!folder.exists || !seen.add(FeatureFolder.realPathOf(folder))) return const <File>[];
     return <File>[
       for (final child in FeatureFolder.childrenOf(folder))
         if (child is File && child.shortName.toLowerCase().endsWith('.csv'))
@@ -187,11 +182,11 @@ final class _Visitor extends RuleVisitor<AppLayout> {
     }
     if (relative != AppLayout.main) return;
     final misplaced = AppLayout.misplacedCsvOf(package);
-    if (!_fileOf(package: package, relative: AppLayout.strings).exists) {
-      report(<Object>['The CSV file of the texts', AppLayout.strings]);
+    if (!_fileOf(package: package, relative: stringsCsvPath).exists) {
+      report(<Object>['The CSV file of the texts', stringsCsvPath]);
     }
     for (final csv in misplaced) {
-      report(<Object>[csv, AppLayout.strings]);
+      report(<Object>[csv, stringsCsvPath]);
     }
   }
 

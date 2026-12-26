@@ -35,11 +35,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 import '../../../support/editor_fix.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ConstantsAtTopTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(ConstantsAtTopTest));
 
 /// The file of a view.
 const String _view = 'src/features/settings/settings_view.dart';

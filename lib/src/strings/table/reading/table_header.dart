@@ -50,7 +50,7 @@ final class TableHeader {
   /// is not a BCP 47 tag a `Locale` can hold, and a [RepeatedLanguage] for
   /// two names of the same language (`pt_BR` and `pt-br`).
   factory TableHeader.read(CsvRow row) {
-    final cells = [for (final cell in row.filledCells) cell.trim()];
+    final cells = row.filledCells.map((cell) => cell.trim()).toList();
     if (!_startsWithKeyColumns(cells)) {
       throw InvalidHeader(row);
     }

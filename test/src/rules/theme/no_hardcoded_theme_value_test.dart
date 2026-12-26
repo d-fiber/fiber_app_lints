@@ -35,18 +35,14 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/editor_fix.dart';
 import '../../../support/theme_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(NoHardcodedThemeValueTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(NoHardcodedThemeValueTest));
 
 /// The file of a view.
 const String _view = 'src/features/home/home_view.dart';
 
 /// A view whose getter `look` gives [value], after [imports], with an
 /// animation that takes a `duration:` and a `curve:`.
-String _viewGiving(String value, {String imports = ''}) =>
+String _viewGiving({required String value, String imports = ''}) =>
     '''
 import 'package:material_ui/material_ui.dart';
 $imports
@@ -60,7 +56,7 @@ final class HomeView extends StatelessWidget {
 ''';
 
 /// A view that fades [color] by [alpha], written as given.
-String _viewFading(String alpha, {String imports = ''}) =>
+String _viewFading({required String alpha, String imports = ''}) =>
     '''
 import 'package:material_ui/material_ui.dart';
 $imports
@@ -102,29 +98,32 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
 
   Future<void> test_aColor() => assertInFile(
     file: _view,
-    code: _viewGiving('const Color(0xFFE34F45)'),
+    code: _viewGiving(value: 'const Color(0xFFE34F45)'),
     at: <String>['^const Color(0xFFE34F45)^'],
   );
 
-  Future<void> test_aColorOfFlutter() =>
-      assertInFile(file: _view, code: _viewGiving('Colors.red'), at: <String>['^Colors.red^']);
+  Future<void> test_aColorOfFlutter() => assertInFile(
+    file: _view,
+    code: _viewGiving(value: 'Colors.red'),
+    at: <String>['^Colors.red^'],
+  );
 
   Future<void> test_aTextStyle() => assertInFile(
     file: _view,
-    code: _viewGiving('const TextStyle(fontSize: 13)'),
+    code: _viewGiving(value: 'const TextStyle(fontSize: 13)'),
     at: <String>['^const TextStyle(fontSize: 13)^'],
   );
 
   Future<void> test_aColorInsideATextStyleIsReportedOnce() => assertInFile(
     file: _view,
-    code: _viewGiving('TextStyle(color: Colors.red, fontSize: 13)'),
+    code: _viewGiving(value: 'TextStyle(color: Colors.red, fontSize: 13)'),
     at: <String>['^TextStyle(color: Colors.red, fontSize: 13)^'],
   );
 
   Future<void> test_aFont() => assertInFile(
     file: _view,
     code: _viewGiving(
-      'const Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0).style',
+      value: 'const Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0).style',
       imports: "import 'package:fiber_app/mobile.dart' hide TextStyle, Color, FontWeight;\n",
     ),
     at: <String>['^const Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0)^'],
@@ -133,8 +132,9 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
   Future<void> test_aFontOfEachPlatformIsReportedOncePerFont() => assertInFile(
     file: _view,
     code: _viewGiving(
-      'const MobileValue<Font>(android: Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0), '
-      'ios: Font(size: 14, weight: FontWeight.w400, height: null, letterSpacing: 0)).current.style',
+      value:
+          'const MobileValue<Font>(android: Font(size: 13, weight: FontWeight.w400, height: null, letterSpacing: 0), '
+          'ios: Font(size: 14, weight: FontWeight.w400, height: null, letterSpacing: 0)).current.style',
       imports: "import 'package:fiber_app/mobile.dart' hide TextStyle, Color, FontWeight;\n",
     ),
     at: <String>[
@@ -147,7 +147,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewGiving('animate(duration: const Duration(milliseconds: 300))'),
+      code: _viewGiving(value: 'animate(duration: const Duration(milliseconds: 300))'),
       at: <String>['^const Duration(milliseconds: 300)^'],
     );
 
@@ -159,7 +159,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewGiving('animate(reverseDuration: const Duration(milliseconds: 120))'),
+      code: _viewGiving(value: 'animate(reverseDuration: const Duration(milliseconds: 120))'),
       at: <String>['^const Duration(milliseconds: 120)^'],
     );
 
@@ -172,14 +172,16 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
 
   Future<void> test_aWaitIsNotALook() => assertInFile(
     file: _view,
-    code: _viewGiving('<Object>[Future<void>.delayed(const Duration(seconds: 1)), const Duration(milliseconds: 300)]'),
+    code: _viewGiving(
+      value: '<Object>[Future<void>.delayed(const Duration(seconds: 1)), const Duration(milliseconds: 300)]',
+    ),
   );
 
   Future<void> test_aRadius() async {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewGiving('BorderRadius.circular(8)'),
+      code: _viewGiving(value: 'BorderRadius.circular(8)'),
       at: <String>['^BorderRadius.circular(8)^'],
     );
 
@@ -191,7 +193,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewGiving('const BorderRadius.all(Radius.circular(8))'),
+      code: _viewGiving(value: 'const BorderRadius.all(Radius.circular(8))'),
       at: <String>['^const BorderRadius.all(Radius.circular(8))^'],
     );
 
@@ -204,8 +206,9 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     await assertInFile(
       file: _view,
       code: _viewGiving(
-        '<Object>[const EdgeInsets.all(64), EdgeInsets.only(left: 0, top: 12), '
-        'const EdgeInsetsDirectional.only(start: 7), EdgeInsets.zero, EdgeInsets.all(0)]',
+        value:
+            '<Object>[const EdgeInsets.all(64), EdgeInsets.only(left: 0, top: 12), '
+            'const EdgeInsetsDirectional.only(start: 7), EdgeInsets.zero, EdgeInsets.all(0)]',
       ),
       at: <String>[
         '^const EdgeInsets.all(64)^',
@@ -227,8 +230,9 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     await assertInFile(
       file: _view,
       code: _viewGiving(
-        '<Object>[const EdgeInsets.all(16), EdgeInsets.symmetric(horizontal: 10, vertical: 10), '
-        'const EdgeInsetsDirectional.all(16)]',
+        value:
+            '<Object>[const EdgeInsets.all(16), EdgeInsets.symmetric(horizontal: 10, vertical: 10), '
+            'const EdgeInsetsDirectional.all(16)]',
       ),
       at: <String>[
         '^const EdgeInsets.all(16)^',
@@ -250,7 +254,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     await assertInFile(
       file: _view,
       code: _viewGiving(
-        'const ThemeChangeAnimation.fade(duration: Duration(milliseconds: 300))',
+        value: 'const ThemeChangeAnimation.fade(duration: Duration(milliseconds: 300))',
         imports: "import 'package:fiber_app/mobile.dart' hide TextStyle, Color, FontWeight, EdgeInsets;\n",
       ),
       at: <String>['^const ThemeChangeAnimation.fade(duration: Duration(milliseconds: 300))^'],
@@ -267,7 +271,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewGiving('const SizedBox(width: 16)'),
+      code: _viewGiving(value: 'const SizedBox(width: 16)'),
       at: <String>['^const SizedBox(width: 16)^'],
     );
 
@@ -279,7 +283,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewGiving("SizedBox(key: const Key('gap'), height: 16)"),
+      code: _viewGiving(value: "SizedBox(key: const Key('gap'), height: 16)"),
       at: <String>["^SizedBox(key: const Key('gap'), height: 16)^"],
     );
 
@@ -289,7 +293,9 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
 
   Future<void> test_aSizedBoxThatSizesAWidget() => assertInFile(
     file: _view,
-    code: _viewGiving('<Object>[const SizedBox(height: 16, child: Text("")), const SizedBox(width: 4, height: 4)]'),
+    code: _viewGiving(
+      value: '<Object>[const SizedBox(height: 16, child: Text("")), const SizedBox(width: 4, height: 4)]',
+    ),
   );
 
   Future<void> test_aDurationOfAProvider() => assertInFile(
@@ -313,7 +319,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     _generate(<String>['small', 'medium']);
     await assertInFile(
       file: _view,
-      code: _viewGiving('const SizedBox(height: 16)'),
+      code: _viewGiving(value: 'const SizedBox(height: 16)'),
       at: <String>['^const SizedBox(height: 16)^'],
     );
 
@@ -323,7 +329,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewGiving('const Gap.medium()', imports: "\nimport '../../../gen/widgets/widgets.g.dart';\n"),
+      _viewGiving(value: 'const Gap.medium()', imports: "\nimport '../../../gen/widgets/widgets.g.dart';\n"),
     );
   }
 
@@ -332,7 +338,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     _generate(<String>['medium']);
     await assertInFile(
       file: _view,
-      code: _viewGiving("SizedBox(key: const Key('gap'), width: 16)"),
+      code: _viewGiving(value: "SizedBox(key: const Key('gap'), width: 16)"),
       at: <String>["^SizedBox(key: const Key('gap'), width: 16)^"],
     );
 
@@ -343,7 +349,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     expect(
       files[result.path],
       _viewGiving(
-        "Gap.medium(key: const Key('gap'), axis: Axis.horizontal)",
+        value: "Gap.medium(key: const Key('gap'), axis: Axis.horizontal)",
         imports: "\nimport '../../../gen/widgets/widgets.g.dart';\n",
       ),
     );
@@ -354,7 +360,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     _generate(<String>['small']);
     await assertInFile(
       file: _view,
-      code: _viewGiving('const SizedBox(height: 16)'),
+      code: _viewGiving(value: 'const SizedBox(height: 16)'),
       at: <String>['^const SizedBox(height: 16)^'],
     );
 
@@ -369,7 +375,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewGiving('const BorderRadius.circular(8)'),
+      code: _viewGiving(value: 'const BorderRadius.circular(8)'),
       at: <String>['^const BorderRadius.circular(8)^'],
     );
 
@@ -380,7 +386,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     expect(
       files[result.path],
       _viewGiving(
-        'BorderRadius.circular(Theme.radii.medium)',
+        value: 'BorderRadius.circular(Theme.radii.medium)',
         imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
       ),
     );
@@ -390,7 +396,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewGiving('const BorderRadius.all(Radius.circular(8))'),
+      code: _viewGiving(value: 'const BorderRadius.all(Radius.circular(8))'),
       at: <String>['^const BorderRadius.all(Radius.circular(8))^'],
     );
 
@@ -401,7 +407,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     expect(
       files[result.path],
       _viewGiving(
-        'BorderRadius.all(Radius.circular(Theme.radii.medium))',
+        value: 'BorderRadius.all(Radius.circular(Theme.radii.medium))',
         imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
       ),
     );
@@ -411,7 +417,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewGiving('const EdgeInsets.symmetric(vertical: 12, horizontal: 16)'),
+      code: _viewGiving(value: 'const EdgeInsets.symmetric(vertical: 12, horizontal: 16)'),
       at: <String>['^const EdgeInsets.symmetric(vertical: 12, horizontal: 16)^'],
     );
 
@@ -422,7 +428,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     expect(
       files[result.path],
       _viewGiving(
-        'EdgeInsets.symmetric(vertical: Theme.spacing.small, horizontal: Theme.spacing.medium)',
+        value: 'EdgeInsets.symmetric(vertical: Theme.spacing.small, horizontal: Theme.spacing.medium)',
         imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
       ),
     );
@@ -432,7 +438,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewGiving('EdgeInsets.symmetric(horizontal: 16, vertical: 16)'),
+      code: _viewGiving(value: 'EdgeInsets.symmetric(horizontal: 16, vertical: 16)'),
       at: <String>['^EdgeInsets.symmetric(horizontal: 16, vertical: 16)^'],
     );
 
@@ -442,7 +448,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewGiving('Theme.layout.page', imports: "\nimport '../../../gen/theme/theme.g.dart';\n"),
+      _viewGiving(value: 'Theme.layout.page', imports: "\nimport '../../../gen/theme/theme.g.dart';\n"),
     );
   }
 
@@ -450,7 +456,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewGiving('animate(duration: const Duration(milliseconds: 300))'),
+      code: _viewGiving(value: 'animate(duration: const Duration(milliseconds: 300))'),
       at: <String>['^const Duration(milliseconds: 300)^'],
     );
 
@@ -461,7 +467,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     expect(
       files[result.path],
       _viewGiving(
-        'animate(duration: Theme.durations.normal)',
+        value: 'animate(duration: Theme.durations.normal)',
         imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
       ),
     );
@@ -471,7 +477,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     final written = newFile(
       '$testPackageLibPath/$_view',
-      _viewGiving('BorderRadius.circular(8)', imports: "import '../../../gen/theme/theme.g.dart' as th;\n"),
+      _viewGiving(value: 'BorderRadius.circular(8)', imports: "import '../../../gen/theme/theme.g.dart' as th;\n"),
     );
     result = await resolveFile(written.path);
 
@@ -482,7 +488,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     expect(
       files[result.path],
       _viewGiving(
-        'BorderRadius.circular(th.Theme.radii.medium)',
+        value: 'BorderRadius.circular(th.Theme.radii.medium)',
         imports: "import '../../../gen/theme/theme.g.dart' as th;\n",
       ),
     );
@@ -492,7 +498,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     final written = newFile(
       '$testPackageLibPath/$_view',
-      _viewGiving('0').replaceFirst(
+      _viewGiving(value: '0').replaceFirst(
         'Object animate({',
         'Object other({Object radius = const BorderRadius.circular(8)}) => radius;\n\n  Object animate({',
       ),
@@ -510,7 +516,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewGiving('BorderRadius.circular(5)'),
+      code: _viewGiving(value: 'BorderRadius.circular(5)'),
       at: <String>['^BorderRadius.circular(5)^'],
     );
 
@@ -525,7 +531,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewGiving('const BoxShadow(color: Color(0xFF000000), blurRadius: 8)'),
+      code: _viewGiving(value: 'const BoxShadow(color: Color(0xFF000000), blurRadius: 8)'),
       at: <String>['^const BoxShadow(color: Color(0xFF000000), blurRadius: 8)^'],
     );
 
@@ -537,7 +543,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewGiving('const BoxShadow(blurRadius: 8)'),
+      code: _viewGiving(value: 'const BoxShadow(blurRadius: 8)'),
       at: <String>['^const BoxShadow(blurRadius: 8)^'],
     );
 
@@ -552,7 +558,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewGiving('animate(curve: const Cubic(0.2, 0.0, 0, 1.0))'),
+      code: _viewGiving(value: 'animate(curve: const Cubic(0.2, 0.0, 0, 1.0))'),
       at: <String>['^const Cubic(0.2, 0.0, 0, 1.0)^'],
     );
 
@@ -562,7 +568,10 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewGiving('animate(curve: Theme.easings.standard)', imports: "\nimport '../../../gen/theme/theme.g.dart';\n"),
+      _viewGiving(
+        value: 'animate(curve: Theme.easings.standard)',
+        imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
+      ),
     );
   }
 
@@ -570,7 +579,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewGiving('animate(curve: Curves.easeIn)'),
+      code: _viewGiving(value: 'animate(curve: Curves.easeIn)'),
       at: <String>['^Curves.easeIn^'],
     );
 
@@ -581,13 +590,16 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     );
   }
 
-  Future<void> test_aCurveOfFlutterNotGivenToACurve() => assertInFile(file: _view, code: _viewGiving('Curves.easeIn'));
+  Future<void> test_aCurveOfFlutterNotGivenToACurve() => assertInFile(
+    file: _view,
+    code: _viewGiving(value: 'Curves.easeIn'),
+  );
 
   Future<void> test_fixWritesABorderWidthOfTheTheme() async {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewGiving('const BorderSide(width: 2)'),
+      code: _viewGiving(value: 'const BorderSide(width: 2)'),
       at: <String>['^const BorderSide(width: 2)^'],
     );
 
@@ -597,13 +609,20 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewGiving('BorderSide(width: Theme.borders.thick)', imports: "\nimport '../../../gen/theme/theme.g.dart';\n"),
+      _viewGiving(
+        value: 'BorderSide(width: Theme.borders.thick)',
+        imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
+      ),
     );
   }
 
   Future<void> test_aBorderOfNoValue() async {
     // Act
-    await assertInFile(file: _view, code: _viewGiving('Border.all(width: 5)'), at: <String>['^Border.all(width: 5)^']);
+    await assertInFile(
+      file: _view,
+      code: _viewGiving(value: 'Border.all(width: 5)'),
+      at: <String>['^Border.all(width: 5)^'],
+    );
 
     // Assert
     expect(
@@ -616,7 +635,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Arrange
     await assertInFile(
       file: _view,
-      code: _viewGiving('const Opacity(opacity: 0.38)'),
+      code: _viewGiving(value: 'const Opacity(opacity: 0.38)'),
       at: <String>['^const Opacity(opacity: 0.38)^'],
     );
 
@@ -627,7 +646,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     expect(
       files[result.path],
       _viewGiving(
-        'Opacity(opacity: Theme.opacities.disabled)',
+        value: 'Opacity(opacity: Theme.opacities.disabled)',
         imports: "\nimport '../../../gen/theme/theme.g.dart';\n",
       ),
     );
@@ -635,7 +654,11 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
 
   Future<void> test_fixWritesTheAlphaOfAColor() async {
     // Arrange
-    await assertInFile(file: _view, code: _viewFading('0.32'), at: <String>['^color.withValues(alpha: 0.32)^']);
+    await assertInFile(
+      file: _view,
+      code: _viewFading(alpha: '0.32'),
+      at: <String>['^color.withValues(alpha: 0.32)^'],
+    );
 
     // Act
     final files = await EditorFix(result).apply(factory: UseThemeValue.new, provider: resourceProvider);
@@ -643,20 +666,26 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Assert
     expect(
       files[result.path],
-      _viewFading('Theme.opacities.scrim', imports: "\nimport '../../../gen/theme/theme.g.dart';\n"),
+      _viewFading(alpha: 'Theme.opacities.scrim', imports: "\nimport '../../../gen/theme/theme.g.dart';\n"),
     );
   }
 
-  Future<void> test_anOpacityThatHides() => assertInFile(file: _view, code: _viewGiving('const Opacity(opacity: 0)'));
+  Future<void> test_anOpacityThatHides() => assertInFile(
+    file: _view,
+    code: _viewGiving(value: 'const Opacity(opacity: 0)'),
+  );
 
-  Future<void> test_anAlphaThatShows() => assertInFile(file: _view, code: _viewFading('1'));
+  Future<void> test_anAlphaThatShows() => assertInFile(
+    file: _view,
+    code: _viewFading(alpha: '1'),
+  );
 
   Future<void> test_fixWritesAnIconSizeOfTheTheme() async {
     // Arrange
     newFile('$testPackageLibPath/gen/widgets/icon.g.dart', _icon);
     await assertInFile(
       file: _view,
-      code: _viewGiving('const Icon.heart(size: 32)', imports: "import '../../../gen/widgets/icon.g.dart';\n"),
+      code: _viewGiving(value: 'const Icon.heart(size: 32)', imports: "import '../../../gen/widgets/icon.g.dart';\n"),
       at: <String>['^const Icon.heart(size: 32)^'],
     );
 
@@ -667,7 +696,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     expect(
       files[result.path],
       _viewGiving(
-        'Icon.heart(size: Theme.sizes.icon.large)',
+        value: 'Icon.heart(size: Theme.sizes.icon.large)',
         imports: "import '../../../gen/theme/theme.g.dart';\nimport '../../../gen/widgets/icon.g.dart';\n",
       ),
     );
@@ -680,7 +709,7 @@ final class NoHardcodedThemeValueTest extends ThemeRuleTest {
     // Act
     await assertInFile(
       file: _view,
-      code: _viewGiving('const Icon.heart(size: 20)', imports: "import '../../../gen/widgets/icon.g.dart';\n"),
+      code: _viewGiving(value: 'const Icon.heart(size: 20)', imports: "import '../../../gen/widgets/icon.g.dart';\n"),
       at: <String>['^const Icon.heart(size: 20)^'],
     );
 

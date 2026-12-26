@@ -67,7 +67,7 @@ final class OneProviderPerFeature extends ScopedRule {
     : super(code: code, scope: FileScope.outsideTests, description: 'A folder holds one provider, next to its view.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -81,7 +81,7 @@ final class _Visitor extends RuleVisitor<OneProviderPerFeature> {
     if (file == null || file.path.endsWith('.g.dart')) return;
     final providers = ProviderFile.providersOf(node);
     if (providers.isEmpty) return;
-    final ownUnits = <String>{for (final unit in context.allUnits) unit.file.path};
+    final ownUnits = context.allUnits.map((unit) => unit.file.path).toSet();
     final files = <String>[
       for (final child in file.parent.getChildren())
         if (child is File && !ownUnits.contains(child.path) && child.shortName.endsWith(ProviderFile.suffix))

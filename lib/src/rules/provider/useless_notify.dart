@@ -94,7 +94,7 @@ final class UselessNotify extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -124,9 +124,7 @@ final class _Visitor extends RuleVisitor<UselessNotify> {
   /// Whether [notify] is the whole body of a closure.
   static bool _forwards(MethodInvocation notify) {
     final parent = notify.parent;
-    if (parent is ExpressionFunctionBody) {
-      return parent.parent is FunctionExpression;
-    }
+    if (parent is ExpressionFunctionBody) return parent.parent is FunctionExpression;
     final block = parent is ExpressionStatement ? parent.parent : null;
     return block is Block &&
         block.statements.length == 1 &&

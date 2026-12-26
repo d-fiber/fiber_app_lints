@@ -34,16 +34,16 @@ final class FlowState {
   /// No path reaches the point.
   static const FlowState unreachable = FlowState(
     isReachable: false,
-    mayBeNotified: false,
-    mayBeFresh: false,
+    isPossiblyNotified: false,
+    isPossiblyFresh: false,
     pending: <Object>[],
   );
 
   /// Anything may have happened before the point.
   static const FlowState unknown = FlowState(
     isReachable: true,
-    mayBeNotified: true,
-    mayBeFresh: true,
+    isPossiblyNotified: true,
+    isPossiblyFresh: true,
     pending: <Object>[],
   );
 
@@ -51,11 +51,11 @@ final class FlowState {
   final bool isReachable;
 
   /// Whether, on a path, the last thing done was a notify.
-  final bool mayBeNotified;
+  final bool isPossiblyNotified;
 
   /// Whether, on a path, something changed or was awaited since the last
   /// notify, or nothing was notified yet.
-  final bool mayBeFresh;
+  final bool isPossiblyFresh;
 
   /// The notifies run on a path with no notify after them yet.
   final List<Object> pending;
@@ -63,30 +63,34 @@ final class FlowState {
   /// The notifies run in a loop, on a path that has not left it yet.
   final List<AstNode> looping;
 
+  /// The start of a body.
+  static const FlowState start = FlowState(
+    isReachable: true,
+    isPossiblyNotified: false,
+    isPossiblyFresh: true,
+    pending: <Object>[],
+  );
+
   const FlowState({
     required this.isReachable,
-    required this.mayBeNotified,
-    required this.mayBeFresh,
+    required this.isPossiblyNotified,
+    required this.isPossiblyFresh,
     required this.pending,
     this.looping = const <AstNode>[],
   });
 
-  /// The start of a body.
-  static const FlowState start = FlowState(
-    isReachable: true,
-    mayBeNotified: false,
-    mayBeFresh: true,
-    pending: <Object>[],
+  FlowState copyWith({
+    bool? isPossiblyNotified,
+    bool? isPossiblyFresh,
+    List<Object>? pending,
+    List<AstNode>? looping,
+  }) => FlowState(
+    isReachable: isReachable,
+    isPossiblyNotified: isPossiblyNotified ?? this.isPossiblyNotified,
+    isPossiblyFresh: isPossiblyFresh ?? this.isPossiblyFresh,
+    pending: pending ?? this.pending,
+    looping: looping ?? this.looping,
   );
-
-  FlowState copyWith({bool? mayBeNotified, bool? mayBeFresh, List<Object>? pending, List<AstNode>? looping}) =>
-      FlowState(
-        isReachable: isReachable,
-        mayBeNotified: mayBeNotified ?? this.mayBeNotified,
-        mayBeFresh: mayBeFresh ?? this.mayBeFresh,
-        pending: pending ?? this.pending,
-        looping: looping ?? this.looping,
-      );
 
   /// The paths of this state and of [other].
   FlowState merge(FlowState other) {
@@ -94,8 +98,8 @@ final class FlowState {
     if (!isReachable) return other;
     return FlowState(
       isReachable: true,
-      mayBeNotified: mayBeNotified || other.mayBeNotified,
-      mayBeFresh: mayBeFresh || other.mayBeFresh,
+      isPossiblyNotified: isPossiblyNotified || other.isPossiblyNotified,
+      isPossiblyFresh: isPossiblyFresh || other.isPossiblyFresh,
       pending: _union(first: pending, second: other.pending),
       looping: _union(first: looping, second: other.looping),
     );

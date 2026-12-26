@@ -85,9 +85,8 @@ final class UnremovedListener extends CodeRule {
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addMethodInvocation(this, _Visitor(rule: this, context: context));
-  }
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addMethodInvocation(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the nodes that break [UnremovedListener].

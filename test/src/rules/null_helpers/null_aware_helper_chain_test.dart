@@ -33,11 +33,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/null_helpers/null_helper_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(NullAwareHelperChainTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(NullAwareHelperChainTest));
 
 @reflectiveTest
 final class NullAwareHelperChainTest extends NullHelperRuleTest {
@@ -76,11 +72,8 @@ final class NullAwareHelperChainTest extends NullHelperRuleTest {
     await expectOne(code: code, snippet: 'task?.note');
   }
 
-  Future<void> test_wrapped() async {
-    await assertNoDiagnostics(source('String noteOf(Task? task) => (task?.note).orEmpty;\n'));
-  }
+  Future<void> test_wrapped() => assertNoDiagnostics(source('String noteOf(Task? task) => (task?.note).orEmpty;\n'));
 
-  Future<void> test_withoutNullAware() async {
-    await assertNoDiagnostics(source('String noteOf(Task task) => task.note.orEmpty;\n'));
-  }
+  Future<void> test_withoutNullAware() =>
+      assertNoDiagnostics(source('String noteOf(Task task) => task.note.orEmpty;\n'));
 }

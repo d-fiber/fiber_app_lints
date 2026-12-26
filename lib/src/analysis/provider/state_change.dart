@@ -94,11 +94,11 @@ final class StateChange {
   /// The field is the first one after `state`: `items` for
   /// `state.items[0].done = true`.
   FieldElement? fieldChangedBy(AstNode node) => switch (node) {
-    AssignmentExpression(:final leftHandSide) => _written(leftHandSide, element: node.writeElement),
-    PrefixExpression(:final operand) => _written(operand, element: node.writeElement),
-    PostfixExpression(:final operand) => _written(operand, element: node.writeElement),
+    AssignmentExpression(:final leftHandSide) => _written(written: leftHandSide, element: node.writeElement),
+    PrefixExpression(:final operand) => _written(written: operand, element: node.writeElement),
+    PostfixExpression(:final operand) => _written(written: operand, element: node.writeElement),
     MethodInvocation(:final realTarget?) =>
-      mutations.contains(node.methodName.name) ? _written(realTarget, element: null) : null,
+      mutations.contains(node.methodName.name) ? _written(written: realTarget, element: null) : null,
     _ => null,
   };
 
@@ -123,10 +123,8 @@ final class StateChange {
   /// starts at the `state` of the provider: `task` for
   /// `state.task.done`, never for `other.done` or a local `state`.
   /// [element] is what an assignment writes, which its name does not hold.
-  FieldElement? _written(Expression written, {required Element? element}) {
-    if (written is SimpleIdentifier && _isInsideState(written)) {
-      return fieldOf(element ?? written.element);
-    }
+  FieldElement? _written({required Expression written, required Element? element}) {
+    if (written is SimpleIdentifier && _isInsideState(written)) return fieldOf(element ?? written.element);
     var root = _targetOf(written);
     final next = root;
     while (root != null && !isState(root)) {
@@ -149,9 +147,7 @@ final class StateChange {
         MixinDeclaration() => parent.declaredFragment?.element,
         _ => null,
       };
-      if (element != null || parent is CompilationUnit) {
-        return element != null && states.contains(element);
-      }
+      if (element != null || parent is CompilationUnit) return element != null && states.contains(element);
     }
     return false;
   }
@@ -188,9 +184,7 @@ final class StateChange {
         PrefixedIdentifier() => current.identifier.name,
         _ => null,
       };
-      if ((name == 'state' && isState(current)) || fieldOf(_elementOf(current)) != null) {
-        return true;
-      }
+      if ((name == 'state' && isState(current)) || fieldOf(_elementOf(current)) != null) return true;
       current = _targetOf(current);
     }
     return false;

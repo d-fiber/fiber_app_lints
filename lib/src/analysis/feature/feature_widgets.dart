@@ -94,7 +94,7 @@ final class WidgetShape {
 
   /// The shapes of the classes of [unit] that build a widget: a `build`
   /// method, in a `StatelessWidget` or the `State` of a widget.
-  static List<WidgetShape> allOf(CompilationUnit unit, {required String feature, required String path}) =>
+  static List<WidgetShape> allOf({required CompilationUnit unit, required String feature, required String path}) =>
       <WidgetShape>[
         for (final declaration in unit.declarations.whereType<ClassDeclaration>())
           ?_of(declaration: declaration, feature: feature, path: path),
@@ -287,10 +287,9 @@ final class _Call {
 final class FeatureWidgets {
   /// The shapes of the widgets of every `widgets/` folder of the features.
   final List<WidgetShape> shapes;
+  static final Map<String, _Read> _cache = <String, _Read>{};
 
   const FeatureWidgets._(this.shapes);
-
-  static final Map<String, _Read> _cache = <String, _Read>{};
 
   /// The widgets of the features of [package].
   factory FeatureWidgets.of(Folder package) {
@@ -304,17 +303,17 @@ final class FeatureWidgets {
           if (WidgetShape.featureOf(_relative(package: package, file: file)) != null)
             file: _relative(package: package, file: file),
     };
-    final stamps = <String>[for (final file in files.keys) '${file.path}@${_stampOf(file)}'];
+    final stamps = files.keys.map((file) => '${file.path}@${_stampOf(file)}').toList();
     final key = '${identityHashCode(package.provider)}:${package.path}';
     final cached = _cache[key];
-    if (cached != null && _same(cached.stamps, stamps)) return cached.widgets;
+    if (cached != null && _same(first: cached.stamps, second: stamps)) return cached.widgets;
     final shapes = <WidgetShape>[];
     for (final MapEntry(key: file, value: path) in files.entries) {
       final code = CodeNames.read(file);
       final feature = WidgetShape.featureOf(path);
       if (code == null || feature == null) continue;
       final unit = parseString(content: code, throwIfDiagnostics: false).unit;
-      shapes.addAll(WidgetShape.allOf(unit, feature: feature, path: path));
+      shapes.addAll(WidgetShape.allOf(unit: unit, feature: feature, path: path));
     }
     final widgets = FeatureWidgets._(shapes);
     _cache[key] = _Read(stamps: stamps, widgets: widgets);
@@ -334,7 +333,7 @@ final class FeatureWidgets {
     }
   }
 
-  static bool _same(List<String> first, List<String> second) {
+  static bool _same({required List<String> first, required List<String> second}) {
     if (first.length != second.length) return false;
     for (var index = 0; index < first.length; index++) {
       if (first[index] != second[index]) return false;

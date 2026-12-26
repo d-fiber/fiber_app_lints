@@ -41,5 +41,5 @@ final class UnguardedAwait {
   final int from;
 
   /// The [node] whose code runs again from [from].
-  const UnguardedAwait(this.node, {required this.from});
+  const UnguardedAwait({required this.node, required this.from});
 }

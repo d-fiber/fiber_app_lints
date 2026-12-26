@@ -34,11 +34,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/provider/provider_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(UnstoredSubscriptionTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(UnstoredSubscriptionTest));
 
 @reflectiveTest
 final class UnstoredSubscriptionTest extends ProviderRuleTest {
@@ -84,17 +80,15 @@ class Bus {
 ''';
 
   /// Expects one diagnostic, on the [occurrence]-th `listen` of [code].
-  Future<void> expectOne({required String code, int occurrence = 0}) async {
-    await assertDiagnostics(code, [
-      at(
-        code: code,
-        snippet: 'listen',
-        occurrence: occurrence,
-        messageContainsAll: ['never cancelled', 'after its page is closed'],
-        correctionContains: '.store(this)',
-      ),
-    ]);
-  }
+  Future<void> expectOne({required String code, int occurrence = 0}) => assertDiagnostics(code, [
+    at(
+      code: code,
+      snippet: 'listen',
+      occurrence: occurrence,
+      messageContainsAll: ['never cancelled', 'after its page is closed'],
+      correctionContains: '.store(this)',
+    ),
+  ]);
 
   Future<void> test_constructorBody() async {
     // Arrange

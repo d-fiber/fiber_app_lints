@@ -87,7 +87,7 @@ final class OneWidgetPerFile extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// The widget a file of `widgets/` named [path] holds: `TaskList` for
@@ -150,7 +150,7 @@ final class _Visitor extends RuleVisitor<OneWidgetPerFile> {
     ExtensionDeclaration(:final name) => <Token>[?name],
     FunctionDeclaration(:final name) => <Token>[name],
     TypeAlias(:final name) => <Token>[name],
-    TopLevelVariableDeclaration(:final variables) => <Token>[for (final variable in variables.variables) variable.name],
+    TopLevelVariableDeclaration(:final variables) => variables.variables.map((variable) => variable.name).toList(),
     _ => <Token>[declaration.firstTokenAfterCommentAndMetadata],
   };
 }

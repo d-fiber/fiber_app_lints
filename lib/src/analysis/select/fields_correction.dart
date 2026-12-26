@@ -58,9 +58,7 @@ List<String> _publicFields(DartType? type) {
     if (ProviderFile.isFramework(supertype.element)) continue;
     for (final field in supertype.element.fields) {
       final name = field.name;
-      if (field.isStatic || !field.isOriginDeclaration || name == null) {
-        continue;
-      }
+      if (field.isStatic || !field.isOriginDeclaration || name == null) continue;
       if (field.isPrivate || names.contains(name)) continue;
       names.add(name);
     }

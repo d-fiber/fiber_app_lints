@@ -32,7 +32,6 @@
 /// one group.
 ///
 /// A new part of the file is a new section, written after the others.
-// ignore: one_member_abstracts
 abstract interface class GeneratedSection {
   /// Writes the code of this section at the end of [code], unformatted,
   /// followed by a blank line.

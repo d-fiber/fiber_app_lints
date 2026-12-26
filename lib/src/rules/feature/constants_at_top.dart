@@ -80,7 +80,7 @@ final class ConstantsAtTop extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// The top-level variables of [unit] declared below another kind of

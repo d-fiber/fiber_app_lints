@@ -35,11 +35,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 import '../../../support/editor_fix.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(DuplicateNotifyTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(DuplicateNotifyTest));
 
 @reflectiveTest
 final class DuplicateNotifyTest extends AppRuleTest {
@@ -79,11 +75,11 @@ $body
 }
 ''';
 
-  Future<void> _assert(String body, {List<String> at = const <String>[]}) =>
+  Future<void> _assert({required String body, List<String> at = const <String>[]}) =>
       assertInFile(file: _file, code: _provider(body), at: at);
 
   Future<void> test_twiceInARow() => _assert(
-    '''
+    body: '''
   void setLines(List<int> lines) {
     state.lines = lines;
     notifyListeners();
@@ -94,7 +90,7 @@ $body
   );
 
   Future<void> test_threeTimes() => _assert(
-    '''
+    body: '''
   void setCount(int count) {
     state.count = count;
     notifyListeners();
@@ -109,7 +105,7 @@ $body
   );
 
   Future<void> test_withAReadInBetween() => _assert(
-    '''
+    body: '''
   void setCount(int count) {
     state.count = count;
     notifyListeners();
@@ -122,7 +118,7 @@ $body
   );
 
   Future<void> test_afterAHelperThatNotifies() => _assert(
-    '''
+    body: '''
   void reset() {
     _setCount(0);
     notifyListeners();
@@ -137,7 +133,7 @@ $body
   );
 
   Future<void> test_afterASetterThatNotifies() => _assert(
-    '''
+    body: '''
   set title(String value) {
     state.title = value;
     notifyListeners();
@@ -152,7 +148,7 @@ $body
   );
 
   Future<void> test_onBothBranches() => _assert(
-    '''
+    body: '''
   void setCount(int count) {
     state.count = count;
     notifyListeners();
@@ -167,7 +163,7 @@ $body
   );
 
   Future<void> test_followedByALaterNotify() => _assert(
-    '''
+    body: '''
   void setBoth(int count) {
     state.count = count;
     notifyListeners();
@@ -179,7 +175,7 @@ $body
   );
 
   Future<void> test_followedByAHelperThatAlwaysNotifies() => _assert(
-    '''
+    body: '''
   void clear() {
     state.lines.clear();
     notifyListeners();
@@ -195,7 +191,7 @@ $body
   );
 
   Future<void> test_conditionalNotifyBeforeAnother() => _assert(
-    '''
+    body: '''
   void setCount(int count) {
     if (count > 0) {
       state.count = count;
@@ -209,7 +205,7 @@ $body
   );
 
   Future<void> test_inAListener() => _assert(
-    '''
+    body: '''
   void follow() {
     source.stream.listen((count) {
       state.count = count;
@@ -221,16 +217,19 @@ $body
     at: <String>['notifyListeners();\n      ^notifyListeners()^'],
   );
 
-  Future<void> test_anAwaitInBetween() => _assert('''
+  Future<void> test_anAwaitInBetween() => _assert(
+    body: '''
   Future<void> load() async {
     state.count = 0;
     notifyListeners();
     await Future<void>.value();
     notifyListeners();
   }
-''');
+''',
+  );
 
-  Future<void> test_aReturnInBetween() => _assert('''
+  Future<void> test_aReturnInBetween() => _assert(
+    body: '''
   void setCount(int count) {
     state.count = count;
     notifyListeners();
@@ -238,9 +237,11 @@ $body
     state.title = '\$count';
     notifyListeners();
   }
-''');
+''',
+  );
 
-  Future<void> test_aCatchInBetween() => _assert('''
+  Future<void> test_aCatchInBetween() => _assert(
+    body: '''
   void parse(String text) {
     try {
       state.title = text;
@@ -251,9 +252,11 @@ $body
       print(text);
     }
   }
-''');
+''',
+  );
 
-  Future<void> test_oneNotifyPerBranch() => _assert('''
+  Future<void> test_oneNotifyPerBranch() => _assert(
+    body: '''
   void setCount(int count) {
     if (count > 0) {
       state.count = count;
@@ -263,9 +266,11 @@ $body
       notifyListeners();
     }
   }
-''');
+''',
+  );
 
-  Future<void> test_aHelperThatSometimesNotifies() => _assert('''
+  Future<void> test_aHelperThatSometimesNotifies() => _assert(
+    body: '''
   void setCount(int count) {
     state.count = count;
     notifyListeners();
@@ -278,9 +283,11 @@ $body
       notifyListeners();
     }
   }
-''');
+''',
+  );
 
-  Future<void> test_aHelperThatAwaitsBeforeItsNotify() => _assert('''
+  Future<void> test_aHelperThatAwaitsBeforeItsNotify() => _assert(
+    body: '''
   void start() {
     state.count = 0;
     notifyListeners();
@@ -292,18 +299,22 @@ $body
     state.count = 1;
     notifyListeners();
   }
-''');
+''',
+  );
 
-  Future<void> test_aLoopIsLeftToNotifyInLoop() => _assert('''
+  Future<void> test_aLoopIsLeftToNotifyInLoop() => _assert(
+    body: '''
   void fill(List<int> lines) {
     for (final line in lines) {
       state.lines.add(line);
       notifyListeners();
     }
   }
-''');
+''',
+  );
 
-  Future<void> test_aSwitch() => _assert('''
+  Future<void> test_aSwitch() => _assert(
+    body: '''
   void pick(int count) {
     state.count = count;
     switch (count) {
@@ -316,9 +327,11 @@ $body
         notifyListeners();
     }
   }
-''');
+''',
+  );
 
-  Future<void> test_aListenerAndAMethod() => _assert('''
+  Future<void> test_aListenerAndAMethod() => _assert(
+    body: '''
   void follow() {
     source.stream.listen((count) {
       state.count = count;
@@ -327,10 +340,11 @@ $body
     state.title = 'following';
     notifyListeners();
   }
-''');
+''',
+  );
 
   Future<void> test_aTernary() => _assert(
-    '''
+    body: '''
   void toggle(bool isOn) {
     state.count = 1;
     notifyListeners();
@@ -341,7 +355,7 @@ $body
   );
 
   Future<void> test_aShortCircuitThatMayChange() => _assert(
-    '''
+    body: '''
   void save(bool isOn) {
     state.count = 1;
     notifyListeners();
@@ -359,7 +373,7 @@ $body
   );
 
   Future<void> test_labeledLoops() => _assert(
-    '''
+    body: '''
   void walk() {
     state.count = 0;
     outer:
@@ -377,7 +391,7 @@ $body
   );
 
   Future<void> test_aSwitchExpressionAndCollections() => _assert(
-    '''
+    body: '''
   void pick(int count) {
     state.lines = <int>[if (count > 0) count else 0, for (final line in state.lines) line];
     state.title = switch (count) {
@@ -392,7 +406,7 @@ $body
   );
 
   Future<void> test_aThrowARethrowAndAFinally() => _assert(
-    '''
+    body: '''
   void check(int count) {
     try {
       if (count < 0) throw 'negative';
@@ -410,7 +424,7 @@ $body
   );
 
   Future<void> test_cascadesAndANullAwareWrite() => _assert(
-    '''
+    body: '''
   void update(List<int> lines) {
     state
       ..lines = lines
@@ -424,7 +438,7 @@ $body
   );
 
   Future<void> test_aLocalFunction() => _assert(
-    '''
+    body: '''
   void later() {
     void tick() {
       state.count++;
@@ -438,7 +452,8 @@ $body
     at: <String>['notifyListeners();\n      ^notifyListeners()^'],
   );
 
-  Future<void> test_aHelperThatAlwaysThrows() => _assert('''
+  Future<void> test_aHelperThatAlwaysThrows() => _assert(
+    body: '''
   void fail() {
     state.count = 1;
     notifyListeners();
@@ -447,7 +462,8 @@ $body
   }
 
   void _fail() => throw 'failed';
-''');
+''',
+  );
 
   Future<void> test_fixRemovesTheRepeatedNotify() async {
     // Arrange

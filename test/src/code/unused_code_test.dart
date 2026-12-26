@@ -133,7 +133,7 @@ void main() {
         final app = codeApp(<String, String>{_addTask: _view(), _tasksProvider: code});
 
         // Act
-        final unused = await unusedIn(app);
+        final unused = await unusedIn(app: app);
 
         // Assert
         expect(unused, isNot(contains('route AddTaskView')));
@@ -148,10 +148,9 @@ void main() {
       final unused = await UnusedCode.find(package: app.path);
 
       // Assert
-      expect(
-        <String>[for (final declaration in unused) declaration.listed],
-        <String>['$_addTask:4 AddTaskView: a view no file opens (context.navigator.tasks.addTask)'],
-      );
+      expect(unused.map((declaration) => declaration.listed).toList(), <String>[
+        '$_addTask:4 AddTaskView: a view no file opens (context.navigator.tasks.addTask)',
+      ]);
       expect(unused.single.changes, isEmpty);
     });
 
@@ -172,7 +171,7 @@ void main() {
         final app = codeApp(<String, String>{_addTask: _view(), _tasksProvider: code});
 
         // Act
-        final unused = await unusedIn(app);
+        final unused = await unusedIn(app: app);
 
         // Assert
         expect(unused, contains('route AddTaskView'));
@@ -187,13 +186,13 @@ void main() {
       });
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused, contains('route AddTaskView'));
     });
 
-    test('a test opens a view only with includeTest', () async {
+    test('a test opens a view only with isTestIncluded', () async {
       // Arrange
       final app = codeApp(<String, String>{
         _addTask: _view(),
@@ -201,8 +200,8 @@ void main() {
       });
 
       // Act
-      final unused = await unusedIn(app);
-      final withTests = await unusedIn(app, includeTest: true);
+      final unused = await unusedIn(app: app);
+      final withTests = await unusedIn(app: app, isTestIncluded: true);
 
       // Assert
       expect(unused, contains('route AddTaskView'));
@@ -223,7 +222,7 @@ void main() {
       });
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused.where((found) => found.startsWith('route ')), isEmpty);
@@ -237,7 +236,7 @@ void main() {
       });
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused, isNot(contains('route SettingsView')));
@@ -250,7 +249,7 @@ void main() {
       final app = codeApp(<String, String>{_counterProvider: _counter, _counterView: _counterViewCode});
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused, isNot(contains('provider CounterProvider')));
@@ -283,7 +282,7 @@ void main() {
       });
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused, contains('provider CounterProvider'));
@@ -297,13 +296,13 @@ void main() {
       });
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused, isNot(contains('provider CounterProvider')));
     });
 
-    test('a provider only a test creates is used with includeTest', () async {
+    test('a provider only a test creates is used with isTestIncluded', () async {
       // Arrange
       final app = codeApp(<String, String>{
         _counterProvider: _counter,
@@ -313,8 +312,8 @@ void main() {
       });
 
       // Act
-      final unused = await unusedIn(app);
-      final withTests = await unusedIn(app, includeTest: true);
+      final unused = await unusedIn(app: app);
+      final withTests = await unusedIn(app: app, isTestIncluded: true);
 
       // Assert
       expect(unused, contains('provider CounterProvider'));
@@ -360,19 +359,22 @@ extension on FormProvider {
 }
 ''';
 
-    Future<List<String>> membersWith(Map<String, String> files, {bool includeTest = false}) async {
+    Future<List<String>> membersWith({required Map<String, String> files, bool isTestIncluded = false}) async {
       final app = codeApp(<String, String>{_formProvider: provider, ...files});
       return <String>[
-        for (final found in await unusedIn(app, includeTest: includeTest))
+        for (final found in await unusedIn(app: app, isTestIncluded: isTestIncluded))
           if (found.startsWith('providerMember ')) found.substring('providerMember '.length),
       ];
     }
 
     test('a public member no view reads is listed, a private one and an override never are', () async {
       // Act
-      final unused = await membersWith(<String, String>{
-        _formView: "import 'form_provider.dart';\n\nString read(FormProvider provider) => provider.state.titleText;\n",
-      });
+      final unused = await membersWith(
+        files: <String, String>{
+          _formView:
+              "import 'form_provider.dart';\n\nString read(FormProvider provider) => provider.state.titleText;\n",
+        },
+      );
 
       // Assert
       expect(unused, <String>[
@@ -388,8 +390,9 @@ extension on FormProvider {
 
     test('the reads of a view are its calls, cascades, variables, null checks and statics', () async {
       // Act
-      final unused = await membersWith(<String, String>{
-        _formView: '''
+      final unused = await membersWith(
+        files: <String, String>{
+          _formView: '''
 import 'form_provider.dart';
 
 String read(FormProvider provider) {
@@ -406,7 +409,8 @@ void undo(FormProvider? provider) => provider!.undo();
 
 int limit() => FormProvider.maxLength;
 ''',
-      });
+        },
+      );
 
       // Assert
       expect(unused, <String>['FormState.title', 'FormStateExtension.isEmpty']);
@@ -414,8 +418,9 @@ int limit() => FormProvider.maxLength;
 
     test('the parameters of the callbacks of a provider, a typed one and a tear-off read it', () async {
       // Act
-      final unused = await membersWith(<String, String>{
-        _formView: '''
+      final unused = await membersWith(
+        files: <String, String>{
+          _formView: '''
 import 'package:fiber_app/mobile.dart';
 
 import 'form_provider.dart';
@@ -430,13 +435,14 @@ Object build() => [
   (FormProvider other) => other.clear,
 ];
 ''',
-      });
+        },
+      );
 
       // Assert
       expect(unused, <String>['FormProvider.maxLength', 'FormProvider.undo', 'FormStateExtension.isEmpty']);
     });
 
-    test('every view of the folder reads it, a widget or a test only with includeTest for the test', () async {
+    test('every view of the folder reads it, a widget or a test only with isTestIncluded for the test', () async {
       // Arrange
       final files = <String, String>{
         _formView: "import 'form_provider.dart';\n\nvoid save(FormProvider provider) => provider.save();\n",
@@ -450,8 +456,8 @@ Object build() => [
       };
 
       // Act
-      final unused = await membersWith(files);
-      final withTests = await membersWith(files, includeTest: true);
+      final unused = await membersWith(files: files);
+      final withTests = await membersWith(files: files, isTestIncluded: true);
 
       // Assert
       expect(unused, containsAll(<String>['FormProvider.clear', 'FormProvider.undo']));
@@ -463,9 +469,11 @@ Object build() => [
 
     test('a view with syntax errors is still read', () async {
       // Act
-      final unused = await membersWith(<String, String>{
-        _formView: "import 'form_provider.dart';\n\nString read(FormProvider provider) {\n  provider.save(\n",
-      });
+      final unused = await membersWith(
+        files: <String, String>{
+          _formView: "import 'form_provider.dart';\n\nString read(FormProvider provider) {\n  provider.save(\n",
+        },
+      );
 
       // Assert
       expect(unused, isNot(contains('FormProvider.save')));
@@ -487,7 +495,7 @@ Object build() => [
       });
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused, isNot(contains('widget TaskTile')));
@@ -512,7 +520,7 @@ Object build() => [
       expect(widget.changes, hasLength(2));
     });
 
-    test('a widget only a test builds is used with includeTest', () async {
+    test('a widget only a test builds is used with isTestIncluded', () async {
       // Arrange
       final app = codeApp(<String, String>{
         _tile: _tileCode(),
@@ -522,8 +530,8 @@ Object build() => [
       });
 
       // Act
-      final unused = await unusedIn(app);
-      final withTests = await unusedIn(app, includeTest: true);
+      final unused = await unusedIn(app: app);
+      final withTests = await unusedIn(app: app, isTestIncluded: true);
 
       // Assert
       expect(unused, contains('widget TaskTile'));
@@ -540,7 +548,7 @@ Object build() => [
         final app = codeApp(<String, String>{_tile: _tileCode(), 'lib/src/features/tasks/widgets.dart': code});
 
         // Act
-        final unused = await unusedIn(app);
+        final unused = await unusedIn(app: app);
 
         // Assert
         expect(unused, isNot(contains('widget TaskTile')));
@@ -556,7 +564,7 @@ Object build() => [
       });
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused, contains('widget TaskTile'));
@@ -571,7 +579,7 @@ Object build() => [
       });
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused, isNot(contains('widget TaskTile')));
@@ -590,7 +598,7 @@ Object build() => [
       });
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused.where((found) => found.startsWith('widget ')), isEmpty);
@@ -715,7 +723,7 @@ Object build() => [
       });
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused, isNot(contains('constant gap')));
@@ -723,7 +731,7 @@ Object build() => [
       expect(unused, isNot(contains('constant margin')));
     });
 
-    test('a comment or a string reads no constant, a test only with includeTest', () async {
+    test('a comment or a string reads no constant, a test only with isTestIncluded', () async {
       // Arrange
       final app = codeApp(<String, String>{
         _settingsView: _settings('const double gap = 8;\n'),
@@ -733,8 +741,8 @@ Object build() => [
       });
 
       // Act
-      final unused = await unusedIn(app);
-      final withTests = await unusedIn(app, includeTest: true);
+      final unused = await unusedIn(app: app);
+      final withTests = await unusedIn(app: app, isTestIncluded: true);
 
       // Assert
       expect(unused, contains('constant gap'));
@@ -751,7 +759,7 @@ Object build() => [
       });
 
       // Act
-      final unused = await unusedIn(app);
+      final unused = await unusedIn(app: app);
 
       // Assert
       expect(unused, isNot(contains('localConstant gap')));

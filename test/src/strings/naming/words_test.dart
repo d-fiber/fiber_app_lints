@@ -36,7 +36,7 @@ void main() {
     const spellings = ['sign_in', 'sign-in', 'sign in', 'signIn', 'SIGN_IN'];
 
     // Act
-    final names = [for (final spelling in spellings) lowerCamelCase(spelling)];
+    final names = spellings.map(lowerCamelCase).toList();
 
     // Assert
     expect(names.toSet(), {'signIn'});

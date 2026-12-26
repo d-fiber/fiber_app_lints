@@ -96,7 +96,7 @@ final class ProviderMemberOrder extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// The place of [member] in [places].
@@ -112,9 +112,7 @@ final class ProviderMemberOrder extends ScopedRule {
   /// Whether [method] overrides a member of a class above it, written with
   /// `@override`, through a prefix or not, or without it.
   static bool _overrides(MethodDeclaration method) {
-    if (method.metadata.any((note) => note.elementAnnotation?.isOverride ?? false)) {
-      return true;
-    }
+    if (method.metadata.any((note) => note.elementAnnotation?.isOverride ?? false)) return true;
     final element = method.declaredFragment?.element;
     final owner = element?.enclosingElement;
     final name = element == null ? null : Name.forElement(element);
@@ -130,9 +128,7 @@ final class _Visitor extends RuleVisitor<ProviderMemberOrder> {
   void visitCompilationUnit(CompilationUnit node) {
     for (final declaration in node.declarations) {
       final element = declaration is ClassDeclaration ? declaration.declaredFragment?.element : null;
-      if (declaration is! ClassDeclaration || element == null || !ProviderFile.isProvider(element)) {
-        continue;
-      }
+      if (declaration is! ClassDeclaration || element == null || !ProviderFile.isProvider(element)) continue;
       _check(declaration);
     }
   }

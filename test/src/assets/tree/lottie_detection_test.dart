@@ -56,7 +56,7 @@ void main() {
     ];
 
     // Act
-    final results = [for (final text in texts) isLottieAnimation(text)];
+    final results = texts.map(isLottieAnimation).toList();
 
     // Assert
     expect(results, everyElement(isFalse));

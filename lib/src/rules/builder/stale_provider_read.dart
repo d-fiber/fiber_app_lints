@@ -89,9 +89,8 @@ final class StaleProviderRead extends CodeRule {
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
-  }
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
 }
 
 /// Adds to [notifiers] the local variables that hold one of them, such as

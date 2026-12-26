@@ -98,7 +98,7 @@ final class StateServiceRead extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -210,15 +210,13 @@ final class _Visitor extends RuleVisitor<StateServiceRead> {
     }
   }
 
-  void _reportCall(Expression call) {
-    rule.reportAtNode(
-      call,
-      arguments: <Object>[
-        'The state calls a service.',
-        'Call the service from a method of the provider: the state only reads values.',
-      ],
-    );
-  }
+  void _reportCall(Expression call) => rule.reportAtNode(
+    call,
+    arguments: <Object>[
+      'The state calls a service.',
+      'Call the service from a method of the provider: the state only reads values.',
+    ],
+  );
 
   /// Whether [chain] takes a method of a service without calling it, such
   /// as `Services.network.refresh`.

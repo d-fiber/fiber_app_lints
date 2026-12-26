@@ -74,7 +74,7 @@ final class ProviderNaming extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -86,9 +86,7 @@ final class _Visitor extends RuleVisitor<ProviderNaming> {
   void visitCompilationUnit(CompilationUnit node) {
     final providerName = ProviderFile.providerNameOf(path);
     final stateName = ProviderFile.stateNameOf(path);
-    if (providerName == null || stateName == null || providerName == 'Provider') {
-      return;
-    }
+    if (providerName == null || stateName == null || providerName == 'Provider') return;
     final file = p.basename(path);
     for (final provider in ProviderFile.providersOf(node)) {
       if (provider.name != providerName) {

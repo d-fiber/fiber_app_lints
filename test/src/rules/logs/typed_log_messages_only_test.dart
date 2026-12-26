@@ -36,12 +36,10 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 import '../../../support/editor_fix.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(TypedLogMessagesOnlyTest);
-    defineReflectiveTests(TypedLogMessagesOnlyOfFiberLog1Test);
-  });
-}
+void main() => defineReflectiveSuite(() {
+  defineReflectiveTests(TypedLogMessagesOnlyTest);
+  defineReflectiveTests(TypedLogMessagesOnlyOfFiberLog1Test);
+});
 
 /// The file of the provider of the tests.
 const String _file = 'src/features/settings/settings_provider.dart';

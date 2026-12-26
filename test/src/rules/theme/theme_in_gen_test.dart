@@ -33,11 +33,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/theme_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ThemeInGenTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(ThemeInGenTest));
 
 @reflectiveTest
 final class ThemeInGenTest extends ThemeRuleTest {

@@ -81,7 +81,12 @@ void main() {
     const csvs = <String>['group;id;en\ncommon;signIn;Sign in\n', 'group;id;en\nsignUp;title;Sign up\n'];
 
     // Act
-    final checks = <void Function()>[for (final csv in csvs) () => requireKeysInSnakeCase(csv)];
+    final checks = csvs
+        .map(
+          (csv) =>
+              () => requireKeysInSnakeCase(csv),
+        )
+        .toList();
 
     // Assert
     expect(

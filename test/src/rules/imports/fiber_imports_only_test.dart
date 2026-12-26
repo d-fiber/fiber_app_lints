@@ -35,9 +35,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(FiberImportsOnlyTest);
-  });
+  defineReflectiveSuite(() => defineReflectiveTests(FiberImportsOnlyTest));
 
   group('FiberImportsOnly.isAllowed', () {
     test('lets the entry libraries, the strings, the services and the own files through', () {
@@ -83,9 +81,7 @@ void main() {
   group('FiberImportsOnly.libraryToImport', () {
     test('names the entry library of the family of the app', () {
       // Act
-      final libraries = <String>[
-        for (final family in <String>['mobile', 'desktop', 'web']) FiberImportsOnly.libraryToImport(family),
-      ];
+      final libraries = <String>['mobile', 'desktop', 'web'].map(FiberImportsOnly.libraryToImport).toList();
 
       // Assert
       expect(libraries, <String>[

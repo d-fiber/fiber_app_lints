@@ -35,11 +35,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 import '../../../support/editor_fix.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(NotifyInLoopTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(NotifyInLoopTest));
 
 @reflectiveTest
 final class NotifyInLoopTest extends AppRuleTest {
@@ -75,11 +71,11 @@ $body
 }
 ''';
 
-  Future<void> _assert(String body, {List<String> at = const <String>[]}) =>
+  Future<void> _assert({required String body, List<String> at = const <String>[]}) =>
       assertInFile(file: _file, code: _provider(body), at: at);
 
   Future<void> test_forIn() => _assert(
-    '''
+    body: '''
   void markAll() {
     for (final task in state.tasks) {
       task.isDone = true;
@@ -91,7 +87,7 @@ $body
   );
 
   Future<void> test_forWithACondition() => _assert(
-    '''
+    body: '''
   void markEven() {
     for (var index = 0; index < state.tasks.length; index++) {
       if (index.isEven) {
@@ -105,7 +101,7 @@ $body
   );
 
   Future<void> test_while() => _assert(
-    '''
+    body: '''
   void popDone() {
     while (state.tasks.isNotEmpty && state.tasks.last.isDone) {
       state.tasks.removeLast();
@@ -117,7 +113,7 @@ $body
   );
 
   Future<void> test_forEach() => _assert(
-    '''
+    body: '''
   void markAll() {
     state.tasks.forEach((task) {
       task.isDone = true;
@@ -129,7 +125,7 @@ $body
   );
 
   Future<void> test_aHelperThatNotifies() => _assert(
-    '''
+    body: '''
   void markAll() {
     for (final task in state.tasks) {
       _mark(task);
@@ -144,7 +140,8 @@ $body
     at: <String>['_mark(task)'],
   );
 
-  Future<void> test_aNotifyThenAReturn() => _assert('''
+  Future<void> test_aNotifyThenAReturn() => _assert(
+    body: '''
   void mark(int id) {
     for (final task in state.tasks) {
       if (task.id == id) {
@@ -154,9 +151,11 @@ $body
       }
     }
   }
-''');
+''',
+  );
 
-  Future<void> test_aNotifyThenABreak() => _assert('''
+  Future<void> test_aNotifyThenABreak() => _assert(
+    body: '''
   void markFirst() {
     for (final task in state.tasks) {
       if (!task.isDone) {
@@ -166,9 +165,11 @@ $body
       }
     }
   }
-''');
+''',
+  );
 
-  Future<void> test_aLoopThatAwaits() => _assert('''
+  Future<void> test_aLoopThatAwaits() => _assert(
+    body: '''
   Future<void> markSlowly() async {
     for (final task in state.tasks) {
       task.isDone = true;
@@ -176,34 +177,41 @@ $body
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
   }
-''');
+''',
+  );
 
-  Future<void> test_anAwaitFor() => _assert('''
+  Future<void> test_anAwaitFor() => _assert(
+    body: '''
   Future<void> follow(Stream<Task> tasks) async {
     await for (final task in tasks) {
       state.tasks.add(task);
       notifyListeners();
     }
   }
-''');
+''',
+  );
 
-  Future<void> test_afterTheLoop() => _assert('''
+  Future<void> test_afterTheLoop() => _assert(
+    body: '''
   void markAll() {
     for (final task in state.tasks) {
       task.isDone = true;
     }
     notifyListeners();
   }
-''');
+''',
+  );
 
-  Future<void> test_aClosureThatRunsOnce() => _assert('''
+  Future<void> test_aClosureThatRunsOnce() => _assert(
+    body: '''
   void add(Task task) {
     state.byId.putIfAbsent(task.id, () {
       notifyListeners();
       return task;
     });
   }
-''');
+''',
+  );
 
   Future<void> test_fixMovesTheNotifyAfterTheLoop() async {
     // Arrange
@@ -298,7 +306,8 @@ $body
     expect(files, isEmpty);
   }
 
-  Future<void> test_aLoopWithAnAwaitFor() => _assert('''
+  Future<void> test_aLoopWithAnAwaitFor() => _assert(
+    body: '''
   Future<void> follow(List<Stream<Task>> streams) async {
     for (final stream in streams) {
       await for (final task in stream) {
@@ -307,7 +316,8 @@ $body
       notifyListeners();
     }
   }
-''');
+''',
+  );
 
   Future<void> test_fixMovesTheNotifyAfterAWhile() async {
     // Arrange

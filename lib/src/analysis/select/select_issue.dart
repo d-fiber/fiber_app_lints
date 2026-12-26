@@ -61,9 +61,7 @@ sealed class SelectIssue {
     }
     // Compared by version: a change made in place is seen.
     if (isVersioned(type)) return null;
-    if (isCollectionType(type) || _isMapEntry(type)) {
-      return _elementsIssue(type);
-    }
+    if (isCollectionType(type) || _isMapEntry(type)) return _elementsIssue(type);
     final mutation = inPlaceMutation(type);
     return mutation == null ? null : MutableObjectSelectIssue(mutation);
   }
@@ -78,9 +76,7 @@ sealed class SelectIssue {
     for (final argument in collection.typeArguments) {
       final inner = SelectIssue.of(argument);
       if (inner == null) continue;
-      if (inner is RecordSelectIssue) {
-        return const ElementsSelectIssue.records();
-      }
+      if (inner is RecordSelectIssue) return const ElementsSelectIssue.records();
       return ElementsSelectIssue.byIdentity(inPlaceMutation(argument) ?? argument.element?.name);
     }
     return null;
@@ -110,7 +106,7 @@ final class RecordLiteralSelectIssue extends SelectIssue {
 
   /// The issue of [literal].
   RecordLiteralSelectIssue(RecordLiteral literal)
-    : fieldSources = [for (final field in literal.fields) field.fieldExpression.toSource()],
+    : fieldSources = literal.fields.map((field) => field.fieldExpression.toSource()).toList(),
       super(
         'a record is never equal to the previous one, so the widget '
         'updates on every notifyListeners(), as if there were no select',

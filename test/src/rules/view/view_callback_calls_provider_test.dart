@@ -32,11 +32,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ViewCallbackCallsProviderTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(ViewCallbackCallsProviderTest));
 
 /// A view of tasks, with the callbacks of [body] in `build`.
 String _view(String body) =>

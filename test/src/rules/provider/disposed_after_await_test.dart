@@ -35,11 +35,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 import '../../../support/editor_fix.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(DisposedAfterAwaitTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(DisposedAfterAwaitTest));
 
 @reflectiveTest
 final class DisposedAfterAwaitTest extends AppRuleTest {

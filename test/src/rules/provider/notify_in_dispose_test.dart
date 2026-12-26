@@ -35,11 +35,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 import '../../../support/editor_fix.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(NotifyInDisposeTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(NotifyInDisposeTest));
 
 @reflectiveTest
 final class NotifyInDisposeTest extends AppRuleTest {
@@ -67,11 +63,11 @@ $body
 }
 ''';
 
-  Future<void> _assert(String body, {List<String> at = const <String>[]}) =>
+  Future<void> _assert({required String body, List<String> at = const <String>[]}) =>
       assertInFile(file: _file, code: _provider(body), at: at);
 
   Future<void> test_beforeSuperDispose() => _assert(
-    '''
+    body: '''
   @override
   void dispose() {
     state.isRunning = false;
@@ -83,7 +79,7 @@ $body
   );
 
   Future<void> test_afterSuperDispose() => _assert(
-    '''
+    body: '''
   @override
   void dispose() {
     super.dispose();
@@ -94,7 +90,7 @@ $body
   );
 
   Future<void> test_throughAHelper() => _assert(
-    '''
+    body: '''
   @override
   void dispose() {
     _stop();
@@ -109,15 +105,18 @@ $body
     at: <String>['_stop()'],
   );
 
-  Future<void> test_noNotify() => _assert('''
+  Future<void> test_noNotify() => _assert(
+    body: '''
   @override
   void dispose() {
     state.isRunning = false;
     super.dispose();
   }
-''');
+''',
+  );
 
-  Future<void> test_aHelperThatDoesNotNotify() => _assert('''
+  Future<void> test_aHelperThatDoesNotNotify() => _assert(
+    body: '''
   @override
   void dispose() {
     _stop();
@@ -125,9 +124,11 @@ $body
   }
 
   void _stop() => state.isRunning = false;
-''');
+''',
+  );
 
-  Future<void> test_aNotifyInAnotherMethod() => _assert('''
+  Future<void> test_aNotifyInAnotherMethod() => _assert(
+    body: '''
   void stop() {
     state.isRunning = false;
     notifyListeners();
@@ -137,7 +138,8 @@ $body
   void dispose() {
     super.dispose();
   }
-''');
+''',
+  );
 
   Future<void> test_fixRemovesTheNotify() async {
     // Arrange

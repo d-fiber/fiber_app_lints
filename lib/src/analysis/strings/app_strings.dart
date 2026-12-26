@@ -30,7 +30,7 @@
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_app_lints/src/analysis/feature/feature_folder.dart';
 import 'package:fiber_app_lints/src/strings/generation/strings_file.dart';
-import 'package:fiber_app_lints/src/strings/location/strings_location.dart';
+import 'package:fiber_app_lints/src/strings/location/strings_csv_path.dart';
 import 'package:fiber_app_lints/src/strings/sharing/repeated_string.dart';
 import 'package:fiber_app_lints/src/strings/table/string_table.dart';
 
@@ -46,9 +46,6 @@ import 'package:fiber_app_lints/src/strings/table/string_table.dart';
 /// strings?.repeated; // the texts written on more than one row
 /// ```
 final class AppStrings {
-  /// The CSV file of the texts, from the package.
-  static const String csvPath = StringsLocation.path;
-
   /// The generated getters, from the package.
   static const String generatedPath = 'lib/gen/app/strings.g.dart';
 
@@ -68,10 +65,8 @@ final class AppStrings {
   /// (`fiber strings` and `app_layout` say which).
   static AppStrings? of(File file) {
     final package = FeatureFolder.packageOf(file);
-    if (package == null || !_fileIn(package: package, path: 'lib/main.dart').exists) {
-      return null;
-    }
-    final csvFile = _fileIn(package: package, path: csvPath);
+    if (package == null || !_fileIn(package: package, path: 'lib/main.dart').exists) return null;
+    final csvFile = _fileIn(package: package, path: stringsCsvPath);
     try {
       final csv = csvFile.readAsStringSync();
       return AppStrings._(package: package, csv: csv, table: StringTable.parse(csv));
@@ -83,7 +78,7 @@ final class AppStrings {
   }
 
   /// The CSV file.
-  File get csvFile => fileAt(csvPath);
+  File get csvFile => fileAt(stringsCsvPath);
 
   /// The generated getters.
   File get generatedFile => fileAt(generatedPath);
@@ -122,7 +117,7 @@ final class AppStrings {
   }
 
   /// The generated getters of [table], as `fiber strings` writes them.
-  static String generatedFor(StringTable table) => writeStrings(table: table, csvPath: csvPath);
+  static String generatedFor(StringTable table) => writeStrings(table: table, csvPath: stringsCsvPath);
 
   static File _fileIn({required Folder package, required String path}) =>
       package.provider.getFile(package.provider.pathContext.joinAll(<String>[package.path, ...path.split('/')]));

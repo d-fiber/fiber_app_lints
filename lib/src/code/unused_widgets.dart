@@ -61,17 +61,18 @@ final class UnusedWidgets extends UnusedFinder {
     final changes = isWholeFile
         ? <CodeChange>[CodeChange.deletion(unit.result.path), ...app.importsOf(unit)]
         : const <CodeChange>[];
-    return <UnusedDeclaration>[
-      for (final widget in widgets)
-        UnusedDeclaration(
-          kind: UnusedCodeKind.widget,
-          path: unit.path,
-          line: unit.lineOf(widget.namePart.typeName.offset),
-          name: widget.namePart.typeName.lexeme,
-          detail: isWholeFile ? '' : 'its file declares more, remove it by hand',
-          changes: changes,
-        ),
-    ];
+    return widgets
+        .map(
+          (widget) => UnusedDeclaration(
+            kind: UnusedCodeKind.widget,
+            path: unit.path,
+            line: unit.lineOf(widget.namePart.typeName.offset),
+            name: widget.namePart.typeName.lexeme,
+            detail: isWholeFile ? '' : 'its file declares more, remove it by hand',
+            changes: changes,
+          ),
+        )
+        .toList();
   }
 
   /// Whether [declaration] is a public widget, its `State` left out.

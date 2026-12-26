@@ -85,7 +85,7 @@ final class ProviderStateExtension extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -162,9 +162,7 @@ final class _Visitor extends RuleVisitor<ProviderStateExtension> {
   /// in a file other than [path].
   void _checkFile({required ExtensionDeclaration extension, required String path}) {
     final extended = extension.declaredFragment?.element.extendedType;
-    if (extended is! InterfaceType || ProviderFile.isFramework(extended.element)) {
-      return;
-    }
+    if (extended is! InterfaceType || ProviderFile.isFramework(extended.element)) return;
     final state = extended.element;
     for (final provider in state.library.classes) {
       final file = provider.firstFragment.libraryFragment.source.fullName;

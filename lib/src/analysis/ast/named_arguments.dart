@@ -38,9 +38,7 @@ Expression? namedArgumentValue({required InstanceCreationExpression node, requir
 /// not given.
 NamedArgument? namedArgument({required InstanceCreationExpression node, required String name}) {
   for (final argument in node.argumentList.arguments) {
-    if (argument is NamedArgument && argument.name.lexeme == name) {
-      return argument;
-    }
+    if (argument is NamedArgument && argument.name.lexeme == name) return argument;
   }
   return null;
 }

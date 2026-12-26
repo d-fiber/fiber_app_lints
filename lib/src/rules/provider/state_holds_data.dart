@@ -97,7 +97,7 @@ final class StateHoldsData extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// What [type] is when it is not data, such as `Stream`, or `null`.
@@ -107,9 +107,7 @@ final class StateHoldsData extends ScopedRule {
   /// refer to themselves, such as `T extends Comparable<T>`.
   static String? _notDataIn({required DartType type, required Set<TypeParameterElement> seen}) {
     if (type is FunctionType || type.isDartCoreFunction) return 'function';
-    if (type is TypeParameterType) {
-      return seen.add(type.element) ? _notDataIn(type: type.bound, seen: seen) : null;
-    }
+    if (type is TypeParameterType) return seen.add(type.element) ? _notDataIn(type: type.bound, seen: seen) : null;
     if (type is RecordType) {
       for (final field in <RecordTypeField>[...type.positionalFields, ...type.namedFields]) {
         final inside = _notDataIn(type: field.type, seen: seen);
@@ -120,14 +118,10 @@ final class StateHoldsData extends ScopedRule {
     if (type is! InterfaceType) return null;
     final element = type.element;
     final kinds = <InterfaceElement>[element, for (final supertype in element.allSupertypes) supertype.element];
-    if (kinds.any((kind) => FlutterElement.isFlutterClass(element: kind, name: 'BuildContext'))) {
-      return 'BuildContext';
-    }
+    if (kinds.any((kind) => FlutterElement.isFlutterClass(element: kind, name: 'BuildContext'))) return 'BuildContext';
     for (final kind in kinds) {
       final name = kind.name ?? '';
-      if (notData.contains(name) && kind.library.uri.isScheme('dart')) {
-        return name;
-      }
+      if (notData.contains(name) && kind.library.uri.isScheme('dart')) return name;
     }
     for (final argument in type.typeArguments) {
       final inside = _notDataIn(type: argument, seen: seen);
@@ -143,9 +137,7 @@ final class _Visitor extends RuleVisitor<StateHoldsData> {
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    if (node.declaredFragment?.source.fullName.endsWith('.g.dart') ?? false) {
-      return;
-    }
+    if (node.declaredFragment?.source.fullName.endsWith('.g.dart') ?? false) return;
     final states = <InterfaceElement>{
       for (final provider in ProviderFile.providersOf(node))
         if (!ProviderFile.isFramework(provider.state.element)) ...<InterfaceElement>[

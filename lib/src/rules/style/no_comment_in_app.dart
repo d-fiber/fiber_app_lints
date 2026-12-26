@@ -112,9 +112,8 @@ final class NoCommentInApp extends CodeRule {
   NoCommentInApp() : super(code: code, description: 'The code of an app, its tests included, has no comment.');
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
-  }
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the comments that break [NoCommentInApp].

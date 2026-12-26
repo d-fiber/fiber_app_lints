@@ -32,4 +32,4 @@ import 'package:test/test.dart';
 /// A matcher of a refusal of type [T] whose message contains every part of
 /// [parts].
 Matcher isRefusal<T extends FormatException>(List<String> parts) =>
-    isA<T>().having((refusal) => refusal.message, 'message', allOf([for (final part in parts) contains(part)]));
+    isA<T>().having((refusal) => refusal.message, 'message', allOf(parts.map(contains).toList()));

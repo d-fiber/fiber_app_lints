@@ -65,7 +65,7 @@ final class StateInProviderFile extends ScopedRule {
     : super(code: code, scope: FileScope.outsideTests, description: 'A state is declared in the file of its provider.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 

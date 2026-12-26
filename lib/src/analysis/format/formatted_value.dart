@@ -65,10 +65,10 @@ final class FormattedValue {
   /// The call of `Format` that writes it.
   final String formatter;
 
-  const FormattedValue._({required this.kind, required this.formatter});
-
   /// The methods that write a number or a value as a string by hand.
   static const Set<String> writers = <String>{'toString', 'toStringAsFixed', 'toStringAsPrecision'};
+
+  const FormattedValue._({required this.kind, required this.formatter});
 
   /// The value [expression] holds, or `null` when `Format` has nothing to
   /// write for it: `date`, `date.day` and `date.day.toString().padLeft(2)`

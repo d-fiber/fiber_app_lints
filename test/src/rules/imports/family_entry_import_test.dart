@@ -40,17 +40,16 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(FamilyEntryImportTest);
-  });
+  defineReflectiveSuite(() => defineReflectiveTests(FamilyEntryImportTest));
 
   group('FamilyEntryImport.familyOfEntry', () {
     test('names the family of each entry library', () {
       // Act
-      final families = <String?>[
-        for (final family in <String>['mobile', 'desktop', 'web'])
-          FamilyEntryImport.familyOfEntry(FamilyEntryImport.entryOf(family)),
-      ];
+      final families = <String>[
+        'mobile',
+        'desktop',
+        'web',
+      ].map((family) => FamilyEntryImport.familyOfEntry(FamilyEntryImport.entryOf(family))).toList();
 
       // Assert
       expect(families, <String>['mobile', 'desktop', 'web']);

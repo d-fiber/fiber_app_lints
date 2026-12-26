@@ -93,7 +93,7 @@ SelectMismatch? selectMismatch(ScopeConsumer consumer) {
   }
 
   final selectedCalls = callReads(scan: selected, closure: select);
-  final selectedCallKeys = {for (final call in selectedCalls) call.key};
+  final selectedCallKeys = selectedCalls.map((call) => call.key).toSet();
   final missedCalls = <CallRead>[];
   final entries = <String>[];
   final name = selectParameter.name ?? 'p';

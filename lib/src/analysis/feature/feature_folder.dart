@@ -57,9 +57,7 @@ final class FeatureFolder {
   /// `add_task_view.dart` and `add_task_provider.dart`, or `null`.
   static String? baseOf(String name) {
     for (final suffix in <String>[ViewFile.suffix, ProviderFile.suffix]) {
-      if (name.endsWith(suffix)) {
-        return name.substring(0, name.length - suffix.length);
-      }
+      if (name.endsWith(suffix)) return name.substring(0, name.length - suffix.length);
     }
     return null;
   }
@@ -78,9 +76,7 @@ final class FeatureFolder {
   static Folder? packageOf(File file) {
     final context = file.provider.pathContext;
     for (var folder = file.parent; ; folder = folder.parent) {
-      if (folder.provider.getFile(context.join(folder.path, 'pubspec.yaml')).exists) {
-        return folder;
-      }
+      if (folder.provider.getFile(context.join(folder.path, 'pubspec.yaml')).exists) return folder;
       if (folder.isRoot) return null;
     }
   }
@@ -100,9 +96,7 @@ final class FeatureFolder {
   static Folder? featuresOf(File file) {
     final package = packageOf(file);
     final path = pathInPackage(file);
-    if (package == null || path == null || !path.startsWith('$features/')) {
-      return null;
-    }
+    if (package == null || path == null || !path.startsWith('$features/')) return null;
     return file.provider.getFolder(file.provider.pathContext.joinAll(<String>[package.path, ...features.split('/')]));
   }
 

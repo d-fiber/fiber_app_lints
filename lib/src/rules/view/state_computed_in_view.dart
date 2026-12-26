@@ -105,7 +105,7 @@ final class StateComputedInView extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addBinaryExpression(this, visitor)
@@ -163,9 +163,7 @@ final class _Visitor extends RuleVisitor<StateComputedInView> {
   static bool _insideReported(Expression node) {
     var parent = node.parent;
     while (parent != null && parent is! Statement && parent is! FunctionBody) {
-      if (_isComputation(parent) && _StateRead.firstIn(parent) != null) {
-        return true;
-      }
+      if (_isComputation(parent) && _StateRead.firstIn(parent) != null) return true;
       parent = parent.parent;
     }
     return false;
@@ -259,9 +257,7 @@ final class _Visitor extends RuleVisitor<StateComputedInView> {
     final owner = element?.enclosingElement;
     if (owner != null && ProviderFile.isProvider(owner)) return true;
     final target = node.realTarget?.staticType;
-    if (target is InterfaceType && ProviderFile.isProvider(target.element)) {
-      return true;
-    }
+    if (target is InterfaceType && ProviderFile.isProvider(target.element)) return true;
     final library = element?.library?.uri.path ?? '';
     return library.endsWith(ProviderFile.suffix);
   }

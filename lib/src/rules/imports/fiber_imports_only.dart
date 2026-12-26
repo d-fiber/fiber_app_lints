@@ -115,7 +115,7 @@ final class FiberImportsOnly extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addImportDirective(this, visitor)
@@ -125,9 +125,7 @@ final class FiberImportsOnly extends ScopedRule {
   /// Whether an app in the package [own] may import [uri].
   static bool isAllowed({required String uri, required String? own}) {
     if (uri.startsWith('dart:')) return allowedSdk.contains(uri);
-    if (!uri.startsWith('package:')) {
-      return !(Uri.tryParse(uri)?.hasScheme ?? false);
-    }
+    if (!uri.startsWith('package:')) return !(Uri.tryParse(uri)?.hasScheme ?? false);
     return allowedPackages.contains(uri) || (own != null && uri.startsWith('package:$own/'));
   }
 

@@ -93,48 +93,51 @@ String _gap(List<String> names) =>
 /// screens of [screens], by path from `lib/`.
 Directory _app({Map<String, String> screens = const <String, String>{}, Map<String, String> theme = themeFiles}) {
   final root = Directory.systemTemp.createTempSync('unused_theme_values');
-  void write(String path, String content) => File(p.join(root.path, path))
+  void write({required String path, required String content}) => File(p.join(root.path, path))
     ..createSync(recursive: true)
     ..writeAsStringSync(content);
-  write('flutter/lib/widgets.dart', _flutter);
-  write('fiber_app/lib/mobile.dart', themeLibrary);
-  write('app/pubspec.yaml', 'name: app\n');
+  write(path: 'flutter/lib/widgets.dart', content: _flutter);
+  write(path: 'fiber_app/lib/mobile.dart', content: themeLibrary);
+  write(path: 'app/pubspec.yaml', content: 'name: app\n');
   write(
-    'app/.dart_tool/package_config.json',
-    jsonEncode(<String, Object>{
+    path: 'app/.dart_tool/package_config.json',
+    content: jsonEncode(<String, Object>{
       'configVersion': 2,
-      'packages': <Object>[
-        for (final name in const <String>['app', 'fiber_app', 'flutter'])
-          <String, String>{
-            'name': name,
-            'rootUri': name == 'app' ? '../' : p.toUri(p.join(root.path, name)).toString(),
-            'packageUri': 'lib/',
-          },
-      ],
+      'packages': const <String>['app', 'fiber_app', 'flutter']
+          .map<Object>(
+            (name) => <String, String>{
+              'name': name,
+              'rootUri': name == 'app' ? '../' : p.toUri(p.join(root.path, name)).toString(),
+              'packageUri': 'lib/',
+            },
+          )
+          .toList(),
     }),
   );
   for (final MapEntry(key: name, value: code) in theme.entries) {
-    write('app/lib/gen/theme/$name', code);
+    write(path: 'app/lib/gen/theme/$name', content: code);
   }
-  write('app/lib/gen/widgets/layout/gap.g.dart', _gap(const <String>['none', 'small', 'medium', 'massive']));
+  write(
+    path: 'app/lib/gen/widgets/layout/gap.g.dart',
+    content: _gap(const <String>['none', 'small', 'medium', 'massive']),
+  );
   for (final MapEntry(key: path, value: code) in screens.entries) {
-    write('app/lib/$path', code);
+    write(path: 'app/lib/$path', content: code);
   }
   addTearDown(() => root.deleteSync(recursive: true));
   return Directory(p.join(root.path, 'app'));
 }
 
 /// A screen that reads [reads], each a statement of its function.
-String _screen(List<String> reads, {String imports = ''}) =>
+String _screen({required List<String> reads, String imports = ''}) =>
     "import '../../../gen/theme/theme.g.dart';\n"
     '$imports\n'
     'void look() {\n'
     '${reads.map((read) => '  $read;\n').join()}'
     '}\n';
 
-Future<List<String>> _unusedOf(Directory app) async => <String>[
-  for (final value in await UnusedThemeValues.find(package: app.path)) value.read,
-];
+Future<List<String>> _unusedOf(Directory app) async =>
+    (await UnusedThemeValues.find(package: app.path)).map((value) => value.read).toList();
 
 void main() {
   test('a value read by no file is unused, a value Fiber reads never is', () async {
@@ -158,7 +161,7 @@ void main() {
     // Arrange
     final app = _app(
       screens: <String, String>{
-        'src/features/home/home_view.dart': _screen(<String>['Theme.layout.page']),
+        'src/features/home/home_view.dart': _screen(reads: <String>['Theme.layout.page']),
       },
     );
 
@@ -175,9 +178,10 @@ void main() {
     // Arrange
     final app = _app(
       screens: <String, String>{
-        'src/features/home/home_view.dart': _screen(<String>[
-          'const Gap.medium()',
-        ], imports: "import '../../../gen/widgets/layout/gap.g.dart';\n"),
+        'src/features/home/home_view.dart': _screen(
+          reads: <String>['const Gap.medium()'],
+          imports: "import '../../../gen/widgets/layout/gap.g.dart';\n",
+        ),
       },
     );
 
@@ -194,7 +198,7 @@ void main() {
     final app = _app(
       screens: <String, String>{
         'src/features/home/home_view.dart': _screen(
-          <String>['Theme.radii.small', 'const Grid().spacing.massive'],
+          reads: <String>['Theme.radii.small', 'const Grid().spacing.massive'],
           imports:
               '\nfinal class Steps {\n  const Steps();\n  double get massive => 1;\n}\n\n'
               'final class Grid {\n  const Grid();\n  Steps get spacing => const Steps();\n}\n',
@@ -215,7 +219,7 @@ void main() {
     final app = _app(
       screens: <String, String>{
         'src/features/home/home_view.dart':
-            '${_screen(<String>['final Object radii = Theme.radii'])}\n/// Not [Theme.durations.fast].\nvoid other() {}\n',
+            '${_screen(reads: <String>['final Object radii = Theme.radii'])}\n/// Not [Theme.durations.fast].\nvoid other() {}\n',
       },
     );
 
@@ -231,7 +235,7 @@ void main() {
     // Arrange
     final app = _app(
       screens: <String, String>{
-        'src/features/home/home_view.dart': _screen(<String>['Theme.sizes.icon.small', 'Theme.borders.thin']),
+        'src/features/home/home_view.dart': _screen(reads: <String>['Theme.sizes.icon.small', 'Theme.borders.thin']),
       },
     );
 
@@ -257,7 +261,7 @@ void main() {
     final app = _app(
       theme: theme,
       screens: <String, String>{
-        'src/features/home/home_view.dart': _screen(<String>['Theme.sizes.content']),
+        'src/features/home/home_view.dart': _screen(reads: <String>['Theme.sizes.content']),
       },
     );
 

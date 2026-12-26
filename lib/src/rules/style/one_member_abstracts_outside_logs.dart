@@ -70,9 +70,8 @@ final class OneMemberAbstractsOutsideLogs extends CodeRule {
       );
 
   @override
-  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
-    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
-  }
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
 }
 
 /// Reports the classes that break [OneMemberAbstractsOutsideLogs].

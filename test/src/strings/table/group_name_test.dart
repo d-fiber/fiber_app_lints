@@ -36,7 +36,7 @@ void main() {
     const names = [GroupName('languageOf'), GroupName('current'), GroupName('common'), GroupName('language')];
 
     // Act
-    final taken = [for (final name in names) name.isTakenByS];
+    final taken = names.map((name) => name.isTakenByS).toList();
 
     // Assert
     expect(taken, [true, true, false, false]);
@@ -47,7 +47,7 @@ void main() {
     const names = [GroupName('int'), GroupName('identical'), GroupName('bool'), GroupName('string')];
 
     // Act
-    final taken = [for (final name in names) name.isTakenByS];
+    final taken = names.map((name) => name.isTakenByS).toList();
 
     // Assert
     expect(taken, [true, true, false, false]);

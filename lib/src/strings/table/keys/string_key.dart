@@ -53,8 +53,8 @@ final class StringKey with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('group', group)
-    ..value('id', id);
+    ..value(name: 'group', value: group)
+    ..value(name: 'id', value: id);
 
   @override
   String toString() => '$group.$id';

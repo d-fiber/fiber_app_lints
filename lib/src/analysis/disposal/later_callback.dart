@@ -57,7 +57,7 @@ abstract final class LaterCallback {
     return switch (call) {
       MethodInvocation() => _isFutureCallback(call),
       InstanceCreationExpression() => _isAsync(
-        call.constructorName.type.element,
+        element: call.constructorName.type.element,
         names: const <String>{'Timer', 'Future'},
       ),
       _ => false,
@@ -67,15 +67,16 @@ abstract final class LaterCallback {
   static bool _isFutureCallback(MethodInvocation call) {
     final element = call.methodName.element;
     if (element is TopLevelFunctionElement) {
-      return element.name == 'scheduleMicrotask' && _isAsync(element, names: const <String>{'scheduleMicrotask'});
+      return element.name == 'scheduleMicrotask' &&
+          _isAsync(element: element, names: const <String>{'scheduleMicrotask'});
     }
     if (element is! MethodElement) return false;
     final owner = element.enclosingElement;
-    return (_futureCallbacks.contains(element.name) && _isAsync(owner, names: const <String>{'Future'})) ||
-        (element.isStatic && _isAsync(owner, names: const <String>{'Future', 'Timer'}));
+    return (_futureCallbacks.contains(element.name) && _isAsync(element: owner, names: const <String>{'Future'})) ||
+        (element.isStatic && _isAsync(element: owner, names: const <String>{'Future', 'Timer'}));
   }
 
   /// Whether [element] is one of [names], declared by `dart:async`.
-  static bool _isAsync(Element? element, {required Set<String> names}) =>
+  static bool _isAsync({required Element? element, required Set<String> names}) =>
       element != null && names.contains(element.name) && element.library?.uri.toString() == 'dart:async';
 }

@@ -32,11 +32,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(StateHoldsDataTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(StateHoldsDataTest));
 
 @reflectiveTest
 final class StateHoldsDataTest extends AppRuleTest {

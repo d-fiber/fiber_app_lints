@@ -32,12 +32,10 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(UseFormatTest);
-    defineReflectiveTests(UseFormatOfFiberLog1Test);
-  });
-}
+void main() => defineReflectiveSuite(() {
+  defineReflectiveTests(UseFormatTest);
+  defineReflectiveTests(UseFormatOfFiberLog1Test);
+});
 
 /// The members of the SDK the tested code reads, missing from the SDK of the
 /// tests.

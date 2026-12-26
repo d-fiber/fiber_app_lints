@@ -35,11 +35,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 import '../../../support/editor_fix.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(MoveToCommonTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(MoveToCommonTest));
 
 const String _stub =
     'abstract final class S {\n'

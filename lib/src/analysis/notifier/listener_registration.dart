@@ -57,6 +57,6 @@ final class ListenerRegistration with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('target', target)
-    ..value('callback', callback);
+    ..value(name: 'target', value: target)
+    ..value(name: 'callback', value: callback);
 }

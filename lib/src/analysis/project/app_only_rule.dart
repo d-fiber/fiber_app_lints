@@ -62,9 +62,8 @@ final class AppOnlyRule extends AnalysisRule {
 
   /// Each of [lints], with its rule checked only in an app and the same
   /// quick fixes.
-  static List<Lint> all(List<Lint> lints) => <Lint>[
-    for (final lint in lints) Lint(rule: AppOnlyRule(lint.rule), fixes: lint.fixes, isOptIn: lint.isOptIn),
-  ];
+  static List<Lint> all(List<Lint> lints) =>
+      lints.map((lint) => Lint(rule: AppOnlyRule(lint.rule), fixes: lint.fixes, isOptIn: lint.isOptIn)).toList();
 
   @override
   DiagnosticCode get diagnosticCode => rule.diagnosticCode;

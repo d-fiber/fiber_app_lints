@@ -34,11 +34,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/provider/provider_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(UnguardedNotifyTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(UnguardedNotifyTest));
 
 @reflectiveTest
 final class UnguardedNotifyTest extends ProviderRuleTest {

@@ -34,9 +34,6 @@
 /// The lints of the app and the commands of `fiber_app` read it there.
 ///
 /// ```dart
-/// StringsLocation.path; // lib/src/common/strings/strings.csv
+/// File(p.join(app.path, stringsCsvPath)); // lib/src/common/strings/strings.csv
 /// ```
-abstract final class StringsLocation {
-  /// The CSV file of the texts.
-  static const String path = 'lib/src/common/strings/strings.csv';
-}
+const String stringsCsvPath = 'lib/src/common/strings/strings.csv';

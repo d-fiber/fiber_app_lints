@@ -33,11 +33,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(RawWidgetInAppTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(RawWidgetInAppTest));
 
 /// The raw widgets of `fiber_app` the tests build.
 const String _rawWidgets = '''
@@ -76,7 +72,7 @@ final class _ButtonStyle {
 ''';
 
 /// A view whose `build` returns [built].
-String _viewBuilding(String built, {String imports = ''}) =>
+String _viewBuilding({required String built, String imports = ''}) =>
     "import 'package:fiber_app/raw.dart';\n"
     "import 'package:flutter/widgets.dart';\n"
     '$imports\n'
@@ -100,7 +96,7 @@ final class RawWidgetInAppTest extends AppRuleTest {
     // Act
     await assertInFile(
       file: 'src/features/home/home_view.dart',
-      code: _viewBuilding('RawButton(onPressed: () {})'),
+      code: _viewBuilding(built: 'RawButton(onPressed: () {})'),
       at: <String>['=> ^RawButton^('],
     );
 
@@ -108,16 +104,20 @@ final class RawWidgetInAppTest extends AppRuleTest {
     expect(result.diagnostics.single.message, contains("'Button'"));
   }
 
-  Future<void> test_aRawWidgetTheAppDoesNotGenerate() =>
-      assertInFile(file: 'src/features/home/home_view.dart', code: _viewBuilding('const RawSpinner()'));
+  Future<void> test_aRawWidgetTheAppDoesNotGenerate() => assertInFile(
+    file: 'src/features/home/home_view.dart',
+    code: _viewBuilding(built: 'const RawSpinner()'),
+  );
 
-  Future<void> test_aClassNamedRawOnly() =>
-      assertInFile(file: 'src/features/home/home_view.dart', code: _viewBuilding('const Raw()'));
+  Future<void> test_aClassNamedRawOnly() => assertInFile(
+    file: 'src/features/home/home_view.dart',
+    code: _viewBuilding(built: 'const Raw()'),
+  );
 
   Future<void> test_theGeneratedWidget() => assertInFile(
     file: 'src/features/home/home_view.dart',
     code: _viewBuilding(
-      'Button.primary(onPressed: () {})',
+      built: 'Button.primary(onPressed: () {})',
       imports: "import '../../../gen/widgets/button/button.g.dart';\n",
     ).replaceFirst("import 'package:fiber_app/raw.dart';\n", ''),
   );

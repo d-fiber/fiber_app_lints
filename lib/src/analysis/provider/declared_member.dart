@@ -76,9 +76,7 @@ final class DeclaredMember {
   static bool _overrides(Element? element) {
     final owner = element?.enclosingElement;
     final name = element is PropertyAccessorElement ? element.variable.name : element?.name;
-    if (owner is! InterfaceElement || name == null || name.startsWith('_')) {
-      return false;
-    }
+    if (owner is! InterfaceElement || name == null || name.startsWith('_')) return false;
     return owner.allSupertypes.any(
       (type) =>
           type.element.getMethod(name) != null ||

@@ -32,11 +32,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(EventsInAppTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(EventsInAppTest));
 
 /// The events of fiber_services, reduced to what the tests name.
 const String _events = '''

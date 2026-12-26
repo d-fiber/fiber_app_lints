@@ -34,18 +34,13 @@ import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/protocol/protocol_common.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
-// `ExpectedDiagnostic` is not exported by the public library.
-// ignore: implementation_imports
 import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart' show ExpectedDiagnostic;
+import 'package:fiber_lint/fiber_lint.dart';
 import 'package:test/test.dart';
 
 import 'flutter_stub.dart';
 import 'provider_api_stub.dart';
 import 'sample_models.dart';
-
-/// Creates a fix or an assist of the plugin for a [context], as the plugin
-/// registers them (`AddSelect.new`).
-typedef ResolvedProducerFactory = ResolvedCorrectionProducer Function({required CorrectionProducerContext context});
 
 /// A test of one rule of the plugin, against the stubs of Flutter and
 /// `provider` ([flutterStub], [providerApiStub]).
@@ -91,19 +86,17 @@ abstract base class ProviderRuleTest extends AnalysisRuleTest {
     int occurrence = 0,
     Pattern? correctionContains,
     List<Pattern> messageContainsAll = const [],
-  }) {
-    return lint(
-      _offsetOf(code: code, snippet: snippet, occurrence: occurrence),
-      snippet.length,
-      correctionContains: correctionContains,
-      messageContainsAll: messageContainsAll,
-    );
-  }
+  }) => lint(
+    _offsetOf(code: code, snippet: snippet, occurrence: occurrence),
+    snippet.length,
+    correctionContains: correctionContains,
+    messageContainsAll: messageContainsAll,
+  );
 
   /// Applies the fix produced by [producer] for the single diagnostic of the
   /// rule under test in [result] (set by `assertDiagnostics`) and returns the
   /// fixed source.
-  Future<String> applyFix(ResolvedProducerFactory producer) async {
+  Future<String> applyFix(FixFactory producer) async {
     final diagnostic = result.diagnostics.singleWhere(
       (candidate) => candidate.diagnosticCode.lowerCaseName == rule.name,
     );
@@ -120,17 +113,13 @@ abstract base class ProviderRuleTest extends AnalysisRuleTest {
   /// [occurrence]-th occurrence of [snippet] in the last analyzed source
   /// (set by `assertDiagnostics` / `assertNoDiagnostics`). Returns the new
   /// source, or null when the assist is not offered there.
-  Future<String?> applyAssist({
-    required ResolvedProducerFactory producer,
-    required String snippet,
-    int occurrence = 0,
-  }) async {
+  Future<String?> applyAssist({required FixFactory producer, required String snippet, int occurrence = 0}) async {
     final offset = _offsetOf(code: result.content, snippet: snippet, occurrence: occurrence);
     return _apply(producer: producer, selection: SourceRange(offset, 0), diagnostic: null);
   }
 
   Future<String?> _apply({
-    required ResolvedProducerFactory producer,
+    required FixFactory producer,
     required SourceRange selection,
     required Diagnostic? diagnostic,
   }) async {

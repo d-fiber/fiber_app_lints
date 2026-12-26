@@ -43,13 +43,16 @@ final class WrittenText {
 
   static String _of(StringLiteral literal) => switch (literal) {
     SimpleStringLiteral(:final value) => value,
-    StringInterpolation(:final elements) => <String>[
-      for (final element in elements)
-        switch (element) {
-          InterpolationString(:final value) => value,
-          InterpolationExpression() => element.toSource(),
-        },
-    ].join(),
+    StringInterpolation(:final elements) =>
+      elements
+          .map(
+            (element) => switch (element) {
+              InterpolationString(:final value) => value,
+              InterpolationExpression() => element.toSource(),
+            },
+          )
+          .toList()
+          .join(),
     AdjacentStrings(:final strings) => strings.map(_of).join(),
   };
 }

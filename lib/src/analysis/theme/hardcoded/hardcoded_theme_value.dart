@@ -249,18 +249,19 @@ sealed class HardcodedNumbers extends HardcodedThemeValue {
   /// for a zero, which stays.
   List<String?> namesIn(Folder package) {
     final numbers = numbersIn(package);
-    return <String?>[
-      for (final literal in literals)
-        switch (ThemeValues.numberIn(literal)) {
-          null || 0 => null,
-          final num value => numbers.nameOf(value),
-        },
-    ];
+    return literals
+        .map(
+          (literal) => switch (ThemeValues.numberIn(literal)) {
+            null || 0 => null,
+            final num value => numbers.nameOf(value),
+          },
+        )
+        .toList();
   }
 
   @override
   String suggestionIn({required Folder? package, required String content}) {
-    final names = package == null ? <String?>[for (final _ in literals) null] : namesIn(package);
+    final names = package == null ? literals.map<String?>((_) => null).toList() : namesIn(package);
     final missing = <String>[
       for (var index = 0; index < literals.length; index++)
         if (names[index] == null && ThemeValues.numberIn(literals[index]) != 0) literals[index].toSource(),

@@ -67,9 +67,7 @@ String dartTemplateLiteral(String text) {
 /// only where the name would otherwise run into the next characters.
 String _interpolationOf({required StringVariable variable, required TextPart? next}) {
   final name = variable.name;
-  if (variable.type.isList) {
-    return "\${$name.join(', ')}";
-  }
+  if (variable.type.isList) return "\${$name.join(', ')}";
   final isRunningOn = next is LiteralPart && next.text.startsWith(_identifierCharacter);
   return isRunningOn ? '\${$name}' : '\$$name';
 }

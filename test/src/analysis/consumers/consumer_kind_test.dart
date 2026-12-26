@@ -63,7 +63,7 @@ void main() {
     const notConsumers = [ProviderClass.provider, ProviderClass.providerMulti3, ProviderClass.providerOpacity, null];
 
     // Act
-    final kinds = [for (final widget in notConsumers) ConsumerKind.of(widget)];
+    final kinds = notConsumers.map(ConsumerKind.of).toList();
 
     // Assert
     expect(kinds, everyElement(isNull));

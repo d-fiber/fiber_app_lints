@@ -199,18 +199,16 @@ class ServerScreen extends StatelessWidget {
 }
 ''';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ScreenStaleProviderReadTest);
-    defineReflectiveTests(ScreenPreferProviderSelectTest);
-    defineReflectiveTests(ScreenSelectBuilderMismatchTest);
-    defineReflectiveTests(ScreenSelectMutableObjectTest);
-    defineReflectiveTests(ScreenUntypedProviderBuilderTest);
-    defineReflectiveTests(ScreenUnguardedNotifyTest);
-    defineReflectiveTests(ScreenUnstoredSubscriptionTest);
-    defineReflectiveTests(ScreenUnremovedListenerTest);
-  });
-}
+void main() => defineReflectiveSuite(() {
+  defineReflectiveTests(ScreenStaleProviderReadTest);
+  defineReflectiveTests(ScreenPreferProviderSelectTest);
+  defineReflectiveTests(ScreenSelectBuilderMismatchTest);
+  defineReflectiveTests(ScreenSelectMutableObjectTest);
+  defineReflectiveTests(ScreenUntypedProviderBuilderTest);
+  defineReflectiveTests(ScreenUnguardedNotifyTest);
+  defineReflectiveTests(ScreenUnstoredSubscriptionTest);
+  defineReflectiveTests(ScreenUnremovedListenerTest);
+});
 
 abstract base class _ScreenTest extends ProviderRuleTest {
   AbstractAnalysisRule get ruleUnderTest;

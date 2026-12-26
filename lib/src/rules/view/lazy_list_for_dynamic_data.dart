@@ -85,7 +85,7 @@ final class LazyListForDynamicData extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
 
   /// Whether [column] is a list on its own: returned by a `build` method

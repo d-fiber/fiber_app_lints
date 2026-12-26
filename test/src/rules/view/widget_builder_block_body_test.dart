@@ -38,11 +38,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 import '../../../support/editor_fix.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(WidgetBuilderBlockBodyTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(WidgetBuilderBlockBodyTest));
 
 @reflectiveTest
 final class WidgetBuilderBlockBodyTest extends AppRuleTest {

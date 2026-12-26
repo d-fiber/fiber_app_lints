@@ -85,7 +85,7 @@ final class RawWidgetInApp extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addInstanceCreationExpression(this, _Visitor(rule: this, context: context));
 
   /// The name of the generated widget that stands for [element], such as

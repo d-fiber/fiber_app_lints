@@ -82,7 +82,7 @@ final class OneClassPerView extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -96,14 +96,10 @@ final class _Visitor extends RuleVisitor<OneClassPerView> {
     final library = context.definingUnit.file;
     final isPart = file != null && file.path != library.path;
     final expected = ViewFile.viewNameOf(library.path);
-    if (file == null || expected == null || file.shortName.endsWith('.g.dart')) {
-      return;
-    }
+    if (file == null || expected == null || file.shortName.endsWith('.g.dart')) return;
     final view = isPart ? null : FeatureFolder.declarationOf(unit: node, name: library.shortName);
     for (final declaration in node.declarations) {
-      if (identical(declaration, view) || declaration is TopLevelVariableDeclaration) {
-        continue;
-      }
+      if (identical(declaration, view) || declaration is TopLevelVariableDeclaration) continue;
       final name = _nameOf(declaration);
       rule.reportAtToken(name, arguments: <Object>[name.lexeme, library.shortName, _fileOf(name.lexeme)]);
     }

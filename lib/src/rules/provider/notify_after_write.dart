@@ -94,7 +94,7 @@ final class NotifyAfterWrite extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -143,9 +143,7 @@ final class _Check {
   void run() {
     final closures = <FunctionExpression>[];
     for (final member in members.provider.declaration.body.members) {
-      if (member is MethodDeclaration && member.name.lexeme == 'dispose') {
-        continue;
-      }
+      if (member is MethodDeclaration && member.name.lexeme == 'dispose') continue;
       final collector = _Closures();
       member.accept(collector);
       closures.addAll(collector.found);

@@ -32,11 +32,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(NotifyAfterWriteTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(NotifyAfterWriteTest));
 
 @reflectiveTest
 final class NotifyAfterWriteTest extends AppRuleTest {
@@ -84,11 +80,11 @@ extension TasksStateExtension on TasksState {
 }
 ''';
 
-  Future<void> _assert(String body, {List<String> at = const <String>[]}) =>
+  Future<void> _assert({required String body, List<String> at = const <String>[]}) =>
       assertInFile(file: 'tasks/tasks_provider.dart', code: _provider(body), at: at);
 
   Future<void> test_publicFieldWithoutNotify() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void setCount(int count) {
@@ -98,17 +94,19 @@ extension TasksStateExtension on TasksState {
     at: <String>['state.count = count'],
   );
 
-  Future<void> test_publicFieldNotified() => _assert('''
+  Future<void> test_publicFieldNotified() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void setCount(int count) {
     state.count = count;
     notifyListeners();
   }
-''');
+''',
+  );
 
   Future<void> test_notifiedBeforeTheWrite() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void setCount(int count) {
@@ -119,7 +117,8 @@ extension TasksStateExtension on TasksState {
     at: <String>['state.count = count'],
   );
 
-  Future<void> test_privateFieldOnlyTheProviderReads() => _assert('''
+  Future<void> test_privateFieldOnlyTheProviderReads() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void setTitle(String title) {
@@ -129,10 +128,11 @@ extension TasksStateExtension on TasksState {
   bool get canSave => true;
 
   void save() => print(state._title);
-''');
+''',
+  );
 
   Future<void> test_privateFieldTheExtensionReads() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void fail(String error) {
@@ -143,7 +143,7 @@ extension TasksStateExtension on TasksState {
   );
 
   Future<void> test_privateFieldAPublicGetterReads() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   String get title => state._title;
@@ -155,7 +155,8 @@ extension TasksStateExtension on TasksState {
     at: <String>['state._title = title'],
   );
 
-  Future<void> test_helperThatNotifies() => _assert('''
+  Future<void> test_helperThatNotifies() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void setTitle(String title) {
@@ -170,10 +171,11 @@ extension TasksStateExtension on TasksState {
     }
     notifyListeners();
   }
-''');
+''',
+  );
 
   Future<void> test_helperThatWritesSilently() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void reset() {
@@ -187,7 +189,8 @@ extension TasksStateExtension on TasksState {
     at: <String>['^_clear()^;\n  }'],
   );
 
-  Future<void> test_recursiveHelpers() => _assert('''
+  Future<void> test_recursiveHelpers() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void up(int times) {
@@ -201,10 +204,11 @@ extension TasksStateExtension on TasksState {
       _step(times - 1);
     }
   }
-''');
+''',
+  );
 
   Future<void> test_compoundWrites() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void add(int step) {
@@ -223,7 +227,7 @@ extension TasksStateExtension on TasksState {
   );
 
   Future<void> test_listChangedInPlace() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void add(int item) {
@@ -240,7 +244,7 @@ extension TasksStateExtension on TasksState {
   );
 
   Future<void> test_closureOfTheConstructor() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState()) {
     source.listen((value) {
       state.count = value;
@@ -254,7 +258,8 @@ extension TasksStateExtension on TasksState {
     at: <String>['state.count = value'],
   );
 
-  Future<void> test_closureNotifiedAfter() => _assert('''
+  Future<void> test_closureNotifiedAfter() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void addAll(List<int> items) {
@@ -263,10 +268,11 @@ extension TasksStateExtension on TasksState {
     });
     notifyListeners();
   }
-''');
+''',
+  );
 
   Future<void> test_tornOffListener() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState()) {
     source.listen(_onCount);
   }
@@ -278,7 +284,8 @@ extension TasksStateExtension on TasksState {
     at: <String>['state.count = count'],
   );
 
-  Future<void> test_privateHelperNotTornOff() => _assert('''
+  Future<void> test_privateHelperNotTornOff() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void reset() {
@@ -290,9 +297,11 @@ extension TasksStateExtension on TasksState {
     state.count = 0;
     state.items.forEach((item) => state.items.remove(item));
   }
-''');
+''',
+  );
 
-  Future<void> test_initStateBeforeItsFirstAwait() => _assert('''
+  Future<void> test_initStateBeforeItsFirstAwait() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   @override
@@ -302,10 +311,11 @@ extension TasksStateExtension on TasksState {
     state.count = 2;
     notifyListeners();
   }
-''');
+''',
+  );
 
   Future<void> test_initStateAfterItsFirstAwait() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   @override
@@ -318,7 +328,7 @@ extension TasksStateExtension on TasksState {
   );
 
   Future<void> test_asyncMethod() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   Future<void> load() async {
@@ -338,7 +348,7 @@ extension TasksStateExtension on TasksState {
   );
 
   Future<void> test_lifecycleHook() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void visible() {
@@ -348,13 +358,15 @@ extension TasksStateExtension on TasksState {
     at: <String>['state.count = 5'],
   );
 
-  Future<void> test_dispose() => _assert('''
+  Future<void> test_dispose() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void dispose() {
     state.items.clear();
   }
-''');
+''',
+  );
 
   Future<void> test_outsideAProviderFile() => assertInFile(
     file: 'tasks/tasks_helper.dart',
@@ -368,7 +380,7 @@ extension TasksStateExtension on TasksState {
   );
 
   Future<void> test_aFieldOfAModelOfTheState() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void clear(int index) {
@@ -383,7 +395,7 @@ extension TasksStateExtension on TasksState {
   );
 
   Future<void> test_listenerOfAPrivateHelper() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void start() {
@@ -401,7 +413,7 @@ extension TasksStateExtension on TasksState {
   );
 
   Future<void> test_listenerFollowedByANotify() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void start() {
@@ -415,7 +427,7 @@ extension TasksStateExtension on TasksState {
   );
 
   Future<void> test_closureThatRunsOnTheSpot() => _assert(
-    '''
+    body: '''
   TasksProvider() : super(TasksState());
 
   void addAll(List<int> values) {
@@ -438,7 +450,8 @@ extension TasksStateExtension on TasksState {
     at: <String>['^_add(values)^;'],
   );
 
-  Future<void> test_anotherObjectOfTheStateClass() => _assert('''
+  Future<void> test_anotherObjectOfTheStateClass() => _assert(
+    body: '''
   TasksProvider() : super(TasksState());
 
   void preview(TasksState other) {
@@ -450,5 +463,6 @@ extension TasksStateExtension on TasksState {
   static void reset(TasksState state) {
     state.count = 0;
   }
-''');
+''',
+  );
 }

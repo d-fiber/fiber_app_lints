@@ -32,11 +32,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(StateServiceReadTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(StateServiceReadTest));
 
 /// The imports, the state and the provider, before the tested extension.
 const String _counter = '''

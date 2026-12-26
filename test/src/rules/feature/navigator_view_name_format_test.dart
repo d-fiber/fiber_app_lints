@@ -41,11 +41,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(NavigatorViewNameFormatTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(NavigatorViewNameFormatTest));
 
 @reflectiveTest
 final class NavigatorViewNameFormatTest extends AppRuleTest {
@@ -57,7 +53,7 @@ final class NavigatorViewNameFormatTest extends AppRuleTest {
     super.setUp();
   }
 
-  String _viewNamed(String name, {String annotation = 'NavigatorView', String import = ''}) =>
+  String _viewNamed({required String name, String annotation = 'NavigatorView', String import = ''}) =>
       "import 'package:fiber_app/mobile.dart'$import;\n${source('''
 @$annotation(name: $name)
 final class CartReviewView extends StatelessWidget {
@@ -65,35 +61,66 @@ final class CartReviewView extends StatelessWidget {
 }
 ''')}";
 
-  Future<void> test_snakeCase() => assertInFile(file: _file, code: _viewNamed("'cart_review'"));
+  Future<void> test_snakeCase() => assertInFile(
+    file: _file,
+    code: _viewNamed(name: "'cart_review'"),
+  );
 
-  Future<void> test_oneWord() => assertInFile(file: _file, code: _viewNamed("'cart'"));
+  Future<void> test_oneWord() => assertInFile(
+    file: _file,
+    code: _viewNamed(name: "'cart'"),
+  );
 
-  Future<void> test_digitsInAWord() => assertInFile(file: _file, code: _viewNamed("'step_2_of_3'"));
+  Future<void> test_digitsInAWord() => assertInFile(
+    file: _file,
+    code: _viewNamed(name: "'step_2_of_3'"),
+  );
 
-  Future<void> test_camelCase() =>
-      assertInFile(file: _file, code: _viewNamed("'cartReview'"), at: <String>["'cartReview'"]);
+  Future<void> test_camelCase() => assertInFile(
+    file: _file,
+    code: _viewNamed(name: "'cartReview'"),
+    at: <String>["'cartReview'"],
+  );
 
-  Future<void> test_pascalCase() =>
-      assertInFile(file: _file, code: _viewNamed("'CartReview'"), at: <String>["'CartReview'"]);
+  Future<void> test_pascalCase() => assertInFile(
+    file: _file,
+    code: _viewNamed(name: "'CartReview'"),
+    at: <String>["'CartReview'"],
+  );
 
-  Future<void> test_kebabCase() =>
-      assertInFile(file: _file, code: _viewNamed("'cart-review'"), at: <String>["'cart-review'"]);
+  Future<void> test_kebabCase() => assertInFile(
+    file: _file,
+    code: _viewNamed(name: "'cart-review'"),
+    at: <String>["'cart-review'"],
+  );
 
-  Future<void> test_twoUnderscores() =>
-      assertInFile(file: _file, code: _viewNamed("'cart__review'"), at: <String>["'cart__review'"]);
+  Future<void> test_twoUnderscores() => assertInFile(
+    file: _file,
+    code: _viewNamed(name: "'cart__review'"),
+    at: <String>["'cart__review'"],
+  );
 
-  Future<void> test_aTrailingUnderscore() =>
-      assertInFile(file: _file, code: _viewNamed("'cart_'"), at: <String>["'cart_'"]);
+  Future<void> test_aTrailingUnderscore() => assertInFile(
+    file: _file,
+    code: _viewNamed(name: "'cart_'"),
+    at: <String>["'cart_'"],
+  );
 
-  Future<void> test_startsWithADigit() => assertInFile(file: _file, code: _viewNamed("'2fa'"), at: <String>["'2fa'"]);
+  Future<void> test_startsWithADigit() => assertInFile(
+    file: _file,
+    code: _viewNamed(name: "'2fa'"),
+    at: <String>["'2fa'"],
+  );
 
-  Future<void> test_aReservedWord() =>
-      assertInFile(file: _file, code: _viewNamed("'switch'"), at: <String>["'switch'"]);
+  Future<void> test_aReservedWord() => assertInFile(
+    file: _file,
+    code: _viewNamed(name: "'switch'"),
+    at: <String>["'switch'"],
+  );
 
   Future<void> test_throughAPrefix() => assertInFile(
     file: _file,
-    code: _viewNamed("'cartReview'", annotation: 'nav.NavigatorView', import: ' as nav'),
+    code: _viewNamed(name: "'cartReview'", annotation: 'nav.NavigatorView', import: ' as nav'),
     at: <String>["'cartReview'"],
   );
 
@@ -111,15 +138,17 @@ final class Screen {
 '''),
   );
 
-  Future<void> test_aNameThatIsNotALiteral() =>
-      assertInFile(file: _file, code: "${_viewNamed('_name')}\nconst String _name = 'cartReview';\n");
+  Future<void> test_aNameThatIsNotALiteral() => assertInFile(
+    file: _file,
+    code: "${_viewNamed(name: '_name')}\nconst String _name = 'cartReview';\n",
+  );
 
   Future<void> test_theFixWritesSnakeCase() async {
     // Arrange
     final fixed = await _fixed("'cartReview'");
 
     // Assert
-    expect(fixed, _viewNamed("'cart_review'"));
+    expect(fixed, _viewNamed(name: "'cart_review'"));
   }
 
   Future<void> test_theFixKeepsTheWordsOfAnAcronym() async {
@@ -127,7 +156,7 @@ final class Screen {
     final fixed = await _fixed("'openURL2'");
 
     // Assert
-    expect(fixed, _viewNamed("'open_url2'"));
+    expect(fixed, _viewNamed(name: "'open_url2'"));
   }
 
   Future<void> test_theFixLeavesANameStartingWithADigit() async {
@@ -135,7 +164,7 @@ final class Screen {
     final fixed = await _fixed("'2fa'");
 
     // Assert
-    expect(fixed, _viewNamed("'2fa'"));
+    expect(fixed, _viewNamed(name: "'2fa'"));
   }
 
   Future<void> test_theFixedFileIsClean() async {
@@ -150,7 +179,7 @@ final class Screen {
   }
 
   Future<String> _fixed(String name) async {
-    final code = _viewNamed(name);
+    final code = _viewNamed(name: name);
     final path = newFile('$testPackageLibPath/$_file', code).path;
     final unit = await resolveFile(path);
     final library = await unit.session.getResolvedLibraryContaining(path);

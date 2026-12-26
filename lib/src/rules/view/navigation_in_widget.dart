@@ -72,7 +72,7 @@ final class NavigationInWidget extends ScopedRule {
     : super(code: code, scope: FileScope.lib, description: 'A widget of widgets/ navigates through a callback.');
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addSimpleIdentifier(this, _Visitor(rule: this, context: context));
 }
 
@@ -84,9 +84,7 @@ final class _Visitor extends RuleVisitor<NavigationInWidget> {
   /// or `navigator` alone in an extension of `BuildContext`.
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
-    if (node.name != 'navigator' || !ViewFile.isWidget(context.currentUnit?.file.path ?? '')) {
-      return;
-    }
+    if (node.name != 'navigator' || !ViewFile.isWidget(context.currentUnit?.file.path ?? '')) return;
     final library = node.element?.library?.uri.path ?? '';
     if (!library.endsWith('/gen/app/routes.g.dart')) return;
     final parent = node.parent;

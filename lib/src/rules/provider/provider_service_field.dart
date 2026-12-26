@@ -84,7 +84,7 @@ final class ProviderServiceField extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 }
 
@@ -117,15 +117,13 @@ final class _Visitor extends RuleVisitor<ProviderServiceField> {
     return extended is InterfaceType && ProviderFile.isProvider(extended.element);
   }
 
-  void _reportOutsideField(ServiceRead read) {
-    rule.reportAtNode(
-      read.chain,
-      arguments: <Object>[
-        'The provider reads Services outside of a field.',
-        'Declare a private final field at the top of the class, such as final _network = Services.network;, then read _network here.',
-      ],
-    );
-  }
+  void _reportOutsideField(ServiceRead read) => rule.reportAtNode(
+    read.chain,
+    arguments: <Object>[
+      'The provider reads Services outside of a field.',
+      'Declare a private final field at the top of the class, such as final _network = Services.network;, then read _network here.',
+    ],
+  );
 
   void _check({required ServiceRead read, required int firstCode}) {
     if (_isGivenToSuper(read.chain)) return;

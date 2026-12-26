@@ -114,7 +114,7 @@ final class ProviderDomainLogic extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// What [body] computes that belongs to a service, or `null`.
@@ -132,7 +132,6 @@ final class ProviderDomainLogic extends ScopedRule {
 /// What a function body computes.
 final class _Scan extends RecursiveAstVisitor<void> {
   static const Set<String> _accumulations = <String>{'+=', '-=', '*=', '~/=', '%='};
-
   bool isValidation = false;
   bool isChecksum = false;
   bool isModuloByNumber = false;
@@ -289,7 +288,7 @@ final class _Visitor extends RuleVisitor<ProviderDomainLogic> {
         if (read.folders.contains(_folderOf(service))) service,
     ];
     final candidates = owners.isNotEmpty ? owners : services;
-    final names = <String>[for (final service in candidates) service.name ?? ''];
+    final names = candidates.map((service) => service.name ?? '').toList();
     if (names.isEmpty) return 'a method of the service that owns this data';
     if (names.length == 1) return 'a method of ${names.single}';
     return 'a method of the service that owns it, ${names.sublist(0, names.length - 1).join(', ')} or ${names.last}';

@@ -83,7 +83,7 @@ final class DisplayedEnumLiteral extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) {
     final uri = context.libraryElement?.uri;
     final package = uri != null && uri.scheme == 'package' && uri.pathSegments.isNotEmpty
         ? uri.pathSegments.first

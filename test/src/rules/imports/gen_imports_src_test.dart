@@ -34,9 +34,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/app_rule_test_base.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(GenImportsSrcTest);
-  });
+  defineReflectiveSuite(() => defineReflectiveTests(GenImportsSrcTest));
 
   test('tells a URI that leads into lib/src from one that does not', () {
     // Arrange

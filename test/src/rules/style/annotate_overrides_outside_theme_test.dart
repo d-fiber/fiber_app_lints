@@ -31,8 +31,6 @@ import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer_plugin/protocol/protocol_common.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
-// `ExpectedDiagnostic` is not exported by the public library.
-// ignore: implementation_imports
 import 'package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart' show ExpectedDiagnostic;
 import 'package:fiber_app_lints/src/fixes/style/add_override.dart';
 import 'package:fiber_app_lints/src/rules/style/annotate_overrides_outside_theme.dart';
@@ -41,11 +39,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/theme_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(AnnotateOverridesOutsideThemeTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(AnnotateOverridesOutsideThemeTest));
 
 /// A shape and a square that overrides its [members].
 String _square(String members) =>

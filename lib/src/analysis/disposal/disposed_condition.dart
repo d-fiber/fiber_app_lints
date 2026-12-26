@@ -44,17 +44,18 @@ import 'package:fiber_app_lints/src/analysis/provider/provider_file.dart';
 abstract final class DisposedCondition {
   /// Whether [expression] is true when the provider is disposed: `isDisposed`,
   /// `isDisposed == true`, or one side of `||` that is.
-  static bool meansDisposed(Expression expression) => _meansDisposed(expression, depth: 0);
+  static bool meansDisposed(Expression expression) => _meansDisposed(expression: expression, depth: 0);
 
   /// [meansDisposed], [depth] members deep.
-  static bool _meansDisposed(Expression expression, {required int depth}) {
+  static bool _meansDisposed({required Expression expression, required int depth}) {
     final inner = expression.unParenthesized;
-    if (isDisposed(inner) || _isDisposedCheck(inner, depth: depth)) return true;
+    if (isDisposed(inner) || _isDisposedCheck(expression: inner, depth: depth)) return true;
     if (inner is! BinaryExpression) return false;
     return switch (inner.operator.type) {
       TokenType.BAR_BAR =>
-        _meansDisposed(inner.leftOperand, depth: depth) || _meansDisposed(inner.rightOperand, depth: depth),
-      TokenType.EQ_EQ => _compares(inner, isTrue: true),
+        _meansDisposed(expression: inner.leftOperand, depth: depth) ||
+            _meansDisposed(expression: inner.rightOperand, depth: depth),
+      TokenType.EQ_EQ => _compares(node: inner, isTrue: true),
       _ => false,
     };
   }
@@ -69,12 +70,12 @@ abstract final class DisposedCondition {
     if (inner is! BinaryExpression) return false;
     return switch (inner.operator.type) {
       TokenType.AMPERSAND_AMPERSAND => meansAlive(inner.leftOperand) || meansAlive(inner.rightOperand),
-      TokenType.EQ_EQ => _compares(inner, isTrue: false),
+      TokenType.EQ_EQ => _compares(node: inner, isTrue: false),
       _ => false,
     };
   }
 
-  static bool _compares(BinaryExpression node, {required bool isTrue}) {
+  static bool _compares({required BinaryExpression node, required bool isTrue}) {
     final left = node.leftOperand.unParenthesized;
     final right = node.rightOperand.unParenthesized;
     bool isValue(Expression side) => side is BooleanLiteral && side.value == isTrue;
@@ -93,7 +94,7 @@ abstract final class DisposedCondition {
   ///
   /// [depth] counts the members followed so far, so that a member that
   /// calls itself ends.
-  static bool _isDisposedCheck(Expression expression, {int depth = 0}) {
+  static bool _isDisposedCheck({required Expression expression, int depth = 0}) {
     final target = switch (expression) {
       MethodInvocation() => expression.target,
       PropertyAccess() => expression.target,
@@ -108,8 +109,8 @@ abstract final class DisposedCondition {
     if (depth > 3 || element == null || (target != null && target is! ThisExpression)) return false;
     if (element is! MethodElement && element is! GetterElement) return false;
     return switch (_bodyOf(element: element, from: expression)) {
-      ExpressionFunctionBody(:final expression) => _meansDisposed(expression, depth: depth + 1),
-      BlockFunctionBody(:final block) => _startsWithDisposedTrue(block, depth: depth + 1),
+      ExpressionFunctionBody(:final expression) => _meansDisposed(expression: expression, depth: depth + 1),
+      BlockFunctionBody(:final block) => _startsWithDisposedTrue(block: block, depth: depth + 1),
       _ => false,
     };
   }
@@ -129,9 +130,11 @@ abstract final class DisposedCondition {
   }
 
   /// Whether [block] starts with `if (isDisposed) ... return true;`.
-  static bool _startsWithDisposedTrue(Block block, {required int depth}) {
+  static bool _startsWithDisposedTrue({required Block block, required int depth}) {
     final first = block.statements.firstOrNull;
-    if (first is! IfStatement || first.elseStatement != null || !_meansDisposed(first.expression, depth: depth)) {
+    if (first is! IfStatement ||
+        first.elseStatement != null ||
+        !_meansDisposed(expression: first.expression, depth: depth)) {
       return false;
     }
     final then = first.thenStatement;
@@ -170,7 +173,7 @@ abstract final class DisposedCondition {
 
   /// Whether [condition] reads `isDisposed` after [from], such as
   /// `if (await confirm() && !isDisposed)`, where the await comes first.
-  static bool readsAfter(Expression condition, {required int from}) {
+  static bool readsAfter({required Expression condition, required int from}) {
     final reads = _DisposedReads();
     condition.accept(reads);
     return reads.offsets.any((offset) => offset >= from);

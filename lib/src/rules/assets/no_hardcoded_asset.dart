@@ -72,7 +72,7 @@ final class NoHardcodedAsset extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addSimpleStringLiteral(this, visitor)
@@ -105,9 +105,7 @@ final class _Visitor extends RuleVisitor<NoHardcodedAsset> {
   /// of an `import`, an `export` or a `part` is a Dart file, not an asset.
   void _check(StringLiteral literal) {
     final parent = literal.parent;
-    if (parent is AdjacentStrings || parent is UriBasedDirective || parent is Configuration || isGenerated) {
-      return;
-    }
+    if (parent is AdjacentStrings || parent is UriBasedDirective || parent is Configuration || isGenerated) return;
     final text = WrittenText.of(literal);
     final path = text.replaceAll(r'\', '/').replaceFirst(_leadingFolder, '');
     if (!path.startsWith(_assetsFolder)) return;

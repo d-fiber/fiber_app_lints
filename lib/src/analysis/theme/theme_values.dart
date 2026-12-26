@@ -41,6 +41,16 @@ import 'package:fiber_app_lints/src/analysis/flutter/flutter_element.dart';
 /// ThemeValues.numberOf(getter); // 16 for `double get medium => 16;`
 /// ```
 final class ThemeValues {
+  /// The microseconds in one of each unit of a `Duration`.
+  static const Map<String, int> _microsecondsPer = <String, int>{
+    'days': Duration.microsecondsPerDay,
+    'hours': Duration.microsecondsPerHour,
+    'minutes': Duration.microsecondsPerMinute,
+    'seconds': Duration.microsecondsPerSecond,
+    'milliseconds': Duration.microsecondsPerMillisecond,
+    'microseconds': 1,
+  };
+
   const ThemeValues._();
 
   /// The instance getters of [declaration], in the order they are written.
@@ -150,16 +160,6 @@ final class ThemeValues {
     'Duration.zero' => 0,
     'double.infinity' => double.infinity,
     _ => null,
-  };
-
-  /// The microseconds in one of each unit of a `Duration`.
-  static const Map<String, int> _microsecondsPer = <String, int>{
-    'days': Duration.microsecondsPerDay,
-    'hours': Duration.microsecondsPerHour,
-    'minutes': Duration.microsecondsPerMinute,
-    'seconds': Duration.microsecondsPerSecond,
-    'milliseconds': Duration.microsecondsPerMillisecond,
-    'microseconds': 1,
   };
 
   /// Whether [type] is the class [name] of Flutter or of `dart:ui`, such as

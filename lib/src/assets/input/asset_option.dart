@@ -87,5 +87,5 @@ enum AssetOption {
 
   /// How the usage line shows [options], in their order:
   /// `[--root <folder>] [--fail]`.
-  static String usageOf(List<AssetOption> options) => [for (final option in options) option.usage].join(' ');
+  static String usageOf(List<AssetOption> options) => options.map((option) => option.usage).toList().join(' ');
 }

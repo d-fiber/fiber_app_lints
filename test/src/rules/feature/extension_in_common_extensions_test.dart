@@ -33,12 +33,10 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../support/app_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ExtensionInCommonExtensionsTest);
-    defineReflectiveTests(ExtensionInCommonExtensionsOutsideAnAppTest);
-  });
-}
+void main() => defineReflectiveSuite(() {
+  defineReflectiveTests(ExtensionInCommonExtensionsTest);
+  defineReflectiveTests(ExtensionInCommonExtensionsOutsideAnAppTest);
+});
 
 /// An extension the app shares, `CostMoneyExtension`.
 const String _shared = '''

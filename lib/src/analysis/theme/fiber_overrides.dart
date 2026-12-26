@@ -43,10 +43,10 @@ import 'package:analyzer/dart/element/element.dart';
 /// FiberOverrides.isOptional(overridden.first); // true: Fiber gives it a value
 /// ```
 final class FiberOverrides {
-  const FiberOverrides._();
-
   /// The start of the URI of every library of the app package of Fiber.
   static const String _package = 'package:fiber_app/';
+
+  const FiberOverrides._();
 
   /// The members [member] overrides: for each of its getters and setters,
   /// the one of the classes its class extends, implements or mixes in.

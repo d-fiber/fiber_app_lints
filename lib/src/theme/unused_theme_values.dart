@@ -240,7 +240,8 @@ final class _ReadFinder extends RecursiveAstVisitor<void> {
       final isPerValue =
           isGenerated &&
           owner is InterfaceElement &&
-          (_isPartClass(owner, ThemePart.spacing) || _isPartClass(owner, ThemePart.fonts));
+          (_isPartClass(element: owner, part: ThemePart.spacing) ||
+              _isPartClass(element: owner, part: ThemePart.fonts));
       if (!isPerValue) reads.addGetter(element.baseElement);
     }
     final type = element is GetterElement ? element.returnType : null;
@@ -282,7 +283,7 @@ final class _ReadFinder extends RecursiveAstVisitor<void> {
   static bool _isGeneratedUri(Uri uri) =>
       uri.isScheme('package') && isGeneratedPath('lib/${uri.pathSegments.skip(1).join('/')}');
 
-  static bool _isPartClass(InterfaceElement element, ThemePart part) =>
+  static bool _isPartClass({required InterfaceElement element, required ThemePart part}) =>
       element.allSupertypes.any((supertype) => supertype.element.name == part.base);
 
   /// Whether a member of the value [node] reads is selected, as the

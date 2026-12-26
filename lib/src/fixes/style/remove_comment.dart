@@ -65,9 +65,7 @@ final class RemoveComment extends AutomaticFix with FileEdits {
       return SourceRange(lineStart, deleteEnd - lineStart);
     }
     final spaceBefore = before.length - before.trimRight().length;
-    if (spaceBefore > 0) {
-      return SourceRange(start - spaceBefore, end - start + spaceBefore);
-    }
+    if (spaceBefore > 0) return SourceRange(start - spaceBefore, end - start + spaceBefore);
     final spaceAfter = after.length - after.trimLeft().length;
     return SourceRange(start, end - start + spaceAfter);
   }

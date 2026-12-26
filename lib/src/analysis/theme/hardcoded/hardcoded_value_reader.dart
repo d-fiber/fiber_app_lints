@@ -93,12 +93,8 @@ abstract final class HardcodedValueReader {
     if (ThemeValues.isFlutterClass(element: element, name: 'TextStyle') || _isFont(element)) {
       return HardcodedTextStyle(node);
     }
-    if (_isFiberClass(element: element, name: 'ThemeChangeAnimation')) {
-      return HardcodedTransition(node);
-    }
-    if (ThemeValues.isFlutterClass(element: element, name: 'BoxShadow')) {
-      return HardcodedShadow(node);
-    }
+    if (_isFiberClass(element: element, name: 'ThemeChangeAnimation')) return HardcodedTransition(node);
+    if (ThemeValues.isFlutterClass(element: element, name: 'BoxShadow')) return HardcodedShadow(node);
     if (ThemeValues.isFlutterClass(element: element, name: 'Cubic')) {
       return ThemeCurve.keyOf(node) == null ? null : HardcodedEasing(node);
     }
@@ -137,7 +133,7 @@ abstract final class HardcodedValueReader {
     if (ThemeValues.isFlutterClass(element: element, name: 'EdgeInsets') ||
         ThemeValues.isFlutterClass(element: element, name: 'EdgeInsetsDirectional')) {
       return _withNumbers(
-        HardcodedPadding(node, literals: <Expression>[for (final argument in arguments) argument.argumentExpression]),
+        HardcodedPadding(node, literals: arguments.map((argument) => argument.argumentExpression).toList()),
       );
     }
     if (constructor == null &&

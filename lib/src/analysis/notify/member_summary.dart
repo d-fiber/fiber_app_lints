@@ -39,16 +39,16 @@ final class MemberSummary {
     afterNotified: FlowState.unknown,
     afterFresh: FlowState.unknown,
     isChanging: true,
-    mayNotify: false,
+    isPossiblyNotifying: false,
   );
 
   /// A member without a body, which does nothing the reading sees.
   static const MemberSummary none = MemberSummary(
     isFollowing: false,
-    afterNotified: FlowState(isReachable: true, mayBeNotified: true, mayBeFresh: false, pending: <Object>[]),
-    afterFresh: FlowState(isReachable: true, mayBeNotified: false, mayBeFresh: true, pending: <Object>[]),
+    afterNotified: FlowState(isReachable: true, isPossiblyNotified: true, isPossiblyFresh: false, pending: <Object>[]),
+    afterFresh: FlowState(isReachable: true, isPossiblyNotified: false, isPossiblyFresh: true, pending: <Object>[]),
     isChanging: false,
-    mayNotify: false,
+    isPossiblyNotifying: false,
   );
 
   /// Whether it notifies on every path.
@@ -64,13 +64,13 @@ final class MemberSummary {
   final bool isChanging;
 
   /// Whether it notifies on at least one path.
-  final bool mayNotify;
+  final bool isPossiblyNotifying;
 
   const MemberSummary({
     required this.isFollowing,
     required this.afterNotified,
     required this.afterFresh,
     required this.isChanging,
-    required this.mayNotify,
+    required this.isPossiblyNotifying,
   });
 }

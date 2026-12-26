@@ -43,7 +43,7 @@ void main() {
     ];
 
     // Act
-    final counts = [for (final scope in scopes) scope.scopeNotifierCount];
+    final counts = scopes.map((scope) => scope.scopeNotifierCount).toList();
 
     // Assert
     expect(counts, [1, 2, 3, 4, 5, 6]);

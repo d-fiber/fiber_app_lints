@@ -35,11 +35,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '../../../support/editor_fix.dart';
 import '../../../support/theme_rule_test_base.dart';
 
-void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ThemeStaticAccessTest);
-  });
-}
+void main() => defineReflectiveSuite(() => defineReflectiveTests(ThemeStaticAccessTest));
 
 /// The file of a view.
 const String _view = 'src/features/home/home_view.dart';

@@ -75,7 +75,7 @@ final class FlowRun {
   bool isChanging = false;
 
   /// Whether a notify runs on a path.
-  bool mayNotify = false;
+  bool isPossiblyNotifying = false;
 
   /// What is known at the point read.
   FlowState current = FlowState.unreachable;
@@ -84,7 +84,7 @@ final class FlowRun {
   FlowRun({required this.flow, required this.isRoot, required this.ignored});
 
   /// Reads [body] from [start].
-  void read(FunctionBody body, {required FlowState start}) {
+  void read({required FunctionBody body, required FlowState start}) {
     current = start;
     switch (body) {
       case BlockFunctionBody():
@@ -142,7 +142,7 @@ final class FlowRun {
         _node(node.expression);
         _return();
       case BreakStatement():
-        final target = _target(node.label?.name.lexeme, isContinue: false);
+        final target = _target(label: node.label?.name.lexeme, isContinue: false);
         if (target == null) {
           _leave();
         } else {
@@ -150,7 +150,7 @@ final class FlowRun {
           current = FlowState.unreachable;
         }
       case ContinueStatement():
-        final target = _target(node.label?.name.lexeme, isContinue: true);
+        final target = _target(label: node.label?.name.lexeme, isContinue: true);
         if (target == null) {
           _leave();
         } else {
@@ -158,9 +158,9 @@ final class FlowRun {
           current = FlowState.unreachable;
         }
       case LabeledStatement():
-        _labeled(node.statement, labels: <String>[for (final label in node.labels) label.name.lexeme]);
+        _labeled(node: node.statement, labels: node.labels.map((label) => label.name.lexeme).toList());
       case ForStatement() || WhileStatement() || DoStatement() || SwitchStatement():
-        _labeled(node, labels: const <String>[]);
+        _labeled(node: node, labels: const <String>[]);
       case TryStatement():
         _try(node);
       case AssertStatement() || FunctionDeclarationStatement() || EmptyStatement():
@@ -187,15 +187,15 @@ final class FlowRun {
     current = current.merge(then);
   }
 
-  void _labeled(Statement node, {required List<String> labels}) {
+  void _labeled({required Statement node, required List<String> labels}) {
     switch (node) {
       case ForStatement():
-        _for(node, labels: labels);
+        _for(node: node, labels: labels);
       case WhileStatement():
         _node(node.condition);
-        _loop(node, labels: labels, body: () => _statement(node.body));
+        _loop(node: node, labels: labels, body: () => _statement(node.body));
       case DoStatement():
-        final jump = _push(node, labels: labels, isLoop: true, isClosure: false);
+        final jump = _push(node: node, labels: labels, isLoop: true, isClosure: false);
         _statement(node.body);
         current = current.merge(jump.continues);
         _repeat(jump);
@@ -203,16 +203,16 @@ final class FlowRun {
         _node(node.condition);
         current = current.merge(jump.breaks);
       case SwitchStatement():
-        _switch(node, labels: labels);
+        _switch(node: node, labels: labels);
       default:
-        final jump = _push(node, labels: labels, isLoop: false, isClosure: false);
+        final jump = _push(node: node, labels: labels, isLoop: false, isClosure: false);
         _statement(node);
         _jumps.removeLast();
         current = current.merge(jump.breaks);
     }
   }
 
-  void _for(ForStatement node, {required List<String> labels}) {
+  void _for({required ForStatement node, required List<String> labels}) {
     final parts = node.forLoopParts;
     switch (parts) {
       case ForEachParts():
@@ -229,7 +229,7 @@ final class FlowRun {
     }
     final isAwaitFor = node.awaitKeyword != null;
     _loop(
-      node,
+      node: node,
       labels: labels,
       isAwaiting: isAwaitFor,
       body: () {
@@ -244,15 +244,15 @@ final class FlowRun {
 
   /// Reads a loop as run zero or one time, and records the notifies of
   /// [body] that the next turn runs again.
-  void _loop(
-    AstNode node, {
+  void _loop({
+    required AstNode node,
     required List<String> labels,
     required void Function() body,
     void Function()? next,
     bool isAwaiting = false,
   }) {
     final start = current;
-    final jump = _push(node, labels: labels, isLoop: true, isClosure: false, isAwaiting: isAwaiting);
+    final jump = _push(node: node, labels: labels, isLoop: true, isClosure: false, isAwaiting: isAwaiting);
     body();
     current = current.merge(jump.continues);
     _repeat(jump);
@@ -263,10 +263,10 @@ final class FlowRun {
     current = current.merge(start).merge(jump.breaks);
   }
 
-  void _switch(SwitchStatement node, {required List<String> labels}) {
+  void _switch({required SwitchStatement node, required List<String> labels}) {
     _node(node.expression);
     final start = current;
-    final jump = _push(node, labels: labels, isLoop: false, isClosure: false);
+    final jump = _push(node: node, labels: labels, isLoop: false, isClosure: false);
     var end = node.members.any((member) => member is SwitchDefault) ? FlowState.unreachable : start;
     for (final member in node.members) {
       current = start;
@@ -282,8 +282,8 @@ final class FlowRun {
     current = end.merge(jump.breaks);
   }
 
-  JumpTarget _push(
-    AstNode node, {
+  JumpTarget _push({
+    required AstNode node,
     required List<String> labels,
     required bool isLoop,
     required bool isClosure,
@@ -310,7 +310,7 @@ final class FlowRun {
     }
   }
 
-  JumpTarget? _target(String? label, {required bool isContinue}) {
+  JumpTarget? _target({required String? label, required bool isContinue}) {
     for (final jump in _jumps.reversed) {
       if (jump.isClosure) return null;
       final isTarget = label != null
@@ -461,7 +461,7 @@ final class FlowRun {
     if (!NotifyFlow.runsOnTheSpot(closure)) return;
     final isOnce = _isOnce(closure);
     final start = current;
-    final jump = _push(closure, labels: const <String>[], isLoop: !isOnce, isClosure: true);
+    final jump = _push(node: closure, labels: const <String>[], isLoop: !isOnce, isClosure: true);
     final body = closure.body;
     switch (body) {
       case BlockFunctionBody():
@@ -500,8 +500,8 @@ final class FlowRun {
     }
     _escape(current.pending);
     current = current.copyWith(
-      mayBeNotified: false,
-      mayBeFresh: true,
+      isPossiblyNotified: false,
+      isPossiblyFresh: true,
       pending: const <Object>[],
       looping: const <AstNode>[],
     );
@@ -509,12 +509,12 @@ final class FlowRun {
 
   void _change() {
     isChanging = true;
-    current = current.copyWith(mayBeNotified: false, mayBeFresh: true);
+    current = current.copyWith(isPossiblyNotified: false, isPossiblyFresh: true);
   }
 
   void _notify(MethodInvocation node) {
     if (ignored.contains(node)) return;
-    mayNotify = true;
+    isPossiblyNotifying = true;
     final isInLoop = _isInLoop;
     if (isRoot) {
       final before = seen[node];
@@ -524,8 +524,8 @@ final class FlowRun {
       }
     }
     current = current.copyWith(
-      mayBeNotified: true,
-      mayBeFresh: false,
+      isPossiblyNotified: true,
+      isPossiblyFresh: false,
       pending: isRoot ? <Object>[node] : const <Object>[],
       looping: isInLoop ? <AstNode>[...current.looping, node] : current.looping,
     );
@@ -539,7 +539,7 @@ final class FlowRun {
     }
     final callee = flow.members.calleeOf(node);
     if (callee != null) {
-      _member(node, callee: callee);
+      _member(node: node, callee: callee);
     } else if (_changesSomething(node)) {
       _change();
     }
@@ -549,7 +549,7 @@ final class FlowRun {
     if (!current.isReachable) return;
     final callee = flow.members.calleeOf(node);
     if (callee != null) {
-      _member(node, callee: callee);
+      _member(node: node, callee: callee);
       return;
     }
     final written = switch (node) {
@@ -567,20 +567,20 @@ final class FlowRun {
 
   /// Reads a call to [callee], a member of the file, as what it does
   /// before its first `await`.
-  void _member(AstNode node, {required Element callee}) {
+  void _member({required AstNode node, required Element callee}) {
     final summary = flow.summaryOf(callee);
     if (summary.isChanging) {
       isChanging = true;
     }
-    if (summary.mayNotify) {
-      mayNotify = true;
+    if (summary.isPossiblyNotifying) {
+      isPossiblyNotifying = true;
     }
     final state = current;
     var after = FlowState.unreachable;
-    if (state.mayBeNotified) {
+    if (state.isPossiblyNotified) {
       after = after.merge(summary.afterNotified);
     }
-    if (state.mayBeFresh || !state.mayBeNotified) {
+    if (state.isPossiblyFresh || !state.isPossiblyNotified) {
       after = after.merge(summary.afterFresh);
     }
     if (!after.isReachable) {
@@ -589,7 +589,7 @@ final class FlowRun {
     }
     current = after.copyWith(
       pending: summary.isFollowing ? const <Object>[] : state.pending,
-      looping: summary.mayNotify && _isInLoop ? <AstNode>[...state.looping, node] : state.looping,
+      looping: summary.isPossiblyNotifying && _isInLoop ? <AstNode>[...state.looping, node] : state.looping,
     );
   }
 
@@ -648,9 +648,7 @@ final class _Awaits extends RecursiveAstVisitor<void> {
   }
 
   @override
-  void visitAwaitExpression(AwaitExpression node) {
-    isFound = true;
-  }
+  void visitAwaitExpression(AwaitExpression node) => isFound = true;
 
   @override
   void visitForStatement(ForStatement node) {

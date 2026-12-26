@@ -61,8 +61,9 @@ final class StringsEdits {
   static Future<void> _replaceWhole({required ChangeBuilder builder, required File file, required String text}) async {
     final old = file.exists ? file.readAsStringSync() : '';
     if (old == text) return;
-    await builder.addGenericFileEdit(file.path, (builder) {
-      builder.addSimpleReplacement(SourceRange(0, old.length), text);
-    });
+    await builder.addGenericFileEdit(
+      file.path,
+      (builder) => builder.addSimpleReplacement(SourceRange(0, old.length), text),
+    );
   }
 }

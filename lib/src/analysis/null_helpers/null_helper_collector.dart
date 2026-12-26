@@ -120,8 +120,8 @@ final class NullHelperCollector extends RecursiveAstVisitor<void> {
     if (left is! PropertyAccess || right is! BooleanLiteral) return null;
     final name = left.propertyName.name;
     final isEmptyName = name == 'isEmpty' && right.value;
-    final isNotEmptyName = name == 'isNotEmpty' && !right.value;
-    if (!isEmptyName && !isNotEmptyName) return null;
+    final isEmptyByNegation = name == 'isNotEmpty' && !right.value;
+    if (!isEmptyName && !isEmptyByNegation) return null;
     final target = left.target;
     if (left.isNullAware && target != null) {
       final type = target.staticType;

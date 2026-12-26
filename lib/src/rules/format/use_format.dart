@@ -89,7 +89,7 @@ final class UseFormat extends ScopedRule {
       );
 
   @override
-  void registerIn(RuleVisitorRegistry registry, RuleContext context) {
+  void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) {
     final visitor = _Visitor(rule: this, context: context);
     registry
       ..addStringInterpolation(this, visitor)
@@ -115,9 +115,7 @@ final class _Visitor extends RuleVisitor<UseFormat> {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (!FormattedValue.writers.contains(node.methodName.name) || _isWrittenByAnOuterOne(node)) {
-      return;
-    }
+    if (!FormattedValue.writers.contains(node.methodName.name) || _isWrittenByAnOuterOne(node)) return;
     final value = FormattedValue.of(node);
     if (value != null) {
       _report(node: node, value: value);
@@ -180,9 +178,7 @@ final class _Visitor extends RuleVisitor<UseFormat> {
   /// the developer.
   static bool _isLogged(AstNode node) {
     for (var parent = node.parent; parent != null; parent = parent.parent) {
-      if (parent is MethodInvocation && _isLog(parent.methodName.element)) {
-        return true;
-      }
+      if (parent is MethodInvocation && _isLog(parent.methodName.element)) return true;
       if (parent is FunctionBody || parent is Declaration) return false;
     }
     return false;
@@ -194,9 +190,7 @@ final class _Visitor extends RuleVisitor<UseFormat> {
   static bool _isLog(Element? method) {
     final owner = method?.enclosingElement;
     if (owner is! ClassElement) return false;
-    if (_fromLog(owner) && (owner.name == 'LogWriter' || owner.name == 'LogGroupWriter')) {
-      return true;
-    }
+    if (_fromLog(owner) && (owner.name == 'LogWriter' || owner.name == 'LogGroupWriter')) return true;
     return owner.metadata.annotations.any(_isLogGroup);
   }
 

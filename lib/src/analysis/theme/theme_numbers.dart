@@ -60,11 +60,10 @@ final class ThemeNumber {
 final class ThemeNumbers {
   /// The values of the part, in the order they are written.
   final List<ThemeNumber> values;
+  static final Map<String, _Read> _cache = <String, _Read>{};
 
   /// The [values] of a part.
   const ThemeNumbers(this.values);
-
-  static final Map<String, _Read> _cache = <String, _Read>{};
 
   /// The values of [part] in the theme of [package], none when its file
   /// cannot be read. The file is read again only when it changes, so a

@@ -40,7 +40,8 @@ void main() {
     'profile;edit;Edit\n',
   );
 
-  List<String> unused(String source) => [for (final key in (StringUsages()..addSource(source)).unusedIn(table)) '$key'];
+  List<String> unused(String source) =>
+      (StringUsages()..addSource(source)).unusedIn(table).map((key) => '$key').toList();
 
   test('counts a getter and a whole group, not a comment', () {
     // Arrange
@@ -112,7 +113,7 @@ final c = s.common.cancel;
       ..addSource('final b = S.auth.signUp;');
 
     // Act
-    final result = [for (final key in usages.unusedIn(table)) '$key'];
+    final result = usages.unusedIn(table).map((key) => '$key').toList();
 
     // Assert
     expect(result, ['auth.signIn', 'profile.edit']);

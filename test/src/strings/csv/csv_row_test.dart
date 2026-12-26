@@ -42,7 +42,7 @@ void main() {
     ];
 
     // Act
-    final blanks = [for (final row in rows) row.isBlank];
+    final blanks = rows.map((row) => row.isBlank).toList();
 
     // Assert
     expect(blanks, [true, true, false]);
